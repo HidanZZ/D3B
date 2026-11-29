@@ -112,24 +112,21 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task TheSmithmagicProfileListsTheItemsLinesWithTheirRangeTheirValueNowAndWhatTheRunDoesOfThem()
+    public async Task TheSmithmagicProfileIsGenericAndTheCharactersTabEditsTheItemsSetupUntilItIsSavedThenFollowsTheRun()
     {
         using var host = await HostAsync();
-        var definition = host.Services.GetRequiredService<ActivityCatalog>().All.Single();
-        var settings = new SmithmagicSettings
-        {
-            Item = TestPlay.AmuletId,
-            Lines = [new() { Characteristic = 11, Floor = 20, AllowPa = true }, new() { Characteristic = 13, Floor = 18, Priority = LinePriority.B }],
-            StopOnDrop = DropStop.MovementPoints,
-        };
+        var setups = host.Services.GetRequiredService<SmithmagicSetups>();
 
-        await host.Services.GetRequiredService<AssetLibrary>().SaveProfileAsync("Moss amulet", SmithmagicModule.ActivityId, definition.Settings.Write(settings), TestContext.Current.CancellationToken);
+        await host.Services.GetRequiredService<AssetLibrary>().SaveProfileAsync("Smithmagic", SmithmagicModule.ActivityId, "{}", TestContext.Current.CancellationToken);
 
         var runner = await TestHosts.RunningAsync(host);
+        var (connection, bot) = await InTheWorkshopAsync();
+        var activity = new SmithmagicActivity(_play.Tables, setups);
+        var run = bot.StartActivity(activity, "Smithmagic");
 
-        await InTheWorkshopAsync();
+        await Polling.UntilAsync(() => activity.Report is not null);
 
-        var (english, french) = await OnTheUIThreadAsync(() =>
+        var (profile, waiting, saved) = await OnTheUIThreadAsync(() =>
         {
             var localizer = Localizer.Instance;
 
@@ -141,51 +138,57 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
             main.Refresh();
             window.Show();
             main.Refresh();
-            main.OpenProfile(main.Profiles.Items.Single(profile => profile.Name == "Moss amulet").Id);
+            main.OpenProfile(main.Profiles.Items.Single(item => item.Name == "Smithmagic").Id);
             Dispatcher.UIThread.RunJobs();
 
-            var english = Texts(window);
+            var profile = Texts(window);
 
             Drawings.Draw(window, "smithmagic-profile-en");
-            main.Settings.UseFrenchCommand.Execute(null);
+            main.OpenCharacter(bot.Key);
             main.Refresh();
             Dispatcher.UIThread.RunJobs();
 
-            var french = Texts(window);
+            var tab = (CharacterTabViewModel)main.Editor.Items.Single(item => item.Content is CharacterTabViewModel).Content;
+            var waiting = Texts(window);
 
-            Drawings.Draw(window, "smithmagic-profile-fr");
+            Drawings.Draw(window, "smithmagic-waiting-en");
+            main.Settings.UseFrenchCommand.Execute(null);
+            main.Refresh();
+            Dispatcher.UIThread.RunJobs();
+            Drawings.Draw(window, "smithmagic-waiting-fr");
             localizer.Use(Localizer.English);
+            main.Refresh();
+            Dispatcher.UIThread.RunJobs();
+
+            // Chance ignored, then saved: the run starts with it.
+            tab.Setup!.Rows[1].Ignored = true;
+            tab.Setup.SaveCommand.Execute(null);
             window.Close();
 
-            return (english, french);
+            return (profile, waiting, setups.Find(TestPlay.AmuletId));
         });
 
-        Assert.Contains("Vitality", english);
-        Assert.Contains("16–20", english);
-        Assert.Contains("Target", english);
-        Assert.Contains("Priority", english);
-        Assert.Contains("Current values: Character's workshop.", english);
-        Assert.Contains("When MP drops", english);
-        Assert.Contains("Lignes", french);
-        Assert.Contains("Objectif", french);
-        Assert.Contains("Si les PM baissent", french);
-    }
+        Assert.DoesNotContain("Lines", profile);
+        Assert.Contains("Item setup", waiting);
+        Assert.Contains("Not saved: the bot spends no rune until you save it.", waiting);
+        Assert.Contains("Vitality", waiting);
+        Assert.Contains("16–20", waiting);
+        Assert.Contains("Ignore", waiting);
+        Assert.Contains("Waiting for Moss Amulet's setup: save it in the character's tab", waiting);
+        Assert.NotNull(saved);
+        Assert.True(saved.Lines[1].Ignored);
 
-    [Fact]
-    public async Task TheCharactersTabShowsTheItemsLinesAgainstTheirTargetsAndWhatTheRunCounted()
-    {
-        using var host = await HostAsync();
-        var runner = await TestHosts.RunningAsync(host);
-        var (connection, bot) = await InTheWorkshopAsync();
-        var settings = new SmithmagicSettings { Item = TestPlay.AmuletId, Lines = [new() { Characteristic = 11, Floor = 20 }, new() { Characteristic = 13, Floor = 20 }] };
-        var run = bot.StartActivity(new SmithmagicActivity(settings, _play.Tables), "Moss amulet");
+        // The run looks again for the setup each time its wait ends.
+        await Polling.UntilAsync(() =>
+        {
+            _play.Time.Advance(TimeSpan.FromSeconds(1));
 
-        // Chance 19 of 20: Pa Cha lands, vitality pays for it; the run then goes back to vitality, its rune left in flight.
-        await TestWalks.SentAsync(_play, connection, 1);
-        connection.Server(new SmithmagicResultEvent { Result = SmithmagicResult.Success, Details = new SmithmagicDetails { Item = Amulet(14, 20, 1), MagicPool = 0.4f } });
+            return connection.Sent.Count > 0;
+        });
+        connection.Server(new SmithmagicResultEvent { Result = SmithmagicResult.Success, Details = new SmithmagicDetails { Item = Amulet(17, 18, 1), MagicPool = 0.4f } });
         await TestWalks.SentAsync(_play, connection, 2);
 
-        var (english, lines) = await OnTheUIThreadAsync(() =>
+        var (running, lines) = await OnTheUIThreadAsync(() =>
         {
             var localizer = Localizer.Instance;
 
@@ -201,28 +204,21 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
             Dispatcher.UIThread.RunJobs();
 
             var tab = (CharacterTabViewModel)main.Editor.Items.Single(item => item.Content is CharacterTabViewModel).Content;
-            var english = Texts(window);
+            var running = Texts(window);
 
             Drawings.Draw(window, "smithmagic-run-en");
-            main.Settings.UseFrenchCommand.Execute(null);
-            main.Refresh();
-            Dispatcher.UIThread.RunJobs();
-            Drawings.Draw(window, "smithmagic-run-fr");
-            localizer.Use(Localizer.English);
             window.Close();
 
-            return (english, tab.Lines.Select(line => line.Value).ToList());
+            return (running, tab.Lines.Select(line => line.Value).ToList());
         });
 
         run.Stop();
-        connection.Server(new SmithmagicResultEvent { Result = SmithmagicResult.Failure, Details = new SmithmagicDetails { Item = Amulet(14, 20, 1), MagicPool = 0.4f } });
+        connection.Server(new SmithmagicResultEvent { Result = SmithmagicResult.Failure, Details = new SmithmagicDetails { Item = Amulet(17, 18, 1), MagicPool = 0.4f } });
         await run.Completion;
 
-        Assert.Equal(["14 / 20", "20 / 20", "1"], lines);
-        Assert.Contains("Item lines", english);
-        Assert.Contains("Vitality", english);
-        Assert.Contains("Runes 1", english);
-        Assert.Contains("SN 1", english);
-        Assert.Contains("Reliquat 0.4", english);
+        Assert.Equal(["17 / 18", "18", "1"], lines);
+        Assert.Contains("Saved for every item of this kind.", running);
+        Assert.Contains("Runes 1", running);
+        Assert.Contains("Reliquat 0.4", running);
     }
 }

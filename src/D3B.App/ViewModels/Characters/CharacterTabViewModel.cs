@@ -11,6 +11,7 @@ using D3B.Bot.Activities;
 using D3B.Bot.Characters;
 using D3B.Bot.Journal;
 using D3B.Bot.Runtime;
+using D3B.Bot.Smithmagic;
 using D3B.Data;
 using D3B.Data.Icons;
 using D3B.Data.Texts;
@@ -39,6 +40,9 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
     private readonly Action<string> _openProfile;
     private readonly Action<CharacterKey> _showTrace;
     private readonly Dictionary<int, (int Level, long Experience)> _jobsAtStart = [];
+    private SmithmagicSetups? _setups;
+    private SmithmagicTables? _smithmagic;
+    private CultureInfo? _setupCulture;
     private AccountBook? _book;
     private GameTables? _tables;
     private GameTexts? _texts;
@@ -175,6 +179,16 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasLines))]
     public partial IReadOnlyList<ActivityLineViewModel> Lines { get; private set; } = [];
 
+    /// <summary>Gets the smithmagic setup of the item the character's workshop holds, which the tab edits, if it holds one (D590).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSetup))]
+    public partial ItemSetupViewModel? Setup { get; private set; }
+
+    /// <summary>Gets the items whose smithmagic setup is saved, each to delete (D590).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSavedSetups))]
+    public partial IReadOnlyList<SavedSetupViewModel> SavedSetups { get; private set; } = [];
+
     /// <summary>Gets what the last run counted beside its lines, such as its runes and its outcomes, a chip each.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<string> LineFacts { get; private set; } = [];
@@ -197,6 +211,12 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
 
     /// <summary>Gets whether the activity works on values against their goals, such as smithmagic's lines (D590).</summary>
     public bool HasLines => Lines.Count > 0;
+
+    /// <summary>Gets whether the character's workshop holds an item whose setup the tab edits.</summary>
+    public bool HasSetup => Setup is not null;
+
+    /// <summary>Gets whether a smithmagic setup is saved.</summary>
+    public bool HasSavedSetups => SavedSetups.Count > 0;
 
     /// <summary>Gets whether the session counted a resource.</summary>
     public bool HasTiles => Tiles.Count > 0;
@@ -257,6 +277,7 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
         {
             _book = services.GetService<AccountBook>();
             _tables = services.GetService<GameTables>();
+            _setups = services.GetService<SmithmagicSetups>();
             _texts = services.GetService<GameTexts>();
             _world = services.GetService<GameWorld>();
             _icons = GameIcons.Of(_tables);
@@ -295,6 +316,7 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
 
         RefreshNow(bot);
         RefreshLines(bot);
+        RefreshSetup(bot);
         RefreshRail(bot);
         RefreshSession(bot);
         RefreshDecisions(bot.Bot);
@@ -378,6 +400,38 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
         Warnings = bot.Warnings;
         OnPropertyChanged(nameof(HasProblem));
         OnPropertyChanged(nameof(HasWarnings));
+    }
+
+    private void RefreshSetup(BotViewModel bot)
+    {
+        if (_setups is null || _tables is null)
+            return;
+
+        var says = new GameTextFormatter(_localizer, _world, _texts, _tables);
+        var saved = _setups.All;
+
+        if (saved.Count != SavedSetups.Count || !saved.Select(setup => says.Item(setup.ItemId)).SequenceEqual(SavedSetups.Select(item => item.Name)))
+            SavedSetups = [.. saved.Select(setup => new SavedSetupViewModel(says.Item(setup.ItemId), () => _setups.Delete(setup.ItemId)))];
+
+        // The item the workshop holds now, its setup made again only when another item, or the language, came.
+        if (bot.Bot.State.Workshop?.Item is not { } item)
+        {
+            Setup = null;
+
+            return;
+        }
+
+        _smithmagic ??= new SmithmagicTables(_tables);
+
+        if (Setup?.ItemId != item.TemplateId || !_localizer.Culture.Equals(_setupCulture) || (Setup is { IsDirty: false } shown && shown.IsSaved != (_setups.Find(item.TemplateId) is not null)))
+        {
+            var ranges = SmithmagicTables.RangesOf(_tables, item.TemplateId);
+
+            _setupCulture = _localizer.Culture;
+            Setup = ranges.Count is 0 ? null : new ItemSetupViewModel(item.TemplateId, says.Item(item.TemplateId), ranges, _smithmagic.Catalog, _setups, says.Characteristic, _localizer);
+        }
+
+        Setup?.Show(_smithmagic.ValuesOf(item));
     }
 
     private void RefreshLines(BotViewModel bot)

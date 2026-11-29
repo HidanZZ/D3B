@@ -3788,18 +3788,6 @@
   <data name="LineRangeFixed" xml:space="preserve">
     <value>Natural {0}</value>
   </data>
-  <data name="RuneLinesChooseItem" xml:space="preserve">
-    <value>Elige el objeto para ver sus líneas.</value>
-  </data>
-  <data name="RuneLinesNone" xml:space="preserve">
-    <value>Ninguna runa sube una línea de este objeto.</value>
-  </data>
-  <data name="RuneLinesNoWorkshop" xml:space="preserve">
-    <value>Los valores actuales aparecen cuando un personaje tiene el objeto en su taller de forjamagia.</value>
-  </data>
-  <data name="RuneLinesFrom" xml:space="preserve">
-    <value>Valores actuales: taller de {0}.</value>
-  </data>
   <data name="RuneLinesLine" xml:space="preserve">
     <value>Línea</value>
   </data>
@@ -3812,19 +3800,76 @@
   <data name="RuneLinesFloor" xml:space="preserve">
     <value>Objetivo</value>
   </data>
-  <data name="RuneLinesPriority" xml:space="preserve">
-    <value>Prioridad</value>
-  </data>
-  <data name="RuneLinesPaTip" xml:space="preserve">
-    <value>Permitir la runa Pa de la línea</value>
-  </data>
-  <data name="RuneLinesRaTip" xml:space="preserve">
-    <value>Permitir la runa Ra de la línea</value>
-  </data>
-  <data name="RuneLinesPriorityTip" xml:space="preserve">
-    <value>De A a C, el orden de las líneas; una línea D nunca se sube.</value>
-  </data>
   <data name="RuneLinesFloorTip" xml:space="preserve">
     <value>El valor hasta el que la ejecución sube la línea, como mucho su máximo natural; las flechas y la rueda lo cambian.</value>
+  </data>
+  <data name="ColumnItemSetup" xml:space="preserve">
+    <value>Ajuste del objeto</value>
+  </data>
+  <data name="ColumnSavedSetups" xml:space="preserve">
+    <value>Ajustes guardados</value>
+  </data>
+  <data name="ItemSetupNotSaved" xml:space="preserve">
+    <value>Sin guardar: el bot no aplica ninguna runa hasta que lo guardes.</value>
+  </data>
+  <data name="ItemSetupChanged" xml:space="preserve">
+    <value>Modificado: guardado, se aplica desde la runa siguiente.</value>
+  </data>
+  <data name="ItemSetupSaved" xml:space="preserve">
+    <value>Guardado para todos los objetos de este tipo.</value>
+  </data>
+  <data name="ItemSetupSave" xml:space="preserve">
+    <value>Guardar</value>
+  </data>
+  <data name="ItemSetupDelete" xml:space="preserve">
+    <value>Eliminar el ajuste</value>
+  </data>
+  <data name="ItemSetupRun" xml:space="preserve">
+    <value>Ejecución</value>
+  </data>
+  <data name="ItemSetupExo" xml:space="preserve">
+    <value>Exo</value>
+  </data>
+  <data name="ItemSetupStop" xml:space="preserve">
+    <value>Detener si baja</value>
+  </data>
+  <data name="RunStandard" xml:space="preserve">
+    <value>Estándar</value>
+  </data>
+  <data name="RunExo" xml:space="preserve">
+    <value>Exo</value>
+  </data>
+  <data name="ExoActionPoints" xml:space="preserve">
+    <value>PA</value>
+  </data>
+  <data name="ExoMovementPoints" xml:space="preserve">
+    <value>PM</value>
+  </data>
+  <data name="ExoRange" xml:space="preserve">
+    <value>Alcance</value>
+  </data>
+  <data name="ExoSummons" xml:space="preserve">
+    <value>Invocación</value>
+  </data>
+  <data name="ExoSpellDamage" xml:space="preserve">
+    <value>% Daños de hechizos</value>
+  </data>
+  <data name="DropNever" xml:space="preserve">
+    <value>Nunca</value>
+  </data>
+  <data name="DropActionPoints" xml:space="preserve">
+    <value>Si bajan los PA</value>
+  </data>
+  <data name="DropMovementPoints" xml:space="preserve">
+    <value>Si bajan los PM</value>
+  </data>
+  <data name="DropRange" xml:space="preserve">
+    <value>Si baja el alcance</value>
+  </data>
+  <data name="RuneLinesIgnore" xml:space="preserve">
+    <value>Ignorar</value>
+  </data>
+  <data name="RuneLinesIgnoreTip" xml:space="preserve">
+    <value>La ejecución deja esta línea como está: no se aplica ninguna runa para subirla.</value>
   </data>
 </root>

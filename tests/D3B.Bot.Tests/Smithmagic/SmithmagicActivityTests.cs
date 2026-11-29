@@ -2,15 +2,15 @@ using System.Globalization;
 using D3B.Bot.Activities;
 using D3B.Bot.Characters;
 using D3B.Bot.Runtime;
-using D3B.Bot.Settings;
 using D3B.Bot.Smithmagic;
 using D3B.Bot.Tests.Movement;
 using D3B.Bot.Tests.Runtime;
+using D3B.Data.Tests;
 using D3B.Protocol.Game;
 
 namespace D3B.Bot.Tests.Smithmagic;
 
-public sealed class SmithmagicActivityTests
+public sealed class SmithmagicActivityTests : IDisposable
 {
     private const int AmuletUid = 900;
     private const int VitalityLine = 11;
@@ -31,11 +31,33 @@ public sealed class SmithmagicActivityTests
         (508, TestPlay.ActionRuneId),
     ];
 
-    private static readonly RuneLine[] _lines = [new() { Characteristic = VitalityLine, Floor = 20 }, new() { Characteristic = ChanceLine, Floor = 20 }];
+    private readonly TemporaryDirectory _directory = new();
 
-    private static SmithmagicSettings Settings(SmithmagicRun run = SmithmagicRun.Standard, ExoTarget exo = ExoTarget.ActionPoints, DropStop drop = DropStop.Never, int item = TestPlay.AmuletId)
+    private static SmithmagicSetup Setup(SmithmagicRun run = SmithmagicRun.Standard, ExoTarget exo = ExoTarget.ActionPoints, DropStop drop = DropStop.Never, bool vitalityIgnored = false, bool chanceIgnored = false)
     {
-        return new SmithmagicSettings { Item = item, Lines = _lines, Run = run, Exo = exo, StopOnDrop = drop };
+        return new SmithmagicSetup
+        {
+            ItemId = TestPlay.AmuletId,
+            Lines = [new() { Characteristic = VitalityLine, Floor = 20, Ignored = vitalityIgnored }, new() { Characteristic = ChanceLine, Floor = 20, Ignored = chanceIgnored }],
+            Run = run,
+            Exo = exo,
+            StopOnDrop = drop,
+        };
+    }
+
+    private SmithmagicSetups Setups(SmithmagicSetup? saved = null)
+    {
+        var setups = new SmithmagicSetups(_directory.Combine(Guid.NewGuid().ToString("N")));
+
+        if (saved is not null)
+            setups.Save(saved);
+
+        return setups;
+    }
+
+    public void Dispose()
+    {
+        _directory.Dispose();
     }
 
     private static ObjectItem Amulet(int vitality, int chance, int movement = 0, int action = 0, int uid = AmuletUid)
@@ -105,7 +127,7 @@ public sealed class SmithmagicActivityTests
     {
         await using var play = new TestPlay();
         var (connection, bot) = await InTheWorkshopAsync(play, Amulet(16, 20));
-        var activity = new SmithmagicActivity(Settings(), play.Tables);
+        var activity = new SmithmagicActivity(play.Tables, Setups(Setup()));
         var run = bot.StartActivity(activity);
 
         // Vitality 16 of 20, below its floor: DofusFM's Pa Vi, as the earlier tool chose it.
@@ -114,6 +136,7 @@ public sealed class SmithmagicActivityTests
         connection.Server(new ObjectQuantityEvent { Object = new ObjectQuantity { Uid = 502, Quantity = 9 } });
 
         Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+        await bot.ProcessedAsync();
         Assert.Single(connection.Sent);
         Assert.Equal(1, activity.Runes);
         Assert.Equal(9, bot.State.Inventory[502].Quantity);
@@ -124,15 +147,87 @@ public sealed class SmithmagicActivityTests
     }
 
     [Fact]
-    public async Task AnotherItemInTheWorkshopThanTheProfilesStopsTheRunBeforeAnyRune()
+    public async Task AnItemWithNoSetupSavedSpendsNoRuneThenRunsOnceItIsSaved()
     {
         await using var play = new TestPlay();
         var (connection, bot) = await InTheWorkshopAsync(play, Amulet(16, 20));
-        var run = bot.StartActivity(new SmithmagicActivity(Settings(item: TestPlay.Ash), play.Tables));
+        var setups = Setups();
+        var activity = new SmithmagicActivity(play.Tables, setups);
+        var run = bot.StartActivity(activity);
 
-        Assert.Equal(ActivityOutcome.Failed, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+        await Polling.UntilAsync(() => activity.Report is not null);
+        play.Time.Advance(TimeSpan.FromSeconds(10));
+        await bot.ProcessedAsync();
+
         Assert.Empty(connection.Sent);
-        Assert.True(Assert.IsType<ActivityException>(run.Failure).IsFinal);
+        Assert.False(run.IsOver);
+        Assert.Equal("Waiting for {0}'s setup: save it in the character's tab", activity.Report!.Doing.Format.In(CultureInfo.InvariantCulture));
+        Assert.Empty(activity.Report.Lines);
+
+        setups.Save(Setup());
+        play.Time.Advance(TimeSpan.FromSeconds(3));
+
+        Assert.Equal(Use(502), await TestWalks.SentAsync(play, connection, 1));
+        run.Stop();
+        connection.Server(Result(SmithmagicResult.Success, Amulet(20, 20)));
+        Assert.Equal(ActivityOutcome.Stopped, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+    }
+
+    [Fact]
+    public async Task AnotherItemPutInTheWorkshopIsForgedWithTheSetupOfItsKind()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await InTheWorkshopAsync(play, Amulet(16, 20));
+        var activity = new SmithmagicActivity(play.Tables, Setups(Setup()));
+
+        // Half a second between two runes, as by default, so that the player takes the item out between them.
+        play.Bots.Delays = play.Bots.Delays with { BetweenSteps = TimeSpan.FromMilliseconds(500) };
+
+        var run = bot.StartActivity(activity);
+
+        Assert.Equal(Use(502), await TestWalks.SentAsync(play, connection, 1));
+        connection.Server(Result(SmithmagicResult.Failure, Amulet(16, 20)));
+        await bot.ProcessedAsync();
+        play.Time.Advance(TimeSpan.FromMilliseconds(500));
+        Assert.Equal(Use(502), await TestWalks.SentAsync(play, connection, 2));
+
+        // The rune in flight is the first amulet's; then the player takes it out and puts a second in, between two runes.
+        connection.Server(Result(SmithmagicResult.Failure, Amulet(16, 20)));
+        await bot.ProcessedAsync();
+        connection.Server(new ExchangeObjectRemovedEvent { Uid = AmuletUid });
+
+        var second = new ExchangeObjectsAddedEvent { MagicPool = 0 };
+
+        second.Objects.Add(new InventoryObject { Item = Amulet(17, 20, uid: AmuletUid + 1), Position = InventoryItem.NotWorn });
+        connection.Server(second);
+        await bot.ProcessedAsync();
+        play.Time.Advance(TimeSpan.FromMilliseconds(500));
+
+        Assert.Equal(Use(502), await TestWalks.SentAsync(play, connection, 3));
+        Assert.Equal(AmuletUid + 1, bot.State.Workshop!.Item!.InstanceId);
+        connection.Server(Result(SmithmagicResult.Success, Amulet(20, 20, uid: AmuletUid + 1)));
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+        Assert.Equal(3, activity.Runes);
+    }
+
+    [Fact]
+    public async Task ASetupSavedWhileARuneIsInFlightAppliesFromTheNextRune()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await InTheWorkshopAsync(play, Amulet(16, 19));
+        var setups = Setups(Setup(chanceIgnored: true));
+        var run = bot.StartActivity(new SmithmagicActivity(play.Tables, setups));
+
+        // Chance ignored: vitality's Pa Vi first; then vitality ignored, chance wanted, saved before the result.
+        Assert.Equal(Use(502), await TestWalks.SentAsync(play, connection, 1));
+        setups.Save(Setup(vitalityIgnored: true));
+        connection.Server(Result(SmithmagicResult.Success, Amulet(20, 19)));
+
+        Assert.Equal(Use(505), await TestWalks.SentAsync(play, connection, 2));
+        run.Stop();
+        connection.Server(Result(SmithmagicResult.Failure, Amulet(20, 19)));
+        Assert.Equal(ActivityOutcome.Stopped, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
     }
 
     [Fact]
@@ -140,7 +235,7 @@ public sealed class SmithmagicActivityTests
     {
         await using var play = new TestPlay();
         var (connection, bot) = await InTheWorkshopAsync(play, Amulet(16, 20));
-        var run = bot.StartActivity(new SmithmagicActivity(Settings(), play.Tables));
+        var run = bot.StartActivity(new SmithmagicActivity(play.Tables, Setups(Setup())));
 
         Assert.Equal(Use(502), await TestWalks.SentAsync(play, connection, 1));
         connection.Server(Result(SmithmagicResult.Success, Amulet(20, 20, uid: AmuletUid + 1)));
@@ -151,7 +246,7 @@ public sealed class SmithmagicActivityTests
         var failure = Assert.IsType<ActivityException>(run.Failure);
 
         Assert.True(failure.IsFinal);
-        Assert.Contains("changed during the run", failure.Message, StringComparison.Ordinal);
+        Assert.Contains("changed while a rune was applied", failure.Message, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -159,7 +254,7 @@ public sealed class SmithmagicActivityTests
     {
         await using var play = new TestPlay();
         var (connection, bot) = await InTheWorkshopAsync(play, Amulet(16, 20));
-        var activity = new SmithmagicActivity(Settings(), play.Tables);
+        var activity = new SmithmagicActivity(play.Tables, Setups(Setup()));
         var run = bot.StartActivity(activity);
 
         Assert.Equal(Use(502), await TestWalks.SentAsync(play, connection, 1));
@@ -181,7 +276,7 @@ public sealed class SmithmagicActivityTests
     {
         await using var play = new TestPlay();
         var (connection, bot) = await InTheWorkshopAsync(play, Amulet(16, 20, movement: 1));
-        var activity = new SmithmagicActivity(Settings(drop: DropStop.MovementPoints), play.Tables);
+        var activity = new SmithmagicActivity(play.Tables, Setups(Setup(drop: DropStop.MovementPoints)));
         var run = bot.StartActivity(activity);
 
         Assert.Equal(Use(502), await TestWalks.SentAsync(play, connection, 1));
@@ -199,7 +294,7 @@ public sealed class SmithmagicActivityTests
     {
         await using var play = new TestPlay();
         var (connection, bot) = await InTheWorkshopAsync(play, Amulet(20, 20));
-        var activity = new SmithmagicActivity(Settings(SmithmagicRun.Exo, ExoTarget.ActionPoints), play.Tables);
+        var activity = new SmithmagicActivity(play.Tables, Setups(Setup(SmithmagicRun.Exo, ExoTarget.ActionPoints)));
         var run = bot.StartActivity(activity);
 
         Assert.Equal(Use(508), await TestWalks.SentAsync(play, connection, 1));
@@ -219,7 +314,7 @@ public sealed class SmithmagicActivityTests
     {
         await using var play = new TestPlay();
         var (connection, bot) = await InTheWorkshopAsync(play, Amulet(20, 20));
-        var run = bot.StartActivity(new SmithmagicActivity(Settings(SmithmagicRun.Exo, ExoTarget.MovementPoints), play.Tables));
+        var run = bot.StartActivity(new SmithmagicActivity(play.Tables, Setups(Setup(SmithmagicRun.Exo, ExoTarget.MovementPoints))));
 
         Assert.Equal(ActivityOutcome.Failed, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
         Assert.Empty(connection.Sent);
@@ -240,12 +335,12 @@ public sealed class SmithmagicActivityTests
     }
 
     [Fact]
-    public async Task ARuneThePlayerAppliesIsThePlayersHand()
+    public async Task ARuneThePlayerAppliesIsThePlayersHandAndAnItemPutInIsNot()
     {
         await using var play = new TestPlay();
         var (_, bot) = await InTheWorkshopAsync(play, Amulet(16, 20));
 
         Assert.True(PlayerActions.Starts(bot.State, Use(501)));
-        Assert.True(PlayerActions.Starts(bot.State, new ExchangeObjectMoveRequest { Uid = AmuletUid, Quantity = -1 }));
+        Assert.False(PlayerActions.Starts(bot.State, new ExchangeObjectMoveRequest { Uid = AmuletUid, Quantity = -1 }));
     }
 }

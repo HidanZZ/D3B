@@ -1168,3 +1168,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## Smithmagic (D590)
 
 - [D590](decisions/d590-smithmagic.md#d590-smithmagic-forges-the-item-the-player-put-in-the-workshop-one-rune-at-a-time-as-the-dofusfm-strategy-of-the-owners-earlier-tool-chooses-them-fail-closed) Smithmagic forges the item the player put in the workshop, one rune at a time, as the DofusFM strategy of the owner's earlier tool chooses them, fail-closed (2026-11-29)
+
+## Smithmagic's item setups (D591)
+
+- [D591](decisions/d591-smithmagic-item-setups.md#d591-a-smithmagic-profile-names-no-item-each-items-setup-is-saved-once-for-every-item-of-its-kind-in-the-projects-folder-the-run-waiting-with-no-rune-spent-until-the-item-in-the-workshop-has-one) A smithmagic profile names no item: each item's setup is saved once for every item of its kind in the project's folder, the run waiting, with no rune spent, until the item in the workshop has one (2026-11-29)

@@ -303,24 +303,6 @@ public sealed class ActivitySettingsBuilder<TSettings>
         return Add(property, SettingKind.Dungeon, true, name);
     }
 
-    /// <summary>Declares one item of the game, by its id, which <see cref="SettingBuilder{TSettings}.OfItemTypes"/> may restrict.</summary>
-    /// <param name="property">The property, such as <c>s =&gt; s.Item</c>.</param>
-    /// <param name="name">The setting's name, as the app shows it.</param>
-    /// <returns>The setting's builder.</returns>
-    public SettingBuilder<TSettings> Item(Expression<Func<TSettings, int?>> property, LocalizedText name)
-    {
-        return Add(property, SettingKind.Item, false, name);
-    }
-
-    /// <summary>Declares an item's lines as smithmagic raises them, sought within an item setting with <see cref="SettingBuilder{TSettings}.Within"/> (D590).</summary>
-    /// <param name="property">The property, such as <c>s =&gt; s.Lines</c>.</param>
-    /// <param name="name">The setting's name, as the app shows it.</param>
-    /// <returns>The setting's builder.</returns>
-    public SettingBuilder<TSettings> RuneLines(Expression<Func<TSettings, IReadOnlyList<RuneLine>>> property, LocalizedText name)
-    {
-        return Add(property, SettingKind.RuneLines, false, name);
-    }
-
     /// <summary>Declares a rule the settings hold together, such as a minimum below a maximum.</summary>
     /// <param name="holds">Tells whether the settings hold it; it must be quick.</param>
     /// <param name="message">What the app says when they do not.</param>

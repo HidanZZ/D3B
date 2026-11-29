@@ -1,5 +1,4 @@
 using System.Collections.Frozen;
-using D3B.Bot.Settings;
 
 namespace D3B.Bot.Smithmagic;
 
@@ -56,7 +55,7 @@ public static class DofusFm
 
         var effectIds = families.ToDictionary(family => family.Key, family => family.Value.Values.FirstOrDefault(rune => rune.EffectId is not null)?.EffectId);
         var plans = linePlans.OrderBy(plan => plan.Order).ToList();
-        var goalPlans = plans.Where(plan => plan.Priority is not LinePriority.D && plan.Floor > 0).ToList();
+        var goalPlans = plans.Where(plan => !plan.Ignored && plan.Floor > 0).ToList();
         var plansByEffect = new Dictionary<int, LinePlan>();
 
         foreach (var plan in plans)

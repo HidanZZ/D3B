@@ -3788,18 +3788,6 @@
   <data name="LineRangeFixed" xml:space="preserve">
     <value>Naturel {0}</value>
   </data>
-  <data name="RuneLinesChooseItem" xml:space="preserve">
-    <value>Choisissez l'objet pour lister ses lignes.</value>
-  </data>
-  <data name="RuneLinesNone" xml:space="preserve">
-    <value>Aucune rune ne monte une ligne de cet objet.</value>
-  </data>
-  <data name="RuneLinesNoWorkshop" xml:space="preserve">
-    <value>Les valeurs actuelles s'affichent dès qu'un personnage a l'objet dans son atelier de forgemagie.</value>
-  </data>
-  <data name="RuneLinesFrom" xml:space="preserve">
-    <value>Valeurs actuelles : atelier de {0}.</value>
-  </data>
   <data name="RuneLinesLine" xml:space="preserve">
     <value>Ligne</value>
   </data>
@@ -3812,19 +3800,76 @@
   <data name="RuneLinesFloor" xml:space="preserve">
     <value>Objectif</value>
   </data>
-  <data name="RuneLinesPriority" xml:space="preserve">
-    <value>Priorité</value>
-  </data>
-  <data name="RuneLinesPaTip" xml:space="preserve">
-    <value>Autoriser la rune Pa de la ligne</value>
-  </data>
-  <data name="RuneLinesRaTip" xml:space="preserve">
-    <value>Autoriser la rune Ra de la ligne</value>
-  </data>
-  <data name="RuneLinesPriorityTip" xml:space="preserve">
-    <value>De A à C, l'ordre des lignes ; une ligne D n'est jamais montée.</value>
-  </data>
   <data name="RuneLinesFloorTip" xml:space="preserve">
     <value>La valeur jusqu'à laquelle l'exécution monte la ligne, au plus son maximum naturel ; les flèches et la molette la changent.</value>
+  </data>
+  <data name="ColumnItemSetup" xml:space="preserve">
+    <value>Réglage de l'objet</value>
+  </data>
+  <data name="ColumnSavedSetups" xml:space="preserve">
+    <value>Réglages enregistrés</value>
+  </data>
+  <data name="ItemSetupNotSaved" xml:space="preserve">
+    <value>Non enregistré : le bot ne passe aucune rune tant que vous ne l'enregistrez pas.</value>
+  </data>
+  <data name="ItemSetupChanged" xml:space="preserve">
+    <value>Modifié : enregistré, il s'applique dès la rune suivante.</value>
+  </data>
+  <data name="ItemSetupSaved" xml:space="preserve">
+    <value>Enregistré pour tous les objets de ce type.</value>
+  </data>
+  <data name="ItemSetupSave" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="ItemSetupDelete" xml:space="preserve">
+    <value>Supprimer le réglage</value>
+  </data>
+  <data name="ItemSetupRun" xml:space="preserve">
+    <value>Exécution</value>
+  </data>
+  <data name="ItemSetupExo" xml:space="preserve">
+    <value>Exo</value>
+  </data>
+  <data name="ItemSetupStop" xml:space="preserve">
+    <value>Arrêt si baisse</value>
+  </data>
+  <data name="RunStandard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="RunExo" xml:space="preserve">
+    <value>Exo</value>
+  </data>
+  <data name="ExoActionPoints" xml:space="preserve">
+    <value>PA</value>
+  </data>
+  <data name="ExoMovementPoints" xml:space="preserve">
+    <value>PM</value>
+  </data>
+  <data name="ExoRange" xml:space="preserve">
+    <value>Portée</value>
+  </data>
+  <data name="ExoSummons" xml:space="preserve">
+    <value>Invocation</value>
+  </data>
+  <data name="ExoSpellDamage" xml:space="preserve">
+    <value>% Dommages aux sorts</value>
+  </data>
+  <data name="DropNever" xml:space="preserve">
+    <value>Jamais</value>
+  </data>
+  <data name="DropActionPoints" xml:space="preserve">
+    <value>Si les PA baissent</value>
+  </data>
+  <data name="DropMovementPoints" xml:space="preserve">
+    <value>Si les PM baissent</value>
+  </data>
+  <data name="DropRange" xml:space="preserve">
+    <value>Si la portée baisse</value>
+  </data>
+  <data name="RuneLinesIgnore" xml:space="preserve">
+    <value>Ignorer</value>
+  </data>
+  <data name="RuneLinesIgnoreTip" xml:space="preserve">
+    <value>L'exécution laisse cette ligne telle quelle : aucune rune n'est passée pour la monter.</value>
   </data>
 </root>

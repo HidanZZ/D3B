@@ -152,7 +152,8 @@
     { "readable": "d3b.game.WorkshopStartedEvent", "obfuscated": "jyz" },
     { "readable": "d3b.game.SmithmagicResultEvent", "obfuscated": "kco" },
     { "readable": "d3b.game.SmithmagicDetails", "obfuscated": "kco.kcm" },
-    { "readable": "d3b.game.ExchangeObjectUseInWorkshopRequest", "obfuscated": "jxu" }
+    { "readable": "d3b.game.ExchangeObjectUseInWorkshopRequest", "obfuscated": "jxu" },
+    { "readable": "d3b.game.ExchangeObjectRemovedEvent", "obfuscated": "kcx" }
   ],
   "enums": [
     { "readable": "d3b.game.SmithmagicResult", "obfuscated": "kco.kcj" },

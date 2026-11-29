@@ -5,6 +5,9 @@ namespace D3B.Bot.Smithmagic;
 /// <summary>The smithmagic's log messages, each naming its bot by its character's id.</summary>
 internal static partial class SmithmagicLog
 {
+    [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: forges item {Item} with its saved setup")]
+    public static partial void Forging(ILogger logger, long character, int item);
+
     [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: applies rune {Rune} to characteristic {Characteristic}, {Current} toward {Projected}: {Reason}")]
     public static partial void Applying(ILogger logger, long character, int rune, int characteristic, int current, int projected, string reason);
 

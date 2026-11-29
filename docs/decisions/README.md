@@ -169,3 +169,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [The automatic place, the resources no bot saw (D586)](d586-unseen-resources-count.md): 1 decision, 4 KB.
 - [The harvest hurries rather than wait (D587)](d587-harvest-hurries.md): 1 decision, 3 KB.
 - [Smithmagic (D590)](d590-smithmagic.md): 1 decision, 5 KB.
+- [Smithmagic's item setups (D591)](d591-smithmagic-item-setups.md): 1 decision, 3 KB.

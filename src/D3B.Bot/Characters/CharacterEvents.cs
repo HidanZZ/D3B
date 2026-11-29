@@ -209,6 +209,7 @@ public static class CharacterEvents
             {
                 Workshop = workshop with { Item = ForgeItemOf(put), MagicPool = added.MagicPool },
             },
+            ExchangeObjectRemovedEvent removed when state.Workshop is { Item: { } held } workshop && held.InstanceId == removed.Uid => state with { Workshop = workshop with { Item = null } },
             SmithmagicResultEvent { Details.Item: { } forged } result when state.Workshop is { } workshop => state with
             {
                 Workshop = workshop with

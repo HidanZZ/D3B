@@ -1,4 +1,3 @@
-using D3B.Bot.Settings;
 using D3B.Bot.Smithmagic;
 using static D3B.Bot.Tests.Smithmagic.Samples;
 
@@ -10,19 +9,19 @@ public sealed class LinePlansTests
     private static readonly RuneDefinition[] _catalog = [Definition(1, 11, RuneTier.Normal, 5, 100), Definition(2, 18, RuneTier.Normal, 1, 50)];
     private static readonly RuneDefinition[] _vitality = [Definition(1, 11, RuneTier.Normal, 5, 100)];
 
-    private static RuneLine Line(int characteristic, int floor, bool allowPa = false, LinePriority priority = LinePriority.A)
+    private static RuneLine Line(int characteristic, int floor, bool ignored = false)
     {
-        return new RuneLine { Characteristic = characteristic, Floor = floor, AllowPa = allowPa, Priority = priority };
+        return new RuneLine { Characteristic = characteristic, Floor = floor, Ignored = ignored };
     }
 
     [Fact]
     public void PlansAreBuiltFromTheTargetsAndTheRanges()
     {
-        var plans = LinePlans.Build([new(11, 15, 40), new(18, 1, 2)], [Line(11, 35, allowPa: true, priority: LinePriority.B), Line(18, 2, priority: LinePriority.D)], _catalog);
+        var plans = LinePlans.Build([new(11, 15, 40), new(18, 1, 2)], [Line(11, 35), Line(18, 2, ignored: true)], _catalog);
 
         Assert.Equal(2, plans.Length);
-        Assert.Equal(new LinePlan(11, 0, 15, 40, 35, AllowPa: true, Priority: LinePriority.B), plans[0]);
-        Assert.Equal(new LinePlan(18, 1, 1, 2, 2, Priority: LinePriority.D), plans[1]);
+        Assert.Equal(new LinePlan(11, 0, 15, 40, 35), plans[0]);
+        Assert.Equal(new LinePlan(18, 1, 1, 2, 2, Ignored: true), plans[1]);
     }
 
     [Fact]
@@ -56,9 +55,9 @@ public sealed class LinePlansTests
     [Fact]
     public void AFloorBelowTheNaturalMinimumIsAllowed()
     {
-        var plans = LinePlans.Build([new(11, 15, 40)], [Line(11, 12, priority: LinePriority.C)], _vitality);
+        var plans = LinePlans.Build([new(11, 15, 40)], [Line(11, 12)], _vitality);
 
-        Assert.Equal((12, LinePriority.C), (plans[0].Floor, plans[0].Priority));
+        Assert.Equal(12, plans[0].Floor);
     }
 
     [Fact]

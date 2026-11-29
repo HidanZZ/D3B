@@ -1,4 +1,3 @@
-using D3B.Bot.Settings;
 using D3B.Bot.Smithmagic;
 using static D3B.Bot.Tests.Smithmagic.Samples;
 
@@ -54,9 +53,9 @@ public sealed class DofusFmTests
     }
 
     [Fact]
-    public void TheGoalsComeByCompletionNotByTheAppsPriority()
+    public void TheGoalsComeByCompletionWhateverTheirOrder()
     {
-        var decision = DofusFm.Choose(Snap([(10, 50), (13, 10)], liveRunes: Stacks(1, 2, 3, 4, 5, 6)), [new(10, 0, 1, 100, 100, Priority: LinePriority.A), new(13, 1, 1, 100, 100, Priority: LinePriority.C)], _strengthAndChance);
+        var decision = DofusFm.Choose(Snap([(10, 50), (13, 10)], liveRunes: Stacks(1, 2, 3, 4, 5, 6)), [new(10, 0, 1, 100, 100), new(13, 1, 1, 100, 100)], _strengthAndChance);
 
         Assert.Equal(13, Assert.IsType<StrategyAction>(decision).CharacteristicId);
     }
@@ -140,7 +139,7 @@ public sealed class DofusFmTests
             Definition(2, 10, RuneTier.Normal, 1, 100, effectId: 118),
             Definition(3, 12, RuneTier.Normal, 1, 300, effectId: 124),
         ];
-        LinePlan[] plans = [new(13, 0, 1, 100, 50, Priority: LinePriority.D), new(10, 1, 1, 100, 100), new(12, 2, 1, 100, 50, Priority: LinePriority.D)];
+        LinePlan[] plans = [new(13, 0, 1, 100, 50, Ignored: true), new(10, 1, 1, 100, 100), new(12, 2, 1, 100, 50, Ignored: true)];
 
         Assert.IsType<StrategyDone>(DofusFm.Choose(Snap([(13, 110), (10, 110), (12, 100)], reliquatUnits: 0, liveRunes: Stacks(1, 2, 3)), plans, catalog));
     }
@@ -178,7 +177,7 @@ public sealed class DofusFmTests
     public void ThePoolLeftGoesByCompletionOfTheNaturalMaximum()
     {
         RuneDefinition[] catalog = [Definition(1, 10, RuneTier.Normal, 1, 100, effectId: 118), Definition(2, 13, RuneTier.Normal, 1, 100, effectId: 123)];
-        var action = Assert.IsType<StrategyAction>(DofusFm.Choose(Snap([(10, 90), (13, 85)], reliquatUnits: 100, liveRunes: Stacks(1, 2)), [new(10, 0, 1, 100, 50, Priority: LinePriority.A), new(13, 1, 1, 100, 50, Priority: LinePriority.C)], catalog));
+        var action = Assert.IsType<StrategyAction>(DofusFm.Choose(Snap([(10, 90), (13, 85)], reliquatUnits: 100, liveRunes: Stacks(1, 2)), [new(10, 0, 1, 100, 50), new(13, 1, 1, 100, 50)], catalog));
 
         Assert.Equal((13, StrategyPhase.Precision), (action.CharacteristicId, action.Phase));
     }

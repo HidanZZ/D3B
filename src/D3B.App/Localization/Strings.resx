@@ -3788,18 +3788,6 @@
   <data name="LineRangeFixed" xml:space="preserve">
     <value>Natural {0}</value>
   </data>
-  <data name="RuneLinesChooseItem" xml:space="preserve">
-    <value>Choose the item to list its lines.</value>
-  </data>
-  <data name="RuneLinesNone" xml:space="preserve">
-    <value>No rune raises a line of this item.</value>
-  </data>
-  <data name="RuneLinesNoWorkshop" xml:space="preserve">
-    <value>Current values show once a character has the item in its smithmagic workshop.</value>
-  </data>
-  <data name="RuneLinesFrom" xml:space="preserve">
-    <value>Current values: {0}'s workshop.</value>
-  </data>
   <data name="RuneLinesLine" xml:space="preserve">
     <value>Line</value>
   </data>
@@ -3812,19 +3800,76 @@
   <data name="RuneLinesFloor" xml:space="preserve">
     <value>Target</value>
   </data>
-  <data name="RuneLinesPriority" xml:space="preserve">
-    <value>Priority</value>
-  </data>
-  <data name="RuneLinesPaTip" xml:space="preserve">
-    <value>Allow the line's Pa rune</value>
-  </data>
-  <data name="RuneLinesRaTip" xml:space="preserve">
-    <value>Allow the line's Ra rune</value>
-  </data>
-  <data name="RuneLinesPriorityTip" xml:space="preserve">
-    <value>A to C rank the lines; a D line is never raised.</value>
-  </data>
   <data name="RuneLinesFloorTip" xml:space="preserve">
     <value>The value the run raises the line to, at most its natural maximum; the arrow keys and the wheel change it.</value>
+  </data>
+  <data name="ColumnItemSetup" xml:space="preserve">
+    <value>Item setup</value>
+  </data>
+  <data name="ColumnSavedSetups" xml:space="preserve">
+    <value>Saved setups</value>
+  </data>
+  <data name="ItemSetupNotSaved" xml:space="preserve">
+    <value>Not saved: the bot spends no rune until you save it.</value>
+  </data>
+  <data name="ItemSetupChanged" xml:space="preserve">
+    <value>Changed: saved, it applies from the next rune.</value>
+  </data>
+  <data name="ItemSetupSaved" xml:space="preserve">
+    <value>Saved for every item of this kind.</value>
+  </data>
+  <data name="ItemSetupSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="ItemSetupDelete" xml:space="preserve">
+    <value>Delete the setup</value>
+  </data>
+  <data name="ItemSetupRun" xml:space="preserve">
+    <value>Run</value>
+  </data>
+  <data name="ItemSetupExo" xml:space="preserve">
+    <value>Exo</value>
+  </data>
+  <data name="ItemSetupStop" xml:space="preserve">
+    <value>Stop on drop</value>
+  </data>
+  <data name="RunStandard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="RunExo" xml:space="preserve">
+    <value>Exo</value>
+  </data>
+  <data name="ExoActionPoints" xml:space="preserve">
+    <value>AP</value>
+  </data>
+  <data name="ExoMovementPoints" xml:space="preserve">
+    <value>MP</value>
+  </data>
+  <data name="ExoRange" xml:space="preserve">
+    <value>Range</value>
+  </data>
+  <data name="ExoSummons" xml:space="preserve">
+    <value>Summons</value>
+  </data>
+  <data name="ExoSpellDamage" xml:space="preserve">
+    <value>% Spell damage</value>
+  </data>
+  <data name="DropNever" xml:space="preserve">
+    <value>Never</value>
+  </data>
+  <data name="DropActionPoints" xml:space="preserve">
+    <value>When AP drops</value>
+  </data>
+  <data name="DropMovementPoints" xml:space="preserve">
+    <value>When MP drops</value>
+  </data>
+  <data name="DropRange" xml:space="preserve">
+    <value>When range drops</value>
+  </data>
+  <data name="RuneLinesIgnore" xml:space="preserve">
+    <value>Ignore</value>
+  </data>
+  <data name="RuneLinesIgnoreTip" xml:space="preserve">
+    <value>The run leaves this line as it is: no rune is passed to raise it.</value>
   </data>
 </root>

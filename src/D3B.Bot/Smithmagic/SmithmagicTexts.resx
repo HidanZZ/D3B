@@ -44,75 +44,6 @@
   <data name="Name" xml:space="preserve">
     <value>Smithmagic</value>
   </data>
-  <data name="SectionItem" xml:space="preserve">
-    <value>Item</value>
-  </data>
-  <data name="Item" xml:space="preserve">
-    <value>Item</value>
-  </data>
-  <data name="ItemHelp" xml:space="preserve">
-    <value>The item you put in the smithmagic workshop yourself. The run stops at once when the workshop holds another one.</value>
-  </data>
-  <data name="Lines" xml:space="preserve">
-    <value>Lines</value>
-  </data>
-  <data name="LinesHelp" xml:space="preserve">
-    <value>For each natural line a rune raises: the value to reach, whether its Pa and Ra runes may be used, and its priority. A D line is never raised.</value>
-  </data>
-  <data name="SectionRun" xml:space="preserve">
-    <value>Run</value>
-  </data>
-  <data name="Run" xml:space="preserve">
-    <value>Run type</value>
-  </data>
-  <data name="RunHelp" xml:space="preserve">
-    <value>Standard raises the lines to their floors. Exo raises them, then passes the exo's rune until the item has the line.</value>
-  </data>
-  <data name="RunStandard" xml:space="preserve">
-    <value>Standard</value>
-  </data>
-  <data name="RunExo" xml:space="preserve">
-    <value>Exo</value>
-  </data>
-  <data name="Exo" xml:space="preserve">
-    <value>Exo</value>
-  </data>
-  <data name="ExoHelp" xml:space="preserve">
-    <value>The characteristic the exo adds. An item that already has it as a natural line is refused.</value>
-  </data>
-  <data name="ExoActionPoints" xml:space="preserve">
-    <value>AP</value>
-  </data>
-  <data name="ExoMovementPoints" xml:space="preserve">
-    <value>MP</value>
-  </data>
-  <data name="ExoRange" xml:space="preserve">
-    <value>Range</value>
-  </data>
-  <data name="ExoSummons" xml:space="preserve">
-    <value>Summons</value>
-  </data>
-  <data name="ExoSpellDamage" xml:space="preserve">
-    <value>% Spell damage</value>
-  </data>
-  <data name="StopOnDrop" xml:space="preserve">
-    <value>Stop on drop</value>
-  </data>
-  <data name="StopOnDropHelp" xml:space="preserve">
-    <value>Stops after a rune that lowered this line. Standard runs only.</value>
-  </data>
-  <data name="DropNever" xml:space="preserve">
-    <value>Never</value>
-  </data>
-  <data name="DropActionPoints" xml:space="preserve">
-    <value>When AP drops</value>
-  </data>
-  <data name="DropMovementPoints" xml:space="preserve">
-    <value>When MP drops</value>
-  </data>
-  <data name="DropRange" xml:space="preserve">
-    <value>When range drops</value>
-  </data>
   <data name="Line" xml:space="preserve">
     <value>{0}</value>
   </data>
@@ -156,13 +87,7 @@
     <value>Stopped after {1} runes: {0} dropped</value>
   </data>
   <data name="PauseNoWorkshop" xml:space="preserve">
-    <value>Open the smithmagic workshop and put the item in, then start the profile.</value>
-  </data>
-  <data name="PauseNoItem" xml:space="preserve">
-    <value>Put the item in the smithmagic workshop, then start the profile.</value>
-  </data>
-  <data name="PauseOtherItem" xml:space="preserve">
-    <value>The workshop holds {0}, not the profile's {1}.</value>
+    <value>Open the smithmagic workshop, then start the profile.</value>
   </data>
   <data name="PauseNoLines" xml:space="preserve">
     <value>The game data gives {0} no line to forge.</value>
@@ -179,7 +104,10 @@
   <data name="PauseWorkshop" xml:space="preserve">
     <value>Paused, the workshop is not as expected: {0}</value>
   </data>
-  <data name="PreviewMessage" xml:space="preserve">
-    <value>Plays in the smithmagic workshop the character has open, the item put in by hand: no map, no zone.</value>
+  <data name="WaitingItem" xml:space="preserve">
+    <value>Waiting for an item in the smithmagic workshop</value>
+  </data>
+  <data name="WaitingSetup" xml:space="preserve">
+    <value>Waiting for {0}'s setup: save it in the character's tab</value>
   </data>
 </root>

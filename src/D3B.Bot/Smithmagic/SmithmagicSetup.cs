@@ -1,0 +1,69 @@
+using System.Collections.Immutable;
+
+namespace D3B.Bot.Smithmagic;
+
+/// <summary>What smithmagic does of an item, saved once for every item of its kind: each line's floor or that it is ignored, the run, its exo and the line whose drop stops it (D590).</summary>
+/// <remarks>
+/// As the owner's earlier tool kept one setup by item, a setup is read against the item's lines as the pack gives them now
+/// (<see cref="Reconcile"/>): a line the item no longer has is left out, a new one takes its default.
+/// </remarks>
+public sealed record SmithmagicSetup
+{
+    /// <summary>Gets the item, by its identifier in the client's table.</summary>
+    public required int ItemId { get; init; }
+
+    /// <summary>Gets what the run does of each line a rune raises, in the item's order.</summary>
+    public ImmutableArray<RuneLine> Lines { get; init; } = [];
+
+    /// <summary>Gets what the run does.</summary>
+    public SmithmagicRun Run { get; init; }
+
+    /// <summary>Gets the characteristic an exo run adds.</summary>
+    public ExoTarget Exo { get; init; } = ExoTarget.ActionPoints;
+
+    /// <summary>Gets which line going down stops a standard run.</summary>
+    public DropStop StopOnDrop { get; init; }
+
+    /// <summary>Gets the setup an item has before one is saved, as the earlier tool offered it: each line raised to the middle of its range, none ignored, a standard run that no drop stops.</summary>
+    /// <param name="itemId">The item.</param>
+    /// <param name="ranges">Its natural lines.</param>
+    /// <param name="catalog">The ordinary runes.</param>
+    /// <returns>The setup.</returns>
+    public static SmithmagicSetup Default(int itemId, IReadOnlyList<NaturalRange> ranges, IReadOnlyList<RuneDefinition> catalog)
+    {
+        return new SmithmagicSetup { ItemId = itemId }.Reconcile(ranges, catalog);
+    }
+
+    /// <summary>Gets the target of a line the setup does not name: the middle of its range, not ignored.</summary>
+    /// <param name="range">The line.</param>
+    /// <returns>Its target.</returns>
+    public static RuneLine DefaultOf(NaturalRange range)
+    {
+        var maximum = range.Maximum == 0 ? range.Minimum : range.Maximum;
+
+        return new RuneLine { Characteristic = range.CharacteristicId, Floor = range.Minimum + ((maximum - range.Minimum) / 2) };
+    }
+
+    /// <summary>Reads the setup against the item's lines now: a line a rune raises and no malus, in the item's order, its saved target kept within its range, else its default.</summary>
+    /// <param name="ranges">The item's natural lines.</param>
+    /// <param name="catalog">The ordinary runes.</param>
+    /// <returns>The setup, a line each.</returns>
+    public SmithmagicSetup Reconcile(IReadOnlyList<NaturalRange> ranges, IReadOnlyList<RuneDefinition> catalog)
+    {
+        ArgumentNullException.ThrowIfNull(ranges);
+        ArgumentNullException.ThrowIfNull(catalog);
+
+        var raised = catalog.Select(rune => rune.CharacteristicId).ToHashSet();
+        var saved = Lines.GroupBy(line => line.Characteristic).ToDictionary(lines => lines.Key, lines => lines.First());
+        var lines = ranges.Where(range => raised.Contains(range.CharacteristicId) && range.Minimum >= 0).Select(range =>
+        {
+            var maximum = range.Maximum == 0 ? range.Minimum : range.Maximum;
+
+            return saved.TryGetValue(range.CharacteristicId, out var line)
+                ? line with { Floor = Math.Clamp(line.Floor, 0, maximum) }
+                : DefaultOf(range);
+        });
+
+        return this with { Lines = [.. lines] };
+    }
+}

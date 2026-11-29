@@ -1,6 +1,7 @@
 using D3B.Bot.Activities;
 using D3B.Bot.Hosting;
 using D3B.Bot.Runtime;
+using D3B.Bot.Smithmagic;
 using D3B.Core.Modules;
 using D3B.Data.World;
 using D3B.Studio.Assets;
@@ -38,6 +39,9 @@ public sealed class BehaviorsModule : IModule
         services.AddSingleton<ProfileStarter>();
         services.AddSingleton<IPlaceZones>(provider => new ProjectZones(provider.GetRequiredService<AssetLibrary>(), () => provider.GetRequiredService<GameWorld>().Atlas));
         services.AddSingleton<IHostPreparation, AssetPreparation>();
+
+        // The items' smithmagic setups are the player's own work, beside the profiles (D590).
+        services.TryAddSingleton(_ => new SmithmagicSetups(System.IO.Path.Combine(settings.Path, "smithmagic")));
         CoreNodes.Register(services);
         RouteActions.Register(services);
     }

@@ -13,6 +13,9 @@ namespace D3B.Bot.Smithmagic;
 /// </remarks>
 public sealed class SmithmagicTables
 {
+    // Each characteristic's runes' effects: the line's own.
+    private readonly FrozenDictionary<int, FrozenSet<int>> _effects;
+
     /// <summary>Gets the ordinary runes.</summary>
     public ImmutableArray<RuneDefinition> Catalog { get; }
 
@@ -55,6 +58,7 @@ public sealed class SmithmagicTables
         }
 
         Catalog = RuneCatalog.BuildOrdinary(raw);
+        _effects = Catalog.Where(rune => rune.EffectId is not null).GroupBy(rune => rune.CharacteristicId).ToFrozenDictionary(family => family.Key, family => family.Select(rune => rune.EffectId!.Value).ToFrozenSet());
         Runes = runes.ToFrozenSet();
 
         var characteristics = new Dictionary<int, int>();
@@ -63,6 +67,24 @@ public sealed class SmithmagicTables
             characteristics[effect.Id] = effect.Characteristic;
 
         EffectCharacteristics = characteristics.ToFrozenDictionary();
+    }
+
+    /// <summary>Gets each line's value in an item, read from its runes' own effect, as the snapshot reads it: another effect of the characteristic, such as a weapon's, is not the line.</summary>
+    /// <param name="item">The item, as the server gave it.</param>
+    /// <returns>The values, by characteristic.</returns>
+    public IReadOnlyDictionary<int, int> ValuesOf(ForgeItem item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+
+        var values = new Dictionary<int, int>();
+
+        foreach (var effect in item.Effects)
+        {
+            if (effect.Value is { } value && EffectCharacteristics.TryGetValue(effect.EffectId, out var characteristic) && _effects.TryGetValue(characteristic, out var own) && own.Contains(effect.EffectId))
+                values[characteristic] = value;
+        }
+
+        return values;
     }
 
     /// <summary>Gets an item's natural lines: each characteristic its possible effects give, once, in its order, a malus below 0.</summary>

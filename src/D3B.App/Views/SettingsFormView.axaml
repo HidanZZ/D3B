@@ -71,16 +71,6 @@
             <Setter Property="Grid.Column" Value="2" />
             <Setter Property="Margin" Value="16,0" />
         </Style>
-        <Style Selector="Grid.FieldRow.Table > TextBlock.FieldName">
-            <Setter Property="Grid.ColumnSpan" Value="2" />
-            <Setter Property="Margin" Value="0,8,0,0" />
-        </Style>
-        <Style Selector="Grid.FieldRow.Table > StackPanel.FieldControl">
-            <Setter Property="Grid.Column" Value="1" />
-            <Setter Property="Grid.ColumnSpan" Value="2" />
-            <Setter Property="Grid.Row" Value="1" />
-            <Setter Property="Margin" Value="0,6,0,4" />
-        </Style>
         <Style Selector=":is(UserControl).Narrow Grid.FieldRow > TextBlock.FieldName">
             <Setter Property="Grid.ColumnSpan" Value="2" />
         </Style>
@@ -138,19 +128,6 @@
             <Setter Property="MinHeight" Value="36" />
             <Setter Property="Padding" Value="8,2" />
         </Style>
-        <Style Selector="Border.LinesTable">
-            <Setter Property="Background" Value="{DynamicResource RecessColor}" />
-            <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="8" />
-            <Setter Property="Padding" Value="12,4" />
-        </Style>
-        <Style Selector="Grid.LineRow">
-            <Setter Property="MinHeight" Value="40" />
-        </Style>
-        <Style Selector="Grid.LineRow.Kept TextBlock.LineName">
-            <Setter Property="Foreground" Value="{DynamicResource DimColor}" />
-        </Style>
         <Style Selector="Border.Item.Warned">
             <Setter Property="BorderBrush" Value="{DynamicResource PausedEdgeColor}" />
         </Style>
@@ -160,7 +137,6 @@
             <Grid
                 Classes="FieldRow"
                 Classes.Changed="{Binding IsChanged}"
-                Classes.Table="{Binding IsTable}"
                 ColumnDefinitions="12,170,*,26"
                 RowDefinitions="Auto,Auto">
                 <Border
@@ -814,116 +790,6 @@
                     </Button>
                 </Grid>
             </Border>
-        </DataTemplate>
-        <DataTemplate x:DataType="s:RuneLinesFieldViewModel">
-            <StackPanel Spacing="6">
-                <TextBlock
-                    Classes="Dim"
-                    IsVisible="{Binding !HasRows}"
-                    Text="{Binding Empty}"
-                    TextWrapping="Wrap" />
-                <Border Classes="LinesTable" IsVisible="{Binding HasRows}">
-                    <StackPanel>
-                        <Grid ColumnDefinitions="*,56,48,88,34,34,132" Height="28">
-                            <TextBlock Classes="Caption Muted" Text="{l:Tr RuneLinesLine}" VerticalAlignment="Center" />
-                            <TextBlock Classes="Caption Muted" Grid.Column="1" Text="{l:Tr RuneLinesRange}" TextAlignment="Right" VerticalAlignment="Center" />
-                            <TextBlock Classes="Caption Muted" Grid.Column="2" Text="{l:Tr RuneLinesNow}" TextAlignment="Right" VerticalAlignment="Center" />
-                            <TextBlock Classes="Caption Muted" Grid.Column="3" Margin="12,0,0,0" Text="{l:Tr RuneLinesFloor}" VerticalAlignment="Center" />
-                            <TextBlock Classes="Caption Muted" Grid.Column="4" HorizontalAlignment="Center" Text="Pa" VerticalAlignment="Center" />
-                            <TextBlock Classes="Caption Muted" Grid.Column="5" HorizontalAlignment="Center" Text="Ra" VerticalAlignment="Center" />
-                            <TextBlock Classes="Caption Muted" Grid.Column="6" Margin="4,0,0,0" Text="{l:Tr RuneLinesPriority}" VerticalAlignment="Center" />
-                        </Grid>
-                        <Border Background="{DynamicResource BorderColor}" Height="1" />
-                        <ItemsControl ItemsSource="{Binding Rows}">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate x:DataType="s:RuneLineRowViewModel">
-                                    <Grid
-                                        Classes="LineRow"
-                                        Classes.Kept="{Binding IsKept}"
-                                        ColumnDefinitions="*,56,48,88,34,34,132">
-                                        <TextBlock
-                                            Classes="LineName"
-                                            Text="{Binding Name}"
-                                            TextTrimming="CharacterEllipsis"
-                                            ToolTip.Tip="{Binding Name}"
-                                            VerticalAlignment="Center" />
-                                        <TextBlock
-                                            Classes="Muted Figures"
-                                            Grid.Column="1"
-                                            Text="{Binding Range}"
-                                            TextAlignment="Right"
-                                            VerticalAlignment="Center" />
-                                        <TextBlock
-                                            Classes="Figures"
-                                            Classes.Bright="{Binding HasCurrent}"
-                                            Classes.Dim="{Binding !HasCurrent}"
-                                            Grid.Column="2"
-                                            Text="{Binding Current}"
-                                            TextAlignment="Right"
-                                            VerticalAlignment="Center" />
-                                        <NumericUpDown
-                                            AutomationProperties.Name="{l:Tr RuneLinesFloor}"
-                                            FormatString="0"
-                                            Grid.Column="3"
-                                            HorizontalAlignment="Left"
-                                            Increment="1"
-                                            Margin="12,0,0,0"
-                                            Maximum="{Binding Maximum}"
-                                            Minimum="0"
-                                            ShowButtonSpinner="False"
-                                            TextAlignment="Center"
-                                            ToolTip.Tip="{l:Tr RuneLinesFloorTip}"
-                                            Value="{Binding Floor}"
-                                            VerticalAlignment="Center"
-                                            Width="64" />
-                                        <CheckBox
-                                            AutomationProperties.Name="Pa"
-                                            Grid.Column="4"
-                                            HorizontalAlignment="Center"
-                                            IsChecked="{Binding AllowPa}"
-                                            ToolTip.Tip="{l:Tr RuneLinesPaTip}"
-                                            VerticalAlignment="Center" />
-                                        <CheckBox
-                                            AutomationProperties.Name="Ra"
-                                            Grid.Column="5"
-                                            HorizontalAlignment="Center"
-                                            IsChecked="{Binding AllowRa}"
-                                            ToolTip.Tip="{l:Tr RuneLinesRaTip}"
-                                            VerticalAlignment="Center" />
-                                        <Border
-                                            Classes="Segmented"
-                                            Grid.Column="6"
-                                            Margin="4,0,0,0"
-                                            ToolTip.Tip="{l:Tr RuneLinesPriorityTip}">
-                                            <ItemsControl ItemsSource="{Binding Priorities}">
-                                                <ItemsControl.ItemsPanel>
-                                                    <ItemsPanelTemplate>
-                                                        <StackPanel Orientation="Horizontal" Spacing="1" />
-                                                    </ItemsPanelTemplate>
-                                                </ItemsControl.ItemsPanel>
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate x:DataType="s:SegmentViewModel">
-                                                        <Button
-                                                            Classes="Segment Small"
-                                                            Classes.Selected="{Binding IsSelected}"
-                                                            Command="{Binding ChooseCommand}"
-                                                            Content="{Binding Option.Name}" />
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
-                                        </Border>
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                    </StackPanel>
-                </Border>
-                <TextBlock
-                    Classes="Caption Muted"
-                    IsVisible="{Binding HasRows}"
-                    Text="{Binding CurrentNote}"
-                    TextWrapping="Wrap" />
-            </StackPanel>
         </DataTemplate>
     </UserControl.DataTemplates>
     <Panel>

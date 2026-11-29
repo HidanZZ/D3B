@@ -6,7 +6,7 @@ namespace D3B.Bot.Activities;
 
 /// <summary>An activity the app can start on a bot: its id, its name, its settings, and how one is made (D87, D92, D98).</summary>
 /// <remarks>
-/// A module registers it with <see cref="ActivityServiceCollectionExtensions.AddActivity{TActivity}(IServiceCollection, string, LocalizedText)"/>,
+/// A module registers it with <see cref="ActivityServiceCollectionExtensions.AddActivity{TActivity}(IServiceCollection, string, LocalizedText, bool)"/>,
 /// or with <see cref="ActivityServiceCollectionExtensions.AddActivity{TActivity, TSettings}"/> when it has settings;
 /// <see cref="ActivityCatalog"/> lists them.
 /// </remarks>

@@ -5,7 +5,6 @@ using D3B.App.Controls;
 using D3B.App.Localization;
 using D3B.Bot.Activities;
 using D3B.Bot.Npcs;
-using D3B.Bot.Runtime;
 using D3B.Bot.Settings;
 using D3B.Data;
 using D3B.Data.Maps;
@@ -58,12 +57,6 @@ internal sealed partial class SettingsEditor : ObservableObject
 
     /// <summary>Gets the project's zones, which a zone setting reads the maps of (D415).</summary>
     public IPlaceZones? Zones => Services?.GetService<IPlaceZones>();
-
-    /// <summary>Gets the pack's tables, which an item's lines are read from (D590); none when the editor is not given the host's services.</summary>
-    public GameTables? Tables => Services?.GetService<GameTables>();
-
-    /// <summary>Gets the host's bots, whose smithmagic workshops give an item's lines as they are now (D590); none when the editor is not given the host's services.</summary>
-    public Bots? Bots => Services?.GetService<Bots>();
 
     /// <summary>Gets the accounts and characters D3B knows, which a character's setting is picked among (D437); none when the editor is not given the host's services.</summary>
     public AccountBook? Accounts => Services?.GetService<AccountBook>();
@@ -518,7 +511,6 @@ internal sealed partial class SettingsEditor : ObservableObject
         return (setting.Kind, setting.IsList) switch
         {
             (SettingKind.Flag, _) => new FlagFieldViewModel(setting, this),
-            (SettingKind.RuneLines, _) => new RuneLinesFieldViewModel(setting, this),
             (SettingKind.Cell, _) => new CellFieldViewModel(setting, this),
             (SettingKind.Npc, _) => new NpcFieldViewModel(setting, this),
             (SettingKind.Route, _) => new RouteFieldViewModel(setting, this),

@@ -1,6 +1,4 @@
 using System.Collections.Immutable;
-using D3B.Bot.Settings;
-
 namespace D3B.Bot.Smithmagic;
 
 /// <summary>The lines smithmagic works on, from an item's natural ranges and what the player asks of each (D590).</summary>
@@ -44,9 +42,6 @@ public static class LinePlans
             if (!byCharacteristic.TryGetValue(range.CharacteristicId, out var target))
                 throw new ArgumentException($"Eligible characteristic {range.CharacteristicId} has no LineTarget", nameof(targets));
 
-            if (!Enum.IsDefined(target.Priority))
-                throw new ArgumentException($"Invalid priority {target.Priority} for characteristic {range.CharacteristicId}", nameof(targets));
-
             var maximum = range.Maximum == 0 ? range.Minimum : range.Maximum;
 
             if (range.Minimum < 0 || maximum < range.Minimum)
@@ -55,7 +50,7 @@ public static class LinePlans
             if (target.Floor < 0 || target.Floor > maximum)
                 throw new ArgumentException($"Floor {target.Floor} outside allowed range [0, {maximum}] for characteristic {range.CharacteristicId}", nameof(targets));
 
-            plans.Add(new LinePlan(range.CharacteristicId, plans.Count, range.Minimum, maximum, target.Floor, target.AllowPa, target.AllowRa, target.Priority));
+            plans.Add(new LinePlan(range.CharacteristicId, plans.Count, range.Minimum, maximum, target.Floor, target.Ignored));
         }
 
         return [.. plans];

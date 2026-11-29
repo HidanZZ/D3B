@@ -27,7 +27,7 @@ namespace D3B.Bot.Runtime;
 /// <remarks>
 /// Registers <see cref="Bots"/>, which every module reaches its bots through, as an <see cref="IGameObserver"/> of the
 /// network module's game sessions, the <see cref="ActivityCatalog"/> of the activities modules register with
-/// <see cref="ActivityServiceCollectionExtensions.AddActivity{TActivity}(IServiceCollection, string, LocalizedText)"/>, which the app starts, and the
+/// <see cref="ActivityServiceCollectionExtensions.AddActivity{TActivity}(IServiceCollection, string, LocalizedText, bool)"/>, which the app starts, and the
 /// <see cref="PageCatalog"/> of the pages they register with <see cref="PageServiceCollectionExtensions.AddPage"/>, which
 /// the app shows, the <see cref="GameReferences"/> the activities' settings name, and the <see cref="GraphicSkills"/> every map
 /// a bot enters teaches. The bots wait the <see cref="BotDelays"/> the configuration names, in seconds under

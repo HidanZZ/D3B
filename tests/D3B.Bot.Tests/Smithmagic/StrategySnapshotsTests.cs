@@ -1,4 +1,3 @@
-using D3B.Bot.Settings;
 using D3B.Bot.Smithmagic;
 using static D3B.Bot.Tests.Smithmagic.Samples;
 
@@ -15,7 +14,7 @@ public sealed class StrategySnapshotsTests
         Definition(4, 18, RuneTier.Normal, 1, 50),
     ];
 
-    private static readonly LinePlan[] _plans = [new(11, 0, 15, 40, 35, AllowPa: true), new(18, 1, 1, 2, 2)];
+    private static readonly LinePlan[] _plans = [new(11, 0, 15, 40, 35), new(18, 1, 1, 2, 2)];
 
     private static readonly Dictionary<int, int> _vitalityAndCritical = new() { [125] = 11, [115] = 18 };
 
@@ -82,7 +81,7 @@ public sealed class StrategySnapshotsTests
     [Fact]
     public void AFloorBelowTheNaturalMinimumReads()
     {
-        Read(StrategySnapshots.Normalize(Target(8253, 0.5, new ForgeEffect(125, 12)), [], [new(11, 0, 15, 40, 12, Priority: LinePriority.C)], _catalog, _vitality));
+        Read(StrategySnapshots.Normalize(Target(8253, 0.5, new ForgeEffect(125, 12)), [], [new(11, 0, 15, 40, 12)], _catalog, _vitality));
     }
 
     [Fact]
@@ -134,9 +133,9 @@ public sealed class StrategySnapshotsTests
     }
 
     [Fact]
-    public void ALineOfPriorityDAboveItsMaximumStillPauses()
+    public void AnIgnoredLineAboveItsMaximumStillPauses()
     {
-        Paused(StrategySnapshots.Normalize(Target(8253, 0.5, new ForgeEffect(115, 3)), [], [new(18, 0, 1, 2, 1, Priority: LinePriority.D)], _catalog, new Dictionary<int, int> { [115] = 18 }));
+        Paused(StrategySnapshots.Normalize(Target(8253, 0.5, new ForgeEffect(115, 3)), [], [new(18, 0, 1, 2, 1, Ignored: true)], _catalog, new Dictionary<int, int> { [115] = 18 }));
     }
 
     [Fact]
@@ -190,7 +189,7 @@ public sealed class StrategySnapshotsTests
     [Fact]
     public void TheValuesAreSortedByCharacteristic()
     {
-        var snapshot = Read(StrategySnapshots.Normalize(Target(8253, 0.5, new ForgeEffect(115, 2)), [], [new(18, 0, 1, 2, 2), new(11, 1, 15, 40, 35, AllowPa: true)], _catalog, _vitalityAndCritical));
+        var snapshot = Read(StrategySnapshots.Normalize(Target(8253, 0.5, new ForgeEffect(115, 2)), [], [new(18, 0, 1, 2, 2), new(11, 1, 15, 40, 35)], _catalog, _vitalityAndCritical));
 
         Assert.Equal([(11, 0), (18, 2)], Values(snapshot));
     }
