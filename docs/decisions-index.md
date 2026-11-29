@@ -1172,3 +1172,11 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## Smithmagic's item setups (D591)
 
 - [D591](decisions/d591-smithmagic-item-setups.md#d591-a-smithmagic-profile-names-no-item-each-items-setup-is-saved-once-for-every-item-of-its-kind-in-the-projects-folder-the-run-waiting-with-no-rune-spent-until-the-item-in-the-workshop-has-one) A smithmagic profile names no item: each item's setup is saved once for every item of its kind in the project's folder, the run waiting, with no rune spent, until the item in the workshop has one (2026-11-29)
+
+## The marketplaces' prices (D592)
+
+- [D592](decisions/d592-marketplace-prices.md#d592-every-price-a-marketplace-lists-through-d3b-is-kept-by-game-server-and-item-the-freshest-in-d3bs-database-and-a-characters-open-marketplace-can-be-asked-for-a-list-of-items-one-at-a-time-as-the-client-asks-them) Every price a marketplace lists through D3B is kept by game server and item, the freshest, in D3B's database, and a character's open marketplace can be asked for a list of items one at a time, as the client asks them (2026-11-29)
+
+## Smithmagic's workspace (D593)
+
+- [D593](decisions/d593-smithmagic-workspace.md#d593-the-smithmagic-workspace-sets-each-line-on-a-slider-beside-the-runes-at-hand-counts-the-runs-kamas-at-the-marketplaces-prices-bounds-a-run-by-runes-and-kamas-paces-it-x1-to-x3-never-below-d3bs-pause-and-sums-it-up-once-over) The smithmagic workspace sets each line on a slider beside the runes at hand, counts the run's kamas at the marketplace's prices, bounds a run by runes and kamas, paces it x1 to x3 never below D3B's pause, and sums it up once over (2026-11-29)

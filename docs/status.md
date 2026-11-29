@@ -59,10 +59,20 @@ As of 2026-11-28, after D589 (the app's 1.2.1, holding D586 to D588, no format c
   `client-3.7.13.17` (D365), then `client-3.7.14.18` (D428).
 - **Smithmagic** (D590): an activity forging the item the player put in the workshop with the DofusFM strategy of the owner's
   earlier tool, standard or exo (AP, MP, range, summons, % spell damage), stopping on a line dropped; a generic profile, each
-  item's setup saved once for its kind from the character's tab, the run waiting with no rune until it is (D591). Needs pack format 16 and mapping format 28, which the release `client-3.7.14.18` does not hold yet.
+  item's setup saved once for its kind from the character's tab, the run waiting with no rune until it is (D591); a workspace
+  with the lines' and runes' pictures, sliders, the runes at hand, budgets of runes and kamas, a pace, the run's costs at the
+  marketplace's prices, its history and summary, and setups searched, copied, exported and imported (D593). Needs pack format 16 and mapping format 29, which the release `client-3.7.14.18` does not hold yet.
+- **The marketplaces' prices** (D592): every item's price a marketplace lists through D3B, the player's browsing included, kept by
+  game server and item in D3B's database; the bot asks a character's open marketplace for a list of items, one at a time as the
+  client does, stopping as it closes. Its messages measured on the owner's capture of 2026-11-29 and pinned, mapping format 29.
 
 ## Not measured in game
 - Smithmagic (D590): measured on one capture of the client's own runes, tested on the fake game; the bot's runes never sent in game.
+- The smithmagic workspace (D593): seen in headless drawings only, not the running app; its costs and « Refresh rune prices »
+  tested on doubles of the marketplace's prices, its characteristics' pictures seen extracted from 3.7.14.18 but drawn from
+  the fake game's.
+- The marketplaces' prices (D592): the player's browsing measured on one capture; the bot's own requests tested on the fake game,
+  never sent in game; a marketplace opened to sell paired by structure alone.
 
 - Spanish (D554): the 1,853 texts of the studio and the modules translated by the lead, from the English and the owner's
   French, with a glossary of the game's Spanish names as the lead knows them (merkasako, jalató, PA, PM); no Spanish speaker

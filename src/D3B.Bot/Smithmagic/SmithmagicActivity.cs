@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using D3B.Bot.Activities;
 using D3B.Bot.Characters;
 using D3B.Bot.Localization;
+using D3B.Bot.Market;
 using D3B.Bot.Runtime;
 using D3B.Data;
 using D3B.Network.Relay;
@@ -25,11 +26,17 @@ namespace D3B.Bot.Smithmagic;
 /// result and takes effect before the next rune. A rune the player applies, the connection closing or a fight ends it. An
 /// exo run is done once its line is on the item; a standard run may stop once a line it watches went down.
 /// </para>
+/// <para>
+/// Its setup may also bound it (D593): a number of runes, and the kamas its runes cost at their marketplace prices
+/// (<see cref="IItemPrices"/>), the next rune never passed when it would go past either; and its pace waits the pause between
+/// two steps once or twice more after each rune. What it did so far is its <see cref="Session"/>.
+/// </para>
 /// </remarks>
 public sealed class SmithmagicActivity : BotActivity
 {
     private readonly GameTables _tables;
     private readonly SmithmagicSetups _setups;
+    private readonly IItemPrices? _prices;
     private SmithmagicTables? _smithmagic;
     private (int TemplateId, int InstanceId)? _target;
     private int _runes;
@@ -38,17 +45,20 @@ public sealed class SmithmagicActivity : BotActivity
     private int _failures;
     private ActivityReport? _report;
     private ImmutableArray<ActivityRecent> _recent = [];
+    private SmithmagicSession _session = new();
 
     /// <summary>Initializes a new instance of the <see cref="SmithmagicActivity"/> class.</summary>
     /// <param name="tables">The pack's tables.</param>
     /// <param name="setups">The items' saved setups.</param>
-    public SmithmagicActivity(GameTables tables, SmithmagicSetups setups)
+    /// <param name="prices">The marketplace's prices the bots saw, which a run's kamas are counted at, if the host keeps them.</param>
+    public SmithmagicActivity(GameTables tables, SmithmagicSetups setups, IItemPrices? prices = null)
     {
         ArgumentNullException.ThrowIfNull(tables);
         ArgumentNullException.ThrowIfNull(setups);
 
         _tables = tables;
         _setups = setups;
+        _prices = prices;
     }
 
     /// <inheritdoc/>
@@ -62,6 +72,20 @@ public sealed class SmithmagicActivity : BotActivity
 
     /// <summary>Gets how many runes the activity applied.</summary>
     public int Runes => Volatile.Read(ref _runes);
+
+    /// <summary>Gets what the run did so far: its runes, their outcomes and cost, its latest runes, and why it ended (D593).</summary>
+    public SmithmagicSession Session => Volatile.Read(ref _session);
+
+    /// <summary>Gets what a pace waits after a rune, past the pause D3B lets pass between two steps.</summary>
+    /// <param name="pace">The pace.</param>
+    /// <param name="delays">The bot's delays.</param>
+    /// <returns>The wait: none at the fastest, the pause once or twice more at the slower ones.</returns>
+    public static TimeSpan PauseOf(SmithmagicPace pace, BotDelays delays)
+    {
+        ArgumentNullException.ThrowIfNull(delays);
+
+        return delays.BetweenSteps * ((int)SmithmagicPace.X3 - Math.Clamp((int)pace, (int)SmithmagicPace.X1, (int)SmithmagicPace.X3));
+    }
 
     private static ImmutableArray<ActivityLine> LinesOf(SmithmagicSetup setup, IReadOnlyList<NaturalRange> ranges, IReadOnlyDictionary<int, int> values)
     {
@@ -152,6 +176,7 @@ public sealed class SmithmagicActivity : BotActivity
                         : GameText.Of(SmithmagicTexts.Text("EndedDone"), GameTextValue.Number(Runes));
 
                     SmithmagicLog.Over(context.Log, state.Key.CharacterId, Runes, done.Reason);
+                    Ends(exo is null ? SmithmagicEnd.Done : SmithmagicEnd.ExoFound, exo);
                     Show(Shown(before, reading), ended, ended);
 
                     return false;
@@ -160,6 +185,23 @@ public sealed class SmithmagicActivity : BotActivity
 
         var action = (StrategyAction)decision;
         var stack = state.Inventory.Values.Single(stack => stack.ItemId == action.RuneTemplateId && stack.Quantity > 0);
+        var price = _prices?.Find(action.RuneTemplateId)?.UnitPrice;
+
+        // A budget is never gone past: the rune that would is not passed, and the run stops as the player's stop does.
+        if (Budget(setup, price) is { } budget)
+        {
+            var spent = Session.KamasSpent;
+            var over = budget is SmithmagicEnd.RunesBudget
+                ? GameText.Of(SmithmagicTexts.Text("EndedRunesBudget"), GameTextValue.Number(Runes))
+                : GameText.Of(SmithmagicTexts.Text("EndedKamasBudget"), GameTextValue.Number(Runes), GameTextValue.Number(spent));
+
+            SmithmagicLog.Budget(context.Log, state.Key.CharacterId, Runes, spent, budget);
+            Ends(budget, null);
+            Show(Shown(before, reading), over, over);
+            context.Actor.Activity?.Stop();
+
+            return true;
+        }
 
         Show(Shown(before, reading), GameText.Of(SmithmagicTexts.Text("Applying"), GameTextValue.Item(action.RuneTemplateId), GameTextValue.Characteristic(action.CharacteristicId)), null);
         SmithmagicLog.Applying(context.Log, state.Key.CharacterId, action.RuneTemplateId, action.CharacteristicId, action.CurrentValue, action.ProjectedValue, action.Reason);
@@ -202,6 +244,7 @@ public sealed class SmithmagicActivity : BotActivity
         }
 
         Count(outcome);
+        Volatile.Write(ref _session, Session.With(item.TemplateId, new SmithmagicStep(action.RuneTemplateId, action.CharacteristicId, action.CurrentValue, after.Snapshot!.ValueOf(action.CharacteristicId), outcome, after.Snapshot.ReliquatUnits, price, context.Time.GetUtcNow())));
         SmithmagicLog.Applied(context.Log, now.Key.CharacterId, action.RuneTemplateId, action.CharacteristicId, outcome, after.Snapshot!.ReliquatUnits);
 
         var applied = GameText.Of(SmithmagicTexts.Text("Applied" + outcome), GameTextValue.Item(action.RuneTemplateId), GameTextValue.Characteristic(action.CharacteristicId));
@@ -215,6 +258,7 @@ public sealed class SmithmagicActivity : BotActivity
             var found = GameText.Of(SmithmagicTexts.Text("EndedExo"), GameTextValue.Characteristic(line), GameTextValue.Number(Runes));
 
             SmithmagicLog.ExoFound(context.Log, now.Key.CharacterId, Runes, line);
+            Ends(SmithmagicEnd.ExoFound, line);
             Show(Shown(after, reading), applied, found);
 
             return false;
@@ -229,6 +273,7 @@ public sealed class SmithmagicActivity : BotActivity
                 var dropped = GameText.Of(SmithmagicTexts.Text("EndedDrop"), GameTextValue.Characteristic(watched), GameTextValue.Number(Runes));
 
                 SmithmagicLog.Dropped(context.Log, now.Key.CharacterId, Runes, watched);
+                Ends(SmithmagicEnd.Dropped, watched);
                 Show(Shown(after, reading), applied, dropped);
 
                 // Stopped as the player's stop does: the run ends between runes, before the next one.
@@ -240,7 +285,25 @@ public sealed class SmithmagicActivity : BotActivity
 
         Show(Shown(after, reading), applied, null);
 
+        // The pace's pauses past D3B's own, which the run waits after this step: a stop asked meanwhile ends it, no rune in flight.
+        if (setup.Pace is not SmithmagicPace.X3)
+            await Task.Delay(PauseOf(setup.Pace, context.Delays), context.Time, cancellationToken).ConfigureAwait(false);
+
         return true;
+    }
+
+    // The budget the next rune would go past, if any: its number of runes, or the kamas, a rune of no known price costing none.
+    private SmithmagicEnd? Budget(SmithmagicSetup setup, long? price)
+    {
+        if (setup.MaxRunes is { } most && Runes >= most)
+            return SmithmagicEnd.RunesBudget;
+
+        return setup.MaxKamas is { } kamas && Session.KamasSpent + (price ?? 0) > kamas ? SmithmagicEnd.KamasBudget : null;
+    }
+
+    private void Ends(SmithmagicEnd end, int? characteristic)
+    {
+        Volatile.Write(ref _session, Session with { End = end, EndCharacteristic = characteristic });
     }
 
     private SmithmagicTables Tables(BotContext context)
@@ -318,6 +381,7 @@ public sealed class SmithmagicActivity : BotActivity
     private ActivityException Paused(BotContext context, (ImmutableArray<ActivityLine> Lines, int Pool)? shown, GameText reason, string message)
     {
         SmithmagicLog.Paused(context.Log, context.State.Key.CharacterId, Runes, message);
+        Ends(SmithmagicEnd.Paused, null);
 
         // The reason is the run's failure, which the app says as its problem: the report keeps the lines as they were.
         Show(shown ?? (Report?.Lines ?? [], 0), Report?.Doing ?? reason, null);

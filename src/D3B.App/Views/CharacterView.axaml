@@ -201,7 +201,9 @@
     </UserControl.Styles>
     <DockPanel>
         <Grid ColumnDefinitions="320,*">
-            <v:SmithmagicWorkspaceView Grid.Column="1" IsVisible="{Binding ShowsWorkshop}" />
+            <Panel Grid.Column="1" IsVisible="{Binding ShowsWorkshop}">
+                <v:SmithmagicWorkspaceView DataContext="{Binding Workshop}" />
+            </Panel>
             <Panel
                 ClipToBounds="True"
                 Grid.Column="1"

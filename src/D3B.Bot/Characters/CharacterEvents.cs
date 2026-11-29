@@ -138,6 +138,7 @@ public static class CharacterEvents
                 ZaapDialog = null,
                 Exchange = null,
                 Workshop = null,
+                Marketplace = null,
                 HavenBagOwnerId = null,
                 IsWalkHeld = false,
             },
@@ -203,7 +204,9 @@ public static class CharacterEvents
             StorageObjectRemovedEvent removed when state.Storage is { } storage => state with { Storage = storage with { Stacks = storage.Stacks.Remove(removed.Uid) } },
             StorageObjectsRemovedEvent removed when state.Storage is { } storage => state with { Storage = storage with { Stacks = storage.Stacks.RemoveRange(removed.Uids) } },
             StorageKamasUpdateEvent kamas when state.Storage is { } storage => state with { Storage = storage with { Kamas = kamas.Kamas } },
-            ExchangeLeaveEvent => state with { Storage = null, Exchange = null, Workshop = null },
+            ExchangeLeaveEvent => state with { Storage = null, Exchange = null, Workshop = null, Marketplace = null },
+            MarketBuyerStartedEvent started => state with { Dialog = null, Marketplace = MarketplaceOf(true, started.Marketplace) },
+            MarketSellerStartedEvent started => state with { Dialog = null, Marketplace = MarketplaceOf(false, started.Marketplace) },
             WorkshopStartedEvent started => state with { Workshop = new SmithmagicWorkshop { SkillId = started.SkillId } },
             ExchangeObjectsAddedEvent { HasMagicPool: true, Objects: [{ Item: { } put }] } added when state.Workshop is { } workshop && (workshop.Item is null || workshop.Item.InstanceId == put.Uid) => state with
             {
@@ -294,6 +297,11 @@ public static class CharacterEvents
             Quantity = item.Quantity,
             Effects = [.. item.Effects.Select(effect => new ForgeEffect(effect.ActionId, effect.ValueCase is ObjectEffect.ValueOneofCase.Integer ? effect.Integer : null, effect.ValueCase is not ObjectEffect.ValueOneofCase.Integer))],
         };
+    }
+
+    private static OpenMarketplace MarketplaceOf(bool buying, MarketDescriptor? descriptor)
+    {
+        return descriptor is null ? new OpenMarketplace(buying, [], []) : new OpenMarketplace(buying, [.. descriptor.LotSizes], [.. descriptor.ItemTypes]);
     }
 
     private static CharacterState Placed(CharacterState state, MapInformationEvent information)

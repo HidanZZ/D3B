@@ -44,6 +44,37 @@ public sealed class SmithmagicSetups
         }
     }
 
+    /// <summary>Writes a setup to a file of the player's, to share it or keep it aside, as the folder keeps it (D593).</summary>
+    /// <param name="setup">The setup.</param>
+    /// <param name="path">The file.</param>
+    public static void Export(SmithmagicSetup setup, string path)
+    {
+        ArgumentNullException.ThrowIfNull(setup);
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+
+        File.WriteAllText(path, JsonSerializer.Serialize(setup, _json));
+    }
+
+    /// <summary>Reads a setup from a file written by <see cref="Export"/>, or taken from the folder.</summary>
+    /// <param name="path">The file.</param>
+    /// <returns>The setup, for the item it names.</returns>
+    /// <exception cref="InvalidDataException">The file holds no setup.</exception>
+    public static SmithmagicSetup Import(string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+
+        try
+        {
+            return JsonSerializer.Deserialize<SmithmagicSetup>(File.ReadAllText(path), _json) is { ItemId: > 0 } setup
+                ? setup
+                : throw new InvalidDataException($"'{path}' holds no smithmagic setup.");
+        }
+        catch (Exception exception) when (exception is JsonException or NotSupportedException)
+        {
+            throw new InvalidDataException($"'{path}' holds no smithmagic setup: {exception.Message}", exception);
+        }
+    }
+
     /// <summary>Occurs once a setup was saved or deleted, from the thread that did it.</summary>
     public event EventHandler<int>? Changed;
 

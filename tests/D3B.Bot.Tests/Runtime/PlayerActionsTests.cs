@@ -81,4 +81,14 @@ public sealed class PlayerActionsTests
         Assert.True(PlayerActions.Starts(farewell with { Storage = new OpenStorage(0) }, new DialogLeaveRequest()));
         Assert.False(PlayerActions.Starts(_state, new DialogLeaveRequest()));
     }
+
+    [Fact]
+    public void LeavingAMarketplaceOrBrowsingItIsNotThePlayersTakingOver()
+    {
+        // D592: the bot asks a marketplace for prices only while it stays open, and stops as the player closes it.
+        var marketplace = _state with { Marketplace = new OpenMarketplace(true, [1, 10, 100, 1000], [78]) };
+
+        Assert.False(PlayerActions.Starts(marketplace, new DialogLeaveRequest()));
+        Assert.False(PlayerActions.Starts(marketplace, new MarketItemPricesRequest { ItemId = 1_523, Follow = true }));
+    }
 }

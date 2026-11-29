@@ -181,6 +181,9 @@ internal sealed class TestPlay : IAsyncDisposable
     public const int RingId = 9_000;
     public const int RingType = 9;
 
+    // Another ring, of the same lines, which a ring's setup is copied to.
+    public const int RingTwinId = 9_001;
+
     public static readonly (int Effect, int Characteristic, float PowerRate, int Least, int Most, int Rune, int Bonus)[] RingLines =
     [
         (118, 10, 1, 26, 40, 1_519, 1),
@@ -210,6 +213,24 @@ internal sealed class TestPlay : IAsyncDisposable
     private const int IconSize = 64;
 
     private static readonly string[] _weaponZones = ["P"];
+    // The characteristics' pictures, a hue each: those of the amulet's and the ring's lines.
+    private static readonly SortedDictionary<int, (byte Red, byte Green, byte Blue)> _characteristicHues = new()
+    {
+        [1] = (0x4F, 0xA8, 0xF0),
+        [10] = (0xB5, 0x6B, 0x3C),
+        [11] = (0xE5, 0x4B, 0x4B),
+        [12] = (0xB0, 0x7C, 0xE8),
+        [13] = (0x3F, 0x9F, 0xE0),
+        [14] = (0x4C, 0xB8, 0x5C),
+        [15] = (0xE8, 0x6A, 0x2E),
+        [16] = (0xC0, 0xC0, 0xC0),
+        [18] = (0xF0, 0xC0, 0x40),
+        [19] = (0x60, 0xC8, 0xC8),
+        [23] = (0x5C, 0xC0, 0x70),
+        [44] = (0xF0, 0xA0, 0x30),
+        [48] = (0xD8, 0xD0, 0x60),
+    };
+
     private static readonly string[] _keywords = ["actionPoints", "strength", "vitality", "wisdom", "chance", "agility", "intelligence", "allDamagesBonus", "criticalHit", "range", "movementPoints", "initiative", "magicFind"];
 
     private static readonly RelaySettings _settings = new()
@@ -411,6 +432,33 @@ internal sealed class TestPlay : IAsyncDisposable
         return pixels;
     }
 
+    // Smithmagic's items and runes drawn as discs: the items gold, each family's runes lighter by their tier, so that a test's drawing tells them apart.
+    private static int SmithmagicIconOf(int itemId)
+    {
+        return 90_000 + itemId;
+    }
+
+    private static IEnumerable<(int Id, byte[] Pixels)> SmithmagicIcons()
+    {
+        int[] normal = [VitalityRuneId, ChanceRuneId, MovementRuneId, ActionRuneId, .. RingLines.Select(line => line.Rune)];
+        int[] pa = [PaVitalityRuneId, PaChanceRuneId, .. RingPaRunes.Select(rune => rune.Rune)];
+        var icons = new Dictionary<int, byte[]>
+        {
+            [SmithmagicIconOf(AmuletId)] = Disc(0xE3, 0xB3, 0x41),
+            [SmithmagicIconOf(RingId)] = Disc(0xC9, 0xCF, 0xD6),
+            [SmithmagicIconOf(RaVitalityRuneId)] = Disc(0xF2, 0x8C, 0x38),
+            [SmithmagicIconOf(RaChanceRuneId)] = Disc(0xF2, 0x8C, 0x38),
+        };
+
+        foreach (var rune in normal)
+            icons.TryAdd(SmithmagicIconOf(rune), Disc(0x5B, 0x9B, 0xE6));
+
+        foreach (var rune in pa)
+            icons.TryAdd(SmithmagicIconOf(rune), Disc(0xA7, 0x7B, 0xF0));
+
+        return icons.OrderBy(icon => icon.Key).Select(icon => (icon.Key, icon.Value));
+    }
+
     private static ChallengeCatalog Challenges()
     {
         // Zombie, Versatile and Prudent, as client 3.7.14.18 numbers them, and Premier, played for since D497.
@@ -466,7 +514,7 @@ internal sealed class TestPlay : IAsyncDisposable
             writer.Add(WorldGraph.EntryName, Graph(otherZone, otherZoneIsEntered, shutMap));
             writer.Add(WorldAtlas.EntryName, Atlas(shutMap));
             writer.Add(BankCatalog.EntryName, new BankCatalog(new[] { new Bank(2_756, MapId) }, new[] { new Banker(BankerNpcId, 0, 0, 2) }, new[] { 64_360, ChestReplyId }));
-            writer.Add(ItemCatalog.EntryName, new ItemCatalog(((Item[])[new Item(Ash, 403, 38, 1, 5, AshIconId), new Item(Bread, 468, 33, 1, 1, 0, 12, 12), new Item(Chestnut, 404, 38, 20, 5, ChestnutIconId), new Item(Loaf, 1_737, 33, 110, 1, 0, 30, 40), new Item(WheatBag, 7_941, 100, 1, 1, 0), new Item(Weightless, 11_267, 12, 1, 0, 0), new Item(QuestObject, 13_352, QuestType, 1, 0, 0), new Item(ClassPotion, 16_147, 12, 1, 1, 0), new Item(ActionRuneId, 1_557, RuneType, 1, 1, 0), new Item(MovementRuneId, 1_558, RuneType, 1, 1, 0), new Item(VitalityRuneId, 1_523, RuneType, 1, 1, 0), new Item(ChanceRuneId, 1_525, RuneType, 1, 1, 0), new Item(PaVitalityRuneId, 1_548, RuneType, 1, 1, 0), new Item(PaChanceRuneId, 1_550, RuneType, 1, 1, 0), new Item(RaVitalityRuneId, 1_554, RuneType, 1, 1, 0), new Item(RaChanceRuneId, 1_556, RuneType, 1, 1, 0), new Item(AmuletId, 8_253, AmuletType, 20, 3, 0), new Item(RingId, 9_000, RingType, 120, 3, 0), .. RingLines.Where(line => line.Rune != VitalityRuneId).Select(line => new Item(line.Rune, line.Rune, RuneType, 1, 1, 0)), .. RingPaRunes.Select(rune => new Item(rune.Rune, rune.Rune, RuneType, 1, 1, 0))]).OrderBy(item => item.Id).ToArray(), new[] { new ItemType(AmuletType, 1_001, 1, 0), new ItemType(RingType, 1_009, 3, 0), new ItemType(12, 1_012, 6, 1), new ItemType(33, 1_033, 6, 1), new ItemType(WoodType, 1_038, 9, 2), new ItemType(RuneType, 1_078, 9, 2), new ItemType(100, 1_100, 6, 1), new ItemType(QuestType, 1_148, 14, (int)ItemCategory.Quest) }));
+            writer.Add(ItemCatalog.EntryName, new ItemCatalog(((Item[])[new Item(Ash, 403, 38, 1, 5, AshIconId), new Item(Bread, 468, 33, 1, 1, 0, 12, 12), new Item(Chestnut, 404, 38, 20, 5, ChestnutIconId), new Item(Loaf, 1_737, 33, 110, 1, 0, 30, 40), new Item(WheatBag, 7_941, 100, 1, 1, 0), new Item(Weightless, 11_267, 12, 1, 0, 0), new Item(QuestObject, 13_352, QuestType, 1, 0, 0), new Item(ClassPotion, 16_147, 12, 1, 1, 0), new Item(ActionRuneId, 1_557, RuneType, 1, 1, SmithmagicIconOf(ActionRuneId)), new Item(MovementRuneId, 1_558, RuneType, 1, 1, SmithmagicIconOf(MovementRuneId)), new Item(VitalityRuneId, 1_523, RuneType, 1, 1, SmithmagicIconOf(VitalityRuneId)), new Item(ChanceRuneId, 1_525, RuneType, 1, 1, SmithmagicIconOf(ChanceRuneId)), new Item(PaVitalityRuneId, 1_548, RuneType, 1, 1, SmithmagicIconOf(PaVitalityRuneId)), new Item(PaChanceRuneId, 1_550, RuneType, 1, 1, SmithmagicIconOf(PaChanceRuneId)), new Item(RaVitalityRuneId, 1_554, RuneType, 1, 1, SmithmagicIconOf(RaVitalityRuneId)), new Item(RaChanceRuneId, 1_556, RuneType, 1, 1, SmithmagicIconOf(RaChanceRuneId)), new Item(AmuletId, 8_253, AmuletType, 20, 3, SmithmagicIconOf(AmuletId)), new Item(RingId, 9_000, RingType, 120, 3, SmithmagicIconOf(RingId)), new Item(RingTwinId, 9_001, RingType, 110, 3, SmithmagicIconOf(RingId)), .. RingLines.Where(line => line.Rune != VitalityRuneId).Select(line => new Item(line.Rune, line.Rune, RuneType, 1, 1, SmithmagicIconOf(line.Rune))), .. RingPaRunes.Select(rune => new Item(rune.Rune, rune.Rune, RuneType, 1, 1, SmithmagicIconOf(rune.Rune)))]).OrderBy(item => item.Id).ToArray(), new[] { new ItemType(AmuletType, 1_001, 1, 0), new ItemType(RingType, 1_009, 3, 0), new ItemType(12, 1_012, 6, 1), new ItemType(33, 1_033, 6, 1), new ItemType(WoodType, 1_038, 9, 2), new ItemType(RuneType, 1_078, 9, 2), new ItemType(100, 1_100, 6, 1), new ItemType(QuestType, 1_148, 14, (int)ItemCategory.Quest) }));
             writer.Add(ItemEffectCatalog.EntryName, ItemEffects());
             writer.Add(CharacteristicCatalog.EntryName, new CharacteristicCatalog(
                 new Characteristic[] { new(1, 704, 1, 1, Characteristic.NoFormula, true, false), new(10, 705, 1, 5, Characteristic.NoFormula, true, true), new(11, 701, 1, 2, Characteristic.NoFormula, true, true), new(12, 706, 1, 6, Characteristic.NoFormula, true, true), new(13, 702, 1, 3, Characteristic.NoFormula, true, true), new(14, 707, 1, 7, Characteristic.NoFormula, true, true), new(15, 708, 1, 8, Characteristic.NoFormula, true, true), new(16, 709, 1, 9, Characteristic.NoFormula, true, false), new(18, 710, 1, 10, Characteristic.NoFormula, true, false), new(19, 711, 1, 11, Characteristic.NoFormula, true, false), new(23, 703, 1, 4, Characteristic.NoFormula, true, false), new(44, 712, 1, 12, Characteristic.NoFormula, true, false), new(48, 713, 1, 13, Characteristic.NoFormula, true, false) },
@@ -474,12 +522,13 @@ internal sealed class TestPlay : IAsyncDisposable
                 ReadOnlyMemory<int>.Empty,
                 ReadOnlyMemory<string>.Empty));
             writer.Add(IconCatalog.EntryName, new IconCatalog(
-                new IconTable(IconSize, new[] { AshIconId, ChestnutIconId }, Disc(0x8B, 0xC3, 0x4A).Concat(Disc(0x9C, 0x5B, 0x2E)).ToArray()),
+                new IconTable(IconSize, (int[])[AshIconId, ChestnutIconId, .. SmithmagicIcons().Select(icon => icon.Id)], (byte[])[.. Disc(0x8B, 0xC3, 0x4A), .. Disc(0x9C, 0x5B, 0x2E), .. SmithmagicIcons().SelectMany(icon => icon.Pixels)]),
                 new IconTable(IconSize, new[] { LumberjackIconId }, Disc(0x3B, 0x82, 0xF6)),
                 new IconTable(48, Array.Empty<int>(), Array.Empty<byte>()),
                 new IconTable(IconSize, Array.Empty<int>(), Array.Empty<byte>()),
                 new IconTable(IconSize, new[] { IconCatalog.HeadOf(5, true), IconCatalog.HeadOf(8, false) }, Disc(0x5B, 0x8D, 0xD6).Concat(Disc(0xC8, 0x6A, 0x3E)).ToArray()),
                 new IconTable(IconSize, Enum.GetValues<GameGlyph>().Where(glyph => glyph is not GameGlyph.None).Select(glyph => (int)glyph).ToArray(), Enum.GetValues<GameGlyph>().Where(glyph => glyph is not GameGlyph.None).SelectMany(_ => Disc(0xFF, 0xFF, 0xFF)).ToArray())));
+            writer.Add(IconCatalog.CharacteristicsEntryName, new IconTable(IconSize, (int[])[.. _characteristicHues.Keys], (byte[])[.. _characteristicHues.Values.SelectMany(hue => Disc(hue.Red, hue.Green, hue.Blue))]));
             writer.Add(SpellCatalog.EntryName, Spells());
             writer.Add(ChallengeCatalog.EntryName, Challenges());
             writer.Add(DungeonCatalog.EntryName, Dungeons());
@@ -533,6 +582,7 @@ internal sealed class TestPlay : IAsyncDisposable
             (MovementRuneId, [(MovementEffect, 1, 0)]),
             (AmuletId, [(VitalityEffect, 16, 20), (ChanceEffect, 16, 20), (MovementEffect, 0, 1)]),
             (RingId, [.. RingLines.Select(line => (line.Effect, line.Least, line.Most))]),
+            (RingTwinId, [.. RingLines.Select(line => (line.Effect, line.Least, line.Most))]),
             .. RingLines.Where(line => line.Rune != VitalityRuneId).Select(line => (line.Rune, new[] { (line.Effect, line.Bonus, 0) })),
             .. RingPaRunes.Select(rune => (rune.Rune, new[] { (rune.Effect, rune.Bonus, 0) })),
         ];

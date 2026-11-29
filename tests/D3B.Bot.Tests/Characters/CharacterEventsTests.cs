@@ -149,6 +149,7 @@ public sealed class CharacterEventsTests
               "ZaapDialog": null,
               "Exchange": null,
               "Workshop": null,
+              "Marketplace": null,
               "IsInDialog": false,
               "KnownZaaps": [
                 120062979,
@@ -564,6 +565,25 @@ public sealed class CharacterEventsTests
         Assert.Same(open, Apply(open, Client(new DialogLeaveRequest())));
         Assert.False(Apply(open, Server(new ExchangeLeaveEvent { Type = DialogType.Storage })).IsInDialog);
         Assert.False(Apply(asked, Server(new MapCurrentEvent { MapId = TestPlay.MapId })).IsInDialog);
+    }
+
+    [Fact]
+    public void AMarketplaceIsOpenToBuyOrToSellUntilLeftOrANewMap()
+    {
+        var descriptor = new MarketDescriptor { LotSizes = { 1, 10, 100, 1000 }, ItemTypes = { 78, 211 } };
+        var buying = Apply(_chosen, Server(new MarketBuyerStartedEvent { Marketplace = descriptor }));
+
+        Assert.True(buying.Marketplace?.IsBuying);
+        Assert.Equal([1, 10, 100, 1000], buying.Marketplace?.LotSizes);
+        Assert.True(buying.Marketplace?.Sells(78));
+        Assert.False(buying.Marketplace?.Sells(1));
+        Assert.True(buying.IsInDialog);
+
+        var selling = Apply(buying, Server(new MarketSellerStartedEvent { Marketplace = descriptor }));
+
+        Assert.False(selling.Marketplace?.IsBuying);
+        Assert.Null(Apply(buying, Server(new ExchangeLeaveEvent())).Marketplace);
+        Assert.Null(Apply(selling, Server(new MapCurrentEvent { MapId = TestPlay.MapId })).Marketplace);
     }
 
     [Fact]

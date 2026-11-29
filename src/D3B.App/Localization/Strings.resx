@@ -3782,9 +3782,6 @@
   <data name="RuneLinesRange" xml:space="preserve">
     <value>Range</value>
   </data>
-  <data name="RuneLinesNow" xml:space="preserve">
-    <value>Now</value>
-  </data>
   <data name="RuneLinesFloor" xml:space="preserve">
     <value>Target</value>
   </data>
@@ -3872,13 +3869,295 @@
   <data name="ItemLevel" xml:space="preserve">
     <value>Level {0}</value>
   </data>
-  <data name="RuneLinesProgress" xml:space="preserve">
-    <value>Progress</value>
-  </data>
   <data name="ColumnLive" xml:space="preserve">
     <value>Run</value>
   </data>
   <data name="ColumnRecent" xml:space="preserve">
     <value>Recent runes</value>
+  </data>
+  <data name="LinesReached" xml:space="preserve">
+    <value>{0}/{1} at target</value>
+  </data>
+  <data name="RuneSliderTip" xml:space="preserve">
+    <value>Now {0}, target {1}. Drag, click or use the arrow keys; double-click for the maximum.</value>
+  </data>
+  <data name="RuneSliderTipThreshold" xml:space="preserve">
+    <value>Now {0}, target {1}. DofusFM raises the line first up to {2}, its overmage threshold (▲). Drag, click or use the arrow keys; double-click for the maximum.</value>
+  </data>
+  <data name="RunePriceTip" xml:space="preserve">
+    <value>{0} each, seen {1}</value>
+  </data>
+  <data name="RuneNoPriceTip" xml:space="preserve">
+    <value>no price known</value>
+  </data>
+  <data name="RuneStockTip" xml:space="preserve">
+    <value>{0}: {1} at hand · {2}</value>
+  </data>
+  <data name="PriceSeenNow" xml:space="preserve">
+    <value>just now</value>
+  </data>
+  <data name="PriceSeenMinutes" xml:space="preserve">
+    <value>{0} min ago</value>
+  </data>
+  <data name="PriceSeenHours" xml:space="preserve">
+    <value>{0} h ago</value>
+  </data>
+  <data name="PriceSeenYesterday" xml:space="preserve">
+    <value>yesterday</value>
+  </data>
+  <data name="PriceSeenDays" xml:space="preserve">
+    <value>{0} days ago</value>
+  </data>
+  <data name="PriceSeenOn" xml:space="preserve">
+    <value>on {0:d}</value>
+  </data>
+  <data name="SetupExported" xml:space="preserve">
+    <value>Setup of {0} exported</value>
+  </data>
+  <data name="SetupNotImported" xml:space="preserve">
+    <value>{0} holds no smithmagic setup</value>
+  </data>
+  <data name="SetupImportedHere" xml:space="preserve">
+    <value>Setup of {0} loaded for {1}: save it to keep it</value>
+  </data>
+  <data name="SetupImported" xml:space="preserve">
+    <value>Setup of {0} imported</value>
+  </data>
+  <data name="SetupDraftKept" xml:space="preserve">
+    <value>Unsaved changes of {0} kept: they come back with the item</value>
+  </data>
+  <data name="SetupLinesOne" xml:space="preserve">
+    <value>{0} line</value>
+  </data>
+  <data name="SetupLinesOther" xml:space="preserve">
+    <value>{0} lines</value>
+  </data>
+  <data name="SetupCopyTip" xml:space="preserve">
+    <value>Copy the setup of {0} to {1}</value>
+  </data>
+  <data name="SetupCopied" xml:space="preserve">
+    <value>Setup of {0} copied to {1}: save it to keep it</value>
+  </data>
+  <data name="RunesPerMinute" xml:space="preserve">
+    <value>{0:0.0} runes/min</value>
+  </data>
+  <data name="PoolNow" xml:space="preserve">
+    <value>{0:0.##}</value>
+  </data>
+  <data name="AverageCost" xml:space="preserve">
+    <value>≈ {0} a rune</value>
+  </data>
+  <data name="OutcomeSC" xml:space="preserve">
+    <value>Critical success</value>
+  </data>
+  <data name="OutcomeSN" xml:space="preserve">
+    <value>Neutral success</value>
+  </data>
+  <data name="OutcomeEC" xml:space="preserve">
+    <value>Failure</value>
+  </data>
+  <data name="RecentTip" xml:space="preserve">
+    <value>{0} on {1}: {2}, at {3:T}</value>
+  </data>
+  <data name="SummaryDone" xml:space="preserve">
+    <value>Done: every line at its target</value>
+  </data>
+  <data name="SummaryExo" xml:space="preserve">
+    <value>Exo {0} found</value>
+  </data>
+  <data name="SummaryDropped" xml:space="preserve">
+    <value>Stopped: {0} dropped</value>
+  </data>
+  <data name="SummaryRunesBudget" xml:space="preserve">
+    <value>Stopped: runes budget reached</value>
+  </data>
+  <data name="SummaryKamasBudget" xml:space="preserve">
+    <value>Stopped: kamas budget reached</value>
+  </data>
+  <data name="SummaryPaused" xml:space="preserve">
+    <value>Paused: the workshop was not as expected</value>
+  </data>
+  <data name="SummaryFailed" xml:space="preserve">
+    <value>Stopped on an error</value>
+  </data>
+  <data name="SummaryStopped" xml:space="preserve">
+    <value>Stopped</value>
+  </data>
+  <data name="SummaryFigures" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="SummaryRunesOne" xml:space="preserve">
+    <value>{0} rune</value>
+  </data>
+  <data name="SummaryRunesOther" xml:space="preserve">
+    <value>{0} runes</value>
+  </data>
+  <data name="SummaryKamas" xml:space="preserve">
+    <value>{0} spent · ≈ {1} a rune</value>
+  </data>
+  <data name="SummaryKamasUnpriced" xml:space="preserve">
+    <value>{0} spent · ≈ {1} a rune · {2} without a price</value>
+  </data>
+  <data name="SummaryNoPriceOne" xml:space="preserve">
+    <value>{0} rune without a price</value>
+  </data>
+  <data name="SummaryNoPriceOther" xml:space="preserve">
+    <value>{0} runes without a price</value>
+  </data>
+  <data name="SummaryRunesUsed" xml:space="preserve">
+    <value>Runes used</value>
+  </data>
+  <data name="SummaryLines" xml:space="preserve">
+    <value>Lines</value>
+  </data>
+  <data name="PricesRefreshUnavailable" xml:space="preserve">
+    <value>This version of D3B does not read the marketplace's prices</value>
+  </data>
+  <data name="PricesRefreshTip" xml:space="preserve">
+    <value>Ask the open marketplace for the price of each rune of your setups, one at a time</value>
+  </data>
+  <data name="PricesRefreshClosed" xml:space="preserve">
+    <value>Open the runes' marketplace with this character to refresh their prices</value>
+  </data>
+  <data name="PricesUnavailable" xml:space="preserve">
+    <value>No marketplace prices: costs are not counted</value>
+  </data>
+  <data name="PricesUnknownOne" xml:space="preserve">
+    <value>{0} rune without a price</value>
+  </data>
+  <data name="PricesUnknownOther" xml:space="preserve">
+    <value>{0} runes without a price</value>
+  </data>
+  <data name="PricesStaleOne" xml:space="preserve">
+    <value>{0} price older than a day</value>
+  </data>
+  <data name="PricesStaleOther" xml:space="preserve">
+    <value>{0} prices older than a day</value>
+  </data>
+  <data name="PricesRefreshed" xml:space="preserve">
+    <value>{0} of {1} rune prices refreshed</value>
+  </data>
+  <data name="PricesRefresh" xml:space="preserve">
+    <value>Refresh rune prices</value>
+  </data>
+  <data name="KamasAmount" xml:space="preserve">
+    <value>{0:N0} K</value>
+  </data>
+  <data name="PaceX1" xml:space="preserve">
+    <value>x1</value>
+  </data>
+  <data name="PaceX2" xml:space="preserve">
+    <value>x2</value>
+  </data>
+  <data name="PaceX3" xml:space="preserve">
+    <value>x3</value>
+  </data>
+  <data name="ToastSmithmagicDone" xml:space="preserve">
+    <value>{0}: smithmagic done, every line at its target</value>
+  </data>
+  <data name="ToastSmithmagicExoFound" xml:space="preserve">
+    <value>{0}: exo found!</value>
+  </data>
+  <data name="ToastSmithmagicDropped" xml:space="preserve">
+    <value>{0}: smithmagic stopped, a watched line dropped</value>
+  </data>
+  <data name="ToastSmithmagicRunesBudget" xml:space="preserve">
+    <value>{0}: smithmagic stopped, runes budget reached</value>
+  </data>
+  <data name="ToastSmithmagicKamasBudget" xml:space="preserve">
+    <value>{0}: smithmagic stopped, kamas budget reached</value>
+  </data>
+  <data name="RuneLinesStock" xml:space="preserve">
+    <value>Runes</value>
+  </data>
+  <data name="RuneLinesStockTip" xml:space="preserve">
+    <value>The line's normal, Pa and Ra runes at hand for the workshop</value>
+  </data>
+  <data name="RuneLinesNoRune" xml:space="preserve">
+    <value>No rune of this line at hand: the run will pause on it</value>
+  </data>
+  <data name="PresetsLabel" xml:space="preserve">
+    <value>Targets</value>
+  </data>
+  <data name="PresetMax" xml:space="preserve">
+    <value>Max</value>
+  </data>
+  <data name="PresetMid" xml:space="preserve">
+    <value>Mid</value>
+  </data>
+  <data name="PresetKeep" xml:space="preserve">
+    <value>Current</value>
+  </data>
+  <data name="PresetMin" xml:space="preserve">
+    <value>Min</value>
+  </data>
+  <data name="PresetMaxTip" xml:space="preserve">
+    <value>Every line not ignored to its natural maximum</value>
+  </data>
+  <data name="PresetMidTip" xml:space="preserve">
+    <value>Every line not ignored to the middle of its range, the earlier tool's default</value>
+  </data>
+  <data name="PresetKeepTip" xml:space="preserve">
+    <value>Every line not ignored kept as it is now</value>
+  </data>
+  <data name="PresetMinTip" xml:space="preserve">
+    <value>Every line not ignored to its natural minimum</value>
+  </data>
+  <data name="SetupUnsaved" xml:space="preserve">
+    <value>Unsaved changes: the run still reads the saved setup</value>
+  </data>
+  <data name="ItemSetupImport" xml:space="preserve">
+    <value>Import a setup</value>
+  </data>
+  <data name="ItemSetupExport" xml:space="preserve">
+    <value>Export the setup</value>
+  </data>
+  <data name="ItemSetupBudget" xml:space="preserve">
+    <value>Budget</value>
+  </data>
+  <data name="ItemSetupMaxRunes" xml:space="preserve">
+    <value>Runes</value>
+  </data>
+  <data name="ItemSetupMaxKamas" xml:space="preserve">
+    <value>Kamas</value>
+  </data>
+  <data name="ItemSetupNoLimit" xml:space="preserve">
+    <value>No limit</value>
+  </data>
+  <data name="ItemSetupBudgetTip" xml:space="preserve">
+    <value>The run stops before a rune that would go past either limit; a rune of no known price counts no kamas.</value>
+  </data>
+  <data name="ItemSetupPace" xml:space="preserve">
+    <value>Pace</value>
+  </data>
+  <data name="ItemSetupPaceTip" xml:space="preserve">
+    <value>x3 waits D3B's own pause between two runes, the least the client follows; x2 and x1 wait it two and three times. Applies from the next rune.</value>
+  </data>
+  <data name="ColumnCosts" xml:space="preserve">
+    <value>Costs</value>
+  </data>
+  <data name="CostsSpent" xml:space="preserve">
+    <value>Spent</value>
+  </data>
+  <data name="RunRunes" xml:space="preserve">
+    <value>Runes</value>
+  </data>
+  <data name="RunPool" xml:space="preserve">
+    <value>Reliquat</value>
+  </data>
+  <data name="SetupsSearch" xml:space="preserve">
+    <value>Search an item</value>
+  </data>
+  <data name="SetupsNoMatch" xml:space="preserve">
+    <value>No setup matches</value>
+  </data>
+  <data name="SetupThisItem" xml:space="preserve">
+    <value>This item</value>
+  </data>
+  <data name="ItemSetupSaveTip" xml:space="preserve">
+    <value>Save the setup: the run passes its runes from the next one</value>
+  </data>
+  <data name="SliderHint" xml:space="preserve">
+    <value>Drag a slider to set a target; double-click it for the maximum</value>
   </data>
 </root>

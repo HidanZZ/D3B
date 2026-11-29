@@ -10,7 +10,7 @@ using D3B.Data.Packs;
 
 namespace D3B.App.ViewModels;
 
-/// <summary>The pack's icons as bitmaps the views draw: an item's, a profession's, a monster's, a class's head and a glyph, each made once (D135, D136, D236, D323, D336).</summary>
+/// <summary>The pack's icons as bitmaps the views draw: an item's, a profession's, a monster's, a class's head, a glyph and a characteristic's, each made once (D135, D136, D236, D323, D336, D593).</summary>
 /// <remarks>
 /// One per pack, which every view model shares, made on the UI's thread as views first ask. An item the pack keeps no
 /// icon for, or a pack without icons, gives none, and the view keeps its neutral square.
@@ -26,9 +26,12 @@ internal sealed class GameIcons
     private readonly Dictionary<int, Bitmap?> _heads = [];
     private readonly Dictionary<int, Bitmap?> _glyphs = [];
     private readonly Dictionary<int, Bitmap?> _hints = [];
+    private readonly Dictionary<int, Bitmap?> _characteristics = [];
     private IconCatalog? _catalog;
     private IconTable? _hintIcons;
     private bool _hintsRead;
+    private IconTable? _characteristicIcons;
+    private bool _characteristicsRead;
     private bool _read;
 
     private GameIcons(GameTables tables)
@@ -108,6 +111,14 @@ internal sealed class GameIcons
         return Catalog() is { } catalog ? Cached(_glyphs, catalog.Glyphs, (int)glyph) : null;
     }
 
+    /// <summary>Gets a characteristic's coloured picture, such as vitality's heart (D593).</summary>
+    /// <param name="characteristicId">The characteristic.</param>
+    /// <returns>It, or <see langword="null"/> when the pack keeps none of it, as one written before them.</returns>
+    public IImage? Characteristic(int characteristicId)
+    {
+        return CharacteristicPictures() is { } table ? Cached(_characteristics, table, characteristicId) : null;
+    }
+
     /// <summary>Gets the client's own picture of a hint of the world map, in colour (D414).</summary>
     /// <param name="gfx">The hint's graphic.</param>
     /// <returns>It, or <see langword="null"/> when the pack keeps none of it.</returns>
@@ -122,6 +133,26 @@ internal sealed class GameIcons
     public bool HasHint(int gfx)
     {
         return HintPictures() is { } table && table.TryGet(gfx, out _);
+    }
+
+    private IconTable? CharacteristicPictures()
+    {
+        if (_characteristicsRead)
+            return _characteristicIcons;
+
+        _characteristicsRead = true;
+
+        try
+        {
+            _characteristicIcons = _tables.CharacteristicIcons;
+        }
+        catch (Exception exception) when (exception is KeyNotFoundException or PackFormatException)
+        {
+            // A pack written before them draws the lines without.
+            _characteristicIcons = null;
+        }
+
+        return _characteristicIcons;
     }
 
     private IconTable? HintPictures()

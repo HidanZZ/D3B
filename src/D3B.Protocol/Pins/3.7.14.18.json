@@ -153,7 +153,16 @@
     { "readable": "d3b.game.SmithmagicResultEvent", "obfuscated": "kco" },
     { "readable": "d3b.game.SmithmagicDetails", "obfuscated": "kco.kcm" },
     { "readable": "d3b.game.ExchangeObjectUseInWorkshopRequest", "obfuscated": "jxu" },
-    { "readable": "d3b.game.ExchangeObjectRemovedEvent", "obfuscated": "kcx" }
+    { "readable": "d3b.game.ExchangeObjectRemovedEvent", "obfuscated": "kcx" },
+    { "readable": "d3b.game.MarketBuyerStartedEvent", "obfuscated": "jyt" },
+    { "readable": "d3b.game.MarketSellerStartedEvent", "obfuscated": "kao" },
+    { "readable": "d3b.game.MarketDescriptor", "obfuscated": "kbo" },
+    { "readable": "d3b.game.MarketItemPricesRequest", "obfuscated": "kcy" },
+    { "readable": "d3b.game.MarketItemPricesEvent", "obfuscated": "jzs" },
+    { "readable": "d3b.game.MarketOffer", "obfuscated": "jzs.jzq" },
+    { "readable": "d3b.game.MarketItemHistoryRequest", "obfuscated": "iqp" },
+    { "readable": "d3b.game.MarketItemHistoryEvent", "obfuscated": "ire" },
+    { "readable": "d3b.game.MarketSales", "obfuscated": "ire.irc" }
   ],
   "enums": [
     { "readable": "d3b.game.SmithmagicResult", "obfuscated": "kco.kcj" },

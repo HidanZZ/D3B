@@ -48,6 +48,7 @@ public static class ReadableProtocol
         SpellsReflection.Descriptor,
         PartiesReflection.Descriptor,
         SmithmagicReflection.Descriptor,
+        MarketReflection.Descriptor,
     ];
 
     /// <summary>Gets, for each readable package, the file of a build's schema its messages are looked for in.</summary>

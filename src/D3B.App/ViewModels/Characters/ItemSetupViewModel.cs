@@ -1,3 +1,4 @@
+using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using D3B.App.Localization;
@@ -6,10 +7,11 @@ using D3B.Bot.Smithmagic;
 
 namespace D3B.App.ViewModels.Characters;
 
-/// <summary>The smithmagic setup of the item a character's workshop holds, as its tab edits it: a row a line, the run, its exo and the line whose drop stops it (D590).</summary>
+/// <summary>The smithmagic setup of the item a character's workshop holds, as its workspace edits it: a row a line, the run, its exo, the line whose drop stops it, its budgets and its pace (D590, D593).</summary>
 /// <remarks>
 /// An item with no setup saved shows the earlier tool's defaults, and the run spends no rune until it is saved. A setup saved
-/// is read by the run before each rune: a change applies from the next one, never to the one in flight.
+/// is read by the run before each rune: a change applies from the next one, never to the one in flight. The pace of a setup
+/// saved is saved as soon as it is chosen, so that a run speeds up or slows down without the rest of the edits being saved.
 /// </remarks>
 internal sealed partial class ItemSetupViewModel : ObservableObject
 {
@@ -32,6 +34,10 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     [ObservableProperty]
     public partial IReadOnlyList<SegmentViewModel> Runs { get; private set; } = [];
 
+    /// <summary>Gets the paces, as segments, the one chosen marked.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<SegmentViewModel> Paces { get; private set; } = [];
+
     /// <summary>Gets the exos offered.</summary>
     public IReadOnlyList<OptionViewModel> Exos { get; }
 
@@ -46,27 +52,51 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     [ObservableProperty]
     public partial OptionViewModel? Drop { get; set; }
 
+    /// <summary>Gets or sets the most runes a run passes, empty for no limit.</summary>
+    [ObservableProperty]
+    public partial decimal? MaxRunes { get; set; }
+
+    /// <summary>Gets or sets the most kamas a run's runes may cost, empty for no limit.</summary>
+    [ObservableProperty]
+    public partial decimal? MaxKamas { get; set; }
+
     /// <summary>Gets whether the run is an exo.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsStandard))]
     public partial bool IsExo { get; private set; }
 
+    /// <summary>Gets the pace chosen.</summary>
+    [ObservableProperty]
+    public partial SmithmagicPace Pace { get; private set; } = SmithmagicPace.X3;
+
     /// <summary>Gets whether the setup is saved.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Badge))]
+    [NotifyPropertyChangedFor(nameof(Badge), nameof(HasUnsavedChanges))]
     [NotifyCanExecuteChangedFor(nameof(RevertCommand))]
     public partial bool IsSaved { get; private set; }
 
     /// <summary>Gets whether the setup shown differs from the one saved, or none is.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasUnsavedChanges))]
     [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(RevertCommand))]
     public partial bool IsDirty { get; private set; }
 
+    /// <summary>Gets how many lines reached their target, said: « 7/10 at target ».</summary>
+    [ObservableProperty]
+    public partial string Reached { get; private set; } = "";
+
+    /// <summary>Gets whether every line reached its target.</summary>
+    [ObservableProperty]
+    public partial bool IsAllReached { get; private set; }
+
     /// <summary>Gets the item's icon, if the pack holds it.</summary>
-    public Avalonia.Media.IImage? Icon { get; init; }
+    public IImage? Icon { get; init; }
 
     /// <summary>Gets the item's level, said.</summary>
     public string Level { get; init; } = "";
+
+    /// <summary>Gets the item's type, by its identifier in the client's table, which a setup may be copied within.</summary>
+    public int TypeId { get; init; }
 
     /// <summary>Gets the badge saying whether the setup is saved.</summary>
     public string Badge => IsSaved ? _localizer["BadgeSaved"] : _localizer["BadgeNotSaved"];
@@ -74,15 +104,18 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     /// <summary>Gets whether the run is a standard one.</summary>
     public bool IsStandard => !IsExo;
 
+    /// <summary>Gets whether a saved setup was changed and not saved again: the run still reads the one saved.</summary>
+    public bool HasUnsavedChanges => IsSaved && IsDirty;
+
     /// <summary>Initializes a new instance of the <see cref="ItemSetupViewModel"/> class.</summary>
     /// <param name="item">The item in the workshop.</param>
     /// <param name="itemName">Its name.</param>
     /// <param name="ranges">Its natural lines.</param>
     /// <param name="catalog">The ordinary runes.</param>
     /// <param name="setups">The items' saved setups.</param>
-    /// <param name="nameOf">Names a characteristic.</param>
+    /// <param name="rowOf">Makes a line's row from the line, its range and what tells the setup it changed.</param>
     /// <param name="localizer">The app's texts.</param>
-    public ItemSetupViewModel(int item, string itemName, IReadOnlyList<NaturalRange> ranges, IReadOnlyList<RuneDefinition> catalog, SmithmagicSetups setups, Func<int, string> nameOf, Localizer localizer)
+    public ItemSetupViewModel(int item, string itemName, IReadOnlyList<NaturalRange> ranges, IReadOnlyList<RuneDefinition> catalog, SmithmagicSetups setups, Func<RuneLine, NaturalRange, Action, RuneLineRowViewModel> rowOf, Localizer localizer)
     {
         _setups = setups;
         _ranges = ranges;
@@ -95,15 +128,14 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
         var setup = (saved ?? new SmithmagicSetup { ItemId = item }).Reconcile(ranges, catalog);
 
         _reading = true;
-        Rows = [.. setup.Lines.Select(line => new RuneLineRowViewModel(line, nameOf(line.Characteristic), ranges.First(range => range.CharacteristicId == line.Characteristic), Changed))];
+        Rows = [.. setup.Lines.Select(line => rowOf(line, ranges.First(range => range.CharacteristicId == line.Characteristic), Changed))];
         Exos = [.. Enum.GetValues<ExoTarget>().Select(exo => new OptionViewModel(exo, localizer["Exo" + exo]))];
         Drops = [.. Enum.GetValues<DropStop>().Select(drop => new OptionViewModel(drop, localizer["Drop" + drop]))];
-        Exo = Exos.First(option => (ExoTarget)option.Value == setup.Exo);
-        Drop = Drops.First(option => (DropStop)option.Value == setup.StopOnDrop);
-        ChooseRun(setup.Run);
+        Fill(setup);
         IsSaved = saved is not null;
-        IsDirty = saved is null || !Same(saved, setup);
         _reading = false;
+        IsDirty = saved is null || !Same(saved, setup);
+        Count();
     }
 
     /// <summary>Gets the setup as shown.</summary>
@@ -114,20 +146,61 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
         Run = IsExo ? SmithmagicRun.Exo : SmithmagicRun.Standard,
         Exo = Exo is { } exo ? (ExoTarget)exo.Value : ExoTarget.ActionPoints,
         StopOnDrop = Drop is { } drop ? (DropStop)drop.Value : DropStop.Never,
+        MaxRunes = MaxRunes is { } runes && runes > 0 ? (int)runes : null,
+        MaxKamas = MaxKamas is { } kamas && kamas > 0 ? (long)kamas : null,
+        Pace = Pace,
     };
 
     // A setup read against the item's lines is the one saved when it kept every line as it was.
     private static bool Same(SmithmagicSetup saved, SmithmagicSetup read)
     {
-        return saved.Run == read.Run && saved.Exo == read.Exo && saved.StopOnDrop == read.StopOnDrop && saved.Lines.SequenceEqual(read.Lines);
+        return saved.Run == read.Run && saved.Exo == read.Exo && saved.StopOnDrop == read.StopOnDrop && saved.MaxRunes == read.MaxRunes
+            && saved.MaxKamas == read.MaxKamas && saved.Pace == read.Pace && saved.Lines.SequenceEqual(read.Lines);
     }
 
     /// <summary>Shows the item's lines as they are in the workshop now.</summary>
     /// <param name="values">Each line's value, by characteristic.</param>
     public void Show(IReadOnlyDictionary<int, int> values)
     {
+        ArgumentNullException.ThrowIfNull(values);
+
         foreach (var row in Rows)
             row.Show(values.GetValueOrDefault(row.Characteristic), _localizer.Culture);
+
+        Count();
+    }
+
+    /// <summary>Shows another setup in place of this one, unsaved: a draft kept, a setup copied from another item, or one imported.</summary>
+    /// <param name="setup">The setup, of any item: what it says of each of this item's lines it names, the others left as they are.</param>
+    public void Load(SmithmagicSetup setup)
+    {
+        ArgumentNullException.ThrowIfNull(setup);
+
+        var read = setup.CopyTo(ItemId, _ranges, _catalog);
+        var named = setup.Lines.Select(line => line.Characteristic).ToHashSet();
+
+        _reading = true;
+
+        foreach (var row in Rows.Where(row => named.Contains(row.Characteristic)))
+        {
+            var line = read.Lines.First(line => line.Characteristic == row.Characteristic);
+
+            row.Set(line.Floor, line.Ignored);
+        }
+
+        Fill(read);
+        _reading = false;
+        Changed();
+    }
+
+    private void Fill(SmithmagicSetup setup)
+    {
+        Exo = Exos.First(option => (ExoTarget)option.Value == setup.Exo);
+        Drop = Drops.First(option => (DropStop)option.Value == setup.StopOnDrop);
+        MaxRunes = setup.MaxRunes;
+        MaxKamas = setup.MaxKamas;
+        ChooseRun(setup.Run);
+        ChoosePace(setup.Pace);
     }
 
     private void ChooseRun(SmithmagicRun run)
@@ -137,12 +210,35 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
         Changed();
     }
 
+    private void ChoosePace(SmithmagicPace pace)
+    {
+        Pace = pace;
+        Paces = [.. Enum.GetValues<SmithmagicPace>().Select(value => new SegmentViewModel(new OptionViewModel(value, _localizer["Pace" + value]), value == pace, chosen => ChoosePace((SmithmagicPace)chosen.Value)))];
+
+        // The run reads its pace from the setup saved: a pace chosen is saved alone, the other edits left as they are.
+        if (!_reading && _setups.Find(ItemId) is { } saved && saved.Pace != pace)
+            _setups.Save(saved with { Pace = pace });
+
+        Changed();
+    }
+
     // Measured against the setup saved rather than flagged: a view swapping its setup writes values back, such as a list's
     // choice cleared then set again, and the setup stays clean when they end as saved.
     private void Changed()
     {
-        if (!_reading)
-            IsDirty = _setups.Find(ItemId) is not { } saved || !Same(saved, Setup);
+        if (_reading)
+            return;
+
+        IsDirty = _setups.Find(ItemId) is not { } saved || !Same(saved, Setup);
+        Count();
+    }
+
+    private void Count()
+    {
+        var reached = Rows.Count(row => row.IsReached);
+
+        Reached = _localizer.Format("LinesReached", reached, Rows.Count);
+        IsAllReached = reached == Rows.Count;
     }
 
     partial void OnExoChanged(OptionViewModel? value)
@@ -152,6 +248,49 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
 
     partial void OnDropChanged(OptionViewModel? value)
     {
+        Changed();
+    }
+
+    partial void OnMaxRunesChanged(decimal? value)
+    {
+        Changed();
+    }
+
+    partial void OnMaxKamasChanged(decimal? value)
+    {
+        Changed();
+    }
+
+    [RelayCommand]
+    private void MaxAll()
+    {
+        Preset(LinePreset.Max);
+    }
+
+    [RelayCommand]
+    private void MidAll()
+    {
+        Preset(LinePreset.Mid);
+    }
+
+    [RelayCommand]
+    private void KeepAll()
+    {
+        Preset(LinePreset.Keep);
+    }
+
+    [RelayCommand]
+    private void MinAll()
+    {
+        Preset(LinePreset.Min);
+    }
+
+    // Every line but those ignored, the setup told once.
+    private void Preset(LinePreset preset)
+    {
+        foreach (var row in Rows.Where(row => !row.Ignored))
+            row.Set(row.FloorOf(preset), false);
+
         Changed();
     }
 
@@ -169,15 +308,13 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
         {
             var line = saved.Lines.First(line => line.Characteristic == row.Characteristic);
 
-            row.Floor = line.Floor;
-            row.Ignored = line.Ignored;
+            row.Set(line.Floor, line.Ignored);
         }
 
-        Exo = Exos.First(option => (ExoTarget)option.Value == saved.Exo);
-        Drop = Drops.First(option => (DropStop)option.Value == saved.StopOnDrop);
-        ChooseRun(saved.Run);
+        Fill(saved);
         _reading = false;
         IsDirty = false;
+        Count();
     }
 
     [RelayCommand(CanExecute = nameof(IsDirty))]

@@ -40,9 +40,6 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
     private readonly Action<string> _openProfile;
     private readonly Action<CharacterKey> _showTrace;
     private readonly Dictionary<int, (int Level, long Experience)> _jobsAtStart = [];
-    private SmithmagicSetups? _setups;
-    private SmithmagicTables? _smithmagic;
-    private CultureInfo? _setupCulture;
     private AccountBook? _book;
     private GameTables? _tables;
     private GameTexts? _texts;
@@ -59,6 +56,9 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
 
     /// <summary>Gets the character's map.</summary>
     public MapViewModel Map { get; }
+
+    /// <summary>Gets the smithmagic workspace, which takes the map's place while the character is in a workshop (D590, D593).</summary>
+    public SmithmagicWorkspaceViewModel Workshop { get; }
 
     /// <summary>Gets the character's profile, its start on connection and who it is, which the header shows and sets as the Details do (D514).</summary>
     public CharacterPropertiesViewModel? Character { get; init; }
@@ -174,20 +174,6 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
     [ObservableProperty]
     public partial IReadOnlyList<string> Facts { get; private set; } = [];
 
-    /// <summary>Gets the smithmagic setup of the item the character's workshop holds, which the tab edits, if it holds one (D590).</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSetup))]
-    public partial ItemSetupViewModel? Setup { get; private set; }
-
-    /// <summary>Gets the items whose smithmagic setup is saved, each to delete (D590).</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSavedSetups))]
-    public partial IReadOnlyList<SavedSetupViewModel> SavedSetups { get; private set; } = [];
-
-    /// <summary>Gets what the last run counted beside its lines, such as its runes and its outcomes, a chip each.</summary>
-    [ObservableProperty]
-    public partial IReadOnlyList<string> LineFacts { get; private set; } = [];
-
     /// <summary>Gets the latest decisions, the latest first.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<DecisionViewModel> Decisions { get; private set; } = [];
@@ -204,9 +190,6 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
     /// <summary>Gets whether the rail lists something: nothing plays while it is empty.</summary>
     public bool HasRail => Rail.Count > 0;
 
-    /// <summary>Gets whether the character's workshop holds an item whose setup the tab edits.</summary>
-    public bool HasSetup => Setup is not null;
-
     /// <summary>Gets whether the character smithmagics, or is in a workshop: the tab then offers the smithmagic workspace in place of the map (D590).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowsWorkshop))]
@@ -219,17 +202,6 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
 
     /// <summary>Gets whether the main area shows the smithmagic workspace, which it does by default while the character is in a workshop.</summary>
     public bool ShowsWorkshop => InWorkshop && !PrefersMap;
-
-    /// <summary>Gets the runes the last smithmagic run applied lately, newest first.</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasRecent))]
-    public partial IReadOnlyList<RecentRuneViewModel> Recent { get; private set; } = [];
-
-    /// <summary>Gets whether the run applied a rune lately.</summary>
-    public bool HasRecent => Recent.Count > 0;
-
-    /// <summary>Gets whether a smithmagic setup is saved.</summary>
-    public bool HasSavedSetups => SavedSetups.Count > 0;
 
     /// <summary>Gets whether the session counted a resource.</summary>
     public bool HasTiles => Tiles.Count > 0;
@@ -272,7 +244,8 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
     /// <param name="bots">The bots, the character's among them once the host made it.</param>
     /// <param name="openProfile">Opens a profile, by its id.</param>
     /// <param name="showTrace">Shows a character's trace in the bottom panel (D327).</param>
-    public CharacterTabViewModel(Localizer localizer, CharacterKey key, BotsViewModel bots, Action<string> openProfile, Action<CharacterKey> showTrace)
+    /// <param name="toasts">What the app says briefly, which the workspace says its imports and copies with.</param>
+    public CharacterTabViewModel(Localizer localizer, CharacterKey key, BotsViewModel bots, Action<string> openProfile, Action<CharacterKey> showTrace, Toasts? toasts = null)
     {
         _localizer = localizer;
         _bots = bots;
@@ -280,6 +253,7 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
         _showTrace = showTrace;
         Key = key;
         Map = new MapViewModel(localizer, key);
+        Workshop = new SmithmagicWorkspaceViewModel(localizer, key, toasts);
     }
 
     /// <summary>Reads the character again, in the language chosen.</summary>
@@ -290,7 +264,6 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
         {
             _book = services.GetService<AccountBook>();
             _tables = services.GetService<GameTables>();
-            _setups = services.GetService<SmithmagicSetups>();
             _texts = services.GetService<GameTexts>();
             _world = services.GetService<GameWorld>();
             _icons = GameIcons.Of(_tables);
@@ -328,8 +301,7 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
         }
 
         RefreshNow(bot);
-        RefreshLines(bot);
-        RefreshSetup(bot);
+        RefreshWorkshop(services, bot);
         RefreshRail(bot);
         RefreshSession(bot);
         RefreshDecisions(bot.Bot);
@@ -427,63 +399,15 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
         OnPropertyChanged(nameof(HasWarnings));
     }
 
-    private void RefreshSetup(BotViewModel bot)
+    private void RefreshWorkshop(IServiceProvider? services, BotViewModel bot)
     {
-        if (_setups is null || _tables is null)
-            return;
-
-        var says = new GameTextFormatter(_localizer, _world, _texts, _tables);
-        var saved = _setups.All;
-
-        if (saved.Count != SavedSetups.Count || !saved.Select(setup => says.Item(setup.ItemId)).SequenceEqual(SavedSetups.Select(item => item.Name)))
-            SavedSetups = [.. saved.Select(setup => new SavedSetupViewModel(says.Item(setup.ItemId), () => _setups.Delete(setup.ItemId)))];
-
         InWorkshop = bot.Bot.Activity is { IsOver: false, Activity: SmithmagicActivity } || bot.ActivityId() == SmithmagicModule.ActivityId || bot.Bot.State.Workshop is not null;
 
         // The choice of the map lasts as long as the workshop does: the next one opens on the workspace again.
         if (!InWorkshop)
             PrefersMap = false;
 
-        IReadOnlyList<RecentRuneViewModel> recent = [.. (bot.Bot.Activity?.Activity.Report?.Recent ?? []).Select(entry => new RecentRuneViewModel(says.Say(entry.Text), says.Say(entry.Outcome), entry.Landed))];
-
-        if (!recent.SequenceEqual(Recent))
-            Recent = recent;
-
-        // The item the workshop holds now, its setup made again only when another item, or the language, came.
-        if (bot.Bot.State.Workshop?.Item is not { } item)
-        {
-            Setup = null;
-
-            return;
-        }
-
-        _smithmagic ??= new SmithmagicTables(_tables);
-
-        if (Setup?.ItemId != item.TemplateId || !_localizer.Culture.Equals(_setupCulture) || (Setup is { IsDirty: false } shown && shown.IsSaved != (_setups.Find(item.TemplateId) is not null)))
-        {
-            var ranges = SmithmagicTables.RangesOf(_tables, item.TemplateId);
-
-            _setupCulture = _localizer.Culture;
-            Setup = ranges.Count is 0 ? null : new ItemSetupViewModel(item.TemplateId, says.Item(item.TemplateId), ranges, _smithmagic.Catalog, _setups, says.Characteristic, _localizer)
-            {
-                Icon = _icons?.Item(item.TemplateId),
-                Level = _tables.Items.TryGetItem(item.TemplateId, out var known) ? _localizer.Format("ItemLevel", known.Level) : "",
-            };
-        }
-
-        Setup?.Show(_smithmagic.ValuesOf(item));
-    }
-
-    private void RefreshLines(BotViewModel bot)
-    {
-        // The last run's, over or not: what it left is what the owner looks at once it stopped.
-        var report = bot.Bot.Activity?.Activity.Report;
-        var says = new GameTextFormatter(_localizer, _world, _texts, _tables);
-        IReadOnlyList<string> facts = report is null || report.Lines.IsEmpty ? [] : [.. report.Counts.Select(count => says.Say(count.Text))];
-
-        // Read every 250 ms: a list made again would draw its chips again each time.
-        if (!facts.SequenceEqual(LineFacts))
-            LineFacts = facts;
+        Workshop.Refresh(services, bot, NowDetail);
     }
 
     private string EndOf(ActivityRun? run, ActivityProgress? progress)

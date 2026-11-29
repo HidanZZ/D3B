@@ -28,6 +28,7 @@ public sealed class GameTables
     private readonly Lazy<BankCatalog> _banks;
     private readonly Lazy<NpcCatalog> _npcs;
     private readonly Lazy<IconCatalog> _icons;
+    private readonly Lazy<IconTable> _characteristicIcons;
     private readonly Lazy<HintCatalog> _hints;
     private readonly Lazy<ChallengeCatalog> _challenges;
     private readonly Lazy<DungeonCatalog> _dungeons;
@@ -78,6 +79,11 @@ public sealed class GameTables
     /// <exception cref="KeyNotFoundException">The pack holds no icons.</exception>
     /// <exception cref="PackFormatException">Their entry is damaged.</exception>
     public IconCatalog Icons => _icons.Value;
+
+    /// <summary>Gets the characteristics' coloured pictures, 32 pixels square, keyed by the characteristic's id (D593).</summary>
+    /// <exception cref="KeyNotFoundException">The pack holds none: it was written before them.</exception>
+    /// <exception cref="PackFormatException">Their entry is damaged.</exception>
+    public IconTable CharacteristicIcons => _characteristicIcons.Value;
 
     /// <summary>Gets the hints of the world map, their categories and their pictures (D414).</summary>
     /// <exception cref="KeyNotFoundException">The pack holds no hints.</exception>
@@ -144,6 +150,7 @@ public sealed class GameTables
         _banks = new Lazy<BankCatalog>(() => pack.Read<BankCatalog>(BankCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _npcs = new Lazy<NpcCatalog>(() => pack.Read<NpcCatalog>(NpcCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _icons = new Lazy<IconCatalog>(() => pack.Read<IconCatalog>(IconCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
+        _characteristicIcons = new Lazy<IconTable>(() => pack.Read<IconTable>(IconCatalog.CharacteristicsEntryName), LazyThreadSafetyMode.PublicationOnly);
         _hints = new Lazy<HintCatalog>(() => pack.Read<HintCatalog>(HintCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _challenges = new Lazy<ChallengeCatalog>(() => pack.Read<ChallengeCatalog>(ChallengeCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _dungeons = new Lazy<DungeonCatalog>(() => pack.Read<DungeonCatalog>(DungeonCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);

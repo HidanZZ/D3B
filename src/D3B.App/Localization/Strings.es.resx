@@ -3782,9 +3782,6 @@
   <data name="RuneLinesRange" xml:space="preserve">
     <value>Rango</value>
   </data>
-  <data name="RuneLinesNow" xml:space="preserve">
-    <value>Actual</value>
-  </data>
   <data name="RuneLinesFloor" xml:space="preserve">
     <value>Objetivo</value>
   </data>
@@ -3872,13 +3869,295 @@
   <data name="ItemLevel" xml:space="preserve">
     <value>Nivel {0}</value>
   </data>
-  <data name="RuneLinesProgress" xml:space="preserve">
-    <value>Progreso</value>
-  </data>
   <data name="ColumnLive" xml:space="preserve">
     <value>Ejecución</value>
   </data>
   <data name="ColumnRecent" xml:space="preserve">
     <value>Últimas runas</value>
+  </data>
+  <data name="LinesReached" xml:space="preserve">
+    <value>{0}/{1} en el objetivo</value>
+  </data>
+  <data name="RuneSliderTip" xml:space="preserve">
+    <value>Actual {0}, objetivo {1}. Arrastra, haz clic o usa las flechas; doble clic para el máximo.</value>
+  </data>
+  <data name="RuneSliderTipThreshold" xml:space="preserve">
+    <value>Actual {0}, objetivo {1}. DofusFM sube primero la línea hasta {2}, su umbral de overmage (▲). Arrastra, haz clic o usa las flechas; doble clic para el máximo.</value>
+  </data>
+  <data name="RunePriceTip" xml:space="preserve">
+    <value>{0} la unidad, visto {1}</value>
+  </data>
+  <data name="RuneNoPriceTip" xml:space="preserve">
+    <value>sin precio conocido</value>
+  </data>
+  <data name="RuneStockTip" xml:space="preserve">
+    <value>{0}: {1} disponibles · {2}</value>
+  </data>
+  <data name="PriceSeenNow" xml:space="preserve">
+    <value>ahora mismo</value>
+  </data>
+  <data name="PriceSeenMinutes" xml:space="preserve">
+    <value>hace {0} min</value>
+  </data>
+  <data name="PriceSeenHours" xml:space="preserve">
+    <value>hace {0} h</value>
+  </data>
+  <data name="PriceSeenYesterday" xml:space="preserve">
+    <value>ayer</value>
+  </data>
+  <data name="PriceSeenDays" xml:space="preserve">
+    <value>hace {0} días</value>
+  </data>
+  <data name="PriceSeenOn" xml:space="preserve">
+    <value>el {0:d}</value>
+  </data>
+  <data name="SetupExported" xml:space="preserve">
+    <value>Ajuste de {0} exportado</value>
+  </data>
+  <data name="SetupNotImported" xml:space="preserve">
+    <value>{0} no contiene ningún ajuste de forjamagia</value>
+  </data>
+  <data name="SetupImportedHere" xml:space="preserve">
+    <value>Ajuste de {0} cargado para {1}: guárdalo para conservarlo</value>
+  </data>
+  <data name="SetupImported" xml:space="preserve">
+    <value>Ajuste de {0} importado</value>
+  </data>
+  <data name="SetupDraftKept" xml:space="preserve">
+    <value>Cambios sin guardar de {0} conservados: vuelven con el objeto</value>
+  </data>
+  <data name="SetupLinesOne" xml:space="preserve">
+    <value>{0} línea</value>
+  </data>
+  <data name="SetupLinesOther" xml:space="preserve">
+    <value>{0} líneas</value>
+  </data>
+  <data name="SetupCopyTip" xml:space="preserve">
+    <value>Copiar el ajuste de {0} a {1}</value>
+  </data>
+  <data name="SetupCopied" xml:space="preserve">
+    <value>Ajuste de {0} copiado a {1}: guárdalo para conservarlo</value>
+  </data>
+  <data name="RunesPerMinute" xml:space="preserve">
+    <value>{0:0.0} runas/min</value>
+  </data>
+  <data name="PoolNow" xml:space="preserve">
+    <value>{0:0.##}</value>
+  </data>
+  <data name="AverageCost" xml:space="preserve">
+    <value>≈ {0} por runa</value>
+  </data>
+  <data name="OutcomeSC" xml:space="preserve">
+    <value>Éxito crítico</value>
+  </data>
+  <data name="OutcomeSN" xml:space="preserve">
+    <value>Éxito neutro</value>
+  </data>
+  <data name="OutcomeEC" xml:space="preserve">
+    <value>Fallo</value>
+  </data>
+  <data name="RecentTip" xml:space="preserve">
+    <value>{0} en {1}: {2}, a las {3:T}</value>
+  </data>
+  <data name="SummaryDone" xml:space="preserve">
+    <value>Terminado: cada línea en su objetivo</value>
+  </data>
+  <data name="SummaryExo" xml:space="preserve">
+    <value>Exo {0} conseguido</value>
+  </data>
+  <data name="SummaryDropped" xml:space="preserve">
+    <value>Detenido: {0} bajó</value>
+  </data>
+  <data name="SummaryRunesBudget" xml:space="preserve">
+    <value>Detenido: presupuesto de runas alcanzado</value>
+  </data>
+  <data name="SummaryKamasBudget" xml:space="preserve">
+    <value>Detenido: presupuesto de kamas alcanzado</value>
+  </data>
+  <data name="SummaryPaused" xml:space="preserve">
+    <value>En pausa: el taller no estaba como se esperaba</value>
+  </data>
+  <data name="SummaryFailed" xml:space="preserve">
+    <value>Detenido por un error</value>
+  </data>
+  <data name="SummaryStopped" xml:space="preserve">
+    <value>Detenido</value>
+  </data>
+  <data name="SummaryFigures" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="SummaryRunesOne" xml:space="preserve">
+    <value>{0} runa</value>
+  </data>
+  <data name="SummaryRunesOther" xml:space="preserve">
+    <value>{0} runas</value>
+  </data>
+  <data name="SummaryKamas" xml:space="preserve">
+    <value>{0} gastados · ≈ {1} por runa</value>
+  </data>
+  <data name="SummaryKamasUnpriced" xml:space="preserve">
+    <value>{0} gastados · ≈ {1} por runa · {2} sin precio</value>
+  </data>
+  <data name="SummaryNoPriceOne" xml:space="preserve">
+    <value>{0} runa sin precio</value>
+  </data>
+  <data name="SummaryNoPriceOther" xml:space="preserve">
+    <value>{0} runas sin precio</value>
+  </data>
+  <data name="SummaryRunesUsed" xml:space="preserve">
+    <value>Runas usadas</value>
+  </data>
+  <data name="SummaryLines" xml:space="preserve">
+    <value>Líneas</value>
+  </data>
+  <data name="PricesRefreshUnavailable" xml:space="preserve">
+    <value>Esta versión de D3B no lee los precios del mercadillo</value>
+  </data>
+  <data name="PricesRefreshTip" xml:space="preserve">
+    <value>Pedir al mercadillo abierto el precio de cada runa de tus ajustes, una a una</value>
+  </data>
+  <data name="PricesRefreshClosed" xml:space="preserve">
+    <value>Abre el mercadillo de runas con este personaje para actualizar sus precios</value>
+  </data>
+  <data name="PricesUnavailable" xml:space="preserve">
+    <value>Sin precios del mercadillo: los costes no se cuentan</value>
+  </data>
+  <data name="PricesUnknownOne" xml:space="preserve">
+    <value>{0} runa sin precio</value>
+  </data>
+  <data name="PricesUnknownOther" xml:space="preserve">
+    <value>{0} runas sin precio</value>
+  </data>
+  <data name="PricesStaleOne" xml:space="preserve">
+    <value>{0} precio de más de un día</value>
+  </data>
+  <data name="PricesStaleOther" xml:space="preserve">
+    <value>{0} precios de más de un día</value>
+  </data>
+  <data name="PricesRefreshed" xml:space="preserve">
+    <value>{0} de {1} precios de runas actualizados</value>
+  </data>
+  <data name="PricesRefresh" xml:space="preserve">
+    <value>Actualizar precios</value>
+  </data>
+  <data name="KamasAmount" xml:space="preserve">
+    <value>{0:N0} K</value>
+  </data>
+  <data name="PaceX1" xml:space="preserve">
+    <value>x1</value>
+  </data>
+  <data name="PaceX2" xml:space="preserve">
+    <value>x2</value>
+  </data>
+  <data name="PaceX3" xml:space="preserve">
+    <value>x3</value>
+  </data>
+  <data name="ToastSmithmagicDone" xml:space="preserve">
+    <value>{0}: forjamagia terminada, cada línea en su objetivo</value>
+  </data>
+  <data name="ToastSmithmagicExoFound" xml:space="preserve">
+    <value>{0}: ¡exo conseguido!</value>
+  </data>
+  <data name="ToastSmithmagicDropped" xml:space="preserve">
+    <value>{0}: forjamagia detenida, una línea vigilada bajó</value>
+  </data>
+  <data name="ToastSmithmagicRunesBudget" xml:space="preserve">
+    <value>{0}: forjamagia detenida, presupuesto de runas alcanzado</value>
+  </data>
+  <data name="ToastSmithmagicKamasBudget" xml:space="preserve">
+    <value>{0}: forjamagia detenida, presupuesto de kamas alcanzado</value>
+  </data>
+  <data name="RuneLinesStock" xml:space="preserve">
+    <value>Runas</value>
+  </data>
+  <data name="RuneLinesStockTip" xml:space="preserve">
+    <value>Las runas normal, Pa y Ra de la línea disponibles para el taller</value>
+  </data>
+  <data name="RuneLinesNoRune" xml:space="preserve">
+    <value>Ninguna runa de esta línea disponible: la ejecución se pausará en ella</value>
+  </data>
+  <data name="PresetsLabel" xml:space="preserve">
+    <value>Objetivos</value>
+  </data>
+  <data name="PresetMax" xml:space="preserve">
+    <value>Máx.</value>
+  </data>
+  <data name="PresetMid" xml:space="preserve">
+    <value>Medio</value>
+  </data>
+  <data name="PresetKeep" xml:space="preserve">
+    <value>Actual</value>
+  </data>
+  <data name="PresetMin" xml:space="preserve">
+    <value>Mín.</value>
+  </data>
+  <data name="PresetMaxTip" xml:space="preserve">
+    <value>Cada línea no ignorada a su máximo natural</value>
+  </data>
+  <data name="PresetMidTip" xml:space="preserve">
+    <value>Cada línea no ignorada a la mitad de su rango, el valor por defecto de la herramienta anterior</value>
+  </data>
+  <data name="PresetKeepTip" xml:space="preserve">
+    <value>Cada línea no ignorada se queda como está</value>
+  </data>
+  <data name="PresetMinTip" xml:space="preserve">
+    <value>Cada línea no ignorada a su mínimo natural</value>
+  </data>
+  <data name="SetupUnsaved" xml:space="preserve">
+    <value>Cambios sin guardar: la ejecución sigue leyendo el ajuste guardado</value>
+  </data>
+  <data name="ItemSetupImport" xml:space="preserve">
+    <value>Importar un ajuste</value>
+  </data>
+  <data name="ItemSetupExport" xml:space="preserve">
+    <value>Exportar el ajuste</value>
+  </data>
+  <data name="ItemSetupBudget" xml:space="preserve">
+    <value>Presupuesto</value>
+  </data>
+  <data name="ItemSetupMaxRunes" xml:space="preserve">
+    <value>Runas</value>
+  </data>
+  <data name="ItemSetupMaxKamas" xml:space="preserve">
+    <value>Kamas</value>
+  </data>
+  <data name="ItemSetupNoLimit" xml:space="preserve">
+    <value>Sin límite</value>
+  </data>
+  <data name="ItemSetupBudgetTip" xml:space="preserve">
+    <value>La ejecución se detiene antes de una runa que superaría algún límite; una runa sin precio conocido no cuenta kamas.</value>
+  </data>
+  <data name="ItemSetupPace" xml:space="preserve">
+    <value>Velocidad</value>
+  </data>
+  <data name="ItemSetupPaceTip" xml:space="preserve">
+    <value>x3 espera la pausa de D3B entre dos runas, la más corta que sigue el cliente; x2 y x1 la esperan dos y tres veces. Se aplica desde la siguiente runa.</value>
+  </data>
+  <data name="ColumnCosts" xml:space="preserve">
+    <value>Costes</value>
+  </data>
+  <data name="CostsSpent" xml:space="preserve">
+    <value>Gastado</value>
+  </data>
+  <data name="RunRunes" xml:space="preserve">
+    <value>Runas</value>
+  </data>
+  <data name="RunPool" xml:space="preserve">
+    <value>Pozo</value>
+  </data>
+  <data name="SetupsSearch" xml:space="preserve">
+    <value>Buscar un objeto</value>
+  </data>
+  <data name="SetupsNoMatch" xml:space="preserve">
+    <value>Ningún ajuste coincide</value>
+  </data>
+  <data name="SetupThisItem" xml:space="preserve">
+    <value>Este objeto</value>
+  </data>
+  <data name="ItemSetupSaveTip" xml:space="preserve">
+    <value>Guardar el ajuste: la ejecución pasa sus runas desde la siguiente</value>
+  </data>
+  <data name="SliderHint" xml:space="preserve">
+    <value>Arrastra un cursor para fijar el objetivo; doble clic para el máximo</value>
   </data>
 </root>

@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using D3B.App.Controls;
 using D3B.App.Hosting;
 using D3B.App.Localization;
 using D3B.App.ViewModels;
@@ -10,6 +11,7 @@ using D3B.App.ViewModels.Characters;
 using D3B.App.Views;
 using D3B.Bot.Activities;
 using D3B.Bot.Characters;
+using D3B.Bot.Market;
 using D3B.Bot.Pages;
 using D3B.Bot.Runtime;
 using D3B.Bot.Settings;
@@ -17,6 +19,7 @@ using D3B.Bot.Smithmagic;
 using D3B.Bot.Tests;
 using D3B.Bot.Tests.Movement;
 using D3B.Bot.Tests.Runtime;
+using D3B.Bot.Tests.Smithmagic;
 using D3B.Data;
 using D3B.Data.Tests;
 using D3B.Protocol.Game;
@@ -36,6 +39,9 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
     private readonly TestPlay _play = new();
     private readonly TestGameData _game = new();
     private readonly TemporaryDirectory _directory = new();
+    private readonly TestItemPrices _prices = new();
+    private readonly TestMarketRefresh _market = new();
+    private float _pool;
 
     private static List<string> Texts(Visual root)
     {
@@ -78,6 +84,8 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         builder.Services.AddSingleton(new ClientBuild(TestInstall.Version, null));
         builder.Services.AddSingleton(new GameReferences(_play.World.Atlas, _play.Tables.Jobs, _play.Tables.Items, _play.World.Graph));
         builder.Services.AddSingleton<TimeProvider>(_play.Time);
+        builder.Services.AddSingleton<IItemPrices>(_prices);
+        builder.Services.AddSingleton<IMarketRefresh>(_market);
         SmithmagicModule.Register(builder.Services);
         builder.Services.AddSingleton(services => new ActivityCatalog(services.GetServices<ActivityDefinition>()));
         builder.Services.AddSingleton(new PageCatalog([]));
@@ -158,8 +166,8 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
             Dispatcher.UIThread.RunJobs();
 
             // Chance ignored, then saved: the run starts with it.
-            tab.Setup!.Rows[1].Ignored = true;
-            tab.Setup.SaveCommand.Execute(null);
+            tab.Workshop.Setup!.Rows[1].Ignored = true;
+            tab.Workshop.Setup.SaveCommand.Execute(null);
             window.Close();
 
             return (profile, waiting, setups.Find(TestPlay.AmuletId));
@@ -169,8 +177,8 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         Assert.Contains("Not saved", waiting);
         Assert.Contains("Waiting for the item's setup: the bot passes no rune until you save it.", waiting);
         Assert.Contains("Vitality", waiting);
-        Assert.Contains("16–20", waiting);
-        Assert.Contains("Ignore", waiting);
+        Assert.Contains(waiting, text => text.EndsWith("16–20", StringComparison.Ordinal));
+        Assert.Contains("Targets", waiting);
         Assert.Contains("Waiting for Moss Amulet's setup: save it in the character's tab", waiting);
         Assert.NotNull(saved);
         Assert.True(saved.Lines[1].Ignored);
@@ -185,7 +193,7 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         connection.Server(new SmithmagicResultEvent { Result = SmithmagicResult.Success, Details = new SmithmagicDetails { Item = Amulet(17, 18, 1), MagicPool = 0.4f } });
         await TestWalks.SentAsync(_play, connection, 2);
 
-        var (running, lines) = await OnTheUIThreadAsync(() =>
+        var (running, lines, figures) = await OnTheUIThreadAsync(() =>
         {
             var localizer = Localizer.Instance;
 
@@ -205,7 +213,7 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
 
             window.Close();
 
-            return (running, tab.Setup!.Rows.Select(row => row.Current).ToList());
+            return (running, tab.Workshop.Setup!.Rows.Select(row => row.Current).ToList(), (tab.Workshop.RuneCount, tab.Workshop.Pool));
         });
 
         run.Stop();
@@ -214,8 +222,8 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
 
         Assert.Equal(["17", "18", "1"], lines);
         Assert.Contains("Saved", running);
-        Assert.Contains("Runes 1", running);
-        Assert.Contains("Reliquat 0.4", running);
+        Assert.Contains("Reliquat", running);
+        Assert.Equal(("1", "0.4"), figures);
     }
 
     private static ObjectItem Ring(IReadOnlyDictionary<int, int> values)
@@ -229,62 +237,56 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
     }
 
     /// <summary>
-    /// Opens the character's tab in a window at the owner's size, draws it in French then in English, and returns the
-    /// French texts. It all runs in one dispatch: the headless session resets the application between two.
+    /// Opens the character's tab in a window, at the owner's size unless told, draws it in French then in English, and
+    /// returns the French texts; then does what follows, which may draw again in both. It all runs in one dispatch: the
+    /// headless session resets the application between two.
     /// </summary>
-    private static Task<List<string>> DrawAsync(HostRunner runner, BotActor bot, string name, Action<CharacterTabViewModel, MainWindow>? then = null)
+    private static Task<List<string>> DrawAsync(HostRunner runner, BotActor bot, string name, Action<CharacterTabViewModel, MainWindow, Func<string, List<string>>>? then = null, int width = 1568, int height = 846)
     {
         return OnTheUIThreadAsync(() =>
         {
             Localizer.Instance.Use(Localizer.French);
 
             var main = new MainViewModel(runner, Localizer.Instance);
-            var window = new MainWindow { DataContext = main, Width = 1568, Height = 846 };
-            var french = new List<string>();
+            var window = new MainWindow { DataContext = main, Width = width, Height = height };
 
             main.Refresh();
             window.Show();
             main.Refresh();
             main.OpenCharacter(bot.Key);
 
-            foreach (var language in new[] { Localizer.French, Localizer.English })
+            List<string> Both(string drawing)
             {
-                Localizer.Instance.Use(language);
-                main.Refresh();
-                Dispatcher.UIThread.RunJobs();
-                main.Refresh();
-                Slides.Finish();
-                Drawings.Draw(window, $"{name}-{(language.Equals(Localizer.French) ? "fr" : "en")}");
+                var french = new List<string>();
 
-                if (language.Equals(Localizer.French))
-                    french = Texts(window);
+                foreach (var language in new[] { Localizer.French, Localizer.English })
+                {
+                    Localizer.Instance.Use(language);
+                    main.Refresh();
+                    Dispatcher.UIThread.RunJobs();
+                    main.Refresh();
+                    Slides.Finish();
+                    Drawings.Draw(window, $"{drawing}-{(language.Equals(Localizer.French) ? "fr" : "en")}");
+
+                    if (language.Equals(Localizer.French))
+                        french = Texts(window);
+                }
+
+                return french;
             }
 
-            then?.Invoke((CharacterTabViewModel)main.Editor.Items.Single(item => item.Content is CharacterTabViewModel).Content, window);
+            var french = Both(name);
+
+            then?.Invoke((CharacterTabViewModel)main.Editor.Items.Single(item => item.Content is CharacterTabViewModel).Content, window, Both);
             window.Close();
 
             return french;
         });
     }
 
-    [Fact]
-    public async Task TheWorkspaceTakesTheMapsPlaceClosedWaitingForTheRingsSetupThenRunningWithItsHistory()
+    /// <summary>The ring in the workshop, each line rolled a third of its range, a stack of each line's normal and Pa runes in the bags.</summary>
+    private static async Task<(TestConnection Connection, Dictionary<int, int> Values, List<(int Uid, int Rune, int Effect, int Bonus)> Stacks)> RingInTheWorkshopAsync(TestConnection connection, BotActor bot)
     {
-        using var host = await HostAsync();
-        var setups = host.Services.GetRequiredService<SmithmagicSetups>();
-        var runner = await TestHosts.RunningAsync(host);
-        var (connection, bot) = await _play.EnterAsync(301);
-        var activity = new SmithmagicActivity(_play.Tables, setups);
-        var run = bot.StartActivity(activity, "Forgemagie");
-
-        await Polling.UntilAsync(() => activity.Report is not null);
-
-        var closed = await DrawAsync(runner, bot, "smithmagic-closed");
-
-        Assert.Contains("Aucun objet dans un atelier", closed);
-        Assert.Empty(connection.Sent);
-
-        // The ring in the workshop, each line rolled toward its middle, a stack of each line's runes in the bags.
         var values = TestPlay.RingLines.ToDictionary(line => line.Effect, line => line.Least + ((Math.Max(line.Most, line.Least) - line.Least) / 3));
         var stacks = TestPlay.RingLines.Select(line => (line.Effect, line.Rune, line.Bonus))
             .Concat(TestPlay.RingPaRunes)
@@ -293,7 +295,8 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
             .ToList();
         var inventory = new InventoryContentEvent();
 
-        inventory.Objects.Add(stacks.Select(stack => new InventoryObject { Item = new ObjectItem { Uid = stack.Uid, ItemId = stack.Rune, Quantity = 40 }, Position = InventoryItem.NotWorn }));
+        // Fewer of some, none of the damage's: a line with no rune at hand says so.
+        inventory.Objects.Add(stacks.Where(stack => stack.Effect != 112).Select(stack => new InventoryObject { Item = new ObjectItem { Uid = stack.Uid, ItemId = stack.Rune, Quantity = stack.Rune > 7_000 ? 12 : 140 }, Position = InventoryItem.NotWorn }));
         connection.Server(inventory);
         connection.Server(new WorkshopStartedEvent { SkillId = 164 });
 
@@ -303,28 +306,125 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         connection.Server(added);
         await bot.ProcessedAsync();
 
-        // Range ignored, its single value already reached, then saved: the run starts.
-        var waiting = await DrawAsync(runner, bot, "smithmagic-waiting", (tab, _) =>
+        return (connection, values, stacks);
+    }
+
+    [Fact]
+    public async Task TheWorkspaceTakesTheMapsPlaceClosedWaitingForTheRingsSetupThenRunningWithItsCostsAndHistoryThenSummedUp()
+    {
+        using var host = await HostAsync();
+        var setups = host.Services.GetRequiredService<SmithmagicSetups>();
+        var runner = await TestHosts.RunningAsync(host);
+        var (connection, bot) = await _play.EnterAsync(301);
+        var activity = new SmithmagicActivity(_play.Tables, setups, _prices);
+        var run = bot.StartActivity(activity, "Forgemagie");
+        var now = _play.Time.GetUtcNow();
+
+        // The ring's runes priced an hour ago, but the initiative's, two days ago, and the prospecting's, never.
+        foreach (var line in TestPlay.RingLines.Where(line => line.Rune is not 7_451))
+            _prices.Set(line.Rune, line.Rune is 7_448 ? 400 : 1_500 + line.Bonus, line.Rune is 7_448 ? now.AddDays(-2) : now.AddHours(-1));
+
+        foreach (var rune in TestPlay.RingPaRunes)
+            _prices.Set(rune.Rune, 6_000, now.AddHours(-1));
+
+        _prices.Set(TestPlay.PaVitalityRuneId, 4_200, now.AddHours(-1));
+        _prices.Set(TestPlay.RaVitalityRuneId, 16_000, now.AddHours(-1));
+
+        await Polling.UntilAsync(() => activity.Report is not null);
+
+        var closed = await DrawAsync(runner, bot, "smithmagic-closed");
+
+        Assert.Contains("Aucun objet dans un atelier", closed);
+        Assert.Empty(connection.Sent);
+
+        var (_, values, stacks) = await RingInTheWorkshopAsync(connection, bot);
+        var stock = new List<string>();
+        var unsaved = new List<string>();
+        var lacking = false;
+
+        // Not saved: the run waits. Then range ignored, six runes at most, saved; then initiative raised, not saved.
+        var waiting = await DrawAsync(runner, bot, "smithmagic-waiting", (tab, _, both) =>
         {
-            tab.Setup!.Rows.Single(row => row.Name == "Range").Ignored = true;
-            tab.Setup.SaveCommand.Execute(null);
+            var setup = tab.Workshop.Setup!;
+
+            stock = [.. setup.Rows.Single(row => row.Name == "Prospecting").Stock.Select(rune => rune.CountText)];
+            setup.Rows.Single(row => row.Name == "Range").Ignored = true;
+            setup.MaxRunes = 6;
+            setup.SaveCommand.Execute(null);
+
+            // The damage raised to its maximum, of which no rune is at hand: its line says so.
+            setup.Rows.Single(row => row.Name == "Damage").Floor = 5;
+            setup.Rows.Single(row => row.Name == "Initiative").Floor = 190;
+            lacking = setup.Rows.Single(row => row.Name == "Damage").LacksRunes;
+            unsaved = both("smithmagic-unsaved");
+            setup.RevertCommand.Execute(null);
         });
 
         Assert.Contains("Non enregistré", waiting);
-        Assert.Contains("101–200", waiting);
+        Assert.Contains(waiting, text => text.EndsWith("101–200", StringComparison.Ordinal));
         Assert.Contains("Initiative", waiting);
+        Assert.Contains("Objectifs", waiting);
+        Assert.Contains("1 rune sans prix · 1 prix de plus d'un jour", waiting);
+        Assert.Equal(["12", "12"], stock);
+        Assert.True(lacking);
+        Assert.Contains("Modifications non enregistrées : l'exécution lit toujours le réglage enregistré", unsaved);
+        Assert.Equal(6, setups.Find(TestPlay.RingId)!.MaxRunes);
         Assert.Empty(connection.Sent);
 
-        // Six runes: each lands every other time, its line raised by its bonus.
-        for (var rune = 1; rune <= 6; rune++)
+        await RunesAsync(connection, bot, values, stacks, 1, 4);
+
+        // Running: the runes' pictures and costs, the history, the marketplace open to refresh the prices.
+        _market.IsOpen = true;
+
+        var refreshed = false;
+        var running = await DrawAsync(runner, bot, "smithmagic-running", (tab, window, _) =>
         {
-            var sent = connection.Sent.Count;
+            tab.Workshop.RefreshPricesCommand.Execute(null);
+            refreshed = tab.Workshop.HasRecent && tab.Workshop.Recent[0].Icon is not null && tab.Workshop.Setup!.Rows[0].Icon is not null;
+            tab.ShowMapCommand.Execute(null);
+            Slides.Finish();
+            Drawings.Draw(window, "smithmagic-map-en");
+        });
+
+        Assert.Contains("Enregistré", running);
+        Assert.Contains("Dernières runes", running);
+        Assert.Contains("Coûts", running);
+        Assert.Contains("Atelier", running);
+        Assert.True(refreshed);
+        Assert.Contains(TestPlay.PaVitalityRuneId, Assert.Single(_market.Asked));
+
+        // The sixth rune reaches the setup's budget: the run stops before a seventh, and sums itself up.
+        await RunesAsync(connection, bot, values, stacks, 5, 6);
+        Assert.Equal(ActivityOutcome.Stopped, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
+        Assert.Equal(6, connection.Sent.Count);
+        _market.IsOpen = false;
+
+        var summary = await DrawAsync(runner, bot, "smithmagic-summary");
+        var narrow = await DrawAsync(runner, bot, "smithmagic-narrow", (_, window, both) =>
+        {
+            // Too narrow for both columns: the run's goes under the setup, its summary a scroll away.
+            window.GetVisualDescendants().OfType<ScrollViewer>().Single(scroller => scroller.Name == "Scroller").ScrollToEnd();
+            both("smithmagic-narrow-scrolled");
+        }, 1280, 720);
+
+        Assert.Contains("Arrêté : budget de runes atteint", summary);
+        Assert.Contains("Runes utilisées", summary);
+        Assert.Contains("Arrêté : budget de runes atteint", narrow);
+    }
+
+    // Each rune its result: those of the first, third and fifth land, raising their line by their bonus, the later ones
+    // paying half a weight of the magic pool; the others fail, the pool growing by 1.4 each time.
+    private async Task RunesAsync(TestConnection connection, BotActor bot, Dictionary<int, int> values, List<(int Uid, int Rune, int Effect, int Bonus)> stacks, int first, int last)
+    {
+        for (var rune = first; rune <= last; rune++)
+        {
+            var sent = rune;
 
             await Polling.UntilAsync(() =>
             {
                 _play.Time.Advance(TimeSpan.FromSeconds(1));
 
-                return connection.Sent.Count > sent;
+                return connection.Sent.Count >= sent;
             });
 
             var request = (ExchangeObjectUseInWorkshopRequest)connection.Sent[^1];
@@ -333,33 +433,187 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
             if (rune % 2 == 1)
                 values[used.Effect] += used.Bonus;
 
-            connection.Server(new SmithmagicResultEvent { Result = rune % 2 == 1 ? SmithmagicResult.Success : SmithmagicResult.Failure, Details = new SmithmagicDetails { Item = Ring(values), MagicPool = 0 } });
+            _pool += rune % 2 == 0 ? 1.4f : _pool >= 0.5f ? -0.5f : 0;
+            connection.Server(new SmithmagicResultEvent { Result = rune % 2 == 1 ? SmithmagicResult.Success : SmithmagicResult.Failure, Details = new SmithmagicDetails { Item = Ring(values), MagicPool = _pool } });
             await bot.ProcessedAsync();
         }
+    }
 
-        await Polling.UntilAsync(() => activity.Runes == 6);
+    [Fact]
+    public async Task ASetupIsCopiedToAnotherRingExportedImportedAndKeptAsADraftWhileItsItemIsOut()
+    {
+        using var host = await HostAsync();
+        var setups = host.Services.GetRequiredService<SmithmagicSetups>();
+        var runner = await TestHosts.RunningAsync(host);
+        var (connection, bot) = await _play.EnterAsync(301);
+        var (_, values, _) = await RingInTheWorkshopAsync(connection, bot);
+        var exported = _directory.Combine("twin.json");
+        var amulet = _directory.Combine("amulet.json");
 
-        // The switch under the workspace brings the map back for as long as the workshop lasts.
-        var clean = false;
-        var map = false;
-        var running = await DrawAsync(runner, bot, "smithmagic-running", (tab, window) =>
+        SmithmagicSetups.Export(new SmithmagicSetup { ItemId = TestPlay.AmuletId, Lines = [new() { Characteristic = 11, Floor = 19 }], MaxKamas = 50_000 }, amulet);
+
+        await OnTheUIThreadAsync(() =>
         {
-            // The setup made again in English, its lists bound anew, is still the one saved.
-            clean = !tab.Setup!.IsDirty;
-            tab.ShowMapCommand.Execute(null);
-            Slides.Finish();
-            Drawings.Draw(window, "smithmagic-map-en");
-            map = window.GetVisualDescendants().OfType<Panel>().Single(panel => panel.Name == "Surface").IsEffectivelyVisible && !tab.ShowsWorkshop;
+            Localizer.Instance.Use(Localizer.English);
+
+            var main = new MainViewModel(runner, Localizer.Instance);
+
+            main.Refresh();
+            main.OpenCharacter(bot.Key);
+            main.Refresh();
+
+            var setup = Tab(main).Workshop.Setup!;
+
+            // The ring's setup saved, then changed again, not saved.
+            setup.Rows.Single(row => row.Name == "Range").Ignored = true;
+            setup.Rows.Single(row => row.Name == "Initiative").Floor = 180;
+            setup.MaxRunes = 40;
+            setup.SaveCommand.Execute(null);
+            setup.Rows.Single(row => row.Name == "Strength").Floor = 40;
+
+            return true;
         });
 
-        run.Stop();
-        await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion);
+        // The ring out, its twin in.
+        connection.Server(new ExchangeObjectRemovedEvent { Uid = AmuletUid + 50 });
 
-        Assert.Contains("Enregistré", running);
-        Assert.Contains("Dernières runes", running);
-        Assert.Contains("Runes 6", running);
-        Assert.Contains("Atelier", running);
-        Assert.True(clean);
-        Assert.True(map);
+        var twin = Ring(values);
+
+        twin.ItemId = TestPlay.RingTwinId;
+        twin.Uid = AmuletUid + 51;
+
+        var added = new ExchangeObjectsAddedEvent { MagicPool = 0 };
+
+        added.Objects.Add(new InventoryObject { Item = twin, Position = InventoryItem.NotWorn });
+        connection.Server(added);
+        await bot.ProcessedAsync();
+
+        var (copied, imported, toasts) = await OnTheUIThreadAsync(() =>
+        {
+            var main = new MainViewModel(runner, Localizer.Instance);
+
+            main.Refresh();
+            main.OpenCharacter(bot.Key);
+            main.Refresh();
+
+            var workspace = Tab(main).Workshop;
+            var ring = workspace.SavedSetups.Single(saved => saved.ItemId == TestPlay.RingId);
+
+            Assert.True(ring.CanCopyHere);
+            ring.CopyHereCommand.Execute(null);
+
+            var copied = workspace.Setup!;
+            var read = (copied.ItemId, copied.IsSaved, copied.IsDirty, copied.MaxRunes, copied.Rows.Single(row => row.Name == "Initiative").Floor, copied.Rows.Single(row => row.Name == "Range").Ignored);
+
+            // Exported, then changed, then read back: the file's floor comes back. An amulet's file is saved as the amulet's.
+            workspace.ExportSetup(exported);
+            workspace.ImportSetup(amulet);
+            copied.Rows.Single(row => row.Name == "Initiative").Floor = 120;
+            workspace.ImportSetup(exported);
+
+            return (read, copied.Rows.Single(row => row.Name == "Initiative").Floor, main.Toasts.Recent.Select(toast => toast.Text).ToList());
+        });
+
+        Assert.Equal((TestPlay.RingTwinId, false, true, (decimal?)40, (decimal?)180, true), copied);
+        Assert.Equal(TestPlay.RingTwinId, SmithmagicSetups.Import(exported).ItemId);
+        Assert.Equal(50_000, setups.Find(TestPlay.AmuletId)!.MaxKamas);
+        Assert.Contains("Setup of Meulou Ring copied to Gobball Ring: save it to keep it", toasts);
+        Assert.Contains("Setup of Moss Amulet imported", toasts);
+        Assert.Contains("Setup of Gobball Ring loaded for Gobball Ring: save it to keep it", toasts);
+        Assert.Equal(180, imported);
+    }
+
+    [Fact]
+    public async Task AChangedSetupIsKeptAsADraftWhileItsItemIsOutAndComesBackWithIt()
+    {
+        using var host = await HostAsync();
+        var runner = await TestHosts.RunningAsync(host);
+        var (connection, bot) = await _play.EnterAsync(301);
+        var (_, values, _) = await RingInTheWorkshopAsync(connection, bot);
+
+        var (kept, back) = await OnTheUIThreadAsync(() =>
+        {
+            Localizer.Instance.Use(Localizer.English);
+
+            var main = new MainViewModel(runner, Localizer.Instance);
+
+            main.Refresh();
+            main.OpenCharacter(bot.Key);
+            main.Refresh();
+
+            var tab = Tab(main);
+            var setup = tab.Workshop.Setup!;
+
+            setup.SaveCommand.Execute(null);
+            setup.Rows.Single(row => row.Name == "Strength").Floor = 40;
+
+            // The ring out a moment, the workshop empty, then in again: the tab reads the bot as it does every 250 ms.
+            connection.Server(new ExchangeObjectRemovedEvent { Uid = AmuletUid + 50 });
+            Waiting(bot);
+            main.Refresh();
+
+            var kept = (tab.Workshop.Setup, main.Toasts.Recent.Select(toast => toast.Text).ToList());
+            var added = new ExchangeObjectsAddedEvent { MagicPool = 0 };
+
+            added.Objects.Add(new InventoryObject { Item = Ring(values), Position = InventoryItem.NotWorn });
+            connection.Server(added);
+            Waiting(bot);
+            main.Refresh();
+
+            var again = tab.Workshop.Setup!;
+
+            return (kept, (again.HasUnsavedChanges, again.Rows.Single(row => row.Name == "Strength").Floor));
+        });
+
+        Assert.Null(kept.Setup);
+        Assert.Contains("Unsaved changes of Meulou Ring kept: they come back with the item", kept.Item2);
+        Assert.Equal((true, (decimal?)40), back);
+    }
+
+    [Fact]
+    public async Task ARunThatStopsOnItsBudgetIsToastedAsSuch()
+    {
+        using var host = await HostAsync();
+        var setups = host.Services.GetRequiredService<SmithmagicSetups>();
+        var (connection, bot) = await InTheWorkshopAsync();
+        var toasts = new Toasts();
+
+        // Made on the UI thread, which draws the bots' glyphs.
+        var page = await OnTheUIThreadAsync(() => new BotsViewModel(new Localizer(Localizer.English), toasts: toasts));
+
+        setups.Save(new SmithmagicSetup { ItemId = TestPlay.AmuletId, Lines = [new() { Characteristic = 11, Floor = 20 }, new() { Characteristic = 13, Floor = 20 }], MaxRunes = 1 });
+
+        var run = bot.StartActivity(new SmithmagicActivity(_play.Tables, setups));
+
+        await TestWalks.SentAsync(_play, connection, 1);
+        await OnTheUIThreadAsync(() =>
+        {
+            page.Refresh(host.Services);
+
+            return true;
+        });
+        connection.Server(new SmithmagicResultEvent { Result = SmithmagicResult.Failure, Details = new SmithmagicDetails { Item = Amulet(16, 19, 1), MagicPool = 0 } });
+        Assert.Equal(ActivityOutcome.Stopped, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
+        await OnTheUIThreadAsync(() =>
+        {
+            page.Refresh(host.Services);
+
+            return true;
+        });
+
+        var toast = Assert.Single(toasts.Recent);
+
+        Assert.Equal(("Character: smithmagic stopped, runes budget reached", Tone.Warning), (toast.Text, toast.Tone));
+    }
+
+    private static CharacterTabViewModel Tab(MainViewModel main)
+    {
+        return (CharacterTabViewModel)main.Editor.Items.Single(item => item.Content is CharacterTabViewModel).Content;
+    }
+
+    // The bot's loop takes in what the server sent, while the UI thread waits for it.
+    private static void Waiting(BotActor bot)
+    {
+        bot.ProcessedAsync().GetAwaiter().GetResult();
     }
 }

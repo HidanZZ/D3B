@@ -46,6 +46,13 @@ namespace D3B.Scripts.Extract;
 /// client's table, the 19 of 3.7.12.12 numbered 1 to 18 and 20, and every glyph <see cref="GameGlyph"/> names must be
 /// there, or the extraction fails.
 /// </para>
+/// <para>
+/// <c>aa/StandaloneWindows64/uiassets_assets_2x</c> holds the characteristics' pictures, coloured, 64 pixels in DXT5, one
+/// sprite each on a texture of its own, named as the client's table of characteristics names each in its <c>asset</c>, such
+/// as <c>tx_vitality</c>: read apart (<see cref="ReadCharacteristics"/>), halved to 32 as the items', keyed by the
+/// characteristic, several characteristics sharing a picture (D593). A picture the bundle lacks is counted and left out:
+/// nothing but the smithmagic's lines draws them.
+/// </para>
 /// </remarks>
 internal static class IconsExtractor
 {
@@ -60,6 +67,7 @@ internal static class IconsExtractor
     private const int MonsterSize = 64;
     private const int HeadSize = 64;
     private const int GlyphSize = 64;
+    private const int CharacteristicSize = 64;
 
     // A hunter meets neither. UseSummonSlot is no such flag: set on 4,655 of the 5,129 monsters of client 3.7.12.12,
     // Astrub's larvae included, it says what a monster does once summoned.
@@ -88,7 +96,12 @@ internal static class IconsExtractor
 
     public static IReadOnlyList<string> Inputs(ClientInstall client)
     {
-        return [ItemsBundle(client), JobsBundle(client), SpellsBundle(client), MonstersBundle(client), HeadsBundle(client), GlyphsBundle(client), UnityDataTable.PathOf(client, "subareas")];
+        return [ItemsBundle(client), JobsBundle(client), SpellsBundle(client), MonstersBundle(client), HeadsBundle(client), GlyphsBundle(client), CharacteristicsBundle(client), UnityDataTable.PathOf(client, "subareas"), UnityDataTable.PathOf(client, "characteristics")];
+    }
+
+    private static string CharacteristicsBundle(ClientInstall client)
+    {
+        return Path.Combine(client.StreamingAssets, "aa", "StandaloneWindows64", "uiassets_assets_2x.bundle");
     }
 
     private static string HeadsBundle(ClientInstall client)
@@ -211,6 +224,32 @@ internal static class IconsExtractor
         Console.WriteLine($"  {catalog.Heads.Count:N0} heads of the {breeds.Breeds.Length:N0} breeds, {catalog.Glyphs.Count:N0} glyphs");
 
         return catalog;
+    }
+
+    public static IconTable ReadCharacteristics(ClientInstall client)
+    {
+        var named = UnityDataTable.ReadById(client, "characteristics")
+            .Select(record => (Id: record.Int32("id"), Asset: record.String("asset")))
+            .Where(characteristic => characteristic.Id >= 0 && characteristic.Asset.Length > 0)
+            .ToList();
+
+        // Decoded once a picture, by its place among the names, then given to each characteristic that names it.
+        var assets = named.Select(characteristic => characteristic.Asset).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal).ToList();
+        var places = assets.Select((asset, place) => (asset, place)).ToDictionary(pair => pair.asset, pair => pair.place, StringComparer.Ordinal);
+        var (read, lacking) = Decode(CharacteristicsBundle(client), name => places.TryGetValue(name, out var place) ? place : null, CharacteristicSize, new SortedSet<int>(places.Values), leaveOdd: true, format: Dxt5Format);
+        var halved = Halved(read);
+        var held = named.Where(characteristic => halved.TryGet(places[characteristic.Asset], out _)).OrderBy(characteristic => characteristic.Id).ToArray();
+        var pixels = new byte[held.Length * halved.IconLength];
+
+        for (var i = 0; i < held.Length; i++)
+        {
+            halved.TryGet(places[held[i].Asset], out var icon);
+            icon.Span.CopyTo(pixels.AsSpan(i * halved.IconLength));
+        }
+
+        Console.WriteLine($"  {held.Length:N0} characteristics' pictures of the {named.Count:N0} that name one, {lacking.Count:N0} pictures lacking or not of {CharacteristicSize} pixels in DXT5{(lacking.Count > 0 ? $" ({string.Join(", ", lacking.Select(place => assets[place]))})" : string.Empty)}");
+
+        return new IconTable(halved.Size, held.Select(characteristic => characteristic.Id).ToArray(), pixels);
     }
 
     private static SortedSet<int> ClassSpells(SpellCatalog spells, BreedCatalog breeds)

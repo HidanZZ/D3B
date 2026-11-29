@@ -12,6 +12,7 @@ using D3B.Bot.Groups;
 using D3B.Bot.Harvesting;
 using D3B.Bot.Runtime;
 using D3B.Bot.Settings;
+using D3B.Bot.Smithmagic;
 using D3B.Bot.Transfers;
 using D3B.Bot.Zaaps;
 using D3B.Data;
@@ -396,6 +397,23 @@ internal sealed partial class BotViewModel : ObservableObject
             return "Using";
 
         return state.IsWalking ? "Walking" : "Idle";
+    }
+
+    /// <summary>Says how long something has lasted: seconds, minutes, or hours and minutes.</summary>
+    /// <param name="localizer">The app's texts.</param>
+    /// <param name="elapsed">How long.</param>
+    /// <returns>The text.</returns>
+    internal static string ElapsedOf(Localizer localizer, TimeSpan elapsed)
+    {
+        if (elapsed < TimeSpan.Zero)
+            elapsed = TimeSpan.Zero;
+
+        if (elapsed < TimeSpan.FromMinutes(1))
+            return localizer.Format("ElapsedSeconds", (int)elapsed.TotalSeconds);
+
+        return elapsed < TimeSpan.FromHours(1)
+            ? localizer.Format("ElapsedMinutes", (int)elapsed.TotalMinutes)
+            : localizer.Format("ElapsedHours", (int)elapsed.TotalHours, elapsed.Minutes);
     }
 
     private static (string Key, Tone Tone) StatusOf(ActivityStatus status)
@@ -810,6 +828,7 @@ internal sealed partial class BotViewModel : ObservableObject
             {
                 var outcome = run.Completion.GetAwaiter().GetResult();
                 var (key, tone) = run.IsStillFull ? ("ToastStillFull", Tone.Warning)
+                    : run.Activity is SmithmagicActivity { Session.End: { } end } && end is not SmithmagicEnd.Paused ? ("ToastSmithmagic" + end, end is SmithmagicEnd.Done or SmithmagicEnd.ExoFound ? Tone.Success : Tone.Warning)
                     : outcome is ActivityOutcome.Failed ? ("ToastFailed", Tone.Danger)
                     : outcome is ActivityOutcome.Done ? ("ToastDone", Tone.Success)
                     : (null, Tone.Neutral);
@@ -837,7 +856,7 @@ internal sealed partial class BotViewModel : ObservableObject
 
     private void RefreshReport(ActivityRun? run, ActivityReport? report)
     {
-        Elapsed = run is null ? "" : ElapsedOf((run.EndedAt ?? _time.GetUtcNow()) - run.StartedAt);
+        Elapsed = run is null ? "" : ElapsedOf(_localizer, (run.EndedAt ?? _time.GetUtcNow()) - run.StartedAt);
 
         var waiting = Bot.WaitingFor;
 
@@ -859,18 +878,6 @@ internal sealed partial class BotViewModel : ObservableObject
         Warnings = report is null || run is { IsOver: true } ? [] : [.. report.Warnings.Select(_says.Say)];
     }
 
-    private string ElapsedOf(TimeSpan elapsed)
-    {
-        if (elapsed < TimeSpan.Zero)
-            elapsed = TimeSpan.Zero;
-
-        if (elapsed < TimeSpan.FromMinutes(1))
-            return _localizer.Format("ElapsedSeconds", (int)elapsed.TotalSeconds);
-
-        return elapsed < TimeSpan.FromHours(1)
-            ? _localizer.Format("ElapsedMinutes", (int)elapsed.TotalMinutes)
-            : _localizer.Format("ElapsedHours", (int)elapsed.TotalHours, elapsed.Minutes);
-    }
 
     private void RefreshTone()
     {

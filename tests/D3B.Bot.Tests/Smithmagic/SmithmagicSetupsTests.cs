@@ -80,4 +80,57 @@ public sealed class SmithmagicSetupsTests : IDisposable
 
         Assert.Empty(new SmithmagicSetups(folder).All);
     }
+
+    [Fact]
+    public void ASetupExportedIsImportedWholeWithItsBudgetsAndPace()
+    {
+        var file = _directory.Combine("moss.json");
+        var setup = new SmithmagicSetup { ItemId = 8_253, Lines = [new() { Characteristic = 11, Floor = 19 }, new() { Characteristic = 13, Ignored = true }], StopOnDrop = DropStop.MovementPoints, MaxRunes = 300, MaxKamas = 2_000_000, Pace = SmithmagicPace.X1 };
+
+        SmithmagicSetups.Export(setup, file);
+
+        var read = SmithmagicSetups.Import(file);
+
+        Assert.Equal(setup.Lines, read.Lines);
+        Assert.Equal((8_253, DropStop.MovementPoints, (int?)300, (long?)2_000_000, SmithmagicPace.X1), (read.ItemId, read.StopOnDrop, read.MaxRunes, read.MaxKamas, read.Pace));
+    }
+
+    [Fact]
+    public void AFileOfNoSetupIsRefusedOnImport()
+    {
+        var file = _directory.Combine("other.json");
+
+        File.WriteAllText(file, "{ \"Name\": \"a profile\" }");
+
+        Assert.Throws<InvalidDataException>(() => SmithmagicSetups.Import(file));
+    }
+
+    [Fact]
+    public void ASetupSavedBeforeBudgetsAndPaceRunsWithoutLimitAtTheFastestPace()
+    {
+        var folder = _directory.Combine("smithmagic");
+
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, "8253.json"), "{ \"ItemId\": 8253, \"Lines\": [ { \"Characteristic\": 11, \"Floor\": 19 } ], \"Run\": \"Standard\" }");
+
+        var read = new SmithmagicSetups(folder).Find(8_253);
+
+        Assert.NotNull(read);
+        Assert.Equal(((int?)null, (long?)null, SmithmagicPace.X3), (read.MaxRunes, read.MaxKamas, read.Pace));
+    }
+
+    [Fact]
+    public void ASetupCopiedToAnotherItemKeepsWhatItSaysOfTheLinesTheyShareAndDefaultsTheOthers()
+    {
+        // A ring of the same type, rolling vitality 30 to 60 and no chance.
+        NaturalRange[] other = [new(11, 30, 60), new(18, 1, 3)];
+        RuneDefinition[] catalog = [.. _catalog, new(7_433, 18, RuneTier.Normal, 1, 1_000)];
+        var setup = new SmithmagicSetup { ItemId = 8_253, Lines = [new() { Characteristic = 11, Floor = 19, Ignored = false }, new() { Characteristic = 13, Floor = 20 }], Run = SmithmagicRun.Exo, Exo = ExoTarget.Range, MaxRunes = 50, Pace = SmithmagicPace.X2 };
+
+        var copy = setup.CopyTo(9_000, other, catalog);
+
+        Assert.Equal(9_000, copy.ItemId);
+        Assert.Equal([new RuneLine { Characteristic = 11, Floor = 19 }, new RuneLine { Characteristic = 18, Floor = 2 }], copy.Lines);
+        Assert.Equal((SmithmagicRun.Exo, ExoTarget.Range, (int?)50, SmithmagicPace.X2), (copy.Run, copy.Exo, copy.MaxRunes, copy.Pace));
+    }
 }

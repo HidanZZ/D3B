@@ -37,6 +37,10 @@ namespace D3B.Bot.Runtime;
 /// not: the run waits for it, and forges the next item with its own setup.
 /// </para>
 /// <para>
+/// In a marketplace, the player's browsing and closing it are not the player's taking the character over (D592): the bot asks
+/// it for prices only while it stays open, and stops as it closes, the bot left free to act again.
+/// </para>
+/// <para>
 /// A character following its party's leader by the game's option (D476, D477) walks and changes maps by its client: out of a
 /// fight, those are not the player's while it follows, so that a player's walk of such a follower pauses nothing.
 /// </para>
@@ -63,7 +67,7 @@ public static class PlayerActions
             or FightTurnFinishRequest { Automatic: false }
             || request is ExchangeObjectUseInWorkshopRequest
             || (request is FightReadyRequest { Ready: false } && state.Fight is { IsReady: true })
-            || (request is DialogLeaveRequest && state.IsInDialog && !OffersNoReply(state));
+            || (request is DialogLeaveRequest && state.IsInDialog && state.Marketplace is null && !OffersNoReply(state));
     }
 
     private static bool OffersNoReply(CharacterState state)

@@ -592,6 +592,10 @@ internal sealed partial class MainViewModel : ObservableObject
         Routes.SaveAll();
         Zones.SaveAll();
         Sequences.SaveAll();
+
+        // The smithmagic setup shown, and only it: saving a setup lets its run spend runes, which the player sees it do.
+        if (Editor.Selected?.Content is CharacterTabViewModel { ShowsWorkshop: true, Workshop.Setup: { IsDirty: true } setup })
+            setup.SaveCommand.Execute(null);
     }
 
     /// <summary>Takes back the last change of the editor shown: Edit's Undo, Ctrl Z.</summary>
@@ -1051,7 +1055,7 @@ internal sealed partial class MainViewModel : ObservableObject
     private CharacterTabViewModel TabOf(CharacterKey key)
     {
         if (!_characterTabs.TryGetValue(key, out var tab))
-            _characterTabs[key] = tab = new CharacterTabViewModel(_localizer, key, Bots, OpenProfile, Bottom.ShowTrace)
+            _characterTabs[key] = tab = new CharacterTabViewModel(_localizer, key, Bots, OpenProfile, Bottom.ShowTrace, Toasts)
             {
                 Character = new CharacterPropertiesViewModel(_localizer, _characterAccounts, BotOf, Characters.LineOf, OpenProfile, OpenCharacter),
                 Run = RunBlock,

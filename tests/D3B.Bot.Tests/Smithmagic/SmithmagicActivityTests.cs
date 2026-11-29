@@ -33,10 +33,13 @@ public sealed class SmithmagicActivityTests : IDisposable
 
     private readonly TemporaryDirectory _directory = new();
 
-    private static SmithmagicSetup Setup(SmithmagicRun run = SmithmagicRun.Standard, ExoTarget exo = ExoTarget.ActionPoints, DropStop drop = DropStop.Never, bool vitalityIgnored = false, bool chanceIgnored = false)
+    private static SmithmagicSetup Setup(SmithmagicRun run = SmithmagicRun.Standard, ExoTarget exo = ExoTarget.ActionPoints, DropStop drop = DropStop.Never, bool vitalityIgnored = false, bool chanceIgnored = false, int? maxRunes = null, long? maxKamas = null, SmithmagicPace pace = SmithmagicPace.X3)
     {
         return new SmithmagicSetup
         {
+            MaxRunes = maxRunes,
+            MaxKamas = maxKamas,
+            Pace = pace,
             ItemId = TestPlay.AmuletId,
             Lines = [new() { Characteristic = VitalityLine, Floor = 20, Ignored = vitalityIgnored }, new() { Characteristic = ChanceLine, Floor = 20, Ignored = chanceIgnored }],
             Run = run,
@@ -379,5 +382,122 @@ public sealed class SmithmagicActivityTests : IDisposable
 
         Assert.True(PlayerActions.Starts(bot.State, Use(501)));
         Assert.False(PlayerActions.Starts(bot.State, new ExchangeObjectMoveRequest { Uid = AmuletUid, Quantity = -1 }));
+    }
+
+    [Fact]
+    public async Task ARunesBudgetStopsTheRunBeforeTheRuneThatWouldGoPastIt()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await InTheWorkshopAsync(play, Amulet(16, 20));
+        var activity = new SmithmagicActivity(play.Tables, Setups(Setup(maxRunes: 2)));
+        var run = bot.StartActivity(activity);
+
+        // Vitality stays below its floor: without its budget, the run would go on passing runes.
+        Assert.Equal(Use(502), await TestWalks.SentAsync(play, connection, 1));
+        connection.Server(Result(SmithmagicResult.Failure, Amulet(16, 20)));
+        Assert.Equal(Use(502), await TestWalks.SentAsync(play, connection, 2));
+        connection.Server(Result(SmithmagicResult.Failure, Amulet(16, 20)));
+
+        Assert.Equal(ActivityOutcome.Stopped, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+        Assert.Equal(2, connection.Sent.Count);
+        Assert.Equal(SmithmagicEnd.RunesBudget, activity.Session.End);
+        Assert.Equal("Stopped after {0} runes: the setup allows no more", activity.Report!.Ended!.Format.In(CultureInfo.InvariantCulture));
+    }
+
+    [Fact]
+    public async Task AKamasBudgetStopsBeforeTheRuneWhosePriceWouldGoPastItAndCountsWhatWasSpent()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await InTheWorkshopAsync(play, Amulet(16, 20));
+        var prices = new TestItemPrices();
+
+        prices.Set(TestPlay.PaVitalityRuneId, 1_000);
+
+        var activity = new SmithmagicActivity(play.Tables, Setups(Setup(maxKamas: 1_500)), prices);
+        var run = bot.StartActivity(activity);
+
+        // 1,000 kamas spent of 1,500: a second Pa Vi would make 2,000.
+        Assert.Equal(Use(502), await TestWalks.SentAsync(play, connection, 1));
+        connection.Server(Result(SmithmagicResult.Failure, Amulet(16, 20)));
+
+        Assert.Equal(ActivityOutcome.Stopped, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+        Assert.Single(connection.Sent);
+        Assert.Equal((SmithmagicEnd.KamasBudget, 1_000L, 0), (activity.Session.End!.Value, activity.Session.KamasSpent, activity.Session.Unpriced));
+        Assert.Equal([1L, 1_000], activity.Report!.Ended!.Values.Select(value => value.Id));
+    }
+
+    [Fact]
+    public async Task TheSessionCountsTheRunesByItemOutcomeAndPriceTheNewestFirst()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await InTheWorkshopAsync(play, Amulet(16, 18));
+        var prices = new TestItemPrices();
+
+        prices.Set(TestPlay.PaVitalityRuneId, 2_500);
+
+        var activity = new SmithmagicActivity(play.Tables, Setups(Setup()), prices);
+        var run = bot.StartActivity(activity);
+
+        // Chance's Pa Cha, of no price, fails and leaves half a weight of pool, then lands paid by it; then a Pa Vi lands.
+        Assert.Equal(Use(505), await TestWalks.SentAsync(play, connection, 1));
+        connection.Server(Result(SmithmagicResult.Failure, Amulet(16, 18), 0.5f));
+        Assert.Equal(Use(505), await TestWalks.SentAsync(play, connection, 2));
+        connection.Server(Result(SmithmagicResult.Success, Amulet(16, 20), 0.2f));
+        Assert.Equal(Use(502), await TestWalks.SentAsync(play, connection, 3));
+        connection.Server(Result(SmithmagicResult.Success, Amulet(20, 20), 0.2f));
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+
+        var session = activity.Session;
+
+        Assert.Equal(3, session.Runes);
+        Assert.Equal(1, session.RunesUsed[TestPlay.PaVitalityRuneId]);
+        Assert.Equal(2, session.RunesUsed[TestPlay.PaChanceRuneId]);
+        Assert.Equal((1, 1, 1), (session.Criticals, session.Neutrals, session.Failures));
+        Assert.Equal((2_500L, 2), (session.KamasSpent, session.Unpriced));
+        Assert.Equal([TestPlay.PaVitalityRuneId, TestPlay.PaChanceRuneId, TestPlay.PaChanceRuneId], session.Steps.Select(step => step.Rune));
+        Assert.Equal((16, 20, (long?)2_500), (session.Steps[0].Before, session.Steps[0].After, session.Steps[0].Price));
+        Assert.Equal([50, 20, 20], session.Pools);
+        Assert.Equal(SmithmagicEnd.Done, session.End);
+        Assert.Equal(TestPlay.AmuletId, session.ItemId);
+    }
+
+    [Theory]
+    [InlineData(SmithmagicPace.X1, 1_000)]
+    [InlineData(SmithmagicPace.X2, 500)]
+    [InlineData(SmithmagicPace.X3, 0)]
+    public void APaceWaitsTheBotsPauseBetweenStepsAgainOnceOrTwiceAndNeverLess(SmithmagicPace pace, int milliseconds)
+    {
+        var delays = BotDelays.Measured with { BetweenSteps = TimeSpan.FromMilliseconds(500) };
+
+        Assert.Equal(TimeSpan.FromMilliseconds(milliseconds), SmithmagicActivity.PauseOf(pace, delays));
+    }
+
+    [Theory]
+    [InlineData(SmithmagicPace.X1, 1_500, 60_000)]
+    [InlineData(SmithmagicPace.X3, 500, 1_000)]
+    public async Task ASlowerPaceLetsMoreTimePassBetweenTwoRunes(SmithmagicPace pace, int least, int most)
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await InTheWorkshopAsync(play, Amulet(16, 20));
+
+        play.Bots.Delays = play.Bots.Delays with { BetweenSteps = TimeSpan.FromMilliseconds(500) };
+
+        var run = bot.StartActivity(new SmithmagicActivity(play.Tables, Setups(Setup(pace: pace))));
+
+        Assert.Equal(Use(502), await TestWalks.SentAsync(play, connection, 1));
+        connection.Server(Result(SmithmagicResult.Failure, Amulet(16, 20)));
+        await bot.ProcessedAsync();
+
+        var answered = play.Time.GetUtcNow();
+
+        await TestWalks.SentAsync(play, connection, 2);
+
+        var waited = play.Time.GetUtcNow() - answered;
+
+        Assert.InRange(waited, TimeSpan.FromMilliseconds(least), TimeSpan.FromMilliseconds(most));
+        run.Stop();
+        connection.Server(Result(SmithmagicResult.Failure, Amulet(16, 20)));
+        Assert.Equal(ActivityOutcome.Stopped, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
     }
 }

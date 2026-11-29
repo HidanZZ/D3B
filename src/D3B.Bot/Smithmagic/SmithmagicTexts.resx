@@ -119,4 +119,10 @@
   <data name="WaitingItem" xml:space="preserve">
     <value>Waiting for a smithmagic workshop with an item in it</value>
   </data>
+  <data name="EndedRunesBudget" xml:space="preserve">
+    <value>Stopped after {0} runes: the setup allows no more</value>
+  </data>
+  <data name="EndedKamasBudget" xml:space="preserve">
+    <value>Stopped after {0} runes and {1} kamas: the next rune would go past the budget</value>
+  </data>
 </root>

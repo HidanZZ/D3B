@@ -587,7 +587,19 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   earlier tool with its tests), with the setup saved for the item's kind (`SmithmagicSetups`, a JSON file each in the project's
   `smithmagic` folder, D591), waiting with no rune spent while none is. The workshop is `CharacterState.Workshop` (`SmithmagicWorkshop`), its runes the inventory's stacks;
   a rune sent is never cut by a stop; anything it does not understand ends it, final. Its lines show in the report
-  (`ActivityReport.Lines`) and, kept once over, on the character's tab.
+  (`ActivityReport.Lines`) and, kept once over, on the character's tab. A setup may bound its run by runes and by kamas at
+  the marketplace's prices (`IItemPrices`, the rune that would go past either never passed) and pace it x1 to x3, x3 D3B's
+  own pause between steps and the slower ones that pause again once or twice (`SmithmagicActivity.PauseOf`); what the run
+  did, its runes by item and outcome, their kamas, its last runes and pools and why it ended, is its `SmithmagicSession`,
+  replaced whole after each rune (D593).
+- **The marketplaces' prices** (D592), in `D3B.Bot.Market`, registered by `MarketModule`: `MarketObserver`, a game observer,
+  records every item's offers a marketplace lists through D3B, the player's browsing included, as its cheapest price of one and
+  the lot it comes from (`MarketPrices.Cheapest`), into `ItemPrices`, by game server (`GameAccount.ServerId`, from the connection
+  phase's selection) and item, the fresher kept. `IItemPrices` gives the prices of one server: the one a character was last
+  chosen on, else the freshest's. `IMarketRefresh` asks the marketplace a character has open to buy from
+  (`CharacterState.Marketplace`, `OpenMarketplace`) for a list of items, a behavior of its bot: one request, its answer awaited
+  at most `Delays:Answer`, then `Delays:BetweenSteps`, until the list ends or the marketplace closes; the player closing it
+  is not the player's hand.
 
 ## Network and protocol
 
@@ -731,6 +743,11 @@ Built in session 3b (D35 to D38): the relay of the connection phase, in `D3B.Net
 - Smithmagic's messages (D590, D591): `WorkshopStartedEvent`, `ExchangeObjectUseInWorkshopRequest`, `SmithmagicResultEvent`, `ExchangeObjectRemovedEvent` and an
   object's effects (`ObjectItem.effects`, `ObjectEffect`), measured on the owner's capture of 2026-11-29 and pinned for 3.7.14.18,
   mapping format 28. A rune the player applies is the player's hand (`PlayerActions`); an item put in or taken out is not.
+- The marketplaces' messages (D592): `MarketBuyerStartedEvent`, `MarketSellerStartedEvent`, `MarketDescriptor`,
+  `MarketItemPricesRequest`, `MarketItemPricesEvent`, `MarketOffer`, and the history's `MarketItemHistoryRequest`,
+  `MarketItemHistoryEvent` and `MarketSales`, which no step reads yet, measured on the owner's capture of 2026-11-29 and pinned
+  for 3.7.14.18, mapping format 29. The connection phase's selection names the server a game connection plays on
+  (`GameAccount.ServerId`).
 
 ## Game data
 
@@ -764,7 +781,9 @@ Built at step 2 (D24 to D33):
     client's BC7 textures by the extraction tool (`IconCatalog`, each `IconTable` its size, D135 to D137, D237, D238),
     read once by `GameTables`; and from format 9 the classes' heads, 64, for each breed and sex (`IconCatalog.HeadOf`),
     and the client's white glyphs D3B tints for the game's concepts, 64, from its DXT5 textures, keyed by `GameGlyph`
-    (D343);
+    (D343); and in an entry of its own, `icons/characteristics` (`GameTables.CharacteristicIcons`, D593), the
+    characteristics' coloured pictures, the DXT5 sprites the characteristics' table names, halved to 32 and keyed by the
+    characteristic, which a pack written before lacks with no format bump;
     the app draws no spell's icon since the strategies went (D244);
   - the world's maps, from format 10 (D308, D369): the 40 worlds the client draws and their zooms, 100 % to 20 %, each
     world's origin, size of a map and size of its image (`WorldMapCatalog`, `GameTables.WorldMaps`), and each of the
@@ -1132,12 +1151,17 @@ bottom panel and the Details hidden until needed.
   `CapturesNoticeViewModel` until then, and the Advanced settings say the same always (Network before D516). The app reads the
   file before the host, which starts with them (`HostRunner`, `BotHost.CreateBuilder(args, settings)`), its own
   configuration and command line winning over them.
-- Smithmagic (D590, D591): the profile has no setting. While the character smithmagics or is in a workshop, the character's
-  tab shows the smithmagic workspace (`SmithmagicWorkspaceView`) in the map's place, a Workshop | Map switch under it bringing
-  the map back until the workshop closes. The workspace edits the setup of the item the workshop holds (`ItemSetupViewModel`:
-  a row a line, its range, its value now, its target, a gauge with the target marked and « Ignore », the run, its exo and its
-  stop), saves it in `SmithmagicSetups`, follows the run (the rune in flight, its counts, its last runes) and lists the setups
-  saved, each to delete.
+- Smithmagic (D590, D591, D593): the profile has no setting. While the character smithmagics or is in a workshop, the
+  character's tab shows the smithmagic workspace (`SmithmagicWorkspaceView`, `SmithmagicWorkspaceViewModel`) in the map's
+  place, a Workshop | Map switch under it bringing the map back until the workshop closes. The workspace edits the setup of
+  the item the workshop holds (`ItemSetupViewModel`: a row a line with the characteristic's picture, its value now and range,
+  its target as a field and a slider, `RuneLineSlider`, with DofusFM's overmage threshold, its runes at hand, « Ignore »;
+  presets for every line; the run, its exo, its stop, its budgets and its pace), saves it in `SmithmagicSetups` (Save, or
+  Ctrl+S for the setup shown), keeps it as a draft while its item is out, follows the run (the rune in flight, its runes a
+  minute, its outcomes, the magic pool's sparkline, its last runes with their move and cost), counts its kamas at the
+  marketplace's prices with « Refresh rune prices » through the open marketplace (`IMarketRefresh`), sums it up once over,
+  and lists the setups saved, searched, each to copy to an item of its type, export, import or delete. Below 860 pixels the
+  run's column goes under the setup. A run that ends of itself is toasted as such.
 
 ## Storage
 
@@ -1183,6 +1207,9 @@ cells in session 9f3 (D275); the NPCs and their dialogs in session 7d3b (D383).
   end, a new map or an exchange, counted), taught by `NpcLearner` from every game connection and read back into
   `KnownNpcs` before the host starts, written as the bots see them, as the graphics are. Ids only: the server sends no name
   nor text. Migration `Npcs`.
+- **The marketplaces' prices** (`PriceRecorder`, D592): `Prices`, by game server and item, the cheapest price of one, its lot
+  and when it was listed, the freshest each, read back into `ItemPrices` before the host starts and written as the bots see
+  them, as the graphics are. Migration `MarketPrices`.
 - **Runs** (`RunRecorder`, `RunBook`, D146): each activity's run, its character, profile, times and outcome, the items it
   brought, the experience its character gained in its professions, its banks and the fights that cut it, and the fights its
   character won and lost, its deaths and the experience and kamas they gave (D505, migration `FightFigures`); the recorder looks at the bots every 5 s and

@@ -18,6 +18,9 @@ namespace D3B.Data.Tests;
 
 public sealed class GameTablesTests : IDisposable
 {
+    // Vitality's and chance's pictures.
+    private static readonly int[] _characteristics = [11, 13];
+
     private readonly TemporaryDirectory _directory = new();
 
     public void Dispose()
@@ -129,11 +132,27 @@ public sealed class GameTablesTests : IDisposable
         Assert.Throws<KeyNotFoundException>(() => tables.Interactives);
         Assert.Throws<KeyNotFoundException>(() => tables.Banks);
         Assert.Throws<KeyNotFoundException>(() => tables.Icons);
+        Assert.Throws<KeyNotFoundException>(() => tables.CharacteristicIcons);
         Assert.Throws<KeyNotFoundException>(() => tables.Spells);
         Assert.Throws<KeyNotFoundException>(() => tables.States);
         Assert.Throws<KeyNotFoundException>(() => tables.Effects);
         Assert.Throws<KeyNotFoundException>(() => tables.Monsters);
         Assert.Throws<KeyNotFoundException>(() => tables.Breeds);
         Assert.Throws<KeyNotFoundException>(() => tables.Characteristics);
+    }
+
+    [Fact]
+    public void TheCharacteristicsPicturesReadBackFromTheirOwnEntryByCharacteristic()
+    {
+        var pixels = Enumerable.Range(0, 2 * 2 * 4 * 2).Select(value => (byte)value).ToArray();
+
+        using var pack = TestPacks.Open(_directory, TestPacks.Write(writer => writer.Add(IconCatalog.CharacteristicsEntryName, new IconTable(2, _characteristics, pixels))));
+
+        var tables = new GameTables(pack);
+
+        Assert.Same(tables.CharacteristicIcons, tables.CharacteristicIcons);
+        Assert.True(tables.CharacteristicIcons.TryGet(13, out var chance));
+        Assert.Equal(pixels[16..], chance.ToArray());
+        Assert.False(tables.CharacteristicIcons.TryGet(12, out _));
     }
 }

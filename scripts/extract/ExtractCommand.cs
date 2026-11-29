@@ -150,6 +150,7 @@ internal static class ExtractCommand
         var challenges = ChallengesExtractor.Read(client, TextsExtractor.Held(client));
         var dungeons = DungeonsExtractor.Read(client, TextsExtractor.Held(client));
         var icons = IconsExtractor.Read(client, items, jobs, spells, breeds, monsters, atlas);
+        var characteristicIcons = IconsExtractor.ReadCharacteristics(client);
         var fights = new FightTables(spells, states, effects, monsters, breeds, characteristics);
         var (worldMaps, worldMapTiles) = WorldMapsExtractor.Read(client);
 
@@ -189,6 +190,7 @@ internal static class ExtractCommand
             writer.Add(BankCatalog.EntryName, banks);
             writer.Add(NpcCatalog.EntryName, npcs);
             writer.Add(IconCatalog.EntryName, icons);
+            writer.Add(IconCatalog.CharacteristicsEntryName, characteristicIcons);
             writer.Add(HintCatalog.EntryName, hints);
             writer.Add(ChallengeCatalog.EntryName, challenges);
             writer.Add(DungeonCatalog.EntryName, dungeons);

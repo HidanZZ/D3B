@@ -119,4 +119,10 @@
   <data name="WaitingItem" xml:space="preserve">
     <value>En attente d'un atelier de forgemagie avec un objet</value>
   </data>
+  <data name="EndedRunesBudget" xml:space="preserve">
+    <value>Arrêté après {0} runes : le réglage n'en permet pas plus</value>
+  </data>
+  <data name="EndedKamasBudget" xml:space="preserve">
+    <value>Arrêté après {0} runes et {1} kamas : la rune suivante dépasserait le budget</value>
+  </data>
 </root>

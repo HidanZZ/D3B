@@ -1,0 +1,650 @@
+using System.Globalization;
+using Avalonia.Media;
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using D3B.App.Controls;
+using D3B.App.Localization;
+using D3B.Bot.Activities;
+using D3B.Bot.Characters;
+using D3B.Bot.Localization;
+using D3B.Bot.Market;
+using D3B.Bot.Smithmagic;
+using D3B.Data;
+using D3B.Data.Icons;
+using D3B.Data.Texts;
+using D3B.Data.World;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace D3B.App.ViewModels.Characters;
+
+/// <summary>The smithmagic workspace of a character's tab, in place of its map while it is in a workshop: the item's setup, the run as it goes, what it costs, its summary once over, and the setups saved (D590, D591, D593).</summary>
+/// <remarks>
+/// <para>
+/// Read with the character's tab every 250 ms. The setup is made again only when another item, or the language, came; one
+/// changed and not saved is kept as a draft while the item is out, and comes back with it. The runes at hand for each line
+/// are the bags' stacks the workshop may use, as the run reads them.
+/// </para>
+/// <para>
+/// A rune's price is the freshest the marketplace showed a bot (<see cref="IItemPrices"/>), older than a day said stale; the
+/// run's kamas are counted at the prices known as each rune's result came. Prices are asked again through the character's
+/// open marketplace (<see cref="IMarketRefresh"/>), when the host offers it.
+/// </para>
+/// </remarks>
+internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
+{
+    private const int RecentShown = 12;
+
+    private static readonly TimeSpan _stale = TimeSpan.FromDays(1);
+
+    private readonly Localizer _localizer;
+    private readonly CharacterKey _key;
+    private readonly Toasts? _toasts;
+    private readonly Dictionary<int, SmithmagicSetup> _drafts = [];
+    private SmithmagicSetups? _setups;
+    private GameTables? _tables;
+    private GameTexts? _texts;
+    private GameWorld? _world;
+    private GameIcons? _icons;
+    private IItemPrices? _prices;
+    private IMarketRefresh? _market;
+    private SmithmagicTables? _smithmagic;
+    private TimeProvider _time = TimeProvider.System;
+    private CultureInfo? _setupCulture;
+    private IReadOnlyList<SmithmagicSetup> _saved = [];
+    private int? _workshopItem;
+    private int _savedVersion;
+    private (int Version, int? Item, int? Type, string Filter, CultureInfo Culture)? _savedKey;
+    private (ActivityRun Run, SmithmagicSession Session, CultureInfo Culture)? _summaryKey;
+
+    /// <summary>Gets the setup of the item the workshop holds, which the workspace edits, if it holds one.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSetup))]
+    public partial ItemSetupViewModel? Setup { get; private set; }
+
+    /// <summary>Gets the setups saved the filter keeps, the item in the workshop's first.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNoMatch))]
+    public partial IReadOnlyList<SavedSetupViewModel> SavedSetups { get; private set; } = [];
+
+    /// <summary>Gets or sets the filter of the setups saved: a part of the item's name.</summary>
+    [ObservableProperty]
+    public partial string SetupFilter { get; set; } = "";
+
+    /// <summary>Gets whether a setup is saved.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNoMatch))]
+    public partial bool HasSavedSetups { get; private set; }
+
+    /// <summary>Gets how many setups are saved, said.</summary>
+    [ObservableProperty]
+    public partial string SavedCount { get; private set; } = "";
+
+    /// <summary>Gets what the run does now, said.</summary>
+    [ObservableProperty]
+    public partial string Doing { get; private set; } = "";
+
+    /// <summary>Gets the picture of the rune in flight, or of the item the run waits for.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasDoingIcon))]
+    public partial IImage? DoingIcon { get; private set; }
+
+    /// <summary>Gets whether a smithmagic run goes on.</summary>
+    [ObservableProperty]
+    public partial bool IsRunning { get; private set; }
+
+    /// <summary>Gets whether the run passed a rune.</summary>
+    [ObservableProperty]
+    public partial bool HasRunes { get; private set; }
+
+    /// <summary>Gets how many runes the run passed, said.</summary>
+    [ObservableProperty]
+    public partial string RuneCount { get; private set; } = "";
+
+    /// <summary>Gets the run's pace in runes a minute, said.</summary>
+    [ObservableProperty]
+    public partial string RunesPerMinute { get; private set; } = "";
+
+    /// <summary>Gets the runes' outcomes and their shares.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<OutcomeShareViewModel> Outcomes { get; private set; } = [];
+
+    /// <summary>Gets the magic pool now, said.</summary>
+    [ObservableProperty]
+    public partial string Pool { get; private set; } = "";
+
+    /// <summary>Gets the magic pool after each of the latest runes, the oldest first, which its sparkline draws.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<double> Pools { get; private set; } = [];
+
+    /// <summary>Gets the kamas the run's runes cost, said.</summary>
+    [ObservableProperty]
+    public partial string Spent { get; private set; } = "";
+
+    /// <summary>Gets what a rune cost on average, said.</summary>
+    [ObservableProperty]
+    public partial string AverageCost { get; private set; } = "";
+
+    /// <summary>Gets what the prices lack: runes of no price, prices older than a day, or no marketplace at all.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPriceHint))]
+    public partial string PriceHint { get; private set; } = "";
+
+    /// <summary>Gets whether the run's runes' prices may be asked again now: the character has a marketplace open.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(RefreshPricesCommand))]
+    public partial bool CanRefreshPrices { get; private set; }
+
+    /// <summary>Gets what asking the prices again does, or why it cannot.</summary>
+    [ObservableProperty]
+    public partial string RefreshPricesTip { get; private set; } = "";
+
+    /// <summary>Gets the runes the run passed lately, the newest first.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasRecent))]
+    public partial IReadOnlyList<RecentRuneViewModel> Recent { get; private set; } = [];
+
+    /// <summary>Gets what the last run did, once it is over.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSummary))]
+    public partial SmithmagicSummaryViewModel? Summary { get; private set; }
+
+    /// <summary>Gets the kamas' glyph.</summary>
+    [ObservableProperty]
+    public partial IImage? KamasGlyph { get; private set; }
+
+    /// <summary>Gets whether the workshop holds an item whose setup the workspace edits.</summary>
+    public bool HasSetup => Setup is not null;
+
+    /// <summary>Gets whether the filter keeps none of the setups saved.</summary>
+    public bool HasNoMatch => HasSavedSetups && SavedSetups.Count == 0;
+
+    /// <summary>Gets whether the run passed a rune lately.</summary>
+    public bool HasRecent => Recent.Count > 0;
+
+    /// <summary>Gets whether the last run is over and summed up.</summary>
+    public bool HasSummary => Summary is not null;
+
+    /// <summary>Gets whether a picture shows beside what the run does.</summary>
+    public bool HasDoingIcon => DoingIcon is not null;
+
+    /// <summary>Gets whether the prices lack something.</summary>
+    public bool HasPriceHint => PriceHint.Length > 0;
+
+    /// <summary>Initializes a new instance of the <see cref="SmithmagicWorkspaceViewModel"/> class.</summary>
+    /// <param name="localizer">The app's texts.</param>
+    /// <param name="key">The character.</param>
+    /// <param name="toasts">What the app says briefly, if it says.</param>
+    public SmithmagicWorkspaceViewModel(Localizer localizer, CharacterKey key, Toasts? toasts)
+    {
+        _localizer = localizer;
+        _key = key;
+        _toasts = toasts;
+    }
+
+    /// <summary>Reads the character's workshop and its run again.</summary>
+    /// <param name="services">The host's services while it runs, else <see langword="null"/>: what was shown stays.</param>
+    /// <param name="bot">The character's bot.</param>
+    /// <param name="doing">What the character does now, said, as its tab says it.</param>
+    public void Refresh(IServiceProvider? services, BotViewModel bot, string doing)
+    {
+        ArgumentNullException.ThrowIfNull(bot);
+
+        if (services is not null && _tables is null)
+        {
+            _tables = services.GetService<GameTables>();
+            _setups = services.GetService<SmithmagicSetups>();
+
+            // Saved from the app and the bots' threads alike: the list is made again on the next read.
+            if (_setups is not null)
+                _setups.Changed += (_, _) => Interlocked.Increment(ref _savedVersion);
+
+            _texts = services.GetService<GameTexts>();
+            _world = services.GetService<GameWorld>();
+            _prices = services.GetService<IItemPrices>();
+            _market = services.GetService<IMarketRefresh>();
+            _icons = GameIcons.Of(_tables);
+            _time = services.GetService<TimeProvider>() ?? TimeProvider.System;
+            KamasGlyph = _icons?.Glyph(GameGlyph.Kamas);
+        }
+
+        if (_setups is null || _tables is null)
+            return;
+
+        _smithmagic ??= new SmithmagicTables(_tables);
+
+        var says = new GameTextFormatter(_localizer, _world, _texts, _tables);
+        var run = bot.Bot.Activity is { Activity: SmithmagicActivity } smithmagic ? smithmagic : null;
+
+        RefreshSetup(bot.Bot.State, says);
+        RefreshSaved(says);
+        RefreshRun(run, says, doing);
+        RefreshPrices();
+    }
+
+    /// <summary>Gets a file name for the setup shown, its item's.</summary>
+    /// <returns>The name.</returns>
+    public string ExportName()
+    {
+        var name = Setup?.ItemName ?? "smithmagic";
+
+        return string.Concat(name.Select(letter => Path.GetInvalidFileNameChars().Contains(letter) ? '_' : letter)) + ".json";
+    }
+
+    /// <summary>Writes the setup shown, saved or not, to a file.</summary>
+    /// <param name="path">The file.</param>
+    public void ExportSetup(string path)
+    {
+        if (Setup is not { } shown)
+            return;
+
+        try
+        {
+            SmithmagicSetups.Export(shown.Setup, path);
+            _toasts?.Show(new Toast(_localizer.Format("SetupExported", shown.ItemName), Tone.Success));
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            _toasts?.Show(new Toast(_localizer.Format("SaveFailed", exception.Message), Tone.Danger));
+        }
+    }
+
+    /// <summary>Reads a setup from a file: shown unsaved for the item in the workshop, if it is that item or another of its type, else saved as its own item's.</summary>
+    /// <param name="path">The file.</param>
+    public void ImportSetup(string path)
+    {
+        if (_setups is null || _tables is null || _smithmagic is null)
+            return;
+
+        SmithmagicSetup imported;
+
+        try
+        {
+            imported = SmithmagicSetups.Import(path);
+        }
+        catch (Exception exception) when (exception is IOException or InvalidDataException or UnauthorizedAccessException)
+        {
+            _toasts?.Show(new Toast(_localizer.Format("SetupNotImported", Path.GetFileName(path)), Tone.Danger));
+
+            return;
+        }
+
+        var says = new GameTextFormatter(_localizer, _world, _texts, _tables);
+
+        if (Setup is { } shown && (imported.ItemId == shown.ItemId || TypeOf(imported.ItemId) == shown.TypeId))
+        {
+            shown.Load(imported);
+            _toasts?.Show(new Toast(_localizer.Format("SetupImportedHere", says.Item(imported.ItemId), shown.ItemName), Tone.Success));
+
+            return;
+        }
+
+        var ranges = SmithmagicTables.RangesOf(_tables, imported.ItemId);
+
+        if (ranges.Count == 0)
+        {
+            _toasts?.Show(new Toast(_localizer.Format("SetupNotImported", Path.GetFileName(path)), Tone.Danger));
+
+            return;
+        }
+
+        _setups.Save(imported.Reconcile(ranges, _smithmagic.Catalog));
+        _toasts?.Show(new Toast(_localizer.Format("SetupImported", says.Item(imported.ItemId)), Tone.Success));
+    }
+
+    private int? TypeOf(int itemId)
+    {
+        return _tables is not null && _tables.Items.TryGetItem(itemId, out var item) ? item.TypeId : null;
+    }
+
+    private void RefreshSetup(CharacterState state, GameTextFormatter says)
+    {
+        var item = state.Workshop?.Item;
+        var shown = Setup;
+        var swapped = shown is not null && shown.ItemId != item?.TemplateId;
+
+        // A setup changed and not saved is kept while its item is out, and said so once, as the item goes.
+        if (swapped && shown!.IsDirty && shown.IsSaved)
+        {
+            _drafts[shown.ItemId] = shown.Setup;
+            _toasts?.Show(new Toast(_localizer.Format("SetupDraftKept", shown.ItemName), Tone.Info));
+        }
+
+        _workshopItem = item?.TemplateId;
+
+        if (item is null)
+        {
+            Setup = null;
+
+            return;
+        }
+
+        if (shown is null || swapped || !_localizer.Culture.Equals(_setupCulture) || (shown is { IsDirty: false } clean && clean.IsSaved != (_setups!.Find(item.TemplateId) is not null)))
+        {
+            var ranges = SmithmagicTables.RangesOf(_tables!, item.TemplateId);
+
+            // The language changed: the setup shown is made again in it, its edits with it.
+            if (shown is { IsDirty: true } && !swapped)
+                _drafts[shown.ItemId] = shown.Setup;
+
+            _setupCulture = _localizer.Culture;
+            Setup = ranges.Count is 0 ? null : new ItemSetupViewModel(item.TemplateId, says.Item(item.TemplateId), ranges, _smithmagic!.Catalog, _setups!, (line, range, changed) => RowOf(line, range, changed, says), _localizer)
+            {
+                Icon = _icons?.Item(item.TemplateId),
+                Level = _tables!.Items.TryGetItem(item.TemplateId, out var known) ? _localizer.Format("ItemLevel", known.Level) : "",
+                TypeId = known.TypeId,
+            };
+
+            if (Setup is { } made && _drafts.Remove(item.TemplateId, out var draft))
+                made.Load(draft);
+        }
+
+        if (Setup is not { } setup)
+            return;
+
+        setup.Show(_smithmagic!.ValuesOf(item));
+
+        var held = state.Inventory.Values.Where(stack => _smithmagic.Runes.Contains(stack.ItemId)).GroupBy(stack => stack.ItemId).ToDictionary(stacks => stacks.Key, stacks => stacks.Sum(stack => stack.Quantity));
+
+        foreach (var row in setup.Rows)
+            row.ShowStock([.. _smithmagic.Catalog.Where(rune => rune.CharacteristicId == row.Characteristic).Select(rune => StockOf(rune, held.GetValueOrDefault(rune.TemplateId), says))]);
+    }
+
+    private RuneLineRowViewModel RowOf(RuneLine line, NaturalRange range, Action changed, GameTextFormatter says)
+    {
+        var effect = _smithmagic!.Catalog.FirstOrDefault(rune => rune.CharacteristicId == line.Characteristic && rune.EffectId is not null)?.EffectId;
+        var maximum = range.Maximum == 0 ? range.Minimum : range.Maximum;
+
+        // DofusFM's threshold, under which it raises the line before its final pass, as its choice reads it for the floor set.
+        int? ThresholdOf(int floor)
+        {
+            return effect is null ? null : DofusFm.MaxForOver(new LinePlan(line.Characteristic, 0, range.Minimum, maximum, floor), effect);
+        }
+
+        return new RuneLineRowViewModel(line, says.Characteristic(line.Characteristic), _icons?.Characteristic(line.Characteristic), range, ThresholdOf, changed, _localizer);
+    }
+
+    private RuneStockViewModel StockOf(RuneDefinition rune, int count, GameTextFormatter says)
+    {
+        var name = says.Item(rune.TemplateId);
+        var price = _prices?.Find(rune.TemplateId) is { } known
+            ? _localizer.Format("RunePriceTip", Kamas(known.UnitPrice), Ago.Of(_localizer, "PriceSeen", known.SeenAt, _time.GetUtcNow()))
+            : _localizer["RuneNoPriceTip"];
+
+        return new RuneStockViewModel(_icons?.Item(rune.TemplateId), count, count.ToString("N0", _localizer.Culture), _localizer.Format("RuneStockTip", name, count, price));
+    }
+
+    private void RefreshSaved(GameTextFormatter says)
+    {
+        var saved = _setups!.All;
+        var filter = SetupFilter.Trim();
+
+        HasSavedSetups = saved.Count > 0;
+        SavedCount = saved.Count.ToString(_localizer.Culture);
+
+        // Made again only when the setups, the item in the workshop, the filter or the language changed: read every 250 ms.
+        var key = (Volatile.Read(ref _savedVersion), _workshopItem, Setup?.TypeId, filter, _localizer.Culture);
+
+        if (key == _savedKey)
+            return;
+
+        _savedKey = key;
+        _saved = saved;
+
+        var here = Setup;
+
+        SavedSetups =
+        [
+            .. saved
+                .Select(setup => (Setup: setup, Name: says.Item(setup.ItemId)))
+                .Where(pair => filter.Length == 0 || pair.Name.Contains(filter, StringComparison.CurrentCultureIgnoreCase))
+                .OrderByDescending(pair => pair.Setup.ItemId == here?.ItemId)
+                .ThenBy(pair => pair.Name, StringComparer.Create(_localizer.Culture, true))
+                .Select(pair => SavedOf(pair.Setup, pair.Name, here)),
+        ];
+    }
+
+    private SavedSetupViewModel SavedOf(SmithmagicSetup setup, string name, ItemSetupViewModel? here)
+    {
+        var known = _tables!.Items.TryGetItem(setup.ItemId, out var item);
+        var copyable = here is not null && here.ItemId != setup.ItemId && known && item.TypeId == here.TypeId;
+        var level = known ? _localizer.Format("ItemLevel", item.Level) : "";
+        var lines = setup.Lines.Count(line => !line.Ignored);
+
+        return new SavedSetupViewModel(setup.ItemId, name, () => _setups!.Delete(setup.ItemId), copyable ? () => CopyHere(setup, name) : null)
+        {
+            Icon = _icons?.Item(setup.ItemId),
+            Detail = string.Join(" · ", new[] { level, _localizer["Run" + setup.Run], _localizer.Plural("SetupLines", lines) }.Where(part => part.Length > 0)),
+            IsCurrent = here?.ItemId == setup.ItemId,
+            CopyTip = here is null ? "" : _localizer.Format("SetupCopyTip", name, here.ItemName),
+        };
+    }
+
+    private void CopyHere(SmithmagicSetup setup, string name)
+    {
+        if (Setup is not { } here)
+            return;
+
+        here.Load(setup);
+        _toasts?.Show(new Toast(_localizer.Format("SetupCopied", name, here.ItemName), Tone.Success));
+    }
+
+    private void RefreshRun(ActivityRun? run, GameTextFormatter says, string doing)
+    {
+        var activity = run?.Activity as SmithmagicActivity;
+        var session = activity?.Session ?? new SmithmagicSession();
+        var culture = _localizer.Culture;
+        var now = _time.GetUtcNow();
+
+        IsRunning = run is { IsOver: false };
+        Doing = doing;
+        DoingIcon = run is { IsOver: false, Activity.Report.Doing: { } said } && said.Values.FirstOrDefault(value => value.Kind is GameTextKind.Item) is { Kind: GameTextKind.Item } shown ? _icons?.Item((int)shown.Id) : null;
+        HasRunes = session.Runes > 0;
+        RuneCount = session.Runes.ToString("N0", culture);
+
+        var minutes = session.FirstAt is { } first ? ((run is { IsOver: false } ? now : session.LastAt ?? now) - first).TotalMinutes : 0;
+
+        RunesPerMinute = minutes > 0.05 ? _localizer.Format("RunesPerMinute", session.Runes / minutes) : "";
+
+        IReadOnlyList<OutcomeShareViewModel> outcomes = HasRunes ? OutcomesOf(session) : [];
+
+        if (!outcomes.SequenceEqual(Outcomes))
+            Outcomes = outcomes;
+
+        Pool = _localizer.Format("PoolNow", (session.Pools.IsEmpty ? 0 : session.Pools[^1]) / 100.0);
+
+        if (!session.Pools.Select(pool => pool / 100.0).SequenceEqual(Pools))
+            Pools = [.. session.Pools.Select(pool => pool / 100.0)];
+
+        var priced = session.Runes - session.Unpriced;
+
+        Spent = Kamas(session.KamasSpent);
+        AverageCost = priced > 0 ? _localizer.Format("AverageCost", Kamas(session.KamasSpent / priced)) : "";
+
+        IReadOnlyList<RecentRuneViewModel> recent = [.. session.Steps.Take(RecentShown).Select(step => RecentOf(step, says))];
+
+        if (!recent.SequenceEqual(Recent))
+            Recent = recent;
+
+        if (run is not { IsOver: true } over || (session.Runes == 0 && session.End is null))
+        {
+            Summary = null;
+            _summaryKey = null;
+        }
+        else if (_summaryKey != (over, session, culture))
+        {
+            // Made once a run and language: what a run over did no longer changes.
+            _summaryKey = (over, session, culture);
+            Summary = SummaryOf(over, session, says);
+        }
+    }
+
+    private IReadOnlyList<OutcomeShareViewModel> OutcomesOf(SmithmagicSession session)
+    {
+        var culture = _localizer.Culture;
+
+        OutcomeShareViewModel Share(ForgeOutcome outcome, int count)
+        {
+            return new OutcomeShareViewModel(outcome, outcome.ToString(), count.ToString("N0", culture), ((double)count / Math.Max(session.Runes, 1)).ToString("P0", culture), _localizer["Outcome" + outcome]);
+        }
+
+        return [Share(ForgeOutcome.SC, session.Criticals), Share(ForgeOutcome.SN, session.Neutrals), Share(ForgeOutcome.EC, session.Failures)];
+    }
+
+    private RecentRuneViewModel RecentOf(SmithmagicStep step, GameTextFormatter says)
+    {
+        var culture = _localizer.Culture;
+        var moved = step.After - step.Before;
+
+        return new RecentRuneViewModel(
+            _icons?.Item(step.Rune),
+            says.Item(step.Rune),
+            says.Characteristic(step.Characteristic),
+            $"{step.Before.ToString(culture)} → {step.After.ToString(culture)}",
+            moved.ToString("+#;−#;0", culture),
+            step.Outcome.ToString(),
+            step.Outcome,
+            step.Price is { } price ? Kamas(price) : "",
+            _localizer.Format("RecentTip", says.Item(step.Rune), says.Characteristic(step.Characteristic), _localizer["Outcome" + step.Outcome], step.At.ToLocalTime().DateTime))
+        {
+            Moved = moved,
+        };
+    }
+
+    private SmithmagicSummaryViewModel SummaryOf(ActivityRun run, SmithmagicSession session, GameTextFormatter says)
+    {
+        var outcome = run.Completion.IsCompletedSuccessfully ? run.Completion.Result : ActivityOutcome.Failed;
+        var line = session.EndCharacteristic is { } characteristic ? says.Characteristic(characteristic) : "";
+        var (title, tone) = session.End switch
+        {
+            SmithmagicEnd.Done => (_localizer["SummaryDone"], Tone.Success),
+            SmithmagicEnd.ExoFound => (_localizer.Format("SummaryExo", line), Tone.Success),
+            SmithmagicEnd.Dropped => (_localizer.Format("SummaryDropped", line), Tone.Warning),
+            SmithmagicEnd.RunesBudget => (_localizer["SummaryRunesBudget"], Tone.Warning),
+            SmithmagicEnd.KamasBudget => (_localizer["SummaryKamasBudget"], Tone.Warning),
+            SmithmagicEnd.Paused => (_localizer["SummaryPaused"], Tone.Danger),
+            _ => outcome is ActivityOutcome.Failed ? (_localizer["SummaryFailed"], Tone.Danger) : (_localizer["SummaryStopped"], Tone.Warning),
+        };
+        var culture = _localizer.Culture;
+        var report = run.Activity.Report;
+        var lines = (report?.Lines ?? []).Select(shown => LineOf(shown, says)).ToList();
+        var priced = session.Runes - session.Unpriced;
+        var kamas = session.KamasSpent > 0 || priced > 0
+            ? _localizer.Format(session.Unpriced > 0 ? "SummaryKamasUnpriced" : "SummaryKamas", Kamas(session.KamasSpent), Kamas(session.KamasSpent / Math.Max(priced, 1)), session.Unpriced)
+            : _prices is null ? "" : _localizer.Plural("SummaryNoPrice", session.Unpriced);
+
+        return new SmithmagicSummaryViewModel
+        {
+            Title = title,
+            Detail = report?.Ended is { } ended ? says.Say(ended) : "",
+            Tone = tone,
+            Figures = _localizer.Format("SummaryFigures", BotViewModel.ElapsedOf(_localizer, (run.EndedAt ?? _time.GetUtcNow()) - run.StartedAt), _localizer.Plural("SummaryRunes", session.Runes)),
+            Outcomes = session.Runes > 0 ? OutcomesOf(session) : [],
+            Runes =
+            [
+                .. session.RunesUsed.OrderByDescending(used => used.Value).ThenBy(used => used.Key).Select(used => new UsedRuneViewModel(
+                    _icons?.Item(used.Key),
+                    says.Item(used.Key),
+                    "×" + used.Value.ToString("N0", culture),
+                    _prices?.Find(used.Key) is { } price ? Kamas(price.UnitPrice * used.Value) : "")),
+            ],
+            Kamas = kamas,
+            Lines = lines,
+            Reached = lines.Count > 0 ? _localizer.Format("LinesReached", lines.Count(shown => shown.IsReached), lines.Count) : "",
+        };
+    }
+
+    private SummaryLineViewModel LineOf(ActivityLine line, GameTextFormatter says)
+    {
+        var culture = _localizer.Culture;
+        var characteristic = line.Name.Values.FirstOrDefault(value => value.Kind is GameTextKind.Characteristic);
+        var value = line.Goal is { } goal ? $"{line.Value.ToString(culture)} / {goal.ToString(culture)}" : line.Value.ToString(culture);
+
+        return new SummaryLineViewModel(characteristic.Kind is GameTextKind.Characteristic ? _icons?.Characteristic((int)characteristic.Id) : null, says.Say(line.Name), value, line.Goal is not { } target || line.Value >= target);
+    }
+
+    private void RefreshPrices()
+    {
+        if (_market is null)
+        {
+            CanRefreshPrices = false;
+            RefreshPricesTip = _localizer["PricesRefreshUnavailable"];
+        }
+        else
+        {
+            CanRefreshPrices = _market.CanRefresh(_key);
+            RefreshPricesTip = _localizer[CanRefreshPrices ? "PricesRefreshTip" : "PricesRefreshClosed"];
+        }
+
+        if (_prices is null)
+        {
+            PriceHint = _localizer["PricesUnavailable"];
+
+            return;
+        }
+
+        var now = _time.GetUtcNow();
+        var runes = Setup is { } setup ? RunesToPrice([setup.Setup]) : [];
+        var unknown = runes.Count(rune => _prices.Find(rune) is null);
+        var stale = runes.Count(rune => _prices.Find(rune) is { } price && now - price.SeenAt > _stale);
+        var parts = new List<string>();
+
+        if (unknown > 0)
+            parts.Add(_localizer.Plural("PricesUnknown", unknown));
+
+        if (stale > 0)
+            parts.Add(_localizer.Plural("PricesStale", stale));
+
+        PriceHint = string.Join(" · ", parts);
+    }
+
+    // The runes of the setups' lines, every tier, and their exos' runes: those a run of them may pass.
+    private HashSet<int> RunesToPrice(IEnumerable<SmithmagicSetup> setups)
+    {
+        var catalog = _smithmagic?.Catalog ?? [];
+        var runes = new HashSet<int>();
+
+        foreach (var setup in setups)
+        {
+            var lines = setup.Lines.Select(line => line.Characteristic).ToHashSet();
+
+            runes.UnionWith(catalog.Where(rune => lines.Contains(rune.CharacteristicId)).Select(rune => rune.TemplateId));
+
+            if (setup.Run is SmithmagicRun.Exo && catalog.FirstOrDefault(rune => rune.CharacteristicId == (int)setup.Exo && rune.Tier is RuneTier.Normal) is { } exo)
+                runes.Add(exo.TemplateId);
+        }
+
+        return runes;
+    }
+
+    [RelayCommand(CanExecute = nameof(CanRefreshPrices))]
+    private async Task RefreshPricesAsync()
+    {
+        if (_market is null)
+            return;
+
+        // The setup shown and every setup saved: the player refreshes at the marketplace, the workshop closed.
+        var runes = RunesToPrice(Setup is { } setup ? _saved.Append(setup.Setup) : _saved);
+
+        try
+        {
+            var recorded = await _market.RefreshAsync(_key, runes, CancellationToken.None);
+
+            _toasts?.Show(new Toast(_localizer.Format("PricesRefreshed", recorded, runes.Count), Tone.Success));
+        }
+        catch (InvalidOperationException)
+        {
+            _toasts?.Show(new Toast(_localizer["PricesRefreshClosed"], Tone.Warning));
+        }
+    }
+
+    private string Kamas(long kamas)
+    {
+        return _localizer.Format("KamasAmount", kamas);
+    }
+
+    partial void OnSetupFilterChanged(string value)
+    {
+        if (_setups is not null && _tables is not null)
+            RefreshSaved(new GameTextFormatter(_localizer, _world, _texts, _tables));
+    }
+}
