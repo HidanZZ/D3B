@@ -125,4 +125,64 @@
   <data name="EndedKamasBudget" xml:space="preserve">
     <value>Arrêté après {0} runes et {1} kamas : la rune suivante dépasserait le budget</value>
   </data>
+  <data name="RestockLeaving" xml:space="preserve">
+    <value>Réapprovisionnement : sortie de l'atelier</value>
+  </data>
+  <data name="RestockTravelling" xml:space="preserve">
+    <value>Réapprovisionnement : en route vers l'hôtel de vente des runes</value>
+  </data>
+  <data name="RestockListing" xml:space="preserve">
+    <value>Réapprovisionnement : lecture du prix de {0}</value>
+  </data>
+  <data name="RestockBuying" xml:space="preserve">
+    <value>Réapprovisionnement : achat de {0}, lot {1} sur {2}</value>
+  </data>
+  <data name="RestockReturning" xml:space="preserve">
+    <value>Réapprovisionnement : retour à l'atelier</value>
+  </data>
+  <data name="EndedRestockNoWorkshop" xml:space="preserve">
+    <value>Arrêté après {0} runes : {1} manque, et l'élément de l'atelier est inconnu pour y revenir</value>
+  </data>
+  <data name="EndedRestockNoMarketplace" xml:space="preserve">
+    <value>Arrêté après {0} runes : {1} manque, et aucun hôtel de vente des runes n'est accessible</value>
+  </data>
+  <data name="EndedRestockNotLeft" xml:space="preserve">
+    <value>Arrêté après {0} runes : l'objet n'est pas ressorti de l'atelier</value>
+  </data>
+  <data name="EndedRestockTravel" xml:space="preserve">
+    <value>Arrêté après {0} runes : le trajet du réapprovisionnement a échoué ; l'objet est dans l'inventaire</value>
+  </data>
+  <data name="EndedRestockNotOpened" xml:space="preserve">
+    <value>Arrêté après {0} runes : l'hôtel de vente des runes ne s'est pas ouvert ; l'objet est dans l'inventaire</value>
+  </data>
+  <data name="EndedRestockClosed" xml:space="preserve">
+    <value>Arrêté après {0} runes et {2} kamas d'achats : l'hôtel de vente s'est fermé ; l'objet est dans l'inventaire</value>
+  </data>
+  <data name="EndedRestockNotBack" xml:space="preserve">
+    <value>Arrêté après {0} runes et {2} kamas d'achats : l'objet n'a pas pu être remis dans l'atelier</value>
+  </data>
+  <data name="EndedRestockNoPrice" xml:space="preserve">
+    <value>Arrêté après {0} runes : {1} n'a pas de prix connu pour le plafonner</value>
+  </data>
+  <data name="EndedRestockNoOffer" xml:space="preserve">
+    <value>Arrêté après {0} runes : personne ne vend {1}</value>
+  </data>
+  <data name="EndedRestockTooExpensive" xml:space="preserve">
+    <value>Arrêté après {0} runes : {1} coûte plus que son plafond</value>
+  </data>
+  <data name="EndedRestockRefused" xml:space="preserve">
+    <value>Arrêté après {0} runes : l'hôtel de vente a refusé de vendre {1}</value>
+  </data>
+  <data name="EndedRestockNotEnoughKamas" xml:space="preserve">
+    <value>Arrêté après {0} runes et {2} kamas d'achats : pas assez de kamas pour acheter {1}</value>
+  </data>
+  <data name="EndedRestockPodsFull" xml:space="preserve">
+    <value>Arrêté après {0} runes et {2} kamas d'achats : trop de pods pour porter {1}</value>
+  </data>
+  <data name="EndedRestockSpendLimit" xml:space="preserve">
+    <value>Arrêté après {0} runes : la limite de dépense du réapprovisionnement est atteinte, {2} kamas d'achats</value>
+  </data>
+  <data name="EndedRestockKamasBudget" xml:space="preserve">
+    <value>Arrêté après {0} runes : le budget de kamas est atteint, {2} kamas d'achats</value>
+  </data>
 </root>

@@ -162,7 +162,11 @@
     { "readable": "d3b.game.MarketOffer", "obfuscated": "jzs.jzq" },
     { "readable": "d3b.game.MarketItemHistoryRequest", "obfuscated": "iqp" },
     { "readable": "d3b.game.MarketItemHistoryEvent", "obfuscated": "ire" },
-    { "readable": "d3b.game.MarketSales", "obfuscated": "ire.irc" }
+    { "readable": "d3b.game.MarketSales", "obfuscated": "ire.irc" },
+    { "readable": "d3b.game.MarketBuyRequest", "obfuscated": "kbf" },
+    { "readable": "d3b.game.MarketBuyRequest.Unmeasured", "obfuscated": "kbf.kbd" },
+    { "readable": "d3b.game.MarketOfferUpdatedEvent", "obfuscated": "kas" },
+    { "readable": "d3b.game.MarketBuyResultEvent", "obfuscated": "jzx" }
   ],
   "enums": [
     { "readable": "d3b.game.SmithmagicResult", "obfuscated": "kco.kcj" },

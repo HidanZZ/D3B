@@ -139,6 +139,28 @@
         <Style Selector="Border.Outcome.Failure TextBlock">
             <Setter Property="Foreground" Value="{DynamicResource ErrorTextColor}" />
         </Style>
+        <Style Selector="Border.Step">
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="6,0" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Background" Value="{DynamicResource VeilColor}" />
+        </Style>
+        <Style Selector="Border.Step TextBlock">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{DynamicResource DimColor}" />
+        </Style>
+        <Style Selector="Border.Step.Done TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource SuccessTextColor}" />
+        </Style>
+        <Style Selector="Border.Step.Current">
+            <Setter Property="Background" Value="{DynamicResource InfoColor20}" />
+        </Style>
+        <Style Selector="Border.Step.Current TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentTextColor}" />
+        </Style>
         <Style Selector="TextBlock.Delta">
             <Setter Property="FontWeight" Value="SemiBold" />
             <Setter Property="Foreground" Value="{DynamicResource MutedColor}" />
@@ -182,11 +204,20 @@
             RowDefinitions="Auto,Auto"
             RowSpacing="16">
             <StackPanel Name="Main" Spacing="12">
-                <!--  No item in a workshop: what to do (D543).  -->
-                <Border Classes="Panel" IsVisible="{Binding !HasSetup}">
+                <!--  No item in a workshop: what to do (D543); while a restock takes it out, where it is (D594).  -->
+                <Border Classes="Panel" IsVisible="{Binding ShowsEmpty}">
                     <StackPanel Classes="EmptyState" Margin="0,24">
                         <TextBlock Classes="EmptyTitle" Text="{l:Tr WorkshopEmptyTitle}" />
                         <TextBlock Text="{l:Tr WorkshopEmpty}" />
+                    </StackPanel>
+                </Border>
+                <Border
+                    Classes="Panel"
+                    IsVisible="{Binding ShowsAway}"
+                    Name="AwayPanel">
+                    <StackPanel Classes="EmptyState" Margin="0,24">
+                        <TextBlock Classes="EmptyTitle" Text="{l:Tr RestockAwayTitle}" />
+                        <TextBlock Text="{l:Tr RestockAway}" />
                     </StackPanel>
                 </Border>
                 <Border
@@ -591,6 +622,144 @@
                         </StackPanel>
                     </WrapPanel>
                 </Border>
+                <!--  The restock: off unless turned on, its quantity, its price rule and its spending limit (D594).  -->
+                <Border
+                    Classes="Panel"
+                    DataContext="{Binding Setup}"
+                    IsVisible="{Binding $self.DataContext, Converter={x:Static ObjectConverters.IsNotNull}}"
+                    Name="RestockPanel"
+                    x:DataType="ch:ItemSetupViewModel">
+                    <StackPanel Spacing="12">
+                        <WrapPanel ItemSpacing="24" LineSpacing="12">
+                            <StackPanel
+                                Orientation="Horizontal"
+                                Spacing="10"
+                                ToolTip.Tip="{l:Tr RestockTip}">
+                                <TextBlock Classes="Muted" Text="{l:Tr RestockTitle}" VerticalAlignment="Center" />
+                                <CheckBox
+                                    AutomationProperties.Name="{l:Tr RestockEnabled}"
+                                    Content="{l:Tr RestockEnabled}"
+                                    IsChecked="{Binding Restock}"
+                                    Name="RestockToggle" />
+                            </StackPanel>
+                            <StackPanel
+                                IsEnabled="{Binding Restock}"
+                                Orientation="Horizontal"
+                                Spacing="8"
+                                ToolTip.Tip="{l:Tr RestockQuantityTip}">
+                                <TextBlock Classes="Caption Muted" Text="{l:Tr RestockQuantity}" VerticalAlignment="Center" />
+                                <NumericUpDown
+                                    AutomationProperties.Name="{l:Tr RestockQuantity}"
+                                    Classes="Target"
+                                    FormatString="0"
+                                    Increment="10"
+                                    Maximum="100000"
+                                    Minimum="1"
+                                    Value="{Binding RestockQuantity}"
+                                    Width="84" />
+                            </StackPanel>
+                            <StackPanel
+                                IsEnabled="{Binding Restock}"
+                                Orientation="Horizontal"
+                                Spacing="8"
+                                ToolTip.Tip="{l:Tr RestockPriceTip}">
+                                <TextBlock Classes="Caption Muted" Text="{l:Tr RestockPrice}" VerticalAlignment="Center" />
+                                <Border Classes="Segmented">
+                                    <ItemsControl ItemsSource="{Binding RestockPrices}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal" Spacing="2" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="s:SegmentViewModel">
+                                                <Button
+                                                    Classes="Segment"
+                                                    Classes.Selected="{Binding IsSelected}"
+                                                    Command="{Binding ChooseCommand}"
+                                                    Content="{Binding Option.Name}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Border>
+                                <NumericUpDown
+                                    AutomationProperties.Name="{l:Tr RestockMargin}"
+                                    Classes="Target"
+                                    FormatString="0"
+                                    Increment="5"
+                                    IsVisible="{Binding IsRestockAuto}"
+                                    Maximum="500"
+                                    Minimum="0"
+                                    Value="{Binding RestockMargin}"
+                                    Width="72" />
+                                <TextBlock
+                                    Classes="Caption Muted"
+                                    IsVisible="{Binding IsRestockAuto}"
+                                    Text="{l:Tr RestockPercent}"
+                                    VerticalAlignment="Center" />
+                            </StackPanel>
+                            <StackPanel
+                                IsEnabled="{Binding Restock}"
+                                Orientation="Horizontal"
+                                Spacing="8"
+                                ToolTip.Tip="{l:Tr RestockSpendLimitTip}">
+                                <TextBlock Classes="Caption Muted" Text="{l:Tr RestockSpendLimit}" VerticalAlignment="Center" />
+                                <NumericUpDown
+                                    AutomationProperties.Name="{l:Tr RestockSpendLimit}"
+                                    Classes="Target"
+                                    FormatString="N0"
+                                    Increment="10000"
+                                    Minimum="0"
+                                    Value="{Binding RestockSpendLimit}"
+                                    Width="120" />
+                            </StackPanel>
+                        </WrapPanel>
+                        <StackPanel
+                            IsEnabled="{Binding Restock}"
+                            IsVisible="{Binding !IsRestockAuto}"
+                            Spacing="6">
+                            <TextBlock Classes="Caption Muted" Text="{l:Tr RestockCaps}" />
+                            <ItemsControl ItemsSource="{Binding RestockCaps}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel ItemSpacing="12" LineSpacing="6" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="ch:RestockCapViewModel">
+                                        <StackPanel
+                                            Orientation="Horizontal"
+                                            Spacing="6"
+                                            ToolTip.Tip="{Binding Tip}">
+                                            <Image
+                                                Height="18"
+                                                RenderOptions.BitmapInterpolationMode="HighQuality"
+                                                Source="{Binding Icon}"
+                                                VerticalAlignment="Center"
+                                                Width="18" />
+                                            <TextBlock
+                                                FontSize="12"
+                                                MaxWidth="96"
+                                                Text="{Binding Name}"
+                                                TextTrimming="CharacterEllipsis"
+                                                VerticalAlignment="Center"
+                                                Width="96" />
+                                            <NumericUpDown
+                                                AutomationProperties.Name="{Binding Tip}"
+                                                Classes="Target"
+                                                FormatString="N0"
+                                                Increment="100"
+                                                Minimum="0"
+                                                PlaceholderText="{l:Tr RestockNoCap}"
+                                                Value="{Binding Cap}"
+                                                Width="104" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
             </StackPanel>
             <StackPanel
                 Grid.Column="1"
@@ -630,6 +799,33 @@
                                 TextWrapping="Wrap"
                                 VerticalAlignment="Center" />
                         </Grid>
+                        <!--  A restock's trip: to the marketplace, the lots of the rune bought so far, back (D594).  -->
+                        <StackPanel
+                            IsVisible="{Binding IsRestocking}"
+                            Name="RestockState"
+                            Spacing="6">
+                            <ItemsControl ItemsSource="{Binding RestockSteps}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <UniformGrid Columns="3" ColumnSpacing="6" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="ch:RestockStepViewModel">
+                                        <Border
+                                            Classes="Step"
+                                            Classes.Current="{Binding IsCurrent}"
+                                            Classes.Done="{Binding IsDone}">
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock
+                                Classes="Caption Muted Figures"
+                                IsVisible="{Binding HasRestockLots}"
+                                Text="{Binding RestockLots}" />
+                        </StackPanel>
                         <Grid
                             ColumnDefinitions="Auto,*"
                             ColumnSpacing="16"
@@ -792,6 +988,50 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+                        <TextBlock
+                            Classes="Caption Muted"
+                            IsVisible="{Binding HasPurchases}"
+                            Text="{l:Tr SummaryPurchases}" />
+                        <TextBlock
+                            Classes="Bright Figures"
+                            FontSize="12"
+                            IsVisible="{Binding HasPurchases}"
+                            Text="{Binding Bought}"
+                            TextWrapping="Wrap" />
+                        <ItemsControl IsVisible="{Binding HasPurchases}" ItemsSource="{Binding Purchases}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="ch:UsedRuneViewModel">
+                                    <Grid
+                                        ColumnDefinitions="Auto,*,Auto,Auto"
+                                        ColumnSpacing="8"
+                                        Height="24">
+                                        <Image
+                                            Height="18"
+                                            RenderOptions.BitmapInterpolationMode="HighQuality"
+                                            Source="{Binding Icon}"
+                                            Width="18" />
+                                        <TextBlock
+                                            FontSize="12"
+                                            Grid.Column="1"
+                                            Text="{Binding Name}"
+                                            TextTrimming="CharacterEllipsis"
+                                            VerticalAlignment="Center" />
+                                        <TextBlock
+                                            Classes="Bright Figures"
+                                            FontSize="12"
+                                            Grid.Column="2"
+                                            Text="{Binding Count}"
+                                            VerticalAlignment="Center" />
+                                        <TextBlock
+                                            Classes="Muted Figures"
+                                            FontSize="11"
+                                            Grid.Column="3"
+                                            Text="{Binding Cost}"
+                                            VerticalAlignment="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                         <Grid ColumnDefinitions="*,Auto">
                             <TextBlock Classes="Caption Muted" Text="{l:Tr SummaryLines}" />
                             <TextBlock
@@ -884,6 +1124,17 @@
                                 TextTrimming="CharacterEllipsis"
                                 VerticalAlignment="Center" />
                         </Grid>
+                        <Grid
+                            ColumnDefinitions="*,Auto"
+                            IsVisible="{Binding HasBought}"
+                            Name="BoughtRow">
+                            <TextBlock Classes="Caption Muted" Text="{l:Tr CostsBought}" VerticalAlignment="Center" />
+                            <TextBlock
+                                Classes="Bright Figures"
+                                FontSize="12"
+                                Grid.Column="1"
+                                Text="{Binding Bought}" />
+                        </Grid>
                         <StackPanel
                             IsVisible="{Binding HasPriceHint}"
                             Orientation="Horizontal"
@@ -900,6 +1151,50 @@
                                 TextWrapping="Wrap"
                                 VerticalAlignment="Center" />
                         </StackPanel>
+                    </StackPanel>
+                </Border>
+                <Border
+                    Classes="Panel Tight"
+                    IsVisible="{Binding HasPurchases}"
+                    Name="PurchasesPanel">
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="SectionTitle" Text="{l:Tr ColumnPurchases}" />
+                        <ItemsControl ItemsSource="{Binding Purchases}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="ch:PurchaseViewModel">
+                                    <Grid
+                                        ColumnDefinitions="Auto,*,Auto,Auto"
+                                        ColumnSpacing="8"
+                                        Margin="0,2"
+                                        ToolTip.Tip="{Binding Tip}">
+                                        <Image
+                                            Height="20"
+                                            RenderOptions.BitmapInterpolationMode="HighQuality"
+                                            Source="{Binding Icon}"
+                                            VerticalAlignment="Center"
+                                            Width="20" />
+                                        <TextBlock
+                                            FontSize="12"
+                                            Grid.Column="1"
+                                            Text="{Binding Rune}"
+                                            TextTrimming="CharacterEllipsis"
+                                            VerticalAlignment="Center" />
+                                        <TextBlock
+                                            Classes="Bright Figures"
+                                            FontSize="12"
+                                            Grid.Column="2"
+                                            Text="{Binding Count}"
+                                            VerticalAlignment="Center" />
+                                        <TextBlock
+                                            Classes="Muted Figures"
+                                            FontSize="11"
+                                            Grid.Column="3"
+                                            Text="{Binding Paid}"
+                                            VerticalAlignment="Center" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                     </StackPanel>
                 </Border>
                 <Border

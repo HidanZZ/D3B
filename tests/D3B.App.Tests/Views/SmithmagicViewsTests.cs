@@ -606,6 +606,148 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         Assert.Equal(("Character: smithmagic stopped, runes budget reached", Tone.Warning), (toast.Text, toast.Tone));
     }
 
+    [Fact]
+    public async Task TheRestockSectionSetsTheSetupsRestockAndTheRunSaysItsTripAndItsPurchases()
+    {
+        using var host = await HostAsync();
+        var setups = host.Services.GetRequiredService<SmithmagicSetups>();
+        var runner = await TestHosts.RunningAsync(host);
+        var (connection, bot) = await _play.EnterAsync(TestPlay.TreeCell + 14);
+
+        // The workshop is the tree of the map; the bags lack the Pa Vi, which DofusFM chooses for vitality 16 of 20.
+        connection.Server(Beside(TestPlay.TreeCell + 14));
+        connection.Server(RunesBut(TestPlay.PaVitalityRuneId, withAmulet: false));
+        connection.Server(new WorkshopStartedEvent { SkillId = 168 });
+
+        var added = new ExchangeObjectsAddedEvent { MagicPool = 0 };
+
+        added.Objects.Add(new InventoryObject { Item = Amulet(16, 20, 1), Position = InventoryItem.NotWorn });
+        connection.Server(added);
+        await bot.ProcessedAsync();
+
+        foreach (var (rune, price) in new[] { (TestPlay.VitalityRuneId, 310L), (TestPlay.PaVitalityRuneId, 1_000L), (TestPlay.RaVitalityRuneId, 9_800L), (TestPlay.ChanceRuneId, 120L), (TestPlay.PaChanceRuneId, 640L), (TestPlay.RaChanceRuneId, 2_300L) })
+            _prices.Set(rune, price, _play.Time.GetUtcNow().AddHours(-1));
+
+        setups.Save(new SmithmagicSetup { ItemId = TestPlay.AmuletId, Lines = [new() { Characteristic = 11, Floor = 20 }, new() { Characteristic = 13, Floor = 20 }] });
+
+        RestockSetup? saved = null;
+        var caps = 0;
+
+        // The restock turned on, twenty of each rune, a margin of 25 %, then caps by hand, one set; saved. The movement line has its rune too.
+        var section = await DrawAsync(runner, bot, "smithmagic-restock", (tab, window, both) =>
+        {
+            var setup = tab.Workshop.Setup!;
+
+            setup.Restock = true;
+            setup.RestockQuantity = 20;
+            setup.RestockMargin = 25;
+            setup.RestockSpendLimit = 50_000;
+            ScrollTo(window, "RestockPanel");
+            both("smithmagic-restock-auto");
+
+            // Drawn in each language, the setup shown was made again in the last, its edits kept.
+            setup = tab.Workshop.Setup!;
+            setup.RestockPrices.Single(segment => (RestockPrice)segment.Option.Value is RestockPrice.Fixed).ChooseCommand.Execute(null);
+            setup.RestockCaps.Single(cap => cap.Rune == TestPlay.PaVitalityRuneId).Cap = 1_250;
+            caps = setup.RestockCaps.Count;
+            setup.SaveCommand.Execute(null);
+            saved = setups.Find(TestPlay.AmuletId)?.Restock;
+            ScrollTo(window, "RestockPanel");
+            both("smithmagic-restock-fixed");
+        });
+
+        Assert.Contains("Réapprovisionnement", section);
+        Assert.Contains("Acheter les runes manquantes", section);
+        Assert.Equal(7, caps);
+        Assert.Equal(new RestockSetup { Enabled = true, Quantity = 20, Price = RestockPrice.Fixed, Margin = 25, SpendLimit = 50_000, Caps = System.Collections.Immutable.ImmutableSortedDictionary<int, long>.Empty.Add(TestPlay.PaVitalityRuneId, 1_250) }, saved);
+
+        // The run lacks the Pa Vi: out of the workshop, to the marketplace, a first lot of ten bought, the second asked.
+        var activity = new SmithmagicActivity(_play.Tables, setups, _prices);
+        var run = bot.StartActivity(activity, "Forgemagie");
+        var read = 0;
+
+        async Task<Google.Protobuf.IMessage> NextAsync()
+        {
+            while (true)
+            {
+                var request = await TestWalks.SentAsync(_play, connection, ++read);
+
+                if (request is not MapMovementRequest)
+                    return request;
+
+                await TestWalks.WalkedAsync(_play, connection, read);
+            }
+        }
+
+        Assert.IsType<DialogLeaveRequest>(await NextAsync());
+        connection.Server(new ExchangeLeaveEvent());
+        connection.Server(RunesBut(TestPlay.PaVitalityRuneId, withAmulet: true));
+        await TestWalks.WalkedAsync(_play, connection, ++read, new MapCurrentEvent { MapId = TestPlay.EastMapId });
+
+        var marketplace = TestPlay.Information(253, TestPlay.EastMapId);
+
+        marketplace.InteractiveElements.Add(new InteractiveElement { ElementId = TestPlay.BushElementId, InteractiveId = 318, OnCurrentMap = true, EnabledSkills = { new InteractiveSkill { SkillId = 355, InstanceId = TestPlay.MarketplaceInstanceId } } });
+        connection.Server(marketplace);
+        Assert.IsType<InteractiveUseRequest>(await NextAsync());
+        connection.Server(new InteractiveUsedEvent { ElementId = TestPlay.BushElementId, ActorId = TestPlay.CharacterId, SkillId = 355 });
+        connection.Server(new MarketBuyerStartedEvent { Marketplace = new MarketDescriptor { LotSizes = { 1, 10, 100, 1000 }, ItemTypes = { TestPlay.RuneType } } });
+
+        var listed = new MarketItemPricesEvent { ItemId = TestPlay.PaVitalityRuneId, ItemType = TestPlay.RuneType, Offers = { new MarketOffer { ItemId = TestPlay.PaVitalityRuneId, Prices = { 1_100, 10_500, 0, 0 }, Uid = 5_269 } } };
+
+        Assert.IsType<MarketItemPricesRequest>(await NextAsync());
+        connection.Server(listed);
+        Assert.IsType<MarketItemPricesRequest>(await NextAsync());
+        Assert.IsType<MarketItemPricesRequest>(await NextAsync());
+        connection.Server(listed);
+        Assert.IsType<MarketBuyRequest>(await NextAsync());
+        connection.Server(new KamasUpdateEvent { Kamas = 89_500 });
+        connection.Server(new ObjectAddedEvent { Object = new InventoryObject { Item = new ObjectItem { Uid = 600, ItemId = TestPlay.PaVitalityRuneId, Quantity = 10 }, Position = InventoryItem.NotWorn } });
+        connection.Server(new MarketBuyResultEvent { Uid = 5_269, Success = true });
+        Assert.IsType<MarketItemPricesRequest>(await NextAsync());
+        Assert.IsType<MarketItemPricesRequest>(await NextAsync());
+
+        var restocking = await DrawAsync(runner, bot, "smithmagic-restocking");
+
+        Assert.Contains("Réapprovisionnement : achat de Rune Pa Vi, lot 2 sur 2", restocking);
+        Assert.Contains("Réapprovisionnement en cours", restocking);
+        Assert.Contains("Achats", restocking);
+        Assert.Contains("1/2 lots", restocking);
+        Assert.Contains("×10", restocking);
+
+        run.Stop();
+        Assert.Equal(ActivityOutcome.Stopped, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
+    }
+
+    // What is on the workshop's map, the character beside its tree, which the tests list as the workshop.
+    private static MapInformationEvent Beside(int cell)
+    {
+        var information = TestPlay.Information(cell);
+
+        information.InteractiveElements.Add(new InteractiveElement { ElementId = TestPlay.TreeElementId, InteractiveId = 120, OnCurrentMap = true, EnabledSkills = { new InteractiveSkill { SkillId = 168, InstanceId = 523_832 } } });
+
+        return information;
+    }
+
+    // The bags: each of the amulet's runes but one, ten of each, kamas, and the amulet when it is out of the workshop.
+    private static InventoryContentEvent RunesBut(int lacking, bool withAmulet)
+    {
+        var inventory = new InventoryContentEvent { Kamas = 100_000 };
+        int[] runes = [TestPlay.VitalityRuneId, TestPlay.PaVitalityRuneId, TestPlay.RaVitalityRuneId, TestPlay.ChanceRuneId, TestPlay.PaChanceRuneId, TestPlay.RaChanceRuneId];
+
+        inventory.Objects.Add(runes.Where(rune => rune != lacking).Select((rune, index) => new InventoryObject { Item = new ObjectItem { Uid = 501 + index, ItemId = rune, Quantity = 10 }, Position = InventoryItem.NotWorn }));
+
+        if (withAmulet)
+            inventory.Objects.Add(new InventoryObject { Item = Amulet(16, 20, 1), Position = InventoryItem.NotWorn });
+
+        return inventory;
+    }
+
+    private static void ScrollTo(MainWindow window, string name)
+    {
+        window.GetVisualDescendants().OfType<Control>().Single(control => control.Name == name).BringIntoView();
+        Dispatcher.UIThread.RunJobs();
+    }
+
     private static CharacterTabViewModel Tab(MainViewModel main)
     {
         return (CharacterTabViewModel)main.Editor.Items.Single(item => item.Content is CharacterTabViewModel).Content;

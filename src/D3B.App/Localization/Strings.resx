@@ -4160,4 +4160,97 @@
   <data name="SliderHint" xml:space="preserve">
     <value>Drag a slider to set a target; double-click it for the maximum</value>
   </data>
+  <data name="RestockTitle" xml:space="preserve">
+    <value>Restock</value>
+  </data>
+  <data name="RestockEnabled" xml:space="preserve">
+    <value>Buy the runes lacking</value>
+  </data>
+  <data name="RestockTip" xml:space="preserve">
+    <value>When the run chooses a rune the bags lack, it leaves the workshop, buys it and the run's other runes running low at the nearest runes' marketplace, comes back, puts the item in again and goes on. Any failure ends the run with the reason.</value>
+  </data>
+  <data name="RestockQuantity" xml:space="preserve">
+    <value>Up to</value>
+  </data>
+  <data name="RestockQuantityTip" xml:space="preserve">
+    <value>How many of each rune a restock brings the bags to; a rune of the run is restocked too once fewer than a fifth of it are left.</value>
+  </data>
+  <data name="RestockPrice" xml:space="preserve">
+    <value>Price</value>
+  </data>
+  <data name="RestockPriceAuto" xml:space="preserve">
+    <value>Known +%</value>
+  </data>
+  <data name="RestockPriceFixed" xml:space="preserve">
+    <value>Cap per rune</value>
+  </data>
+  <data name="RestockPriceTip" xml:space="preserve">
+    <value>Known +%: at most the price of one known before the trip plus the margin; a rune of no known price is not bought. Cap per rune: at most the price set for each rune; a rune with none is not bought.</value>
+  </data>
+  <data name="RestockMargin" xml:space="preserve">
+    <value>Margin</value>
+  </data>
+  <data name="RestockSpendLimit" xml:space="preserve">
+    <value>Spend at most</value>
+  </data>
+  <data name="RestockSpendLimitTip" xml:space="preserve">
+    <value>The most kamas the run's purchases may cost; the kamas budget, if set, counts them too.</value>
+  </data>
+  <data name="RestockCaps" xml:space="preserve">
+    <value>Most one rune may cost</value>
+  </data>
+  <data name="RestockNoCap" xml:space="preserve">
+    <value>Not bought</value>
+  </data>
+  <data name="RestockCapTip" xml:space="preserve">
+    <value>{0}: {1} known</value>
+  </data>
+  <data name="RestockCapNoPriceTip" xml:space="preserve">
+    <value>{0}: no price known</value>
+  </data>
+  <data name="RestockStepGo" xml:space="preserve">
+    <value>To market</value>
+  </data>
+  <data name="RestockStepBuy" xml:space="preserve">
+    <value>Buying</value>
+  </data>
+  <data name="RestockStepBack" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="RestockLots" xml:space="preserve">
+    <value>{0}/{1} lots</value>
+  </data>
+  <data name="PurchaseTip" xml:space="preserve">
+    <value>{0} × {1} bought for {2}, at {3:T}</value>
+  </data>
+  <data name="ColumnPurchases" xml:space="preserve">
+    <value>Purchases</value>
+  </data>
+  <data name="CostsBought" xml:space="preserve">
+    <value>Bought</value>
+  </data>
+  <data name="SummaryRestock" xml:space="preserve">
+    <value>Stopped: restock</value>
+  </data>
+  <data name="SummaryBought" xml:space="preserve">
+    <value>{0} on purchases · {1}</value>
+  </data>
+  <data name="SummaryLotsOne" xml:space="preserve">
+    <value>{0} lot</value>
+  </data>
+  <data name="SummaryLotsOther" xml:space="preserve">
+    <value>{0} lots</value>
+  </data>
+  <data name="SummaryPurchases" xml:space="preserve">
+    <value>Runes bought</value>
+  </data>
+  <data name="RestockPercent" xml:space="preserve">
+    <value>%</value>
+  </data>
+  <data name="RestockAwayTitle" xml:space="preserve">
+    <value>Restocking</value>
+  </data>
+  <data name="RestockAway" xml:space="preserve">
+    <value>The item is in the bags during the trip; the run puts it back in the same workshop on its return.</value>
+  </data>
 </root>

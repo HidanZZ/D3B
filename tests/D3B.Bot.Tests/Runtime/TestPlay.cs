@@ -12,7 +12,9 @@ using D3B.Data.Characteristics;
 using Characteristic = D3B.Data.Characteristics.Characteristic;
 using D3B.Data.Dungeons;
 using D3B.Data.Effects;
+using D3B.Data.Hints;
 using D3B.Data.Icons;
+using D3B.Data.Interactives;
 using D3B.Data.Items;
 using D3B.Data.Jobs;
 using D3B.Data.Maps;
@@ -53,7 +55,8 @@ namespace D3B.Bot.Tests.Runtime;
 /// which a lumberjack gathers from level 20. The pack's fight data holds one spell, <see cref="BlowSpellId"/>, an earth blow
 /// of 10 to 12 on an enemy for 3 AP at a range of 1 to 4, spell 0's punch, a sword, <see cref="SwordItemId"/>, striking
 /// earth 20 to 25 for 3 AP once a turn, the universal capture net's taming spell, <see cref="TamingSpellId"/>, 1 AP at a range
-/// of 1 to 7 once a fight, and the two effects of the tactics' tests; no breed or state.
+/// of 1 to 7 once a fight, and the two effects of the tactics' tests; no breed or state. The pack's one hint places a runes'
+/// marketplace on <see cref="EastMapId"/>, whose bush a test may list as it (D594).
 /// </remarks>
 internal sealed class TestPlay : IAsyncDisposable
 {
@@ -115,6 +118,7 @@ internal sealed class TestPlay : IAsyncDisposable
     public const int BushGfxId = 7_001;
     public const int ChestElementId = 514_702;
     public const int ChestGfxId = 7_002;
+    public const int MarketplaceInstanceId = 1_012;
     public const int SubAreaId = 440;
     public const long AccountId = 7;
     public const uint TeleportFlag = 1 << 3;
@@ -532,6 +536,9 @@ internal sealed class TestPlay : IAsyncDisposable
             writer.Add(SpellCatalog.EntryName, Spells());
             writer.Add(ChallengeCatalog.EntryName, Challenges());
             writer.Add(DungeonCatalog.EntryName, Dungeons());
+            // The kinds the server names the tests' elements by: the tree, a smithmagic workshop, the door and the runes' marketplace.
+            writer.Add(InteractiveCatalog.EntryName, new InteractiveCatalog(new Interactive[] { new(34, 90_034), new(120, 90_120), new(316, 90_316), new(318, 90_318) }));
+            writer.Add(HintCatalog.EntryName, new HintCatalog(new[] { new Hint(2_926, 2, 220, 3_414, EastMapId, 1, 1, 0, 0) }, new[] { new HintCategory(2, 1) }, new IconTable(IconSize, Array.Empty<int>(), Array.Empty<byte>())));
             writer.Add(WeaponCatalog.EntryName, new WeaponCatalog(
                 new[] { new Weapon { ItemId = SwordItemId, TypeId = 6, ApCost = 3, MinRange = 1, Range = 1, CriticalHitProbability = 0, MaxCastPerTurn = 1, Properties = SpellLevelProperties.CastTestLos, FirstEffect = 0, EffectCount = 1 } },
                 new[] { new WeaponEffect { EffectId = 97, DiceNum = 20, DiceSide = 25 } },

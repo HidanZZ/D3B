@@ -125,4 +125,64 @@
   <data name="EndedKamasBudget" xml:space="preserve">
     <value>Detenido tras {0} runas y {1} kamas: la siguiente runa superaría el presupuesto</value>
   </data>
+  <data name="RestockLeaving" xml:space="preserve">
+    <value>Reabastecimiento: saliendo del taller</value>
+  </data>
+  <data name="RestockTravelling" xml:space="preserve">
+    <value>Reabastecimiento: yendo al mercadillo de runas</value>
+  </data>
+  <data name="RestockListing" xml:space="preserve">
+    <value>Reabastecimiento: leyendo el precio de {0}</value>
+  </data>
+  <data name="RestockBuying" xml:space="preserve">
+    <value>Reabastecimiento: comprando {0}, lote {1} de {2}</value>
+  </data>
+  <data name="RestockReturning" xml:space="preserve">
+    <value>Reabastecimiento: volviendo al taller</value>
+  </data>
+  <data name="EndedRestockNoWorkshop" xml:space="preserve">
+    <value>Detenido tras {0} runas: falta {1} y no se conoce el elemento del taller para volver</value>
+  </data>
+  <data name="EndedRestockNoMarketplace" xml:space="preserve">
+    <value>Detenido tras {0} runas: falta {1} y no se puede llegar a ningún mercadillo de runas</value>
+  </data>
+  <data name="EndedRestockNotLeft" xml:space="preserve">
+    <value>Detenido tras {0} runas: el objeto no salió del taller</value>
+  </data>
+  <data name="EndedRestockTravel" xml:space="preserve">
+    <value>Detenido tras {0} runas: el trayecto del reabastecimiento falló; el objeto está en el inventario</value>
+  </data>
+  <data name="EndedRestockNotOpened" xml:space="preserve">
+    <value>Detenido tras {0} runas: el mercadillo de runas no se abrió; el objeto está en el inventario</value>
+  </data>
+  <data name="EndedRestockClosed" xml:space="preserve">
+    <value>Detenido tras {0} runas y {2} kamas de compras: el mercadillo se cerró; el objeto está en el inventario</value>
+  </data>
+  <data name="EndedRestockNotBack" xml:space="preserve">
+    <value>Detenido tras {0} runas y {2} kamas de compras: no se pudo volver a poner el objeto en el taller</value>
+  </data>
+  <data name="EndedRestockNoPrice" xml:space="preserve">
+    <value>Detenido tras {0} runas: {1} no tiene precio conocido para limitarlo</value>
+  </data>
+  <data name="EndedRestockNoOffer" xml:space="preserve">
+    <value>Detenido tras {0} runas: nadie vende {1}</value>
+  </data>
+  <data name="EndedRestockTooExpensive" xml:space="preserve">
+    <value>Detenido tras {0} runas: {1} cuesta más que su límite</value>
+  </data>
+  <data name="EndedRestockRefused" xml:space="preserve">
+    <value>Detenido tras {0} runas: el mercadillo se negó a vender {1}</value>
+  </data>
+  <data name="EndedRestockNotEnoughKamas" xml:space="preserve">
+    <value>Detenido tras {0} runas y {2} kamas de compras: faltan kamas para comprar {1}</value>
+  </data>
+  <data name="EndedRestockPodsFull" xml:space="preserve">
+    <value>Detenido tras {0} runas y {2} kamas de compras: demasiado peso para llevar {1}</value>
+  </data>
+  <data name="EndedRestockSpendLimit" xml:space="preserve">
+    <value>Detenido tras {0} runas: se alcanzó el límite de gasto del reabastecimiento, {2} kamas de compras</value>
+  </data>
+  <data name="EndedRestockKamasBudget" xml:space="preserve">
+    <value>Detenido tras {0} runas: se alcanzó el presupuesto de kamas, {2} kamas de compras</value>
+  </data>
 </root>

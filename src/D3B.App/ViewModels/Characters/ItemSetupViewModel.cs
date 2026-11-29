@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -7,7 +8,7 @@ using D3B.Bot.Smithmagic;
 
 namespace D3B.App.ViewModels.Characters;
 
-/// <summary>The smithmagic setup of the item a character's workshop holds, as its workspace edits it: a row a line, the run, its exo, the line whose drop stops it, its budgets and its pace (D590, D593).</summary>
+/// <summary>The smithmagic setup of the item a character's workshop holds, as its workspace edits it: a row a line, the run, its exo, the line whose drop stops it, its budgets, its pace and its restock (D590, D593, D594).</summary>
 /// <remarks>
 /// An item with no setup saved shows the earlier tool's defaults, and the run spends no rune until it is saved. A setup saved
 /// is read by the run before each rune: a change applies from the next one, never to the one in flight. The pace of a setup
@@ -19,6 +20,7 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     private readonly IReadOnlyList<NaturalRange> _ranges;
     private readonly Localizer _localizer;
     private readonly IReadOnlyList<RuneDefinition> _catalog;
+    private ImmutableSortedDictionary<int, long> _caps = ImmutableSortedDictionary<int, long>.Empty;
     private bool _reading;
 
     /// <summary>Gets the item, by its identifier in the client's table.</summary>
@@ -59,6 +61,38 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     /// <summary>Gets or sets the most kamas a run's runes may cost, empty for no limit.</summary>
     [ObservableProperty]
     public partial decimal? MaxKamas { get; set; }
+
+    /// <summary>Gets or sets whether the run buys the runes it lacks on the runes' marketplace.</summary>
+    [ObservableProperty]
+    public partial bool Restock { get; set; }
+
+    /// <summary>Gets or sets how many of each rune a restock brings the bags to.</summary>
+    [ObservableProperty]
+    public partial decimal? RestockQuantity { get; set; }
+
+    /// <summary>Gets how a restock caps a rune's price, as segments, the one chosen marked.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<SegmentViewModel> RestockPrices { get; private set; } = [];
+
+    /// <summary>Gets how a restock caps a rune's price.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsRestockAuto))]
+    public partial RestockPrice RestockPrice { get; private set; }
+
+    /// <summary>Gets or sets the margin over a rune's known price an automatic cap allows, in percent.</summary>
+    [ObservableProperty]
+    public partial decimal? RestockMargin { get; set; }
+
+    /// <summary>Gets or sets the most kamas a run's purchases may cost.</summary>
+    [ObservableProperty]
+    public partial decimal? RestockSpendLimit { get; set; }
+
+    /// <summary>Gets the setup's runes, each its cap, which a fixed price reads.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<RestockCapViewModel> RestockCaps { get; private set; } = [];
+
+    /// <summary>Gets whether a restock caps a rune's price at its known price and a margin.</summary>
+    public bool IsRestockAuto => RestockPrice is RestockPrice.Auto;
 
     /// <summary>Gets whether the run is an exo.</summary>
     [ObservableProperty]
@@ -149,13 +183,22 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
         MaxRunes = MaxRunes is { } runes && runes > 0 ? (int)runes : null,
         MaxKamas = MaxKamas is { } kamas && kamas > 0 ? (long)kamas : null,
         Pace = Pace,
+        Restock = new RestockSetup
+        {
+            Enabled = Restock,
+            Quantity = RestockQuantity is { } quantity && quantity >= 1 ? (int)quantity : 1,
+            Price = RestockPrice,
+            Margin = RestockMargin is { } margin && margin >= 0 ? (int)margin : 0,
+            Caps = _caps,
+            SpendLimit = RestockSpendLimit is { } limit && limit >= 0 ? (long)limit : 0,
+        },
     };
 
     // A setup read against the item's lines is the one saved when it kept every line as it was.
     private static bool Same(SmithmagicSetup saved, SmithmagicSetup read)
     {
         return saved.Run == read.Run && saved.Exo == read.Exo && saved.StopOnDrop == read.StopOnDrop && saved.MaxRunes == read.MaxRunes
-            && saved.MaxKamas == read.MaxKamas && saved.Pace == read.Pace && saved.Lines.SequenceEqual(read.Lines);
+            && saved.MaxKamas == read.MaxKamas && saved.Pace == read.Pace && saved.Restock == read.Restock && saved.Lines.SequenceEqual(read.Lines);
     }
 
     /// <summary>Shows the item's lines as they are in the workshop now.</summary>
@@ -168,6 +211,18 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
             row.Show(values.GetValueOrDefault(row.Characteristic), _localizer.Culture);
 
         Count();
+    }
+
+    /// <summary>Lists the setup's runes for their caps, made again only when they changed.</summary>
+    /// <param name="runes">Each rune, its picture, its name, and its name and price known said.</param>
+    public void ShowRunes(IReadOnlyList<(int Rune, IImage? Icon, string Name, string Tip)> runes)
+    {
+        ArgumentNullException.ThrowIfNull(runes);
+
+        if (runes.Select(rune => rune.Rune).SequenceEqual(RestockCaps.Select(row => row.Rune)))
+            return;
+
+        RestockCaps = [.. runes.Select(rune => new RestockCapViewModel(rune.Rune, rune.Icon, rune.Name, rune.Tip, _caps.TryGetValue(rune.Rune, out var cap) ? cap : null, CapChanged))];
     }
 
     /// <summary>Shows another setup in place of this one, unsaved: a draft kept, a setup copied from another item, or one imported.</summary>
@@ -199,8 +254,31 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
         Drop = Drops.First(option => (DropStop)option.Value == setup.StopOnDrop);
         MaxRunes = setup.MaxRunes;
         MaxKamas = setup.MaxKamas;
+        Restock = setup.Restock.Enabled;
+        RestockQuantity = setup.Restock.Quantity;
+        RestockMargin = setup.Restock.Margin;
+        RestockSpendLimit = setup.Restock.SpendLimit;
+        _caps = setup.Restock.Caps;
+
+        foreach (var row in RestockCaps)
+            row.Cap = _caps.TryGetValue(row.Rune, out var cap) ? cap : null;
+
         ChooseRun(setup.Run);
         ChoosePace(setup.Pace);
+        ChooseRestockPrice(setup.Restock.Price);
+    }
+
+    private void ChooseRestockPrice(RestockPrice price)
+    {
+        RestockPrice = price;
+        RestockPrices = [.. Enum.GetValues<RestockPrice>().Select(value => new SegmentViewModel(new OptionViewModel(value, _localizer["RestockPrice" + value]), value == price, chosen => ChooseRestockPrice((RestockPrice)chosen.Value)))];
+        Changed();
+    }
+
+    private void CapChanged(int rune, decimal? cap)
+    {
+        _caps = cap is { } kamas && kamas > 0 ? _caps.SetItem(rune, (long)kamas) : _caps.Remove(rune);
+        Changed();
     }
 
     private void ChooseRun(SmithmagicRun run)
@@ -257,6 +335,26 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     }
 
     partial void OnMaxKamasChanged(decimal? value)
+    {
+        Changed();
+    }
+
+    partial void OnRestockChanged(bool value)
+    {
+        Changed();
+    }
+
+    partial void OnRestockQuantityChanged(decimal? value)
+    {
+        Changed();
+    }
+
+    partial void OnRestockMarginChanged(decimal? value)
+    {
+        Changed();
+    }
+
+    partial void OnRestockSpendLimitChanged(decimal? value)
     {
         Changed();
     }

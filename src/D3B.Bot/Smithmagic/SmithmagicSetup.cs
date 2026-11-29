@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>What smithmagic does of an item, saved once for every item of its kind: each line's floor or that it is ignored, the run, its exo, the line whose drop stops it, its budgets and its pace (D590, D593).</summary>
+/// <summary>What smithmagic does of an item, saved once for every item of its kind: each line's floor or that it is ignored, the run, its exo, the line whose drop stops it, its budgets, its pace and its restock (D590, D593, D594).</summary>
 /// <remarks>
 /// As the owner's earlier tool kept one setup by item, a setup is read against the item's lines as the pack gives them now
 /// (<see cref="Reconcile"/>): a line the item no longer has is left out, a new one takes its default.
@@ -27,12 +27,15 @@ public sealed record SmithmagicSetup
     /// <summary>Gets the most runes a run passes before it stops, or <see langword="null"/> for no limit.</summary>
     public int? MaxRunes { get; init; }
 
-    /// <summary>Gets the most kamas a run's runes may cost, at their marketplace prices, or <see langword="null"/> for no limit.</summary>
-    /// <remarks>A rune of no known price costs nothing toward it.</remarks>
+    /// <summary>Gets the most kamas a run may cost, its runes at their marketplace prices and its purchases, or <see langword="null"/> for no limit.</summary>
+    /// <remarks>A rune of no known price costs nothing toward it; a rune bought counts as bought, then again as used, so that the budget is never passed (D594).</remarks>
     public long? MaxKamas { get; init; }
 
     /// <summary>Gets how fast the run passes its runes; a setup saved before had the fastest, as D3B's runs did.</summary>
     public SmithmagicPace Pace { get; init; } = SmithmagicPace.X3;
+
+    /// <summary>Gets whether and how the run buys the runes it lacks; a setup saved before has it off (D594).</summary>
+    public RestockSetup Restock { get; init; } = new();
 
     /// <summary>Gets the setup an item has before one is saved, as the earlier tool offered it: each line raised to the middle of its range, none ignored, a standard run that no drop stops.</summary>
     /// <param name="itemId">The item.</param>
@@ -77,7 +80,7 @@ public sealed record SmithmagicSetup
         return this with { Lines = [.. lines] };
     }
 
-    /// <summary>Gets the setup made for another item, such as another of the same type: what it says of each line the other has, its run, exo, stops and pace, the other's lines read as <see cref="Reconcile"/> reads them.</summary>
+    /// <summary>Gets the setup made for another item, such as another of the same type: what it says of each line the other has, its run, exo, stops, pace and restock, the other's lines read as <see cref="Reconcile"/> reads them.</summary>
     /// <param name="itemId">The other item.</param>
     /// <param name="ranges">Its natural lines.</param>
     /// <param name="catalog">The ordinary runes.</param>

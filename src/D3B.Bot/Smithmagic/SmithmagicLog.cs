@@ -26,6 +26,12 @@ internal static partial class SmithmagicLog
     [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: smithmagic stopped after {Runes} runes and {Kamas} kamas, its budget reached: {Budget}")]
     public static partial void Budget(ILogger logger, long character, int runes, long kamas, SmithmagicEnd budget);
 
+    [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: smithmagic lacks rune {Rune}, restocks it and {Others} other runes of the run")]
+    public static partial void Restocking(ILogger logger, long character, int rune, int others);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Bot {Character}: smithmagic's restock ended the run after {Runes} runes and {Kamas} kamas of purchases: {End}")]
+    public static partial void RestockEnded(ILogger logger, long character, int runes, long kamas, RestockEnd end);
+
     [LoggerMessage(Level = LogLevel.Warning, Message = "Bot {Character}: smithmagic paused after {Runes} runes: {Reason}")]
     public static partial void Paused(ILogger logger, long character, int runes, string reason);
 }

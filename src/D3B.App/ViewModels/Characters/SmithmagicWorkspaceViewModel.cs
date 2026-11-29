@@ -17,7 +17,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace D3B.App.ViewModels.Characters;
 
-/// <summary>The smithmagic workspace of a character's tab, in place of its map while it is in a workshop: the item's setup, the run as it goes, what it costs, its summary once over, and the setups saved (D590, D591, D593).</summary>
+/// <summary>The smithmagic workspace of a character's tab, in place of its map while it is in a workshop: the item's setup, the run as it goes, what it costs and buys, its summary once over, and the setups saved (D590, D591, D593, D594).</summary>
 /// <remarks>
 /// <para>
 /// Read with the character's tab every 250 ms. The setup is made again only when another item, or the language, came; one
@@ -35,6 +35,9 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     private const int RecentShown = 12;
 
     private static readonly TimeSpan _stale = TimeSpan.FromDays(1);
+
+    // A restock's steps as the player sees them: leaving and the journey there are one.
+    private static readonly string[] _restockSteps = ["RestockStepGo", "RestockStepBuy", "RestockStepBack"];
 
     private readonly Localizer _localizer;
     private readonly CharacterKey _key;
@@ -55,10 +58,11 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     private int _savedVersion;
     private (int Version, int? Item, int? Type, string Filter, CultureInfo Culture)? _savedKey;
     private (ActivityRun Run, SmithmagicSession Session, CultureInfo Culture)? _summaryKey;
+    private (int Count, CultureInfo Culture)? _purchasesKey;
 
     /// <summary>Gets the setup of the item the workshop holds, which the workspace edits, if it holds one.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSetup))]
+    [NotifyPropertyChangedFor(nameof(HasSetup), nameof(ShowsEmpty), nameof(ShowsAway))]
     public partial ItemSetupViewModel? Setup { get; private set; }
 
     /// <summary>Gets the setups saved the filter keeps, the item in the workshop's first.</summary>
@@ -138,6 +142,26 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     [ObservableProperty]
     public partial string RefreshPricesTip { get; private set; } = "";
 
+    /// <summary>Gets the kamas the run's purchases cost, said, apart from the runes used (D594).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasBought))]
+    public partial string Bought { get; private set; } = "";
+
+    /// <summary>Gets the lots the run bought, the newest first.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPurchases))]
+    public partial IReadOnlyList<PurchaseViewModel> Purchases { get; private set; } = [];
+
+    /// <summary>Gets the restock's trip, step by step, while one goes on.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsRestocking), nameof(ShowsEmpty), nameof(ShowsAway))]
+    public partial IReadOnlyList<RestockStepViewModel> RestockSteps { get; private set; } = [];
+
+    /// <summary>Gets the lots of the rune bought so far, said: « 2/3 lots », while buying.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasRestockLots))]
+    public partial string RestockLots { get; private set; } = "";
+
     /// <summary>Gets the runes the run passed lately, the newest first.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasRecent))]
@@ -155,6 +179,12 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     /// <summary>Gets whether the workshop holds an item whose setup the workspace edits.</summary>
     public bool HasSetup => Setup is not null;
 
+    /// <summary>Gets whether the workspace says no item is in a workshop: none is, and no restock took it out.</summary>
+    public bool ShowsEmpty => !HasSetup && !IsRestocking;
+
+    /// <summary>Gets whether the workspace says a restock took the item out, to put it back on its return.</summary>
+    public bool ShowsAway => !HasSetup && IsRestocking;
+
     /// <summary>Gets whether the filter keeps none of the setups saved.</summary>
     public bool HasNoMatch => HasSavedSetups && SavedSetups.Count == 0;
 
@@ -163,6 +193,18 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
 
     /// <summary>Gets whether the last run is over and summed up.</summary>
     public bool HasSummary => Summary is not null;
+
+    /// <summary>Gets whether the run bought runes.</summary>
+    public bool HasBought => Bought.Length > 0;
+
+    /// <summary>Gets whether the run bought a lot.</summary>
+    public bool HasPurchases => Purchases.Count > 0;
+
+    /// <summary>Gets whether a restock's trip goes on.</summary>
+    public bool IsRestocking => RestockSteps.Count > 0;
+
+    /// <summary>Gets whether the restock buys lots of a rune now.</summary>
+    public bool HasRestockLots => RestockLots.Length > 0;
 
     /// <summary>Gets whether a picture shows beside what the run does.</summary>
     public bool HasDoingIcon => DoingIcon is not null;
@@ -347,6 +389,23 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
 
         foreach (var row in setup.Rows)
             row.ShowStock([.. _smithmagic.Catalog.Where(rune => rune.CharacteristicId == row.Characteristic).Select(rune => StockOf(rune, held.GetValueOrDefault(rune.TemplateId), says))]);
+
+        // The runes a run of the setup may pass, line by line and tier by tier, each its cap for a restock at fixed prices.
+        var edited = setup.Setup;
+        var lines = edited.Lines.Where(line => !line.Ignored).Select(line => line.Characteristic).ToList();
+        var runes = lines.SelectMany(line => _smithmagic.Catalog.Where(rune => rune.CharacteristicId == line).OrderBy(rune => rune.Tier)).Select(rune => rune.TemplateId).ToList();
+
+        if (edited.Run is SmithmagicRun.Exo && _smithmagic.Catalog.FirstOrDefault(rune => rune.CharacteristicId == (int)edited.Exo && rune.Tier is RuneTier.Normal) is { } exo)
+            runes.Add(exo.TemplateId);
+
+        setup.ShowRunes([.. runes.Distinct().Select(rune => (rune, _icons?.Item(rune), says.Item(rune), CapTipOf(rune, says)))]);
+    }
+
+    private string CapTipOf(int rune, GameTextFormatter says)
+    {
+        return _prices?.Find(rune) is { } known
+            ? _localizer.Format("RestockCapTip", says.Item(rune), Kamas(known.UnitPrice))
+            : _localizer.Format("RestockCapNoPriceTip", says.Item(rune));
     }
 
     private RuneLineRowViewModel RowOf(RuneLine line, NaturalRange range, Action changed, GameTextFormatter says)
@@ -460,6 +519,17 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         Spent = Kamas(session.KamasSpent);
         AverageCost = priced > 0 ? _localizer.Format("AverageCost", Kamas(session.KamasSpent / priced)) : "";
 
+        Bought = session.KamasBought > 0 ? Kamas(session.KamasBought) : "";
+
+        // Made again only when a lot was bought or the language changed: read every 250 ms.
+        if (_purchasesKey != (session.Purchases.Length, culture))
+        {
+            _purchasesKey = (session.Purchases.Length, culture);
+            Purchases = [.. session.Purchases.Take(RecentShown).Select(purchase => PurchaseOf(purchase, says))];
+        }
+
+        RefreshRestock(run is { IsOver: false } ? session.Restocking : null, says);
+
         IReadOnlyList<RecentRuneViewModel> recent = [.. session.Steps.Take(RecentShown).Select(step => RecentOf(step, says))];
 
         if (!recent.SequenceEqual(Recent))
@@ -476,6 +546,44 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
             _summaryKey = (over, session, culture);
             Summary = SummaryOf(over, session, says);
         }
+    }
+
+    private void RefreshRestock(SmithmagicRestocking? restocking, GameTextFormatter says)
+    {
+        if (restocking is null)
+        {
+            RestockSteps = [];
+            RestockLots = "";
+
+            return;
+        }
+
+        // Leaving and the journey there are one step to the player: to the marketplace.
+        var at = restocking.Phase switch
+        {
+            RestockPhase.Leaving or RestockPhase.Travelling => 0,
+            RestockPhase.Buying => 1,
+            _ => 2,
+        };
+        IReadOnlyList<RestockStepViewModel> steps = [.. _restockSteps.Select((key, index) => new RestockStepViewModel(_localizer[key], index == at, index < at))];
+
+        if (!steps.SequenceEqual(RestockSteps))
+            RestockSteps = steps;
+
+        RestockLots = restocking is { Phase: RestockPhase.Buying, Lots: > 0 } ? _localizer.Format("RestockLots", Math.Max(0, restocking.Lot - 1), restocking.Lots) : "";
+    }
+
+    private PurchaseViewModel PurchaseOf(SmithmagicPurchase purchase, GameTextFormatter says)
+    {
+        var culture = _localizer.Culture;
+        var name = says.Item(purchase.Rune);
+
+        return new PurchaseViewModel(
+            _icons?.Item(purchase.Rune),
+            name,
+            "×" + purchase.Quantity.ToString("N0", culture),
+            Kamas(purchase.Paid),
+            _localizer.Format("PurchaseTip", purchase.Quantity, name, Kamas(purchase.Paid), purchase.At.ToLocalTime().DateTime));
     }
 
     private IReadOnlyList<OutcomeShareViewModel> OutcomesOf(SmithmagicSession session)
@@ -522,6 +630,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
             SmithmagicEnd.RunesBudget => (_localizer["SummaryRunesBudget"], Tone.Warning),
             SmithmagicEnd.KamasBudget => (_localizer["SummaryKamasBudget"], Tone.Warning),
             SmithmagicEnd.Paused => (_localizer["SummaryPaused"], Tone.Danger),
+            SmithmagicEnd.Restock => (_localizer["SummaryRestock"], outcome is ActivityOutcome.Failed ? Tone.Danger : Tone.Warning),
             _ => outcome is ActivityOutcome.Failed ? (_localizer["SummaryFailed"], Tone.Danger) : (_localizer["SummaryStopped"], Tone.Warning),
         };
         var culture = _localizer.Culture;
@@ -548,6 +657,15 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
                     _prices?.Find(used.Key) is { } price ? Kamas(price.UnitPrice * used.Value) : "")),
             ],
             Kamas = kamas,
+            Purchases =
+            [
+                .. session.Purchases.GroupBy(purchase => purchase.Rune).OrderByDescending(bought => bought.Sum(purchase => purchase.Quantity)).ThenBy(bought => bought.Key).Select(bought => new UsedRuneViewModel(
+                    _icons?.Item(bought.Key),
+                    says.Item(bought.Key),
+                    "×" + bought.Sum(purchase => purchase.Quantity).ToString("N0", culture),
+                    Kamas(bought.Sum(purchase => purchase.Paid)))),
+            ],
+            Bought = session.KamasBought > 0 ? _localizer.Format("SummaryBought", Kamas(session.KamasBought), _localizer.Plural("SummaryLots", session.Purchases.Length)) : "",
             Lines = lines,
             Reached = lines.Count > 0 ? _localizer.Format("LinesReached", lines.Count(shown => shown.IsReached), lines.Count) : "",
         };

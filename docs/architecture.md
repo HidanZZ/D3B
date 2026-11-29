@@ -599,7 +599,16 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   chosen on, else the freshest's. `IMarketRefresh` asks the marketplace a character has open to buy from
   (`CharacterState.Marketplace`, `OpenMarketplace`) for a list of items, a behavior of its bot: one request, its answer awaited
   at most `Delays:Answer`, then `Delays:BetweenSteps`, until the list ends or the marketplace closes; the player closing it
-  is not the player's hand.
+  is not the player's hand. `MarketBuying` (D594) opens a marketplace by its element, lists an item's lots and buys one lot
+  (`BuyAsync`) only at the price listed just before, within a price of one, the kamas left to spend, the purse and the pods,
+  waiting for the result and the kamas; `RuneMarketplaces` places the runes' marketplaces from the pack's hints and finds the one
+  of the map by its interactive.
+- **Smithmagic's restock** (D594): a setup may restock (`RestockSetup`, off by default). A rune DofusFM chooses and no stack
+  holds (`StrategyPause.MissingRune`) then sends the run on a trip (`RestockTrip`): the workshop remembered, the item taken out,
+  the nearest runes' marketplace reached as banking reaches a bank, the rune lacking and the run's runes below a fifth of the
+  quantity bought lot by lot (`RestockLots`), the marketplace left, the same workshop opened again and the item put back; the
+  session keeps the purchases apart (`SmithmagicSession.Purchases`, `KamasBought`) and the trip's step (`Restocking`), and a
+  failure ends the run with its reason (`RestockEnd`).
 
 ## Network and protocol
 
@@ -747,7 +756,8 @@ Built in session 3b (D35 to D38): the relay of the connection phase, in `D3B.Net
   `MarketItemPricesRequest`, `MarketItemPricesEvent`, `MarketOffer`, and the history's `MarketItemHistoryRequest`,
   `MarketItemHistoryEvent` and `MarketSales`, which no step reads yet, measured on the owner's capture of 2026-11-29 and pinned
   for 3.7.14.18, mapping format 29. The connection phase's selection names the server a game connection plays on
-  (`GameAccount.ServerId`).
+  (`GameAccount.ServerId`). A purchase (D594): `MarketBuyRequest`, `MarketOfferUpdatedEvent`, `MarketBuyResultEvent` and the
+  offer's id (`MarketOffer.uid`), measured on the same capture and pinned, mapping format 30.
 
 ## Game data
 
@@ -1161,7 +1171,10 @@ bottom panel and the Details hidden until needed.
   minute, its outcomes, the magic pool's sparkline, its last runes with their move and cost), counts its kamas at the
   marketplace's prices with « Refresh rune prices » through the open marketplace (`IMarketRefresh`), sums it up once over,
   and lists the setups saved, searched, each to copy to an item of its type, export, import or delete. Below 860 pixels the
-  run's column goes under the setup. A run that ends of itself is toasted as such.
+  run's column goes under the setup. A run that ends of itself is toasted as such. The Restock section (D594) turns the restock on and sets its
+  quantity, its price rule (the price known plus a margin, or a cap a rune, `RestockCapViewModel`) and its spending limit; the
+  run's panel shows a trip's steps and the rune's lots, the costs and a list of their own the purchases, the summary the runes
+  bought apart from those used, and the workspace says the item is in the bags while the trip goes on.
 
 ## Storage
 

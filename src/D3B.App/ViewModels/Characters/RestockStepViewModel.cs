@@ -1,0 +1,7 @@
+namespace D3B.App.ViewModels.Characters;
+
+/// <summary>A step of a restock's trip, as the run's panel lines them up: to the marketplace, buying, back (D594).</summary>
+/// <param name="Name">The step's name.</param>
+/// <param name="IsCurrent">Whether the trip is at it.</param>
+/// <param name="IsDone">Whether the trip is past it.</param>
+internal sealed record RestockStepViewModel(string Name, bool IsCurrent, bool IsDone);

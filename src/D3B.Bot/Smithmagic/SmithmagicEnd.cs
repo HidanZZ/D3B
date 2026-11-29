@@ -21,4 +21,7 @@ public enum SmithmagicEnd
 
     /// <summary>The workshop was not as the run expected, and it stopped, fail-closed.</summary>
     Paused,
+
+    /// <summary>A rune lacked, and its restock ended the run: <see cref="SmithmagicSession.RestockEnd"/> says why (D594).</summary>
+    Restock,
 }

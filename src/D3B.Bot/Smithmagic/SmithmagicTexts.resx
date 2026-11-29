@@ -125,4 +125,64 @@
   <data name="EndedKamasBudget" xml:space="preserve">
     <value>Stopped after {0} runes and {1} kamas: the next rune would go past the budget</value>
   </data>
+  <data name="RestockLeaving" xml:space="preserve">
+    <value>Restocking: leaving the workshop</value>
+  </data>
+  <data name="RestockTravelling" xml:space="preserve">
+    <value>Restocking: going to the runes' marketplace</value>
+  </data>
+  <data name="RestockListing" xml:space="preserve">
+    <value>Restocking: reading the price of {0}</value>
+  </data>
+  <data name="RestockBuying" xml:space="preserve">
+    <value>Restocking: buying {0}, lot {1} of {2}</value>
+  </data>
+  <data name="RestockReturning" xml:space="preserve">
+    <value>Restocking: coming back to the workshop</value>
+  </data>
+  <data name="EndedRestockNoWorkshop" xml:space="preserve">
+    <value>Stopped after {0} runes: {1} lacks, and the workshop's element is not known to come back to</value>
+  </data>
+  <data name="EndedRestockNoMarketplace" xml:space="preserve">
+    <value>Stopped after {0} runes: {1} lacks, and no runes' marketplace can be reached</value>
+  </data>
+  <data name="EndedRestockNotLeft" xml:space="preserve">
+    <value>Stopped after {0} runes: the item did not come back out of the workshop</value>
+  </data>
+  <data name="EndedRestockTravel" xml:space="preserve">
+    <value>Stopped after {0} runes: the journey to restock failed; the item is in the bags</value>
+  </data>
+  <data name="EndedRestockNotOpened" xml:space="preserve">
+    <value>Stopped after {0} runes: the runes' marketplace did not open; the item is in the bags</value>
+  </data>
+  <data name="EndedRestockClosed" xml:space="preserve">
+    <value>Stopped after {0} runes and {2} kamas of purchases: the marketplace closed; the item is in the bags</value>
+  </data>
+  <data name="EndedRestockNotBack" xml:space="preserve">
+    <value>Stopped after {0} runes and {2} kamas of purchases: the item could not be put back in the workshop</value>
+  </data>
+  <data name="EndedRestockNoPrice" xml:space="preserve">
+    <value>Stopped after {0} runes: {1} has no known price to cap it</value>
+  </data>
+  <data name="EndedRestockNoOffer" xml:space="preserve">
+    <value>Stopped after {0} runes: nobody sells {1}</value>
+  </data>
+  <data name="EndedRestockTooExpensive" xml:space="preserve">
+    <value>Stopped after {0} runes: {1} costs more than its cap</value>
+  </data>
+  <data name="EndedRestockRefused" xml:space="preserve">
+    <value>Stopped after {0} runes: the marketplace refused to sell {1}</value>
+  </data>
+  <data name="EndedRestockNotEnoughKamas" xml:space="preserve">
+    <value>Stopped after {0} runes and {2} kamas of purchases: too few kamas to buy {1}</value>
+  </data>
+  <data name="EndedRestockPodsFull" xml:space="preserve">
+    <value>Stopped after {0} runes and {2} kamas of purchases: too heavy to carry {1}</value>
+  </data>
+  <data name="EndedRestockSpendLimit" xml:space="preserve">
+    <value>Stopped after {0} runes: the restock's spending limit is reached, {2} kamas of purchases</value>
+  </data>
+  <data name="EndedRestockKamasBudget" xml:space="preserve">
+    <value>Stopped after {0} runes: the kamas budget is reached, {2} kamas of purchases</value>
+  </data>
 </root>

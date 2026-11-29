@@ -1,6 +1,6 @@
-// The marketplaces (« hôtels de vente »): one opened to buy, an item's offers asked and listed by lot, and its sales'
-// history (D592). Measured on the owner's capture of 2026-11-29, client 3.7.14.18: the runes' marketplace and the
-// resources', 30 items' offers asked, one history.
+// The marketplaces (« hôtels de vente »): one opened to buy, an item's offers asked and listed by lot, its sales'
+// history (D592), and a lot bought (D594). Measured on the owner's capture of 2026-11-29, client 3.7.14.18: the runes'
+// marketplace and the resources', 30 items' offers asked, one history, three lots bought.
 syntax = "proto3";
 
 package d3b.game;
@@ -58,13 +58,67 @@ message MarketItemPricesEvent {
   int32 item_id = 3;
 }
 
-// An offer of the item: its price for each of the marketplace's lots, 0 for a lot nobody sells. A rune's or a resource's
-// one offer lists the cheapest of each lot; its uid, its type and its effects are not read.
+// An offer of the item: its price for each of the marketplace's lots, 0 for a lot nobody sells, and its own id, which a
+// purchase names. A rune's or a resource's one offer lists the cheapest of each lot; its type and its effects are not read.
 message MarketOffer {
   option (d3b.readable.partial) = true;
 
   int32 item_id = 1;
   repeated int64 prices = 2;
+  int32 uid = 3;
+}
+
+// Buys a lot of an offer of the open marketplace, as the player clicking a lot's price does (D594). Measured on the owner's
+// capture of 2026-11-29, client 3.7.14.18: three purchases, of a lot of 1 then twice a lot of 10, each naming the offer the
+// item's listing gave and the lot's price it listed. The server answered 60 to 77 ms later, in one millisecond: the
+// offer as it now is (MarketOfferUpdatedEvent), the kamas left (KamasUpdateEvent), the stack bought added to
+// (ObjectQuantityEvent), the weight, a text, then the purchase's result (MarketBuyResultEvent).
+message MarketBuyRequest {
+  // The lot's size, as the marketplace lists its lots: 1 and 10 in the capture.
+  int32 quantity = 1;
+
+  // No capture sets it, nor the fourth and sixth fields.
+  Unmeasured message_2 = 2;
+
+  // The offer's id, as the item's listing gives it.
+  int32 uid = 3;
+
+  int32 number_4 = 4;
+
+  // The lot's price, in kamas, as the listing gave it.
+  int64 price = 5;
+
+  optional int64 number_6 = 6;
+
+  message Unmeasured {
+    optional int32 number_1 = 1;
+    int32 number_2 = 2;
+    map<string, int64> map_3 = 3;
+    optional bool flag_4 = 4;
+    int64 number_5 = 5;
+    map<int64, string> map_6 = 6;
+    optional int64 number_7 = 7;
+  }
+}
+
+// An offer of the item the client follows changed: after each purchase in the capture, and once with no purchase, the item
+// followed then, as another player bought or sold. Its prices by lot, as a listing gives them.
+message MarketOfferUpdatedEvent {
+  option (d3b.readable.partial) = true;
+
+  repeated int64 prices = 1;
+  int32 item_id = 2;
+  int32 item_type = 3;
+  int32 uid = 4;
+}
+
+// A purchase's result, the last of what answers it: the offer bought from and whether the lot was bought, true for the
+// three of the capture. Its first field, a value of six, no capture sets.
+message MarketBuyResultEvent {
+  option (d3b.readable.partial) = true;
+
+  int32 uid = 2;
+  bool success = 3;
 }
 
 // Asks the open marketplace for an item's sales of the last day, by hour, and of the last month, by day.

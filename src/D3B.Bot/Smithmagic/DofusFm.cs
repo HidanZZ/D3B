@@ -20,6 +20,9 @@ public static class DofusFm
     // Prospecting's effect, whose remaining pool DofusFM never spends.
     private const int ProspectingEffect = 176;
 
+    // What a rune's availability says when no stack holds it.
+    private const string Unavailable = "unavailable";
+
     private static readonly int[] _damageEffects = [414, 418, 422, 424, 426, 428, 430];
     private static readonly FrozenSet<int> _damage = _damageEffects.ToFrozenSet();
     private static readonly FrozenSet<int> _characteristicPower = FrozenSet.Create(118, 119, 123, 124, 126, 138, 226);
@@ -230,7 +233,7 @@ public static class DofusFm
             return new StrategyPause($"DofusFM exo characteristic {characteristicId} has no tier-zero rune.");
 
         if (Availability(snapshot, normal) is { } availability)
-            return new StrategyPause($"DofusFM exo rune for characteristic {characteristicId} is {availability}.");
+            return new StrategyPause($"DofusFM exo rune for characteristic {characteristicId} is {availability}.") { MissingRune = MissingOf(normal, availability) };
 
         return new StrategyAction
         {
@@ -380,9 +383,15 @@ public static class DofusFm
         return stacks switch
         {
             1 => null,
-            0 => "unavailable",
+            0 => Unavailable,
             _ => "ambiguous",
         };
+    }
+
+    // A rune held by several stacks is not lacking: only one held by none is.
+    private static int? MissingOf(RuneDefinition rune, string availability)
+    {
+        return availability is Unavailable ? rune.TemplateId : null;
     }
 
     private static StrategyDecision Action(StrategySnapshot snapshot, LinePlan plan, RuneDefinition? rune, StrategyPhase phase, string reason)
@@ -391,7 +400,7 @@ public static class DofusFm
             return new StrategyPause($"DofusFM reconstruction requested a missing rune tier for characteristic {plan.CharacteristicId}.");
 
         if (Availability(snapshot, rune) is { } availability)
-            return new StrategyPause($"DofusFM reconstruction selected the {TierName(rune.Tier)} rune for characteristic {plan.CharacteristicId}, but its live stack is {availability}.");
+            return new StrategyPause($"DofusFM reconstruction selected the {TierName(rune.Tier)} rune for characteristic {plan.CharacteristicId}, but its live stack is {availability}.") { MissingRune = MissingOf(rune, availability) };
 
         var current = snapshot.ValueOf(plan.CharacteristicId);
 

@@ -1758,5 +1758,11 @@ history's times. The runes' marketplace, then the resources'; 25 items asked, on
 | Picks a type in the list | A request of the type and a flag (`kcp`, not read) | The type's items, by id (`kbj`, not read) |
 | Clicks an item | `MarketItemPricesRequest`: the item shown no longer followed, then the item clicked followed, in the same millisecond | 60 ms later, `MarketItemPricesEvent` for each: the stop with no offer, the item with one offer listing the cheapest price of each lot, 0 for a lot nobody sells |
 | Opens an item's history | `MarketItemHistoryRequest` | `MarketItemHistoryEvent`: 21 hours and 30 days, each an average price of one, the item, its time in ISO 8601 and the quantity sold |
-| Buys a lot | A request of its own (`kbf`, not read) | Events the readable protocol lacks, the kamas, the stack and the weight, and a text |
+| Buys a lot | `MarketBuyRequest` (D594): the lot's size (1, then 10 twice), the offer's id its listing gave (`MarketOffer.uid`), the lot's price it listed | 60 to 77 ms later, in one millisecond: `MarketOfferUpdatedEvent` (the offer as it now is), `KamasUpdateEvent` (less by the lot's price exactly), the stack added to (`ObjectQuantityEvent`), the weight, text 252, then `MarketBuyResultEvent` (the offer, true) |
 | Closes it | `DialogLeaveRequest` | `ExchangeLeaveEvent`, then the inventory, whole |
+
+The purchases were read again for D594 with a decoder never committed, printing ids and numbers only. The runes' marketplace
+opened was on map 212601859, listed by the map's information as interactive 318 offering skill 355, its use answered by an
+`InteractiveUsedEvent` of no duration and `MarketBuyerStartedEvent` in the same millisecond; the client's hints place a runes'
+marketplace (category 2, picture 220) on that map and four others. `MarketOfferUpdatedEvent` also came once with no purchase, for the
+item followed then. The client sends `itq` after the marketplace opens, as after a workshop opens, which D3B does not send.

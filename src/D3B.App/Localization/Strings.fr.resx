@@ -4160,4 +4160,97 @@
   <data name="SliderHint" xml:space="preserve">
     <value>Glissez un curseur pour fixer l'objectif ; double-clic pour le maximum</value>
   </data>
+  <data name="RestockTitle" xml:space="preserve">
+    <value>Réapprovisionnement</value>
+  </data>
+  <data name="RestockEnabled" xml:space="preserve">
+    <value>Acheter les runes manquantes</value>
+  </data>
+  <data name="RestockTip" xml:space="preserve">
+    <value>Quand l'exécution choisit une rune absente de l'inventaire, elle quitte l'atelier, l'achète avec les autres runes de l'exécution presque épuisées à l'hôtel de vente des runes le plus proche, revient, remet l'objet et continue. Tout échec arrête l'exécution avec la raison.</value>
+  </data>
+  <data name="RestockQuantity" xml:space="preserve">
+    <value>Jusqu'à</value>
+  </data>
+  <data name="RestockQuantityTip" xml:space="preserve">
+    <value>Combien de chaque rune un réapprovisionnement amène dans l'inventaire ; une rune de l'exécution est aussi réapprovisionnée quand il en reste moins d'un cinquième.</value>
+  </data>
+  <data name="RestockPrice" xml:space="preserve">
+    <value>Prix</value>
+  </data>
+  <data name="RestockPriceAuto" xml:space="preserve">
+    <value>Connu +%</value>
+  </data>
+  <data name="RestockPriceFixed" xml:space="preserve">
+    <value>Plafond par rune</value>
+  </data>
+  <data name="RestockPriceTip" xml:space="preserve">
+    <value>Connu +% : au plus le prix unitaire connu avant le trajet plus la marge ; une rune sans prix connu n'est pas achetée. Plafond par rune : au plus le prix fixé pour chaque rune ; une rune sans plafond n'est pas achetée.</value>
+  </data>
+  <data name="RestockMargin" xml:space="preserve">
+    <value>Marge</value>
+  </data>
+  <data name="RestockSpendLimit" xml:space="preserve">
+    <value>Dépense max.</value>
+  </data>
+  <data name="RestockSpendLimitTip" xml:space="preserve">
+    <value>Le plus de kamas que les achats de l'exécution peuvent coûter ; le budget de kamas, s'il est fixé, les compte aussi.</value>
+  </data>
+  <data name="RestockCaps" xml:space="preserve">
+    <value>Prix unitaire maximum</value>
+  </data>
+  <data name="RestockNoCap" xml:space="preserve">
+    <value>Non achetée</value>
+  </data>
+  <data name="RestockCapTip" xml:space="preserve">
+    <value>{0} : {1} connu</value>
+  </data>
+  <data name="RestockCapNoPriceTip" xml:space="preserve">
+    <value>{0} : aucun prix connu</value>
+  </data>
+  <data name="RestockStepGo" xml:space="preserve">
+    <value>Vers l'HDV</value>
+  </data>
+  <data name="RestockStepBuy" xml:space="preserve">
+    <value>Achats</value>
+  </data>
+  <data name="RestockStepBack" xml:space="preserve">
+    <value>Retour</value>
+  </data>
+  <data name="RestockLots" xml:space="preserve">
+    <value>{0}/{1} lots</value>
+  </data>
+  <data name="PurchaseTip" xml:space="preserve">
+    <value>{0} × {1} achetées pour {2}, à {3:T}</value>
+  </data>
+  <data name="ColumnPurchases" xml:space="preserve">
+    <value>Achats</value>
+  </data>
+  <data name="CostsBought" xml:space="preserve">
+    <value>Achats</value>
+  </data>
+  <data name="SummaryRestock" xml:space="preserve">
+    <value>Arrêté : réapprovisionnement</value>
+  </data>
+  <data name="SummaryBought" xml:space="preserve">
+    <value>{0} d'achats · {1}</value>
+  </data>
+  <data name="SummaryLotsOne" xml:space="preserve">
+    <value>{0} lot</value>
+  </data>
+  <data name="SummaryLotsOther" xml:space="preserve">
+    <value>{0} lots</value>
+  </data>
+  <data name="SummaryPurchases" xml:space="preserve">
+    <value>Runes achetées</value>
+  </data>
+  <data name="RestockPercent" xml:space="preserve">
+    <value>%</value>
+  </data>
+  <data name="RestockAwayTitle" xml:space="preserve">
+    <value>Réapprovisionnement en cours</value>
+  </data>
+  <data name="RestockAway" xml:space="preserve">
+    <value>L'objet est dans l'inventaire pendant le trajet ; l'exécution le remet dans le même atelier au retour.</value>
+  </data>
 </root>

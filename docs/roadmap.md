@@ -378,6 +378,9 @@ follower) on the same map, the capture of every connection on; a capture's conte
 - **The marketplaces' prices** (D592), with smithmagic's workspace: every price a marketplace lists through D3B kept by server and
   item, and the refresh of a list of items in a character's open marketplace; made in code and tests on the fake game, its
   messages measured on a capture. Left for later: the history kept, the sellers' side, prices of equipment by their effects.
+- **Smithmagic's restock** (D594): a run lacking a rune buys it and its other runes running low on the nearest runes'
+  marketplace, off by default, at the price listed just before, within caps and a spending limit, then comes back to the same
+  workshop; made in code and tests on the fake game, the purchase measured on a capture. Left for later: a run of it in game.
 - The project's Claude Code setup: `.claude/`, its hooks tested in `tests/D3B.Hooks.Tests`, and `CLAUDE.md`'s rewrite, done on
   2026-11-09 (D398).
 - **Bug reports with the player's capture** (D409 to D411), designed on 2026-11-09 and to do, in five sessions of their own, before

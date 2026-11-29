@@ -1180,3 +1180,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## Smithmagic's workspace (D593)
 
 - [D593](decisions/d593-smithmagic-workspace.md#d593-the-smithmagic-workspace-sets-each-line-on-a-slider-beside-the-runes-at-hand-counts-the-runs-kamas-at-the-marketplaces-prices-bounds-a-run-by-runes-and-kamas-paces-it-x1-to-x3-never-below-d3bs-pause-and-sums-it-up-once-over) The smithmagic workspace sets each line on a slider beside the runes at hand, counts the run's kamas at the marketplace's prices, bounds a run by runes and kamas, paces it x1 to x3 never below D3B's pause, and sums it up once over (2026-11-29)
+
+## Smithmagic's restock (D594)
+
+- [D594](decisions/d594-smithmagic-restock.md#d594-a-smithmagic-run-lacking-a-rune-may-buy-it-on-the-nearest-runes-marketplace-off-by-default-a-lot-at-a-time-at-the-price-just-listed-and-within-caps-and-a-spending-limit-then-comes-back-to-the-same-workshop-or-ends-saying-why) A smithmagic run lacking a rune may buy it on the nearest runes' marketplace, off by default, a lot at a time at the price just listed and within caps and a spending limit, then comes back to the same workshop, or ends saying why (2026-11-29)
