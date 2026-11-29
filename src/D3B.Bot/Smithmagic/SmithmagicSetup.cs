@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>What smithmagic does of an item, saved once for every item of its kind: each line's floor or that it is ignored, the run, its exo, the line whose drop stops it, its budgets, its pace and its restock (D590, D593, D594).</summary>
+/// <summary>What smithmagic does of an item, saved once for every item of its kind: each line's floor or that it is ignored, the run, its exo, the line whose drop stops it, its budgets, its pace, its restock and how fresh its prices must be (D590, D593, D594, D595).</summary>
 /// <remarks>
 /// As the owner's earlier tool kept one setup by item, a setup is read against the item's lines as the pack gives them now
 /// (<see cref="Reconcile"/>): a line the item no longer has is left out, a new one takes its default.
@@ -36,6 +36,12 @@ public sealed record SmithmagicSetup
 
     /// <summary>Gets whether and how the run buys the runes it lacks; a setup saved before has it off (D594).</summary>
     public RestockSetup Restock { get; init; } = new();
+
+    /// <summary>Gets whether a run goes and reads its runes' prices at the runes' marketplace before its first rune on an item, when one has none or one older than <see cref="PricesMaxHours"/>; on unless the player turns it off, a setup saved before too (D595).</summary>
+    public bool RefreshPrices { get; init; } = true;
+
+    /// <summary>Gets how old a rune's price may be, in hours, before <see cref="RefreshPrices"/> goes and reads it again.</summary>
+    public int PricesMaxHours { get; init; } = 12;
 
     /// <summary>Gets the setup an item has before one is saved, as the earlier tool offered it: each line raised to the middle of its range, none ignored, a standard run that no drop stops.</summary>
     /// <param name="itemId">The item.</param>
@@ -88,5 +94,23 @@ public sealed record SmithmagicSetup
     public SmithmagicSetup CopyTo(int itemId, IReadOnlyList<NaturalRange> ranges, IReadOnlyList<RuneDefinition> catalog)
     {
         return (this with { ItemId = itemId }).Reconcile(ranges, catalog);
+    }
+
+    /// <summary>Gets the runes a run of the setup may pass: every tier of each line not ignored, line by line, then its exo's rune for an exo run.</summary>
+    /// <param name="catalog">The ordinary runes.</param>
+    /// <returns>The runes, each once.</returns>
+    public IReadOnlyList<int> RunesOf(IReadOnlyList<RuneDefinition> catalog)
+    {
+        ArgumentNullException.ThrowIfNull(catalog);
+
+        var runes = Lines.Where(line => !line.Ignored)
+            .SelectMany(line => catalog.Where(rune => rune.CharacteristicId == line.Characteristic).OrderBy(rune => rune.Tier))
+            .Select(rune => rune.TemplateId)
+            .ToList();
+
+        if (Run is SmithmagicRun.Exo && catalog.FirstOrDefault(rune => rune.CharacteristicId == (int)Exo && rune.Tier is RuneTier.Normal) is { } exo)
+            runes.Add(exo.TemplateId);
+
+        return [.. runes.Distinct()];
     }
 }

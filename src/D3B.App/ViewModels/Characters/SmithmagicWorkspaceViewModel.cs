@@ -8,6 +8,7 @@ using D3B.Bot.Activities;
 using D3B.Bot.Characters;
 using D3B.Bot.Localization;
 using D3B.Bot.Market;
+using D3B.Bot.Runtime;
 using D3B.Bot.Smithmagic;
 using D3B.Data;
 using D3B.Data.Icons;
@@ -17,7 +18,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace D3B.App.ViewModels.Characters;
 
-/// <summary>The smithmagic workspace of a character's tab, in place of its map while it is in a workshop: the item's setup, the run as it goes, what it costs and buys, its summary once over, and the setups saved (D590, D591, D593, D594).</summary>
+/// <summary>The smithmagic workspace of a character's tab, in place of its map while it is in a workshop: the item's setup, the run as it goes, what it costs and buys, its summary once over, and the setups saved (D590, D591, D593, D594, D595).</summary>
 /// <remarks>
 /// <para>
 /// Read with the character's tab every 250 ms. The setup is made again only when another item, or the language, came; one
@@ -25,19 +26,19 @@ namespace D3B.App.ViewModels.Characters;
 /// are the bags' stacks the workshop may use, as the run reads them.
 /// </para>
 /// <para>
-/// A rune's price is the freshest the marketplace showed a bot (<see cref="IItemPrices"/>), older than a day said stale; the
-/// run's kamas are counted at the prices known as each rune's result came. Prices are asked again through the character's
-/// open marketplace (<see cref="IMarketRefresh"/>), when the host offers it.
+/// A rune's price is the freshest the marketplace showed a bot (<see cref="IItemPrices"/>), older than the setup allows said
+/// stale; the run's kamas are counted at the prices known as each rune's result came. Prices are asked again through the
+/// character's open runes' marketplace (<see cref="IMarketRefresh"/>); with none open, by a smithmagic run between two
+/// runes, or else by a trip to the nearest one and back (<see cref="IPriceTrips"/>), which the run's panel follows.
 /// </para>
 /// </remarks>
 internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
 {
     private const int RecentShown = 12;
 
-    private static readonly TimeSpan _stale = TimeSpan.FromDays(1);
-
-    // A restock's steps as the player sees them: leaving and the journey there are one.
-    private static readonly string[] _restockSteps = ["RestockStepGo", "RestockStepBuy", "RestockStepBack"];
+    // A trip's steps as the player sees them: leaving and the journey there are one.
+    private static readonly string[] _priceSteps = ["RestockStepGo", "TripStepRead", "RestockStepBack"];
+    private static readonly string[] _restockSteps = ["RestockStepGo", "RestockStepBuy", "TripStepRead", "RestockStepBack"];
 
     private readonly Localizer _localizer;
     private readonly CharacterKey _key;
@@ -50,6 +51,8 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     private GameIcons? _icons;
     private IItemPrices? _prices;
     private IMarketRefresh? _market;
+    private IPriceTrips? _trips;
+    private BotActor? _bot;
     private SmithmagicTables? _smithmagic;
     private TimeProvider _time = TimeProvider.System;
     private CultureInfo? _setupCulture;
@@ -133,7 +136,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasPriceHint))]
     public partial string PriceHint { get; private set; } = "";
 
-    /// <summary>Gets whether the run's runes' prices may be asked again now: the character has a marketplace open.</summary>
+    /// <summary>Gets whether the runes' prices may be asked again now: in the open runes' marketplace, by the smithmagic run between two runes, or by a trip to the nearest one.</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RefreshPricesCommand))]
     public partial bool CanRefreshPrices { get; private set; }
@@ -141,6 +144,23 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     /// <summary>Gets what asking the prices again does, or why it cannot.</summary>
     [ObservableProperty]
     public partial string RefreshPricesTip { get; private set; } = "";
+
+    /// <summary>Gets the refresh's label: in the marketplace open, or by a trip to one (D595).</summary>
+    [ObservableProperty]
+    public partial string RefreshPricesLabel { get; private set; } = "";
+
+    /// <summary>Gets how old the oldest price of the setup's runes is, said, if one is known (D595).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPriceAge))]
+    public partial string PriceAge { get; private set; } = "";
+
+    /// <summary>Gets the title of what the workspace says while a trip took the item out of the workshop.</summary>
+    [ObservableProperty]
+    public partial string AwayTitle { get; private set; } = "";
+
+    /// <summary>Gets what the workspace says while a trip took the item out of the workshop.</summary>
+    [ObservableProperty]
+    public partial string AwayText { get; private set; } = "";
 
     /// <summary>Gets the kamas the run's purchases cost, said, apart from the runes used (D594).</summary>
     [ObservableProperty]
@@ -152,7 +172,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasPurchases))]
     public partial IReadOnlyList<PurchaseViewModel> Purchases { get; private set; } = [];
 
-    /// <summary>Gets the restock's trip, step by step, while one goes on.</summary>
+    /// <summary>Gets the trip to the runes' marketplace, a restock's or a price trip's, step by step, while one goes on.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsRestocking), nameof(ShowsEmpty), nameof(ShowsAway))]
     public partial IReadOnlyList<RestockStepViewModel> RestockSteps { get; private set; } = [];
@@ -200,7 +220,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     /// <summary>Gets whether the run bought a lot.</summary>
     public bool HasPurchases => Purchases.Count > 0;
 
-    /// <summary>Gets whether a restock's trip goes on.</summary>
+    /// <summary>Gets whether a trip to the runes' marketplace goes on.</summary>
     public bool IsRestocking => RestockSteps.Count > 0;
 
     /// <summary>Gets whether the restock buys lots of a rune now.</summary>
@@ -211,6 +231,9 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
 
     /// <summary>Gets whether the prices lack something.</summary>
     public bool HasPriceHint => PriceHint.Length > 0;
+
+    /// <summary>Gets whether the age of the oldest price is said.</summary>
+    public bool HasPriceAge => PriceAge.Length > 0;
 
     /// <summary>Initializes a new instance of the <see cref="SmithmagicWorkspaceViewModel"/> class.</summary>
     /// <param name="localizer">The app's texts.</param>
@@ -244,6 +267,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
             _world = services.GetService<GameWorld>();
             _prices = services.GetService<IItemPrices>();
             _market = services.GetService<IMarketRefresh>();
+            _trips = _tables is null ? null : services.GetService<IPriceTrips>();
             _icons = GameIcons.Of(_tables);
             _time = services.GetService<TimeProvider>() ?? TimeProvider.System;
             KamasGlyph = _icons?.Glyph(GameGlyph.Kamas);
@@ -257,10 +281,11 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         var says = new GameTextFormatter(_localizer, _world, _texts, _tables);
         var run = bot.Bot.Activity is { Activity: SmithmagicActivity } smithmagic ? smithmagic : null;
 
+        _bot = bot.Bot;
         RefreshSetup(bot.Bot.State, says);
         RefreshSaved(says);
         RefreshRun(run, says, doing);
-        RefreshPrices();
+        RefreshPrices(bot.Bot, run);
     }
 
     /// <summary>Gets a file name for the setup shown, its item's.</summary>
@@ -391,14 +416,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
             row.ShowStock([.. _smithmagic.Catalog.Where(rune => rune.CharacteristicId == row.Characteristic).Select(rune => StockOf(rune, held.GetValueOrDefault(rune.TemplateId), says))]);
 
         // The runes a run of the setup may pass, line by line and tier by tier, each its cap for a restock at fixed prices.
-        var edited = setup.Setup;
-        var lines = edited.Lines.Where(line => !line.Ignored).Select(line => line.Characteristic).ToList();
-        var runes = lines.SelectMany(line => _smithmagic.Catalog.Where(rune => rune.CharacteristicId == line).OrderBy(rune => rune.Tier)).Select(rune => rune.TemplateId).ToList();
-
-        if (edited.Run is SmithmagicRun.Exo && _smithmagic.Catalog.FirstOrDefault(rune => rune.CharacteristicId == (int)edited.Exo && rune.Tier is RuneTier.Normal) is { } exo)
-            runes.Add(exo.TemplateId);
-
-        setup.ShowRunes([.. runes.Distinct().Select(rune => (rune, _icons?.Item(rune), says.Item(rune), CapTipOf(rune, says)))]);
+        setup.ShowRunes([.. setup.Setup.RunesOf(_smithmagic.Catalog).Select(rune => (rune, _icons?.Item(rune), says.Item(rune), CapTipOf(rune, says)))]);
     }
 
     private string CapTipOf(int rune, GameTextFormatter says)
@@ -494,9 +512,13 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         var culture = _localizer.Culture;
         var now = _time.GetUtcNow();
 
+        // A price trip the app started, no run going on: the run's panel follows it, the last run's summary put aside meanwhile.
+        var alone = run is { IsOver: false } ? null : _trips?.StepOf(_key);
+
         IsRunning = run is { IsOver: false };
-        Doing = doing;
-        DoingIcon = run is { IsOver: false, Activity.Report.Doing: { } said } && said.Values.FirstOrDefault(value => value.Kind is GameTextKind.Item) is { Kind: GameTextKind.Item } shown ? _icons?.Item((int)shown.Id) : null;
+        Doing = alone is null ? doing : TripDoing(alone, says);
+        DoingIcon = alone is { Item: { } read } ? _icons?.Item(read)
+            : run is { IsOver: false, Activity.Report.Doing: { } said } && said.Values.FirstOrDefault(value => value.Kind is GameTextKind.Item) is { Kind: GameTextKind.Item } shown ? _icons?.Item((int)shown.Id) : null;
         HasRunes = session.Runes > 0;
         RuneCount = session.Runes.ToString("N0", culture);
 
@@ -528,14 +550,14 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
             Purchases = [.. session.Purchases.Take(RecentShown).Select(purchase => PurchaseOf(purchase, says))];
         }
 
-        RefreshRestock(run is { IsOver: false } ? session.Restocking : null, says);
+        RefreshTrip(run is { IsOver: false } ? session.Trip : alone);
 
         IReadOnlyList<RecentRuneViewModel> recent = [.. session.Steps.Take(RecentShown).Select(step => RecentOf(step, says))];
 
         if (!recent.SequenceEqual(Recent))
             Recent = recent;
 
-        if (run is not { IsOver: true } over || (session.Runes == 0 && session.End is null))
+        if (alone is not null || run is not { IsOver: true } over || (session.Runes == 0 && session.End is null))
         {
             Summary = null;
             _summaryKey = null;
@@ -548,9 +570,9 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         }
     }
 
-    private void RefreshRestock(SmithmagicRestocking? restocking, GameTextFormatter says)
+    private void RefreshTrip(MarketTripStep? step)
     {
-        if (restocking is null)
+        if (step is null)
         {
             RestockSteps = [];
             RestockLots = "";
@@ -558,19 +580,36 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
             return;
         }
 
-        // Leaving and the journey there are one step to the player: to the marketplace.
-        var at = restocking.Phase switch
+        // Leaving and the journey there are one step to the player: to the marketplace. A restock buys, then reads the others' prices.
+        var keys = step.Buys ? _restockSteps : _priceSteps;
+        var at = step.Phase switch
         {
-            RestockPhase.Leaving or RestockPhase.Travelling => 0,
-            RestockPhase.Buying => 1,
-            _ => 2,
+            MarketTripPhase.Leaving or MarketTripPhase.Travelling => 0,
+            MarketTripPhase.Buying => 1,
+            MarketTripPhase.Reading => keys.Length - 2,
+            _ => keys.Length - 1,
         };
-        IReadOnlyList<RestockStepViewModel> steps = [.. _restockSteps.Select((key, index) => new RestockStepViewModel(_localizer[key], index == at, index < at))];
+        IReadOnlyList<RestockStepViewModel> steps = [.. keys.Select((key, index) => new RestockStepViewModel(_localizer[key], index == at, index < at))];
 
         if (!steps.SequenceEqual(RestockSteps))
             RestockSteps = steps;
 
-        RestockLots = restocking is { Phase: RestockPhase.Buying, Lots: > 0 } ? _localizer.Format("RestockLots", Math.Max(0, restocking.Lot - 1), restocking.Lots) : "";
+        RestockLots = step switch
+        {
+            { Phase: MarketTripPhase.Buying, Total: > 0 } => _localizer.Format("RestockLots", Math.Max(0, step.Done - 1), step.Total),
+            { Phase: MarketTripPhase.Reading, Total: > 0 } => _localizer.Format("TripReadCount", step.Done, step.Total),
+            _ => "",
+        };
+        AwayTitle = _localizer[step.Buys ? "RestockAwayTitle" : "PriceTripAwayTitle"];
+        AwayText = _localizer[step.Buys ? "RestockAway" : "PriceTripAway"];
+    }
+
+    // What a price trip the app started does now, said as a run says its own.
+    private string TripDoing(MarketTripStep step, GameTextFormatter says)
+    {
+        return step is { Phase: MarketTripPhase.Reading, Item: { } item }
+            ? _localizer.Format("PriceTripReading", says.Item(item), step.Done + 1, step.Total)
+            : _localizer["PriceTrip" + step.Phase];
     }
 
     private PurchaseViewModel PurchaseOf(SmithmagicPurchase purchase, GameTextFormatter says)
@@ -631,6 +670,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
             SmithmagicEnd.KamasBudget => (_localizer["SummaryKamasBudget"], Tone.Warning),
             SmithmagicEnd.Paused => (_localizer["SummaryPaused"], Tone.Danger),
             SmithmagicEnd.Restock => (_localizer["SummaryRestock"], outcome is ActivityOutcome.Failed ? Tone.Danger : Tone.Warning),
+            SmithmagicEnd.Prices => (_localizer["SummaryPrices"], outcome is ActivityOutcome.Failed ? Tone.Danger : Tone.Warning),
             _ => outcome is ActivityOutcome.Failed ? (_localizer["SummaryFailed"], Tone.Danger) : (_localizer["SummaryStopped"], Tone.Warning),
         };
         var culture = _localizer.Culture;
@@ -680,78 +720,105 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         return new SummaryLineViewModel(characteristic.Kind is GameTextKind.Characteristic ? _icons?.Characteristic((int)characteristic.Id) : null, says.Say(line.Name), value, line.Goal is not { } target || line.Value >= target);
     }
 
-    private void RefreshPrices()
+    private void RefreshPrices(BotActor bot, ActivityRun? run)
     {
-        if (_market is null)
+        var inPlace = InPlace(bot);
+        var asks = run is { IsOver: false, Activity: SmithmagicActivity activity } ? activity : null;
+        var (can, tip) = (_market, _trips) switch
         {
-            CanRefreshPrices = false;
-            RefreshPricesTip = _localizer["PricesRefreshUnavailable"];
-        }
-        else
-        {
-            CanRefreshPrices = _market.CanRefresh(_key);
-            RefreshPricesTip = _localizer[CanRefreshPrices ? "PricesRefreshTip" : "PricesRefreshClosed"];
-        }
+            (null, null) => (false, "PricesRefreshUnavailable"),
+            _ when !bot.IsConnected => (false, "PricesRefreshOffline"),
+            _ when bot.State.IsFighting => (false, "PricesRefreshFighting"),
+            _ when RunesToPrice().Count is 0 => (false, "PricesRefreshNoRunes"),
+            _ when inPlace => (true, "PricesRefreshTip"),
+            (_, null) => (false, "PricesRefreshClosed"),
+            _ when asks is { IsRefreshAsked: true } => (false, "PricesRefreshAsked"),
+            _ when asks is not null => (true, "PricesRefreshBetweenRunes"),
+            _ when _trips?.BlockOf(_key) is { } block => (false, "PricesRefreshBlocked" + block),
+            _ => (true, "PricesRefreshTrip"),
+        };
+
+        CanRefreshPrices = can;
+        RefreshPricesTip = _localizer[tip];
+        RefreshPricesLabel = _localizer[inPlace || _trips is null ? "PricesRefresh" : "PricesRefreshAway"];
 
         if (_prices is null)
         {
             PriceHint = _localizer["PricesUnavailable"];
+            PriceAge = "";
 
             return;
         }
 
+        // The setup shown, else every setup saved: the oldest price said, and those missing or older than the setup allows.
         var now = _time.GetUtcNow();
-        var runes = Setup is { } setup ? RunesToPrice([setup.Setup]) : [];
-        var unknown = runes.Count(rune => _prices.Find(rune) is null);
-        var stale = runes.Count(rune => _prices.Find(rune) is { } price && now - price.SeenAt > _stale);
+        var hours = Math.Max(1, (Setup?.Setup ?? new SmithmagicSetup { ItemId = 0 }).PricesMaxHours);
+        IReadOnlyList<int> runes = Setup is { } setup ? setup.Setup.RunesOf(_smithmagic!.Catalog) : [.. RunesToPrice()];
+        var known = runes.Select(rune => _prices.Find(rune)).OfType<ItemPrice>().ToList();
+        var unknown = runes.Count - known.Count;
+        var stale = known.Count(price => now - price.SeenAt > TimeSpan.FromHours(hours));
         var parts = new List<string>();
 
         if (unknown > 0)
             parts.Add(_localizer.Plural("PricesUnknown", unknown));
 
         if (stale > 0)
-            parts.Add(_localizer.Plural("PricesStale", stale));
+            parts.Add(_localizer.Format(stale is 1 ? "PricesStaleOne" : "PricesStaleOther", stale, hours));
 
         PriceHint = string.Join(" · ", parts);
+        PriceAge = known.MinBy(price => price.SeenAt) is { } oldest ? _localizer.Format("PricesOldest", Ago.Of(_localizer, "PriceSeen", oldest.SeenAt, now)) : "";
     }
 
-    // The runes of the setups' lines, every tier, and their exos' runes: those a run of them may pass.
-    private HashSet<int> RunesToPrice(IEnumerable<SmithmagicSetup> setups)
+    // Whether the character has the runes' marketplace open to buy from, which is asked in place.
+    private bool InPlace(BotActor bot)
+    {
+        return _market?.CanRefresh(_key) is true && bot.State.Marketplace?.Sells(RuneMarketplaces.RuneType) is true;
+    }
+
+    // The runes the setup shown and every setup saved may pass, each once: those a refresh asks.
+    private HashSet<int> RunesToPrice()
     {
         var catalog = _smithmagic?.Catalog ?? [];
-        var runes = new HashSet<int>();
 
-        foreach (var setup in setups)
-        {
-            var lines = setup.Lines.Select(line => line.Characteristic).ToHashSet();
-
-            runes.UnionWith(catalog.Where(rune => lines.Contains(rune.CharacteristicId)).Select(rune => rune.TemplateId));
-
-            if (setup.Run is SmithmagicRun.Exo && catalog.FirstOrDefault(rune => rune.CharacteristicId == (int)setup.Exo && rune.Tier is RuneTier.Normal) is { } exo)
-                runes.Add(exo.TemplateId);
-        }
-
-        return runes;
+        return [.. (Setup is { } setup ? _saved.Append(setup.Setup) : _saved).SelectMany(saved => saved.RunesOf(catalog))];
     }
 
     [RelayCommand(CanExecute = nameof(CanRefreshPrices))]
     private async Task RefreshPricesAsync()
     {
-        if (_market is null)
+        if (_bot is not { } bot)
             return;
 
-        // The setup shown and every setup saved: the player refreshes at the marketplace, the workshop closed.
-        var runes = RunesToPrice(Setup is { } setup ? _saved.Append(setup.Setup) : _saved);
+        var runes = RunesToPrice();
 
-        try
+        // In the marketplace open, at once; in a run, between two runes; else by a trip to the nearest one and back (D595).
+        if (InPlace(bot) && _market is not null)
         {
-            var recorded = await _market.RefreshAsync(_key, runes, CancellationToken.None);
+            try
+            {
+                var recorded = await _market.RefreshAsync(_key, runes, CancellationToken.None);
 
-            _toasts?.Show(new Toast(_localizer.Format("PricesRefreshed", recorded, runes.Count), Tone.Success));
+                _toasts?.Show(new Toast(_localizer.Format("PricesRefreshed", recorded, runes.Count), Tone.Success));
+            }
+            catch (InvalidOperationException)
+            {
+                _toasts?.Show(new Toast(_localizer["PricesRefreshClosed"], Tone.Warning));
+            }
         }
-        catch (InvalidOperationException)
+        else if (bot.Activity is { IsOver: false, Activity: SmithmagicActivity activity })
         {
-            _toasts?.Show(new Toast(_localizer["PricesRefreshClosed"], Tone.Warning));
+            activity.RefreshPrices(runes);
+            CanRefreshPrices = false;
+            RefreshPricesTip = _localizer["PricesRefreshAsked"];
+            _toasts?.Show(new Toast(_localizer["PricesRefreshQueued"], Tone.Info));
+        }
+        else if (_trips is not null)
+        {
+            var result = await _trips.RunAsync(_key, runes, CancellationToken.None);
+
+            _toasts?.Show(result.End is { } end
+                ? new Toast(_localizer["PriceTripEnd" + end], Tone.Warning)
+                : new Toast(_localizer.Format("PricesRefreshed", result.Recorded, result.Asked), Tone.Success));
         }
     }
 

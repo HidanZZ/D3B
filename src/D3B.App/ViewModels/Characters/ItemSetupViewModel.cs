@@ -8,7 +8,7 @@ using D3B.Bot.Smithmagic;
 
 namespace D3B.App.ViewModels.Characters;
 
-/// <summary>The smithmagic setup of the item a character's workshop holds, as its workspace edits it: a row a line, the run, its exo, the line whose drop stops it, its budgets, its pace and its restock (D590, D593, D594).</summary>
+/// <summary>The smithmagic setup of the item a character's workshop holds, as its workspace edits it: a row a line, the run, its exo, the line whose drop stops it, its budgets, its pace, its restock and its prices' refresh (D590, D593, D594, D595).</summary>
 /// <remarks>
 /// An item with no setup saved shows the earlier tool's defaults, and the run spends no rune until it is saved. A setup saved
 /// is read by the run before each rune: a change applies from the next one, never to the one in flight. The pace of a setup
@@ -90,6 +90,14 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     /// <summary>Gets the setup's runes, each its cap, which a fixed price reads.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<RestockCapViewModel> RestockCaps { get; private set; } = [];
+
+    /// <summary>Gets or sets whether a run reads its runes' prices at the runes' marketplace before starting, when one is missing or too old (D595).</summary>
+    [ObservableProperty]
+    public partial bool RefreshPrices { get; set; }
+
+    /// <summary>Gets or sets how old a price may be, in hours, before a run reads it again.</summary>
+    [ObservableProperty]
+    public partial decimal? PricesMaxHours { get; set; }
 
     /// <summary>Gets whether a restock caps a rune's price at its known price and a margin.</summary>
     public bool IsRestockAuto => RestockPrice is RestockPrice.Auto;
@@ -192,13 +200,16 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
             Caps = _caps,
             SpendLimit = RestockSpendLimit is { } limit && limit >= 0 ? (long)limit : 0,
         },
+        RefreshPrices = RefreshPrices,
+        PricesMaxHours = PricesMaxHours is { } hours && hours >= 1 ? (int)hours : 1,
     };
 
     // A setup read against the item's lines is the one saved when it kept every line as it was.
     private static bool Same(SmithmagicSetup saved, SmithmagicSetup read)
     {
         return saved.Run == read.Run && saved.Exo == read.Exo && saved.StopOnDrop == read.StopOnDrop && saved.MaxRunes == read.MaxRunes
-            && saved.MaxKamas == read.MaxKamas && saved.Pace == read.Pace && saved.Restock == read.Restock && saved.Lines.SequenceEqual(read.Lines);
+            && saved.MaxKamas == read.MaxKamas && saved.Pace == read.Pace && saved.Restock == read.Restock && saved.RefreshPrices == read.RefreshPrices
+            && saved.PricesMaxHours == read.PricesMaxHours && saved.Lines.SequenceEqual(read.Lines);
     }
 
     /// <summary>Shows the item's lines as they are in the workshop now.</summary>
@@ -259,6 +270,8 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
         RestockMargin = setup.Restock.Margin;
         RestockSpendLimit = setup.Restock.SpendLimit;
         _caps = setup.Restock.Caps;
+        RefreshPrices = setup.RefreshPrices;
+        PricesMaxHours = setup.PricesMaxHours;
 
         foreach (var row in RestockCaps)
             row.Cap = _caps.TryGetValue(row.Rune, out var cap) ? cap : null;
@@ -350,6 +363,16 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     }
 
     partial void OnRestockMarginChanged(decimal? value)
+    {
+        Changed();
+    }
+
+    partial void OnRefreshPricesChanged(bool value)
+    {
+        Changed();
+    }
+
+    partial void OnPricesMaxHoursChanged(decimal? value)
     {
         Changed();
     }

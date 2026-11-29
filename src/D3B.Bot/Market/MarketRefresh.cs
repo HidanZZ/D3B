@@ -39,14 +39,25 @@ internal sealed class MarketRefresh : IMarketRefresh
         return bot.IsConnected && bot.State.Marketplace is { IsBuying: true };
     }
 
-    private static async Task<int> AskAsync(BotContext context, IReadOnlyList<int> itemIds, StrongBox<int> recorded, CancellationToken cancellationToken)
+    /// <summary>Asks the open marketplace for each item's price, one request at a time with the bot's delays, within a behavior.</summary>
+    /// <param name="context">The behavior's context.</param>
+    /// <param name="itemIds">The items, each once.</param>
+    /// <param name="recorded">Counts the prices recorded, kept when the behavior is interrupted.</param>
+    /// <param name="asking">Told the index of each item as it is asked, if given.</param>
+    /// <param name="cancellationToken">The behavior's token.</param>
+    /// <returns>How many prices were recorded: the asking stops as the marketplace closes.</returns>
+    internal static async Task<int> AskAsync(BotContext context, IReadOnlyList<int> itemIds, StrongBox<int> recorded, Action<int>? asking, CancellationToken cancellationToken)
     {
         int? followed = null;
 
-        foreach (var itemId in itemIds)
+        for (var index = 0; index < itemIds.Count; index++)
         {
+            var itemId = itemIds[index];
+
             if (context.State.Marketplace is not { IsBuying: true })
                 return recorded.Value;
+
+            asking?.Invoke(index);
 
             var answered = context.Expect((side, message, state) => side is RelayDirection.FromServer
                 && (message is MarketItemPricesEvent listed && listed.ItemId == itemId || state.Marketplace is not { IsBuying: true }));
@@ -87,7 +98,7 @@ internal sealed class MarketRefresh : IMarketRefresh
 
         try
         {
-            return await bot.RunAsync((context, token) => AskAsync(context, items, recorded, token), cancellationToken).ConfigureAwait(false);
+            return await bot.RunAsync((context, token) => AskAsync(context, items, recorded, null, token), cancellationToken).ConfigureAwait(false);
         }
         catch (BotInterruptedException) when (!cancellationToken.IsCancellationRequested)
         {

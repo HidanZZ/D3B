@@ -24,4 +24,7 @@ public enum SmithmagicEnd
 
     /// <summary>A rune lacked, and its restock ended the run: <see cref="SmithmagicSession.RestockEnd"/> says why (D594).</summary>
     Restock,
+
+    /// <summary>The run went to read its runes' prices, and the trip ended it: <see cref="SmithmagicSession.PricesEnd"/> says why (D595).</summary>
+    Prices,
 }

@@ -1184,3 +1184,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## Smithmagic's restock (D594)
 
 - [D594](decisions/d594-smithmagic-restock.md#d594-a-smithmagic-run-lacking-a-rune-may-buy-it-on-the-nearest-runes-marketplace-off-by-default-a-lot-at-a-time-at-the-price-just-listed-and-within-caps-and-a-spending-limit-then-comes-back-to-the-same-workshop-or-ends-saying-why) A smithmagic run lacking a rune may buy it on the nearest runes' marketplace, off by default, a lot at a time at the price just listed and within caps and a spending limit, then comes back to the same workshop, or ends saying why (2026-11-29)
+
+## Smithmagic's price trips (D595)
+
+- [D595](decisions/d595-smithmagic-price-trips.md#d595-the-runes-prices-are-refreshed-by-a-trip-to-the-nearest-runes-marketplace-and-back-from-the-button-anywhere-before-a-run-whose-setups-prices-are-missing-or-too-old-between-two-runes-when-asked-and-at-every-restock) The runes' prices are refreshed by a trip to the nearest runes' marketplace and back, from the button anywhere, before a run whose setup's prices are missing or too old, between two runes when asked, and at every restock (2026-11-30)

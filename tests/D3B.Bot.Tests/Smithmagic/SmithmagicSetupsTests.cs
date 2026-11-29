@@ -106,7 +106,7 @@ public sealed class SmithmagicSetupsTests : IDisposable
     }
 
     [Fact]
-    public void ASetupSavedBeforeBudgetsAndPaceRunsWithoutLimitAtTheFastestPace()
+    public void ASetupSavedBeforeBudgetsAndPaceRunsWithoutLimitAtTheFastestPaceItsPricesRefreshedPastTwelveHours()
     {
         var folder = _directory.Combine("smithmagic");
 
@@ -117,6 +117,7 @@ public sealed class SmithmagicSetupsTests : IDisposable
 
         Assert.NotNull(read);
         Assert.Equal(((int?)null, (long?)null, SmithmagicPace.X3), (read.MaxRunes, read.MaxKamas, read.Pace));
+        Assert.Equal((true, 12), (read.RefreshPrices, read.PricesMaxHours));
     }
 
     [Fact]

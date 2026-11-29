@@ -4029,10 +4029,10 @@
     <value>{0} runes without a price</value>
   </data>
   <data name="PricesStaleOne" xml:space="preserve">
-    <value>{0} price older than a day</value>
+    <value>{0} price older than {1} h</value>
   </data>
   <data name="PricesStaleOther" xml:space="preserve">
-    <value>{0} prices older than a day</value>
+    <value>{0} prices older than {1} h</value>
   </data>
   <data name="PricesRefreshed" xml:space="preserve">
     <value>{0} of {1} rune prices refreshed</value>
@@ -4252,5 +4252,119 @@
   </data>
   <data name="RestockAway" xml:space="preserve">
     <value>The item is in the bags during the trip; the run puts it back in the same workshop on its return.</value>
+  </data>
+  <data name="PricesRefreshAway" xml:space="preserve">
+    <value>Fetch prices at the HDV</value>
+  </data>
+  <data name="PricesRefreshTrip" xml:space="preserve">
+    <value>No runes' marketplace is open: the character walks to the nearest one, reads the price of each rune of your setups one at a time, then comes back where it was; an item in the workshop goes back in</value>
+  </data>
+  <data name="PricesRefreshBetweenRunes" xml:space="preserve">
+    <value>After the rune in flight, the run walks to the nearest runes' marketplace, reads the prices, comes back and puts the item back in</value>
+  </data>
+  <data name="PricesRefreshAsked" xml:space="preserve">
+    <value>Asked: the run reads the prices after the rune in flight</value>
+  </data>
+  <data name="PricesRefreshQueued" xml:space="preserve">
+    <value>The prices will be read after the rune in flight</value>
+  </data>
+  <data name="PricesRefreshOffline" xml:space="preserve">
+    <value>The character is not connected</value>
+  </data>
+  <data name="PricesRefreshFighting" xml:space="preserve">
+    <value>The character is in a fight</value>
+  </data>
+  <data name="PricesRefreshNoRunes" xml:space="preserve">
+    <value>No setup names a rune to price</value>
+  </data>
+  <data name="PricesRefreshBlockedDisconnected" xml:space="preserve">
+    <value>The character is not connected</value>
+  </data>
+  <data name="PricesRefreshBlockedFighting" xml:space="preserve">
+    <value>The character is in a fight</value>
+  </data>
+  <data name="PricesRefreshBlockedTakenOver" xml:space="preserve">
+    <value>You took the character over: resume the bot first</value>
+  </data>
+  <data name="PricesRefreshBlockedBusy" xml:space="preserve">
+    <value>The character is busy with another activity: stop it first, or open the runes' marketplace</value>
+  </data>
+  <data name="PricesRefreshBlockedNoMarketplace" xml:space="preserve">
+    <value>The game's data place no runes' marketplace: open one by hand to refresh the prices</value>
+  </data>
+  <data name="PricesOldest" xml:space="preserve">
+    <value>Oldest price seen {0}</value>
+  </data>
+  <data name="TripStepRead" xml:space="preserve">
+    <value>Prices</value>
+  </data>
+  <data name="TripReadCount" xml:space="preserve">
+    <value>Reading prices {0}/{1}</value>
+  </data>
+  <data name="PriceTripLeaving" xml:space="preserve">
+    <value>Price trip: leaving the workshop</value>
+  </data>
+  <data name="PriceTripTravelling" xml:space="preserve">
+    <value>Price trip: going to the runes' marketplace</value>
+  </data>
+  <data name="PriceTripReading" xml:space="preserve">
+    <value>Price trip: {0}, {1} of {2}</value>
+  </data>
+  <data name="PriceTripReturning" xml:space="preserve">
+    <value>Price trip: coming back</value>
+  </data>
+  <data name="PriceTripAwayTitle" xml:space="preserve">
+    <value>Reading prices</value>
+  </data>
+  <data name="PriceTripAway" xml:space="preserve">
+    <value>The character reads the runes' prices at the nearest marketplace and comes back; an item taken out of the workshop is put back in on its return.</value>
+  </data>
+  <data name="PriceTripEndNoWorkshop" xml:space="preserve">
+    <value>Prices not read: the workshop's element is not known to come back to</value>
+  </data>
+  <data name="PriceTripEndNoMarketplace" xml:space="preserve">
+    <value>Prices not read: no runes' marketplace can be reached from here</value>
+  </data>
+  <data name="PriceTripEndNotLeft" xml:space="preserve">
+    <value>Prices not read: the character did not leave the workshop or dialog</value>
+  </data>
+  <data name="PriceTripEndTravel" xml:space="preserve">
+    <value>Price trip stopped: the journey failed</value>
+  </data>
+  <data name="PriceTripEndNotOpened" xml:space="preserve">
+    <value>Price trip stopped: the runes' marketplace did not open</value>
+  </data>
+  <data name="PriceTripEndClosed" xml:space="preserve">
+    <value>Price trip stopped: the marketplace closed</value>
+  </data>
+  <data name="PriceTripEndNotBack" xml:space="preserve">
+    <value>Prices read, but the character could not come back or put the item back in the workshop</value>
+  </data>
+  <data name="PriceTripEndBusy" xml:space="preserve">
+    <value>Prices not read: the character is busy</value>
+  </data>
+  <data name="PriceTripEndInterrupted" xml:space="preserve">
+    <value>Price trip interrupted: a fight, the player or the connection stopped it</value>
+  </data>
+  <data name="SummaryPrices" xml:space="preserve">
+    <value>Stopped: price trip</value>
+  </data>
+  <data name="ToastSmithmagicRestock" xml:space="preserve">
+    <value>{0}: smithmagic stopped by its restock</value>
+  </data>
+  <data name="ToastSmithmagicPrices" xml:space="preserve">
+    <value>{0}: smithmagic stopped by its price trip</value>
+  </data>
+  <data name="SetupPricesTitle" xml:space="preserve">
+    <value>Prices</value>
+  </data>
+  <data name="SetupRefreshPrices" xml:space="preserve">
+    <value>Refresh before starting when older than</value>
+  </data>
+  <data name="SetupPricesMaxHours" xml:space="preserve">
+    <value>hours</value>
+  </data>
+  <data name="SetupRefreshPricesTip" xml:space="preserve">
+    <value>Before its first rune on an item, the run walks to the nearest runes' marketplace when a rune of the setup has no price or one older than this, reads them all, comes back and puts the item back in. A restock reads every rune of the setup too.</value>
   </data>
 </root>

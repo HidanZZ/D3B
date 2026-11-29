@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using D3B.Bot.Market;
 
 namespace D3B.Bot.Smithmagic;
 
@@ -61,14 +62,17 @@ public sealed record SmithmagicSession
     /// <summary>Gets the kamas the run's purchases cost, apart from <see cref="KamasSpent"/>, the runes used at their prices.</summary>
     public long KamasBought { get; init; }
 
-    /// <summary>Gets the restock's trip as it goes, if one goes on.</summary>
-    public SmithmagicRestocking? Restocking { get; init; }
+    /// <summary>Gets the trip to the runes' marketplace as it goes, a restock's or a price trip's, if one goes on (D595).</summary>
+    public MarketTripStep? Trip { get; init; }
 
     /// <summary>Gets why a restock ended the run, when it did.</summary>
     public RestockEnd? RestockEnd { get; init; }
 
     /// <summary>Gets the rune the restock's end names, if any.</summary>
     public int? RestockRune { get; init; }
+
+    /// <summary>Gets why a price trip ended the run, when it did (D595).</summary>
+    public MarketTripEnd? PricesEnd { get; init; }
 
     /// <summary>Gets how many runes were passed.</summary>
     public int Runes => Criticals + Neutrals + Failures;

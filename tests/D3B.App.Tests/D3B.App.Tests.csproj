@@ -21,6 +21,7 @@
     <Compile Include="..\D3B.Bot.Tests\Runtime\TestPlay.cs" Link="Bot\TestPlay.cs" />
     <Compile Include="..\D3B.Bot.Tests\Settings\SettingsActivity.cs" Link="Bot\SettingsActivity.cs" />
     <Compile Include="..\D3B.Bot.Tests\Smithmagic\TestItemPrices.cs" Link="Bot\TestItemPrices.cs" />
+    <Compile Include="..\D3B.Bot.Tests\Smithmagic\TestRuneTrip.cs" Link="Bot\TestRuneTrip.cs" />
     <Compile Include="..\D3B.Bot.Tests\Settings\TestFocus.cs" Link="Bot\TestFocus.cs" />
     <Compile Include="..\D3B.Bot.Tests\Settings\TestReferences.cs" Link="Bot\TestReferences.cs" />
     <Compile Include="..\D3B.Bot.Tests\Settings\TestSettings.cs" Link="Bot\TestSettings.cs" />

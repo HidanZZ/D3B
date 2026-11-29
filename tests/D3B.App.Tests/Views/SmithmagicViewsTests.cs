@@ -86,6 +86,7 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         builder.Services.AddSingleton<TimeProvider>(_play.Time);
         builder.Services.AddSingleton<IItemPrices>(_prices);
         builder.Services.AddSingleton<IMarketRefresh>(_market);
+        builder.Services.AddSingleton<IPriceTrips>(new PriceTrips(_play.Bots, _play.Tables));
         SmithmagicModule.Register(builder.Services);
         builder.Services.AddSingleton(services => new ActivityCatalog(services.GetServices<ActivityDefinition>()));
         builder.Services.AddSingleton(new PageCatalog([]));
@@ -350,6 +351,7 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
             stock = [.. setup.Rows.Single(row => row.Name == "Prospecting").Stock.Select(rune => rune.CountText)];
             setup.Rows.Single(row => row.Name == "Range").Ignored = true;
             setup.MaxRunes = 6;
+            setup.RefreshPrices = false;
             setup.SaveCommand.Execute(null);
 
             // The damage raised to its maximum, of which no rune is at hand: its line says so.
@@ -364,7 +366,7 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         Assert.Contains(waiting, text => text.EndsWith("101–200", StringComparison.Ordinal));
         Assert.Contains("Initiative", waiting);
         Assert.Contains("Objectifs", waiting);
-        Assert.Contains("1 rune sans prix · 1 prix de plus d'un jour", waiting);
+        Assert.Contains("1 rune sans prix · 1 prix de plus de 12 h", waiting);
         Assert.Equal(["12", "12"], stock);
         Assert.True(lacking);
         Assert.Contains("Modifications non enregistrées : l'exécution lit toujours le réglage enregistré", unsaved);
@@ -373,14 +375,13 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
 
         await RunesAsync(connection, bot, values, stacks, 1, 4);
 
-        // Running: the runes' pictures and costs, the history, the marketplace open to refresh the prices.
-        _market.IsOpen = true;
-
+        // Running: the runes' pictures and costs, the history; a refresh asked now would be made between two runes.
         var refreshed = false;
+        var tip = "";
         var running = await DrawAsync(runner, bot, "smithmagic-running", (tab, window, _) =>
         {
-            tab.Workshop.RefreshPricesCommand.Execute(null);
             refreshed = tab.Workshop.HasRecent && tab.Workshop.Recent[0].Icon is not null && tab.Workshop.Setup!.Rows[0].Icon is not null;
+            tip = tab.Workshop.CanRefreshPrices ? tab.Workshop.RefreshPricesTip : "";
             tab.ShowMapCommand.Execute(null);
             Slides.Finish();
             Drawings.Draw(window, "smithmagic-map-en");
@@ -391,13 +392,12 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         Assert.Contains("Coûts", running);
         Assert.Contains("Atelier", running);
         Assert.True(refreshed);
-        Assert.Contains(TestPlay.PaVitalityRuneId, Assert.Single(_market.Asked));
+        Assert.StartsWith("After the rune in flight", tip, StringComparison.Ordinal);
 
         // The sixth rune reaches the setup's budget: the run stops before a seventh, and sums itself up.
         await RunesAsync(connection, bot, values, stacks, 5, 6);
         Assert.Equal(ActivityOutcome.Stopped, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
         Assert.Equal(6, connection.Sent.Count);
-        _market.IsOpen = false;
 
         var summary = await DrawAsync(runner, bot, "smithmagic-summary");
         var narrow = await DrawAsync(runner, bot, "smithmagic-narrow", (_, window, both) =>
@@ -628,7 +628,8 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         foreach (var (rune, price) in new[] { (TestPlay.VitalityRuneId, 310L), (TestPlay.PaVitalityRuneId, 1_000L), (TestPlay.RaVitalityRuneId, 9_800L), (TestPlay.ChanceRuneId, 120L), (TestPlay.PaChanceRuneId, 640L), (TestPlay.RaChanceRuneId, 2_300L) })
             _prices.Set(rune, price, _play.Time.GetUtcNow().AddHours(-1));
 
-        setups.Save(new SmithmagicSetup { ItemId = TestPlay.AmuletId, Lines = [new() { Characteristic = 11, Floor = 20 }, new() { Characteristic = 13, Floor = 20 }] });
+        // The prices are fresh but the movement rune's, which the run's own trip would read first: that trip is another test's (D595).
+        setups.Save(new SmithmagicSetup { ItemId = TestPlay.AmuletId, Lines = [new() { Characteristic = 11, Floor = 20 }, new() { Characteristic = 13, Floor = 20 }], RefreshPrices = false });
 
         RestockSetup? saved = null;
         var caps = 0;
@@ -716,6 +717,91 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
 
         run.Stop();
         Assert.Equal(ActivityOutcome.Stopped, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
+    }
+
+    [Fact]
+    public async Task WithTheRunesMarketplaceOpenTheRefreshAsksItInPlaceWithoutWalking()
+    {
+        using var host = await HostAsync();
+        var setups = host.Services.GetRequiredService<SmithmagicSetups>();
+        var runner = await TestHosts.RunningAsync(host);
+        var (connection, bot) = await _play.EnterAsync(301);
+
+        setups.Save(new SmithmagicSetup { ItemId = TestPlay.AmuletId, Lines = [new() { Characteristic = 11, Floor = 20 }, new() { Characteristic = 13, Floor = 20 }, new() { Characteristic = 23, Floor = 0 }] });
+        connection.Server(new MarketBuyerStartedEvent { Marketplace = new MarketDescriptor { LotSizes = { 1, 10, 100, 1000 }, ItemTypes = { TestPlay.RuneType } } });
+        await bot.ProcessedAsync();
+        _market.IsOpen = true;
+
+        var (label, can) = ("", false);
+
+        await DrawAsync(runner, bot, "smithmagic-refresh-in-place", (tab, _, _) =>
+        {
+            (label, can) = (tab.Workshop.RefreshPricesLabel, tab.Workshop.CanRefreshPrices);
+            tab.Workshop.RefreshPricesCommand.Execute(null);
+        });
+
+        // The saved setup's runes, asked of the marketplace open: no walk, no dialog left.
+        _play.Time.Advance(TimeSpan.FromMinutes(1));
+        await bot.ProcessedAsync();
+
+        Assert.Equal(("Refresh rune prices", true), (label, can));
+        Assert.Equal(TestRuneTrip.AmuletRunes, Assert.Single(_market.Asked));
+        Assert.DoesNotContain(connection.Sent, request => request is MapMovementRequest or DialogLeaveRequest);
+    }
+
+    [Fact]
+    public async Task WithNoMarketplaceOpenTheRefreshWalksToTheNearestReadsEachRuneSaysHowFarItIsAndPutsTheItemBack()
+    {
+        using var host = await HostAsync();
+        var setups = host.Services.GetRequiredService<SmithmagicSetups>();
+        var runner = await TestHosts.RunningAsync(host);
+        var (connection, bot) = await TestRuneTrip.InTheWorkshopAsync(_play);
+        var now = _play.Time.GetUtcNow();
+
+        setups.Save(new SmithmagicSetup { ItemId = TestPlay.AmuletId, Lines = [new() { Characteristic = 11, Floor = 20 }, new() { Characteristic = 13, Floor = 20 }, new() { Characteristic = 23, Floor = 0 }] });
+
+        // Every rune priced an hour ago, but the vitality rune's, three.
+        foreach (var rune in TestRuneTrip.AmuletRunes)
+            _prices.Set(rune, 500, now.AddHours(rune is TestPlay.VitalityRuneId ? -3 : -1));
+
+        var (label, tip) = ("", "");
+
+        // No marketplace open: the button says it walks there, and the costs say how old the oldest price is.
+        var costs = await DrawAsync(runner, bot, "smithmagic-costs-age", (tab, _, _) =>
+        {
+            (label, tip) = (tab.Workshop.RefreshPricesLabel, tab.Workshop.RefreshPricesTip);
+            tab.Workshop.RefreshPricesCommand.Execute(null);
+        });
+
+        Assert.Contains("Prix le plus ancien vu il y a 3 h", costs);
+        Assert.Contains("Relever les prix à l'HDV", costs);
+        Assert.Equal("Fetch prices at the HDV", label);
+        Assert.StartsWith("No runes' marketplace is open", tip, StringComparison.Ordinal);
+
+        // Out of the workshop, to the marketplace, each rune of the setup read: drawn as the third is asked.
+        var trip = new TestRuneTrip(_play, connection);
+        var reading = new List<string>();
+
+        await trip.LeaveTheWorkshopAsync();
+        await trip.ToTheMarketplaceAsync();
+        await trip.ReadAsync(new Dictionary<int, long> { [TestPlay.VitalityRuneId] = 480 }, TestRuneTrip.AmuletRunes, async index =>
+        {
+            if (index == 2)
+                reading = await DrawAsync(runner, bot, "smithmagic-price-trip");
+        });
+        await trip.BackAsync();
+        await Polling.UntilAsync(() =>
+        {
+            _play.Time.Advance(TimeSpan.FromMilliseconds(100));
+
+            return bot.State.Workshop?.Item?.InstanceId == TestRuneTrip.AmuletUid && host.Services.GetRequiredService<IPriceTrips>().StepOf(bot.Key) is null;
+        });
+
+        Assert.Contains("Relevé des prix en cours", reading);
+        Assert.Contains("Relevé des prix 2/7", reading);
+        Assert.Contains("Prix le plus ancien vu il y a 3 h", reading);
+        Assert.Contains(reading, text => text.StartsWith("Relevé des prix : ", StringComparison.Ordinal) && text.EndsWith(", 3 sur 7", StringComparison.Ordinal));
+        Assert.DoesNotContain(connection.Sent, request => request is MarketBuyRequest);
     }
 
     // What is on the workshop's map, the character beside its tree, which the tests list as the workshop.

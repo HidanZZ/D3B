@@ -33,6 +33,7 @@ public sealed class SmithmagicActivityTests : IDisposable
 
     private readonly TemporaryDirectory _directory = new();
 
+    // The prices refreshed before a run are the price trip's tests (D595): these runs start with the prices they have.
     private static SmithmagicSetup Setup(SmithmagicRun run = SmithmagicRun.Standard, ExoTarget exo = ExoTarget.ActionPoints, DropStop drop = DropStop.Never, bool vitalityIgnored = false, bool chanceIgnored = false, int? maxRunes = null, long? maxKamas = null, SmithmagicPace pace = SmithmagicPace.X3)
     {
         return new SmithmagicSetup
@@ -45,6 +46,7 @@ public sealed class SmithmagicActivityTests : IDisposable
             Run = run,
             Exo = exo,
             StopOnDrop = drop,
+            RefreshPrices = false,
         };
     }
 

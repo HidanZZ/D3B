@@ -185,4 +185,40 @@
   <data name="EndedRestockKamasBudget" xml:space="preserve">
     <value>Detenido tras {0} runas: se alcanzó el presupuesto de kamas, {2} kamas de compras</value>
   </data>
+  <data name="RestockReading" xml:space="preserve">
+    <value>Reabastecimiento: leyendo el precio de {0}, {1} de {2}</value>
+  </data>
+  <data name="PricesLeaving" xml:space="preserve">
+    <value>Leyendo precios: saliendo del taller</value>
+  </data>
+  <data name="PricesTravelling" xml:space="preserve">
+    <value>Leyendo precios: yendo al mercadillo de runas</value>
+  </data>
+  <data name="PricesReading" xml:space="preserve">
+    <value>Leyendo precios: {0}, {1} de {2}</value>
+  </data>
+  <data name="PricesReturning" xml:space="preserve">
+    <value>Leyendo precios: volviendo</value>
+  </data>
+  <data name="EndedPricesNoWorkshop" xml:space="preserve">
+    <value>Detenido tras {0} runas: para leer los precios, no se conoce el elemento del taller para volver</value>
+  </data>
+  <data name="EndedPricesNoMarketplace" xml:space="preserve">
+    <value>Detenido tras {0} runas: no se puede llegar a ningún mercadillo de runas para leer los precios; desactiva la actualización de precios del ajuste para forjar igualmente</value>
+  </data>
+  <data name="EndedPricesNotLeft" xml:space="preserve">
+    <value>Detenido tras {0} runas: el objeto no salió del taller para ir a leer los precios</value>
+  </data>
+  <data name="EndedPricesTravel" xml:space="preserve">
+    <value>Detenido tras {0} runas: el trayecto para leer los precios falló; el objeto está en el inventario</value>
+  </data>
+  <data name="EndedPricesNotOpened" xml:space="preserve">
+    <value>Detenido tras {0} runas: el mercadillo de runas no se abrió; el objeto está en el inventario</value>
+  </data>
+  <data name="EndedPricesClosed" xml:space="preserve">
+    <value>Detenido tras {0} runas: el mercadillo se cerró mientras se leían los precios; el objeto está en el inventario</value>
+  </data>
+  <data name="EndedPricesNotBack" xml:space="preserve">
+    <value>Detenido tras {0} runas: al volver de leer los precios, no se pudo volver a poner el objeto en el taller</value>
+  </data>
 </root>

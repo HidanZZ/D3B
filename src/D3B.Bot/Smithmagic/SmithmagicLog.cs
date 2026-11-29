@@ -1,3 +1,4 @@
+using D3B.Bot.Market;
 using Microsoft.Extensions.Logging;
 
 namespace D3B.Bot.Smithmagic;
@@ -31,6 +32,15 @@ internal static partial class SmithmagicLog
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Bot {Character}: smithmagic's restock ended the run after {Runes} runes and {Kamas} kamas of purchases: {End}")]
     public static partial void RestockEnded(ILogger logger, long character, int runes, long kamas, RestockEnd end);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: smithmagic goes to read the prices of {Runes} runes at the runes' marketplace")]
+    public static partial void PriceTrip(ILogger logger, long character, int runes);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: smithmagic is back with {Recorded} of {Asked} rune prices")]
+    public static partial void PricesRead(ILogger logger, long character, int recorded, int asked);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Bot {Character}: smithmagic's price trip ended the run after {Runes} runes: {End}")]
+    public static partial void PriceTripEnded(ILogger logger, long character, int runes, MarketTripEnd end);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Bot {Character}: smithmagic paused after {Runes} runes: {Reason}")]
     public static partial void Paused(ILogger logger, long character, int runes, string reason);

@@ -381,6 +381,9 @@ follower) on the same map, the capture of every connection on; a capture's conte
 - **Smithmagic's restock** (D594): a run lacking a rune buys it and its other runes running low on the nearest runes'
   marketplace, off by default, at the price listed just before, within caps and a spending limit, then comes back to the same
   workshop; made in code and tests on the fake game, the purchase measured on a capture. Left for later: a run of it in game.
+- **Smithmagic's price trips** (D595): the runes' prices refreshed by a trip to the nearest runes' marketplace and back, from the
+  button anywhere, before a run whose prices are too old, between two runes when asked, and at every restock; made in code and
+  tests on the fake game. Left for later: a run of it in game.
 - The project's Claude Code setup: `.claude/`, its hooks tested in `tests/D3B.Hooks.Tests`, and `CLAUDE.md`'s rewrite, done on
   2026-11-09 (D398).
 - **Bug reports with the player's capture** (D409 to D411), designed on 2026-11-09 and to do, in five sessions of their own, before

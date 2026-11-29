@@ -602,13 +602,21 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   is not the player's hand. `MarketBuying` (D594) opens a marketplace by its element, lists an item's lots and buys one lot
   (`BuyAsync`) only at the price listed just before, within a price of one, the kamas left to spend, the purse and the pods,
   waiting for the result and the kamas; `RuneMarketplaces` places the runes' marketplaces from the pack's hints and finds the one
-  of the map by its interactive.
+  of the map by its interactive. `MarketTrip` (D595), within a behavior, goes to the nearest runes' marketplace and back: it
+  remembers the map it started on and, from a workshop with an item in it, the workshop's element and the item, leaves only when
+  it can come back and reach a marketplace (zaaps as banking allows them), makes its caller's purchases if any, reads each other
+  price as `IMarketRefresh` does, and comes back, the same item put in the same workshop; it tells its step (`MarketTripStep`)
+  and ends at the first failure (`MarketTripEnd`). `IPriceTrips` (`PriceTrips`) sends an idle bot on it for a list of items and
+  says why one cannot go (`PriceTripBlock`: disconnected, fighting, taken over, busy, no marketplace in the pack).
 - **Smithmagic's restock** (D594): a setup may restock (`RestockSetup`, off by default). A rune DofusFM chooses and no stack
-  holds (`StrategyPause.MissingRune`) then sends the run on a trip (`RestockTrip`): the workshop remembered, the item taken out,
-  the nearest runes' marketplace reached as banking reaches a bank, the rune lacking and the run's runes below a fifth of the
-  quantity bought lot by lot (`RestockLots`), the marketplace left, the same workshop opened again and the item put back; the
-  session keeps the purchases apart (`SmithmagicSession.Purchases`, `KamasBought`) and the trip's step (`Restocking`), and a
+  holds (`StrategyPause.MissingRune`) then sends the run on a `MarketTrip` that buys (`RestockTrip`): the rune lacking and the
+  run's runes below a fifth of the quantity bought lot by lot (`RestockLots`), then every other rune of the setup read (D595);
+  the session keeps the purchases apart (`SmithmagicSession.Purchases`, `KamasBought`) and the trip's step (`Trip`), and a
   failure ends the run with its reason (`RestockEnd`).
+- **Smithmagic's price trips** (D595): a setup refreshes its prices before a run (`RefreshPrices`, on by default, older than
+  `PricesMaxHours`, 12): the first step on an item makes a `MarketTrip` that buys nothing when a rune of the setup
+  (`SmithmagicSetup.RunesOf`) has no price or an older one, once an item. `SmithmagicActivity.RefreshPrices` asks the run for one
+  between two runes, made at its next step. A failure ends the run (`SmithmagicEnd.Prices`, `SmithmagicSession.PricesEnd`).
 
 ## Network and protocol
 
@@ -1169,12 +1177,16 @@ bottom panel and the Details hidden until needed.
   presets for every line; the run, its exo, its stop, its budgets and its pace), saves it in `SmithmagicSetups` (Save, or
   Ctrl+S for the setup shown), keeps it as a draft while its item is out, follows the run (the rune in flight, its runes a
   minute, its outcomes, the magic pool's sparkline, its last runes with their move and cost), counts its kamas at the
-  marketplace's prices with « Refresh rune prices » through the open marketplace (`IMarketRefresh`), sums it up once over,
+  marketplace's prices with « Refresh rune prices », sums it up once over,
   and lists the setups saved, searched, each to copy to an item of its type, export, import or delete. Below 860 pixels the
   run's column goes under the setup. A run that ends of itself is toasted as such. The Restock section (D594) turns the restock on and sets its
   quantity, its price rule (the price known plus a margin, or a cap a rune, `RestockCapViewModel`) and its spending limit; the
   run's panel shows a trip's steps and the rune's lots, the costs and a list of their own the purchases, the summary the runes
-  bought apart from those used, and the workspace says the item is in the bags while the trip goes on.
+  bought apart from those used, and the workspace says the item is in the bags while the trip goes on. « Refresh rune prices »
+  (D595) asks the runes' marketplace open in place (`IMarketRefresh`), else the smithmagic run between two runes, else sends the
+  idle bot on a price trip (`IPriceTrips`, « Fetch prices at the HDV »), disabled with its reason otherwise; the run's panel
+  follows that trip as a run's (« Reading prices 12/40 »), the workspace staying while it goes; the costs say the oldest price's
+  age, and the Restock section holds the setup's refresh before a run and its hours.
 
 ## Storage
 

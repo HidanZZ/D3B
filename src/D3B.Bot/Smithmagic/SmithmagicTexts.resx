@@ -185,4 +185,40 @@
   <data name="EndedRestockKamasBudget" xml:space="preserve">
     <value>Stopped after {0} runes: the kamas budget is reached, {2} kamas of purchases</value>
   </data>
+  <data name="RestockReading" xml:space="preserve">
+    <value>Restocking: reading the price of {0}, {1} of {2}</value>
+  </data>
+  <data name="PricesLeaving" xml:space="preserve">
+    <value>Reading prices: leaving the workshop</value>
+  </data>
+  <data name="PricesTravelling" xml:space="preserve">
+    <value>Reading prices: going to the runes' marketplace</value>
+  </data>
+  <data name="PricesReading" xml:space="preserve">
+    <value>Reading prices: {0}, {1} of {2}</value>
+  </data>
+  <data name="PricesReturning" xml:space="preserve">
+    <value>Reading prices: coming back</value>
+  </data>
+  <data name="EndedPricesNoWorkshop" xml:space="preserve">
+    <value>Stopped after {0} runes: to read the prices, the workshop's element is not known to come back to</value>
+  </data>
+  <data name="EndedPricesNoMarketplace" xml:space="preserve">
+    <value>Stopped after {0} runes: no runes' marketplace can be reached to read the prices; turn off the setup's price refresh to forge anyway</value>
+  </data>
+  <data name="EndedPricesNotLeft" xml:space="preserve">
+    <value>Stopped after {0} runes: the item did not come back out of the workshop to go and read the prices</value>
+  </data>
+  <data name="EndedPricesTravel" xml:space="preserve">
+    <value>Stopped after {0} runes: the journey to read the prices failed; the item is in the bags</value>
+  </data>
+  <data name="EndedPricesNotOpened" xml:space="preserve">
+    <value>Stopped after {0} runes: the runes' marketplace did not open; the item is in the bags</value>
+  </data>
+  <data name="EndedPricesClosed" xml:space="preserve">
+    <value>Stopped after {0} runes: the marketplace closed while reading the prices; the item is in the bags</value>
+  </data>
+  <data name="EndedPricesNotBack" xml:space="preserve">
+    <value>Stopped after {0} runes: back from reading the prices, the item could not be put back in the workshop</value>
+  </data>
 </root>

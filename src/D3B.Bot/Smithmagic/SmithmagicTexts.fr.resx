@@ -185,4 +185,40 @@
   <data name="EndedRestockKamasBudget" xml:space="preserve">
     <value>Arrêté après {0} runes : le budget de kamas est atteint, {2} kamas d'achats</value>
   </data>
+  <data name="RestockReading" xml:space="preserve">
+    <value>Réapprovisionnement : lecture du prix de {0}, {1} sur {2}</value>
+  </data>
+  <data name="PricesLeaving" xml:space="preserve">
+    <value>Relevé des prix : sortie de l'atelier</value>
+  </data>
+  <data name="PricesTravelling" xml:space="preserve">
+    <value>Relevé des prix : en route vers l'hôtel de vente des runes</value>
+  </data>
+  <data name="PricesReading" xml:space="preserve">
+    <value>Relevé des prix : {0}, {1} sur {2}</value>
+  </data>
+  <data name="PricesReturning" xml:space="preserve">
+    <value>Relevé des prix : retour</value>
+  </data>
+  <data name="EndedPricesNoWorkshop" xml:space="preserve">
+    <value>Arrêté après {0} runes : pour relever les prix, l'élément de l'atelier est inconnu pour y revenir</value>
+  </data>
+  <data name="EndedPricesNoMarketplace" xml:space="preserve">
+    <value>Arrêté après {0} runes : aucun hôtel de vente des runes n'est accessible pour relever les prix ; désactivez le rafraîchissement des prix du réglage pour forger quand même</value>
+  </data>
+  <data name="EndedPricesNotLeft" xml:space="preserve">
+    <value>Arrêté après {0} runes : l'objet n'est pas ressorti de l'atelier pour aller relever les prix</value>
+  </data>
+  <data name="EndedPricesTravel" xml:space="preserve">
+    <value>Arrêté après {0} runes : le trajet du relevé des prix a échoué ; l'objet est dans l'inventaire</value>
+  </data>
+  <data name="EndedPricesNotOpened" xml:space="preserve">
+    <value>Arrêté après {0} runes : l'hôtel de vente des runes ne s'est pas ouvert ; l'objet est dans l'inventaire</value>
+  </data>
+  <data name="EndedPricesClosed" xml:space="preserve">
+    <value>Arrêté après {0} runes : l'hôtel de vente s'est fermé pendant le relevé des prix ; l'objet est dans l'inventaire</value>
+  </data>
+  <data name="EndedPricesNotBack" xml:space="preserve">
+    <value>Arrêté après {0} runes : au retour du relevé des prix, l'objet n'a pas pu être remis dans l'atelier</value>
+  </data>
 </root>

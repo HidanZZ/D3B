@@ -33,8 +33,15 @@ namespace D3B.Bot.Smithmagic;
 /// </para>
 /// <para>
 /// A rune it chose and the bags lack stops it, unless the setup restocks (D594): then it leaves the workshop, buys that rune
-/// and its other runes running low on the nearest runes' marketplace within their caps and its spending limit, comes back,
-/// puts the item in again and goes on (<see cref="RestockTrip"/>); any failure ends it with the reason, never a second try.
+/// and its other runes running low on the nearest runes' marketplace within their caps and its spending limit, reads the
+/// prices of the setup's other runes, comes back, puts the item in again and goes on (<see cref="RestockTrip"/>); any
+/// failure ends it with the reason, never a second try.
+/// </para>
+/// <para>
+/// Its prices are kept fresh by trips to the runes' marketplace that buy nothing (D595, <see cref="MarketTrip"/>): before
+/// its first rune on an item, when its setup says so and a rune of it has no price or one older than its setup allows; and
+/// between two runes, when the app asks (<see cref="RefreshPrices"/>), never with a rune in flight. Each comes back to the
+/// same workshop with the same item, or ends the run saying why, never a second try for the same item.
 /// </para>
 /// </remarks>
 public sealed class SmithmagicActivity : BotActivity
@@ -51,6 +58,8 @@ public sealed class SmithmagicActivity : BotActivity
     private ActivityReport? _report;
     private ImmutableArray<ActivityRecent> _recent = [];
     private SmithmagicSession _session = new();
+    private int? _priced;
+    private IReadOnlyCollection<int>? _pricesAsked;
 
     /// <summary>Initializes a new instance of the <see cref="SmithmagicActivity"/> class.</summary>
     /// <param name="tables">The pack's tables.</param>
@@ -80,6 +89,9 @@ public sealed class SmithmagicActivity : BotActivity
 
     /// <summary>Gets what the run did so far: its runes, their outcomes and cost, its latest runes, and why it ended (D593).</summary>
     public SmithmagicSession Session => Volatile.Read(ref _session);
+
+    /// <summary>Gets whether the app asked the run for a price trip it has not made yet (<see cref="RefreshPrices"/>).</summary>
+    public bool IsRefreshAsked => Volatile.Read(ref _pricesAsked) is not null;
 
     /// <summary>Gets what a pace waits after a rune, past the pause D3B lets pass between two steps.</summary>
     /// <param name="pace">The pace.</param>
@@ -112,6 +124,17 @@ public sealed class SmithmagicActivity : BotActivity
             : [.. lines];
     }
 
+    /// <summary>Asks the run for a price trip, made between two runes before the next is chosen, never with one in flight (D595).</summary>
+    /// <param name="itemIds">The items whose prices are read, such as the runes of every setup.</param>
+    public void RefreshPrices(IEnumerable<int> itemIds)
+    {
+        ArgumentNullException.ThrowIfNull(itemIds);
+
+        IReadOnlyCollection<int> items = [.. itemIds.Distinct()];
+
+        Volatile.Write(ref _pricesAsked, items);
+    }
+
     /// <inheritdoc/>
     public override InterruptionResponse OnInterrupted(Interruption reason)
     {
@@ -125,6 +148,10 @@ public sealed class SmithmagicActivity : BotActivity
         ArgumentNullException.ThrowIfNull(context);
 
         var state = context.State;
+
+        // A price trip the app asked for is made between two runes, before the next is chosen (D595).
+        if (Interlocked.Exchange(ref _pricesAsked, null) is { } asked)
+            return await PriceTripAsync(context, asked, (Report?.Lines ?? [], 0), cancellationToken).ConfigureAwait(false);
 
         // Until the player opens the workshop and puts an item in, or saves the setup of the one there, the run spends nothing and waits.
         if (state.Workshop is not { Item: { } item })
@@ -168,13 +195,23 @@ public sealed class SmithmagicActivity : BotActivity
 
         var reading = new Reading(setup, plans, ranges, exo, [0, .. ranges.Where(range => range.Minimum < 0).Select(range => range.CharacteristicId)]);
         var before = Read(state, reading);
+
+        // Before its first rune on an item, the run reads its runes' prices once when one has none or is too old (D595).
+        if (_priced != item.InstanceId)
+        {
+            _priced = item.InstanceId;
+
+            if (Stale(setup, smithmagic, context.Time.GetUtcNow()) is { Count: > 0 } runes)
+                return await PriceTripAsync(context, runes, Shown(before, reading), cancellationToken).ConfigureAwait(false);
+        }
+
         var decision = Decide(before, reading);
 
         switch (decision)
         {
             // A rune lacking is bought rather than stopped on, when the setup says so (D594).
             case StrategyPause { MissingRune: { } missing } when setup.Restock.Enabled:
-                return await RestockAsync(context, setup, missing, Shown(before, reading), cancellationToken).ConfigureAwait(false);
+                return await RestockAsync(context, setup, missing, smithmagic, Shown(before, reading), cancellationToken).ConfigureAwait(false);
             case StrategyPause pause:
                 throw Paused(context, Shown(before, reading), GameText.Of(SmithmagicTexts.Text("PauseWorkshop"), GameTextValue.Of(pause.Reason)), pause.Reason);
             case StrategyDone done:
@@ -309,18 +346,19 @@ public sealed class SmithmagicActivity : BotActivity
         return setup.MaxKamas is { } kamas && Session.KamasSpent + Session.KamasBought + (price ?? 0) > kamas ? SmithmagicEnd.KamasBudget : null;
     }
 
-    // Buys the rune lacking and the run's other runes running low, then goes on; or ends the run, saying why (D594).
-    private async Task<bool> RestockAsync(BotContext context, SmithmagicSetup setup, int missing, (ImmutableArray<ActivityLine> Lines, int Pool) shown, CancellationToken cancellationToken)
+    // Buys the rune lacking and the run's other runes running low, reads the prices of the setup's others, then goes on; or ends the run, saying why (D594, D595).
+    private async Task<bool> RestockAsync(BotContext context, SmithmagicSetup setup, int missing, SmithmagicTables smithmagic, (ImmutableArray<ActivityLine> Lines, int Pool) shown, CancellationToken cancellationToken)
     {
         // The run's own runes: those it passed so far. An automatic cap reads the prices known before the trip, which its
         // own listings would otherwise raise as they are recorded.
         var runes = Session.RunesUsed.Keys.Where(rune => rune != missing).Order().ToList();
         var known = runes.Prepend(missing).Select(rune => (Rune: rune, Price: _prices?.Find(rune)?.UnitPrice)).Where(rune => rune.Price is not null).ToDictionary(rune => rune.Rune, rune => rune.Price!.Value);
-        var trip = new RestockTrip(context, _tables, setup, known, restocking => Restocking(shown, restocking), Bought, () => Session);
+        var trip = new RestockTrip(context, _tables, setup, known, step => Tripping(shown, step), Bought, () => Session);
 
         SmithmagicLog.Restocking(context.Log, context.State.Key.CharacterId, missing, runes.Count);
 
-        var result = await trip.RunAsync(missing, runes, cancellationToken).ConfigureAwait(false);
+        // The setup's every rune is read at the marketplace, not only those bought, so that its costs stay fresh.
+        var result = await trip.RunAsync(missing, runes, _prices is null ? [] : [.. setup.RunesOf(smithmagic.Catalog)], cancellationToken).ConfigureAwait(false);
 
         if (result.End is not { } end)
             return true;
@@ -345,19 +383,64 @@ public sealed class SmithmagicActivity : BotActivity
         Volatile.Write(ref _session, Session.With(purchase));
     }
 
-    // Tells where the trip stands, in the session and as what the run does.
-    private void Restocking((ImmutableArray<ActivityLine> Lines, int Pool) shown, SmithmagicRestocking? restocking)
+    // Reads the prices of runes at the runes' marketplace and comes back, then goes on; or ends the run, saying why (D595).
+    private async Task<bool> PriceTripAsync(BotContext context, IReadOnlyCollection<int> runes, (ImmutableArray<ActivityLine> Lines, int Pool) shown, CancellationToken cancellationToken)
     {
-        Volatile.Write(ref _session, Session with { Restocking = restocking });
+        var trip = new MarketTrip(context, RuneMarketplaces.Maps(_tables), false, step => Tripping(shown, step));
 
-        if (restocking is null)
+        SmithmagicLog.PriceTrip(context.Log, context.State.Key.CharacterId, runes.Count);
+
+        var result = await trip.RunAsync(null, runes, cancellationToken).ConfigureAwait(false);
+
+        if (result.End is not { } end)
+        {
+            SmithmagicLog.PricesRead(context.Log, context.State.Key.CharacterId, result.Recorded, result.Asked);
+
+            return true;
+        }
+
+        var ended = GameText.Of(SmithmagicTexts.Text("EndedPrices" + end), GameTextValue.Number(Runes));
+
+        SmithmagicLog.PriceTripEnded(context.Log, context.State.Key.CharacterId, Runes, end);
+        Volatile.Write(ref _session, Session with { End = SmithmagicEnd.Prices, PricesEnd = end });
+        Show(shown, ended, ended);
+
+        // Away from where it started, the item in the bags when it came from the workshop: the run fails there, saying why.
+        if (result.Away)
+            throw new ActivityException($"Smithmagic's price trip ended the run: {end}", ended) { IsFinal = true };
+
+        context.Actor.Activity?.Stop();
+
+        return true;
+    }
+
+    // The setup's runes when one of them has no price or one older than its setup allows, its setup refreshing them; none otherwise.
+    private IReadOnlyCollection<int> Stale(SmithmagicSetup setup, SmithmagicTables smithmagic, DateTimeOffset now)
+    {
+        if (_prices is null || !setup.RefreshPrices)
+            return [];
+
+        var runes = setup.RunesOf(smithmagic.Catalog);
+        var oldest = now - TimeSpan.FromHours(Math.Max(1, setup.PricesMaxHours));
+
+        return runes.Any(rune => _prices.Find(rune) is not { } price || price.SeenAt < oldest) ? [.. runes] : [];
+    }
+
+    // Tells where the trip stands, in the session and as what the run does.
+    private void Tripping((ImmutableArray<ActivityLine> Lines, int Pool) shown, MarketTripStep? step)
+    {
+        Volatile.Write(ref _session, Session with { Trip = step });
+
+        if (step is null)
             return;
 
-        var doing = restocking switch
+        var kind = step.Buys ? "Restock" : "Prices";
+        var doing = step switch
         {
-            { Phase: RestockPhase.Buying, Rune: { } rune, Lots: > 0 } => GameText.Of(SmithmagicTexts.Text("RestockBuying"), GameTextValue.Item(rune), GameTextValue.Number(restocking.Lot), GameTextValue.Number(restocking.Lots)),
-            { Phase: RestockPhase.Buying, Rune: { } rune } => GameText.Of(SmithmagicTexts.Text("RestockListing"), GameTextValue.Item(rune)),
-            _ => GameText.Of(SmithmagicTexts.Text("Restock" + restocking.Phase)),
+            { Phase: MarketTripPhase.Buying, Item: { } rune, Total: > 0 } => GameText.Of(SmithmagicTexts.Text("RestockBuying"), GameTextValue.Item(rune), GameTextValue.Number(step.Done), GameTextValue.Number(step.Total)),
+            { Phase: MarketTripPhase.Buying, Item: { } rune } => GameText.Of(SmithmagicTexts.Text("RestockListing"), GameTextValue.Item(rune)),
+            { Phase: MarketTripPhase.Reading, Item: { } item } => GameText.Of(SmithmagicTexts.Text(kind + "Reading"), GameTextValue.Item(item), GameTextValue.Number(step.Done + 1), GameTextValue.Number(step.Total)),
+            _ => GameText.Of(SmithmagicTexts.Text(kind + step.Phase)),
         };
 
         Show(shown, doing, null);

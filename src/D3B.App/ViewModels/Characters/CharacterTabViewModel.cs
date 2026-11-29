@@ -401,7 +401,9 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
 
     private void RefreshWorkshop(IServiceProvider? services, BotViewModel bot)
     {
-        InWorkshop = bot.Bot.Activity is { IsOver: false, Activity: SmithmagicActivity } || bot.ActivityId() == SmithmagicModule.ActivityId || bot.Bot.State.Workshop is not null;
+        // A price trip the workspace started takes the item out of the workshop: the workspace follows it to its end (D595).
+        InWorkshop = bot.Bot.Activity is { IsOver: false, Activity: SmithmagicActivity } || bot.ActivityId() == SmithmagicModule.ActivityId || bot.Bot.State.Workshop is not null
+            || Workshop.IsRestocking;
 
         // The choice of the map lasts as long as the workshop does: the next one opens on the workspace again.
         if (!InWorkshop)

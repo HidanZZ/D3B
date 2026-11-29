@@ -4029,10 +4029,10 @@
     <value>{0} runas sin precio</value>
   </data>
   <data name="PricesStaleOne" xml:space="preserve">
-    <value>{0} precio de más de un día</value>
+    <value>{0} precio de más de {1} h</value>
   </data>
   <data name="PricesStaleOther" xml:space="preserve">
-    <value>{0} precios de más de un día</value>
+    <value>{0} precios de más de {1} h</value>
   </data>
   <data name="PricesRefreshed" xml:space="preserve">
     <value>{0} de {1} precios de runas actualizados</value>
@@ -4252,5 +4252,119 @@
   </data>
   <data name="RestockAway" xml:space="preserve">
     <value>El objeto está en el inventario durante el trayecto; la ejecución lo vuelve a poner en el mismo taller al regresar.</value>
+  </data>
+  <data name="PricesRefreshAway" xml:space="preserve">
+    <value>Leer precios en el mercadillo</value>
+  </data>
+  <data name="PricesRefreshTrip" xml:space="preserve">
+    <value>Ningún mercadillo de runas abierto: el personaje camina al más cercano, lee el precio de cada runa de tus ajustes una a una y vuelve a donde estaba; un objeto del taller se vuelve a poner</value>
+  </data>
+  <data name="PricesRefreshBetweenRunes" xml:space="preserve">
+    <value>Tras la runa en curso, la ejecución camina al mercadillo de runas más cercano, lee los precios, vuelve y pone el objeto de nuevo</value>
+  </data>
+  <data name="PricesRefreshAsked" xml:space="preserve">
+    <value>Pedido: la ejecución lee los precios tras la runa en curso</value>
+  </data>
+  <data name="PricesRefreshQueued" xml:space="preserve">
+    <value>Los precios se leerán tras la runa en curso</value>
+  </data>
+  <data name="PricesRefreshOffline" xml:space="preserve">
+    <value>El personaje no está conectado</value>
+  </data>
+  <data name="PricesRefreshFighting" xml:space="preserve">
+    <value>El personaje está en combate</value>
+  </data>
+  <data name="PricesRefreshNoRunes" xml:space="preserve">
+    <value>Ningún ajuste nombra una runa que leer</value>
+  </data>
+  <data name="PricesRefreshBlockedDisconnected" xml:space="preserve">
+    <value>El personaje no está conectado</value>
+  </data>
+  <data name="PricesRefreshBlockedFighting" xml:space="preserve">
+    <value>El personaje está en combate</value>
+  </data>
+  <data name="PricesRefreshBlockedTakenOver" xml:space="preserve">
+    <value>Tomaste el control del personaje: reanuda primero el bot</value>
+  </data>
+  <data name="PricesRefreshBlockedBusy" xml:space="preserve">
+    <value>El personaje está ocupado con otra actividad: detenla primero o abre el mercadillo de runas</value>
+  </data>
+  <data name="PricesRefreshBlockedNoMarketplace" xml:space="preserve">
+    <value>Los datos del juego no sitúan ningún mercadillo de runas: abre uno a mano para actualizar los precios</value>
+  </data>
+  <data name="PricesOldest" xml:space="preserve">
+    <value>Precio más antiguo visto {0}</value>
+  </data>
+  <data name="TripStepRead" xml:space="preserve">
+    <value>Precios</value>
+  </data>
+  <data name="TripReadCount" xml:space="preserve">
+    <value>Lectura de precios {0}/{1}</value>
+  </data>
+  <data name="PriceTripLeaving" xml:space="preserve">
+    <value>Lectura de precios: saliendo del taller</value>
+  </data>
+  <data name="PriceTripTravelling" xml:space="preserve">
+    <value>Lectura de precios: yendo al mercadillo de runas</value>
+  </data>
+  <data name="PriceTripReading" xml:space="preserve">
+    <value>Lectura de precios: {0}, {1} de {2}</value>
+  </data>
+  <data name="PriceTripReturning" xml:space="preserve">
+    <value>Lectura de precios: volviendo</value>
+  </data>
+  <data name="PriceTripAwayTitle" xml:space="preserve">
+    <value>Lectura de precios en curso</value>
+  </data>
+  <data name="PriceTripAway" xml:space="preserve">
+    <value>El personaje lee los precios de las runas en el mercadillo más cercano y vuelve; un objeto sacado del taller se vuelve a poner al regresar.</value>
+  </data>
+  <data name="PriceTripEndNoWorkshop" xml:space="preserve">
+    <value>Precios no leídos: no se conoce el elemento del taller para volver</value>
+  </data>
+  <data name="PriceTripEndNoMarketplace" xml:space="preserve">
+    <value>Precios no leídos: no se puede llegar a ningún mercadillo de runas desde aquí</value>
+  </data>
+  <data name="PriceTripEndNotLeft" xml:space="preserve">
+    <value>Precios no leídos: el personaje no salió del taller o del diálogo</value>
+  </data>
+  <data name="PriceTripEndTravel" xml:space="preserve">
+    <value>Lectura de precios detenida: el trayecto falló</value>
+  </data>
+  <data name="PriceTripEndNotOpened" xml:space="preserve">
+    <value>Lectura de precios detenida: el mercadillo de runas no se abrió</value>
+  </data>
+  <data name="PriceTripEndClosed" xml:space="preserve">
+    <value>Lectura de precios detenida: el mercadillo se cerró</value>
+  </data>
+  <data name="PriceTripEndNotBack" xml:space="preserve">
+    <value>Precios leídos, pero el personaje no pudo volver o poner el objeto en el taller</value>
+  </data>
+  <data name="PriceTripEndBusy" xml:space="preserve">
+    <value>Precios no leídos: el personaje está ocupado</value>
+  </data>
+  <data name="PriceTripEndInterrupted" xml:space="preserve">
+    <value>Lectura de precios interrumpida: un combate, el jugador o la conexión la detuvo</value>
+  </data>
+  <data name="SummaryPrices" xml:space="preserve">
+    <value>Detenido: lectura de precios</value>
+  </data>
+  <data name="ToastSmithmagicRestock" xml:space="preserve">
+    <value>{0}: forjamagia detenida por su reabastecimiento</value>
+  </data>
+  <data name="ToastSmithmagicPrices" xml:space="preserve">
+    <value>{0}: forjamagia detenida por su lectura de precios</value>
+  </data>
+  <data name="SetupPricesTitle" xml:space="preserve">
+    <value>Precios</value>
+  </data>
+  <data name="SetupRefreshPrices" xml:space="preserve">
+    <value>Actualizar antes de empezar si tienen más de</value>
+  </data>
+  <data name="SetupPricesMaxHours" xml:space="preserve">
+    <value>horas</value>
+  </data>
+  <data name="SetupRefreshPricesTip" xml:space="preserve">
+    <value>Antes de su primera runa en un objeto, la ejecución camina al mercadillo de runas más cercano cuando una runa del ajuste no tiene precio o tiene uno más antiguo que esto, las lee todas, vuelve y pone el objeto de nuevo. Un reabastecimiento también lee todas las runas del ajuste.</value>
   </data>
 </root>

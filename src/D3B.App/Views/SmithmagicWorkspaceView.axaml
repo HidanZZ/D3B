@@ -216,8 +216,8 @@
                     IsVisible="{Binding ShowsAway}"
                     Name="AwayPanel">
                     <StackPanel Classes="EmptyState" Margin="0,24">
-                        <TextBlock Classes="EmptyTitle" Text="{l:Tr RestockAwayTitle}" />
-                        <TextBlock Text="{l:Tr RestockAway}" />
+                        <TextBlock Classes="EmptyTitle" Text="{Binding AwayTitle}" />
+                        <TextBlock Text="{Binding AwayText}" TextWrapping="Wrap" />
                     </StackPanel>
                 </Border>
                 <Border
@@ -758,6 +758,30 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </StackPanel>
+                        <!--  The prices read before a run when one is missing or too old (D595).  -->
+                        <StackPanel
+                            Name="PricesOption"
+                            Orientation="Horizontal"
+                            Spacing="10"
+                            ToolTip.Tip="{l:Tr SetupRefreshPricesTip}">
+                            <TextBlock Classes="Muted" Text="{l:Tr SetupPricesTitle}" VerticalAlignment="Center" />
+                            <CheckBox
+                                AutomationProperties.Name="{l:Tr SetupRefreshPrices}"
+                                Content="{l:Tr SetupRefreshPrices}"
+                                IsChecked="{Binding RefreshPrices}"
+                                Name="RefreshPricesToggle" />
+                            <NumericUpDown
+                                AutomationProperties.Name="{l:Tr SetupPricesMaxHours}"
+                                Classes="Target"
+                                FormatString="N0"
+                                Increment="1"
+                                IsEnabled="{Binding RefreshPrices}"
+                                Maximum="720"
+                                Minimum="1"
+                                Value="{Binding PricesMaxHours}"
+                                Width="80" />
+                            <TextBlock Classes="Caption Muted" Text="{l:Tr SetupPricesMaxHours}" VerticalAlignment="Center" />
+                        </StackPanel>
                     </StackPanel>
                 </Border>
             </StackPanel>
@@ -799,7 +823,7 @@
                                 TextWrapping="Wrap"
                                 VerticalAlignment="Center" />
                         </Grid>
-                        <!--  A restock's trip: to the marketplace, the lots of the rune bought so far, back (D594).  -->
+                        <!--  A trip to the runes' marketplace: there, a restock's purchases, then the prices read, so far; back (D594, D595).  -->
                         <StackPanel
                             IsVisible="{Binding IsRestocking}"
                             Name="RestockState"
@@ -807,7 +831,7 @@
                             <ItemsControl ItemsSource="{Binding RestockSteps}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
-                                        <UniformGrid Columns="3" ColumnSpacing="6" />
+                                        <UniformGrid ColumnSpacing="6" Rows="1" />
                                     </ItemsPanelTemplate>
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
@@ -1098,7 +1122,7 @@
                                     Padding="8,0">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                         <c:Icon Classes="Small" Drawing="{StaticResource General.Refresh}" />
-                                        <TextBlock FontSize="12" Text="{l:Tr PricesRefresh}" />
+                                        <TextBlock FontSize="12" Text="{Binding RefreshPricesLabel}" />
                                     </StackPanel>
                                 </Button>
                             </Border>
@@ -1135,6 +1159,11 @@
                                 Grid.Column="1"
                                 Text="{Binding Bought}" />
                         </Grid>
+                        <TextBlock
+                            Classes="Caption Muted"
+                            IsVisible="{Binding HasPriceAge}"
+                            Name="PriceAge"
+                            Text="{Binding PriceAge}" />
                         <StackPanel
                             IsVisible="{Binding HasPriceHint}"
                             Orientation="Horizontal"

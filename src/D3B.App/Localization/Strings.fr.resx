@@ -4029,10 +4029,10 @@
     <value>{0} runes sans prix</value>
   </data>
   <data name="PricesStaleOne" xml:space="preserve">
-    <value>{0} prix de plus d'un jour</value>
+    <value>{0} prix de plus de {1} h</value>
   </data>
   <data name="PricesStaleOther" xml:space="preserve">
-    <value>{0} prix de plus d'un jour</value>
+    <value>{0} prix de plus de {1} h</value>
   </data>
   <data name="PricesRefreshed" xml:space="preserve">
     <value>{0} prix de runes rafraîchis sur {1}</value>
@@ -4252,5 +4252,119 @@
   </data>
   <data name="RestockAway" xml:space="preserve">
     <value>L'objet est dans l'inventaire pendant le trajet ; l'exécution le remet dans le même atelier au retour.</value>
+  </data>
+  <data name="PricesRefreshAway" xml:space="preserve">
+    <value>Relever les prix à l'HDV</value>
+  </data>
+  <data name="PricesRefreshTrip" xml:space="preserve">
+    <value>Aucun hôtel de vente des runes ouvert : le personnage marche jusqu'au plus proche, relève le prix de chaque rune de vos réglages une à une, puis revient où il était ; un objet dans l'atelier y est remis</value>
+  </data>
+  <data name="PricesRefreshBetweenRunes" xml:space="preserve">
+    <value>Après la rune en cours, l'exécution marche jusqu'à l'hôtel de vente des runes le plus proche, relève les prix, revient et remet l'objet</value>
+  </data>
+  <data name="PricesRefreshAsked" xml:space="preserve">
+    <value>Demandé : l'exécution relève les prix après la rune en cours</value>
+  </data>
+  <data name="PricesRefreshQueued" xml:space="preserve">
+    <value>Les prix seront relevés après la rune en cours</value>
+  </data>
+  <data name="PricesRefreshOffline" xml:space="preserve">
+    <value>Le personnage n'est pas connecté</value>
+  </data>
+  <data name="PricesRefreshFighting" xml:space="preserve">
+    <value>Le personnage est en combat</value>
+  </data>
+  <data name="PricesRefreshNoRunes" xml:space="preserve">
+    <value>Aucun réglage ne nomme de rune à relever</value>
+  </data>
+  <data name="PricesRefreshBlockedDisconnected" xml:space="preserve">
+    <value>Le personnage n'est pas connecté</value>
+  </data>
+  <data name="PricesRefreshBlockedFighting" xml:space="preserve">
+    <value>Le personnage est en combat</value>
+  </data>
+  <data name="PricesRefreshBlockedTakenOver" xml:space="preserve">
+    <value>Vous avez repris la main sur le personnage : relancez d'abord le bot</value>
+  </data>
+  <data name="PricesRefreshBlockedBusy" xml:space="preserve">
+    <value>Le personnage est occupé par une autre activité : arrêtez-la d'abord, ou ouvrez l'hôtel de vente des runes</value>
+  </data>
+  <data name="PricesRefreshBlockedNoMarketplace" xml:space="preserve">
+    <value>Les données du jeu ne placent aucun hôtel de vente des runes : ouvrez-en un à la main pour rafraîchir les prix</value>
+  </data>
+  <data name="PricesOldest" xml:space="preserve">
+    <value>Prix le plus ancien vu {0}</value>
+  </data>
+  <data name="TripStepRead" xml:space="preserve">
+    <value>Prix</value>
+  </data>
+  <data name="TripReadCount" xml:space="preserve">
+    <value>Relevé des prix {0}/{1}</value>
+  </data>
+  <data name="PriceTripLeaving" xml:space="preserve">
+    <value>Relevé des prix : sortie de l'atelier</value>
+  </data>
+  <data name="PriceTripTravelling" xml:space="preserve">
+    <value>Relevé des prix : en route vers l'hôtel de vente des runes</value>
+  </data>
+  <data name="PriceTripReading" xml:space="preserve">
+    <value>Relevé des prix : {0}, {1} sur {2}</value>
+  </data>
+  <data name="PriceTripReturning" xml:space="preserve">
+    <value>Relevé des prix : retour</value>
+  </data>
+  <data name="PriceTripAwayTitle" xml:space="preserve">
+    <value>Relevé des prix en cours</value>
+  </data>
+  <data name="PriceTripAway" xml:space="preserve">
+    <value>Le personnage relève les prix des runes à l'hôtel de vente le plus proche et revient ; un objet sorti de l'atelier y est remis au retour.</value>
+  </data>
+  <data name="PriceTripEndNoWorkshop" xml:space="preserve">
+    <value>Prix non relevés : l'élément de l'atelier est inconnu pour y revenir</value>
+  </data>
+  <data name="PriceTripEndNoMarketplace" xml:space="preserve">
+    <value>Prix non relevés : aucun hôtel de vente des runes n'est accessible d'ici</value>
+  </data>
+  <data name="PriceTripEndNotLeft" xml:space="preserve">
+    <value>Prix non relevés : le personnage n'a pas quitté l'atelier ou le dialogue</value>
+  </data>
+  <data name="PriceTripEndTravel" xml:space="preserve">
+    <value>Relevé des prix arrêté : le trajet a échoué</value>
+  </data>
+  <data name="PriceTripEndNotOpened" xml:space="preserve">
+    <value>Relevé des prix arrêté : l'hôtel de vente des runes ne s'est pas ouvert</value>
+  </data>
+  <data name="PriceTripEndClosed" xml:space="preserve">
+    <value>Relevé des prix arrêté : l'hôtel de vente s'est fermé</value>
+  </data>
+  <data name="PriceTripEndNotBack" xml:space="preserve">
+    <value>Prix relevés, mais le personnage n'a pas pu revenir ou remettre l'objet dans l'atelier</value>
+  </data>
+  <data name="PriceTripEndBusy" xml:space="preserve">
+    <value>Prix non relevés : le personnage est occupé</value>
+  </data>
+  <data name="PriceTripEndInterrupted" xml:space="preserve">
+    <value>Relevé des prix interrompu : un combat, le joueur ou la connexion l'a arrêté</value>
+  </data>
+  <data name="SummaryPrices" xml:space="preserve">
+    <value>Arrêté : relevé des prix</value>
+  </data>
+  <data name="ToastSmithmagicRestock" xml:space="preserve">
+    <value>{0} : forgemagie arrêtée par son réapprovisionnement</value>
+  </data>
+  <data name="ToastSmithmagicPrices" xml:space="preserve">
+    <value>{0} : forgemagie arrêtée par son relevé des prix</value>
+  </data>
+  <data name="SetupPricesTitle" xml:space="preserve">
+    <value>Prix</value>
+  </data>
+  <data name="SetupRefreshPrices" xml:space="preserve">
+    <value>Rafraîchir avant de démarrer si plus vieux que</value>
+  </data>
+  <data name="SetupPricesMaxHours" xml:space="preserve">
+    <value>heures</value>
+  </data>
+  <data name="SetupRefreshPricesTip" xml:space="preserve">
+    <value>Avant sa première rune sur un objet, l'exécution marche jusqu'à l'hôtel de vente des runes le plus proche quand une rune du réglage n'a pas de prix ou un prix plus vieux que ceci, les relève toutes, revient et remet l'objet. Un réapprovisionnement relève aussi toutes les runes du réglage.</value>
   </data>
 </root>
