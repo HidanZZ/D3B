@@ -1745,3 +1745,18 @@ field; the first is never set), the stack taken in part as it now is (`StorageOb
 | The pods hold only part | Stacks taken whole, the asked order's first ones in 43 lists of 52, then of one more stack what fits, a new stack in the bags; text 266 last |
 | The inventory can take none | Text 267 of the error kind, saying the transfer is impossible, nothing moved (4 times) |
 | A bank request 0.18 to 0.25 s after the last | Text 268 of the error kind, asking to wait a number of seconds, its one parameter, nothing moved (39 times); none refused at 0.25 s or more after the last, 568 sent 0.55 s or more after it |
+
+## The game, at the marketplace
+
+Measured on 2026-11-29 for the marketplaces' prices (D592): the owner's capture of 21:25 local, client 3.7.14.18, read with
+`scripts/capture.cs --messages` and `--frames` through schema 1, and a decoder never committed that printed only ids, numbers and the
+history's times. The runes' marketplace, then the resources'; 25 items asked, one history, three purchases.
+
+| The player | The client sends | The server answers |
+| --- | --- | --- |
+| Uses the marketplace | `InteractiveUseRequest` | `MarketBuyerStartedEvent`: 8 item types for the runes', 68 for the resources', lots 1, 10, 100 and 1000; then the inventory, whole |
+| Picks a type in the list | A request of the type and a flag (`kcp`, not read) | The type's items, by id (`kbj`, not read) |
+| Clicks an item | `MarketItemPricesRequest`: the item shown no longer followed, then the item clicked followed, in the same millisecond | 60 ms later, `MarketItemPricesEvent` for each: the stop with no offer, the item with one offer listing the cheapest price of each lot, 0 for a lot nobody sells |
+| Opens an item's history | `MarketItemHistoryRequest` | `MarketItemHistoryEvent`: 21 hours and 30 days, each an average price of one, the item, its time in ISO 8601 and the quantity sold |
+| Buys a lot | A request of its own (`kbf`, not read) | Events the readable protocol lacks, the kamas, the stack and the weight, and a text |
+| Closes it | `DialogLeaveRequest` | `ExchangeLeaveEvent`, then the inventory, whole |

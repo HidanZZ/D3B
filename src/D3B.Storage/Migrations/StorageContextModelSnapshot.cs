@@ -172,6 +172,28 @@ namespace D3B.Storage.Migrations
                     b.ToTable("Sightings", (string)null);
                 });
 
+            modelBuilder.Entity("D3B.Storage.Market.LearnedPrice", b =>
+                {
+                    b.Property<int>("ServerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("LotSize")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("SeenAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("UnitPrice")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("ServerId", "ItemId");
+
+                    b.ToTable("Prices", (string)null);
+                });
+
             modelBuilder.Entity("D3B.Storage.Npcs.LearnedMapNpc", b =>
                 {
                     b.Property<long>("MapId")

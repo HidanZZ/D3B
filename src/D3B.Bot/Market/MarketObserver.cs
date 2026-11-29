@@ -1,0 +1,52 @@
+using System.Collections.Concurrent;
+using D3B.Bot.Network;
+using D3B.Network.Relay;
+using D3B.Protocol.Game;
+using D3B.Protocol.Translation;
+
+namespace D3B.Bot.Market;
+
+/// <summary>Records every item's price a marketplace lists through D3B, whoever asked it, the player or a bot (D592).</summary>
+/// <remarks>
+/// Each price goes to the server the game connection plays on (<see cref="GameAccount.ServerId"/>), 0 when its selection was not
+/// seen, and a character chosen makes its server's prices the ones given. A marketplace's lots are those it opened with.
+/// </remarks>
+internal sealed class MarketObserver : IGameObserver
+{
+    private readonly ItemPrices _prices;
+    private readonly TimeProvider _time;
+    private readonly ConcurrentDictionary<GameSession, IReadOnlyList<int>> _lots = new();
+
+    public MarketObserver(ItemPrices prices, TimeProvider time)
+    {
+        _prices = prices;
+        _time = time;
+    }
+
+    public void OnSessionStarted(GameSession session)
+    {
+        // Runs at once when the connection already closed.
+        session.Closed.Register(() => _lots.TryRemove(session, out _));
+    }
+
+    public void OnFrame(GameSession session, RelayDirection direction, DecodedGameFrame frame)
+    {
+        if (direction is not RelayDirection.FromServer || !frame.IsRead)
+            return;
+
+        var serverId = session.Account?.ServerId ?? 0;
+
+        switch (frame.Content)
+        {
+            case CharacterSelectionEvent { Success: not null }:
+                _prices.PlayOn(serverId);
+                break;
+            case MarketBuyerStartedEvent { Marketplace: { } descriptor }:
+                _lots[session] = [.. descriptor.LotSizes];
+                break;
+            case MarketItemPricesEvent listed when MarketPrices.Cheapest(listed, _lots.GetValueOrDefault(session) ?? [], _time.GetUtcNow()) is { } price:
+                _prices.Record(serverId, price);
+                break;
+        }
+    }
+}

@@ -1,0 +1,95 @@
+// The marketplaces (« hôtels de vente »): one opened to buy, an item's offers asked and listed by lot, and its sales'
+// history (D592). Measured on the owner's capture of 2026-11-29, client 3.7.14.18: the runes' marketplace and the
+// resources', 30 items' offers asked, one history.
+syntax = "proto3";
+
+package d3b.game;
+
+import "Readable/options.proto";
+
+option csharp_namespace = "D3B.Protocol.Game";
+
+// A marketplace opened to buy from, as its element is used: what it sells and by which lots. The inventory follows, whole.
+message MarketBuyerStartedEvent {
+  option (d3b.readable.partial) = true;
+
+  MarketDescriptor marketplace = 1;
+}
+
+// A marketplace opened to sell the character's own: what it sells, and the character's offers, which no step reads. Paired
+// by its structure alone, the one other message holding a marketplace's description; no capture opens one.
+message MarketSellerStartedEvent {
+  option (d3b.readable.partial) = true;
+
+  MarketDescriptor marketplace = 1;
+}
+
+// What a marketplace sells, and by which lots. Its taxes, its highest level and the rest are not read.
+message MarketDescriptor {
+  option (d3b.readable.partial) = true;
+
+  // The item types it sells, as the client's tables number them: 8 in the runes' marketplace, rune type 78 among them, 68
+  // in the resources'.
+  repeated int32 item_types = 1;
+
+  // The lots it sells by, in the order an item's prices list them: 1, 10, 100 and 1000 in both.
+  repeated int32 lot_sizes = 7;
+}
+
+// Asks the open marketplace for an item's offers, as the player clicking it in the list does, following it; or stops
+// following it. Measured: the client stops following the item shown, then follows the next, in the same millisecond, and
+// the server answers each, the stop with no offer.
+message MarketItemPricesRequest {
+  int32 item_id = 1;
+
+  // Whether the server keeps telling the client of the item's offers as they change, while it shows them.
+  bool follow = 2;
+}
+
+// An item's offers in the open marketplace: the answer to its request, 60 ms later in the capture.
+message MarketItemPricesEvent {
+  option (d3b.readable.partial) = true;
+
+  repeated MarketOffer offers = 1;
+
+  // The item's type, as the client's tables number it.
+  int32 item_type = 2;
+
+  int32 item_id = 3;
+}
+
+// An offer of the item: its price for each of the marketplace's lots, 0 for a lot nobody sells. A rune's or a resource's
+// one offer lists the cheapest of each lot; its uid, its type and its effects are not read.
+message MarketOffer {
+  option (d3b.readable.partial) = true;
+
+  int32 item_id = 1;
+  repeated int64 prices = 2;
+}
+
+// Asks the open marketplace for an item's sales of the last day, by hour, and of the last month, by day.
+message MarketItemHistoryRequest {
+  int32 item_id = 1;
+}
+
+// An item's sales: 21 hours and 30 days in the capture, each with its average price of one.
+message MarketItemHistoryEvent {
+  option (d3b.readable.partial) = true;
+
+  repeated MarketSales hours = 1;
+  repeated MarketSales days = 3;
+}
+
+// The sales of an item over an hour or a day.
+message MarketSales {
+  // The average price of one, in kamas.
+  int64 average_price = 1;
+
+  int32 item_id = 2;
+
+  // When the period began, as an ISO 8601 time in UTC.
+  string time = 3;
+
+  // How many were sold.
+  int32 quantity = 4;
+}

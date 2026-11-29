@@ -6,8 +6,8 @@ namespace D3B.Storage;
 /// <summary>The storage's log messages.</summary>
 internal static partial class StorageLog
 {
-    [LoggerMessage(Level = LogLevel.Information, Message = "Opened the database {Path}: {Accounts} accounts, {Characters} characters, {Graphics} graphics learned, {Regrowths} resources' growing back, {Sightings} maps' resources, {Placements} fights' placements, {Npcs} NPCs, {Questions} NPC questions, {Outcomes} NPC outcomes, {Runs} runs, {Variables} variables")]
-    public static partial void Opened(ILogger logger, string path, int accounts, int characters, int graphics, int regrowths, int sightings, int placements, int npcs, int questions, int outcomes, int runs, int variables);
+    [LoggerMessage(Level = LogLevel.Information, Message = "Opened the database {Path}: {Accounts} accounts, {Characters} characters, {Graphics} graphics learned, {Regrowths} resources' growing back, {Sightings} maps' resources, {Placements} fights' placements, {Npcs} NPCs, {Questions} NPC questions, {Outcomes} NPC outcomes, {Prices} marketplace prices, {Runs} runs, {Variables} variables")]
+    public static partial void Opened(ILogger logger, string path, int accounts, int characters, int graphics, int regrowths, int sightings, int placements, int npcs, int questions, int outcomes, int prices, int runs, int variables);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Copied the database {Path} to {Copy} before it drops its profiles, presets and runs (D304)")]
     public static partial void CopiedBeforeStudio(ILogger logger, string path, string copy);
@@ -35,6 +35,9 @@ internal static partial class StorageLog
 
     [LoggerMessage(Level = LogLevel.Error, Message = "The variables the characters keep could not be recorded")]
     public static partial void VariablesFailed(ILogger logger, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "The marketplaces' prices the bots saw could not be recorded")]
+    public static partial void PricesFailed(ILogger logger, Exception exception);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: started profile {Profile} on its connection")]
     public static partial void StartedOnConnection(ILogger logger, long character, string profile);

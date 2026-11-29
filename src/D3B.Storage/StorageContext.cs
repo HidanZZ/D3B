@@ -2,6 +2,7 @@ using D3B.Storage.Accounts;
 using D3B.Storage.Fights;
 using D3B.Storage.Graphics;
 using D3B.Storage.Harvests;
+using D3B.Storage.Market;
 using D3B.Storage.Npcs;
 using D3B.Storage.Runs;
 using D3B.Storage.Variables;
@@ -9,7 +10,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace D3B.Storage;
 
-/// <summary>D3B's database: the accounts and characters it saw, what the bots learned of the maps' graphics and resources, the NPCs and the fights' placement cells, the runs, and the variables the characters keep (D100, D138, D275, D298).</summary>
+/// <summary>D3B's database: the accounts and characters it saw, what the bots learned of the maps' graphics and resources, the NPCs, the fights' placement cells and the marketplaces' prices, the runs, and the variables the characters keep (D100, D138, D275, D298, D592).</summary>
 /// <remarks>The profiles left it for the project's files at session 7b (D296, D304).</remarks>
 public sealed class StorageContext : DbContext
 {
@@ -45,6 +46,9 @@ public sealed class StorageContext : DbContext
 
     /// <summary>Gets the variables the characters keep (D298).</summary>
     public DbSet<KeptVariable> Variables => Set<KeptVariable>();
+
+    /// <summary>Gets the marketplaces' prices the bots saw, by server and item (D592).</summary>
+    public DbSet<LearnedPrice> Prices => Set<LearnedPrice>();
 
     /// <summary>Initializes a new instance of the <see cref="StorageContext"/> class.</summary>
     /// <param name="options">The context's options: SQLite, on the database's file.</param>
@@ -134,6 +138,12 @@ public sealed class StorageContext : DbContext
 
             // Forgetting an account forgets its characters. A profile is a file of the project, which no key here reaches (D296).
             character.HasOne<KnownAccount>().WithMany().HasForeignKey(known => known.AccountId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<LearnedPrice>(price =>
+        {
+            price.ToTable("Prices");
+            price.HasKey(learned => new { learned.ServerId, learned.ItemId });
         });
     }
 }
