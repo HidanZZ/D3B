@@ -33,6 +33,10 @@ namespace D3B.Bot.Runtime;
 /// state: an inactive client passes the character's turns until the player clicks its OK (D366).
 /// </para>
 /// <para>
+/// In the smithmagic workshop, a rune the player applies, or an object the player puts in or takes out, is the player's
+/// (D590): the bot never forges an item the player changed under it.
+/// </para>
+/// <para>
 /// A character following its party's leader by the game's option (D476, D477) walks and changes maps by its client: out of a
 /// fight, those are not the player's while it follows, so that a player's walk of such a follower pauses nothing.
 /// </para>
@@ -57,6 +61,8 @@ public static class PlayerActions
             or NpcDialogReplyRequest or ExchangeTransferFromInventoryRequest or ExchangeKamasRequest or TeleportRequest
             or HavenBagEnterRequest or FightPlacementPositionRequest or FightReadyRequest { Ready: true } or GameActionFightCastRequest
             or FightTurnFinishRequest { Automatic: false }
+            || request is ExchangeObjectUseInWorkshopRequest
+            || (request is ExchangeObjectMoveRequest && state.Workshop is not null)
             || (request is FightReadyRequest { Ready: false } && state.Fight is { IsReady: true })
             || (request is DialogLeaveRequest && state.IsInDialog && !OffersNoReply(state));
     }

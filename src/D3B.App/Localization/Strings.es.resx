@@ -3773,4 +3773,58 @@
   <data name="StatusVersionAbout" xml:space="preserve">
     <value>{0} · Acerca de</value>
   </data>
+  <data name="CharacteristicNamed" xml:space="preserve">
+    <value>Característica {0}</value>
+  </data>
+  <data name="ColumnLines" xml:space="preserve">
+    <value>Líneas del objeto</value>
+  </data>
+  <data name="LineValueGoal" xml:space="preserve">
+    <value>{0} / {1}</value>
+  </data>
+  <data name="LineRange" xml:space="preserve">
+    <value>Natural de {0} a {1}</value>
+  </data>
+  <data name="LineRangeFixed" xml:space="preserve">
+    <value>Natural {0}</value>
+  </data>
+  <data name="RuneLinesChooseItem" xml:space="preserve">
+    <value>Elige el objeto para ver sus líneas.</value>
+  </data>
+  <data name="RuneLinesNone" xml:space="preserve">
+    <value>Ninguna runa sube una línea de este objeto.</value>
+  </data>
+  <data name="RuneLinesNoWorkshop" xml:space="preserve">
+    <value>Los valores actuales aparecen cuando un personaje tiene el objeto en su taller de forjamagia.</value>
+  </data>
+  <data name="RuneLinesFrom" xml:space="preserve">
+    <value>Valores actuales: taller de {0}.</value>
+  </data>
+  <data name="RuneLinesLine" xml:space="preserve">
+    <value>Línea</value>
+  </data>
+  <data name="RuneLinesRange" xml:space="preserve">
+    <value>Rango</value>
+  </data>
+  <data name="RuneLinesNow" xml:space="preserve">
+    <value>Actual</value>
+  </data>
+  <data name="RuneLinesFloor" xml:space="preserve">
+    <value>Objetivo</value>
+  </data>
+  <data name="RuneLinesPriority" xml:space="preserve">
+    <value>Prioridad</value>
+  </data>
+  <data name="RuneLinesPaTip" xml:space="preserve">
+    <value>Permitir la runa Pa de la línea</value>
+  </data>
+  <data name="RuneLinesRaTip" xml:space="preserve">
+    <value>Permitir la runa Ra de la línea</value>
+  </data>
+  <data name="RuneLinesPriorityTip" xml:space="preserve">
+    <value>De A a C, el orden de las líneas; una línea D nunca se sube.</value>
+  </data>
+  <data name="RuneLinesFloorTip" xml:space="preserve">
+    <value>El valor hasta el que la ejecución sube la línea, como mucho su máximo natural; las flechas y la rueda lo cambian.</value>
+  </data>
 </root>

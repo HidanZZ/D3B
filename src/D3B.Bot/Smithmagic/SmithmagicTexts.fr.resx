@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Name" xml:space="preserve">
+    <value>Forgemagie</value>
+  </data>
+  <data name="SectionItem" xml:space="preserve">
+    <value>Objet</value>
+  </data>
+  <data name="Item" xml:space="preserve">
+    <value>Objet</value>
+  </data>
+  <data name="ItemHelp" xml:space="preserve">
+    <value>L'objet que vous placez vous-même dans l'atelier de forgemagie. L'exécution s'arrête aussitôt si l'atelier en contient un autre.</value>
+  </data>
+  <data name="Lines" xml:space="preserve">
+    <value>Lignes</value>
+  </data>
+  <data name="LinesHelp" xml:space="preserve">
+    <value>Pour chaque ligne naturelle qu'une rune monte : la valeur à atteindre, si ses runes Pa et Ra sont permises, et sa priorité. Une ligne D n'est jamais montée.</value>
+  </data>
+  <data name="SectionRun" xml:space="preserve">
+    <value>Exécution</value>
+  </data>
+  <data name="Run" xml:space="preserve">
+    <value>Type d'exécution</value>
+  </data>
+  <data name="RunHelp" xml:space="preserve">
+    <value>Standard monte les lignes jusqu'à leurs paliers. Exo les monte, puis passe la rune de l'exo jusqu'à ce que l'objet ait la ligne.</value>
+  </data>
+  <data name="RunStandard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="RunExo" xml:space="preserve">
+    <value>Exo</value>
+  </data>
+  <data name="Exo" xml:space="preserve">
+    <value>Exo</value>
+  </data>
+  <data name="ExoHelp" xml:space="preserve">
+    <value>La caractéristique que l'exo ajoute. Un objet qui l'a déjà en ligne naturelle est refusé.</value>
+  </data>
+  <data name="ExoActionPoints" xml:space="preserve">
+    <value>PA</value>
+  </data>
+  <data name="ExoMovementPoints" xml:space="preserve">
+    <value>PM</value>
+  </data>
+  <data name="ExoRange" xml:space="preserve">
+    <value>Portée</value>
+  </data>
+  <data name="ExoSummons" xml:space="preserve">
+    <value>Invocation</value>
+  </data>
+  <data name="ExoSpellDamage" xml:space="preserve">
+    <value>% Dommages aux sorts</value>
+  </data>
+  <data name="StopOnDrop" xml:space="preserve">
+    <value>Arrêt si une ligne baisse</value>
+  </data>
+  <data name="StopOnDropHelp" xml:space="preserve">
+    <value>S'arrête après une rune qui a fait baisser cette ligne. Exécutions standard seulement.</value>
+  </data>
+  <data name="DropNever" xml:space="preserve">
+    <value>Jamais</value>
+  </data>
+  <data name="DropActionPoints" xml:space="preserve">
+    <value>Si les PA baissent</value>
+  </data>
+  <data name="DropMovementPoints" xml:space="preserve">
+    <value>Si les PM baissent</value>
+  </data>
+  <data name="DropRange" xml:space="preserve">
+    <value>Si la portée baisse</value>
+  </data>
+  <data name="Line" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="LineExo" xml:space="preserve">
+    <value>Exo {0}</value>
+  </data>
+  <data name="Applying" xml:space="preserve">
+    <value>Passe {0} sur {1}</value>
+  </data>
+  <data name="AppliedSC" xml:space="preserve">
+    <value>{0} sur {1} : succès critique</value>
+  </data>
+  <data name="AppliedSN" xml:space="preserve">
+    <value>{0} sur {1} : succès neutre</value>
+  </data>
+  <data name="AppliedEC" xml:space="preserve">
+    <value>{0} sur {1} : échec</value>
+  </data>
+  <data name="CountRunes" xml:space="preserve">
+    <value>Runes {0}</value>
+  </data>
+  <data name="CountCritical" xml:space="preserve">
+    <value>SC {0}</value>
+  </data>
+  <data name="CountNeutral" xml:space="preserve">
+    <value>SN {0}</value>
+  </data>
+  <data name="CountFailure" xml:space="preserve">
+    <value>EC {0}</value>
+  </data>
+  <data name="CountPool" xml:space="preserve">
+    <value>Reliquat {0}</value>
+  </data>
+  <data name="EndedDone" xml:space="preserve">
+    <value>Terminé après {0} runes : plus aucune rune à passer</value>
+  </data>
+  <data name="EndedExo" xml:space="preserve">
+    <value>Exo {0} obtenu après {1} runes</value>
+  </data>
+  <data name="EndedDrop" xml:space="preserve">
+    <value>Arrêté après {1} runes : {0} a baissé</value>
+  </data>
+  <data name="PauseNoWorkshop" xml:space="preserve">
+    <value>Ouvrez l'atelier de forgemagie et placez-y l'objet, puis lancez le profil.</value>
+  </data>
+  <data name="PauseNoItem" xml:space="preserve">
+    <value>Placez l'objet dans l'atelier de forgemagie, puis lancez le profil.</value>
+  </data>
+  <data name="PauseOtherItem" xml:space="preserve">
+    <value>L'atelier contient {0}, pas l'objet du profil, {1}.</value>
+  </data>
+  <data name="PauseNoLines" xml:space="preserve">
+    <value>Les données du jeu ne donnent à {0} aucune ligne à forger.</value>
+  </data>
+  <data name="PauseExoNatural" xml:space="preserve">
+    <value>{0} est déjà une ligne naturelle de {1} : pas d'exo de cette caractéristique.</value>
+  </data>
+  <data name="PauseLines" xml:space="preserve">
+    <value>Les lignes du profil ne correspondent pas à l'objet : {0}</value>
+  </data>
+  <data name="PauseNoResult" xml:space="preserve">
+    <value>Aucun résultat n'est venu pour la rune : arrêt, plus rien n'est passé.</value>
+  </data>
+  <data name="PauseWorkshop" xml:space="preserve">
+    <value>En pause, l'atelier n'est pas comme prévu : {0}</value>
+  </data>
+  <data name="PreviewMessage" xml:space="preserve">
+    <value>Joue dans l'atelier de forgemagie que le personnage a ouvert, l'objet placé à la main : ni carte, ni zone.</value>
+  </data>
+</root>

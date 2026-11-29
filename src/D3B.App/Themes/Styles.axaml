@@ -183,6 +183,13 @@
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Foreground" Value="{DynamicResource MutedColor}" />
     </Style>
+    <Style Selector="Button.Segment.Small">
+        <Setter Property="Height" Value="24" />
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="MinWidth" Value="26" />
+        <Setter Property="Padding" Value="7,0" />
+        <Setter Property="CornerRadius" Value="4" />
+    </Style>
     <Style Selector="Button.Segment.Selected, ToggleButton.Segment:checked">
         <Setter Property="Background" Value="{DynamicResource CardBackgroundColor}" />
         <Setter Property="Foreground" Value="{DynamicResource ForegroundColor}" />

@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Name" xml:space="preserve">
+    <value>Smithmagic</value>
+  </data>
+  <data name="SectionItem" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="Item" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="ItemHelp" xml:space="preserve">
+    <value>The item you put in the smithmagic workshop yourself. The run stops at once when the workshop holds another one.</value>
+  </data>
+  <data name="Lines" xml:space="preserve">
+    <value>Lines</value>
+  </data>
+  <data name="LinesHelp" xml:space="preserve">
+    <value>For each natural line a rune raises: the value to reach, whether its Pa and Ra runes may be used, and its priority. A D line is never raised.</value>
+  </data>
+  <data name="SectionRun" xml:space="preserve">
+    <value>Run</value>
+  </data>
+  <data name="Run" xml:space="preserve">
+    <value>Run type</value>
+  </data>
+  <data name="RunHelp" xml:space="preserve">
+    <value>Standard raises the lines to their floors. Exo raises them, then passes the exo's rune until the item has the line.</value>
+  </data>
+  <data name="RunStandard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="RunExo" xml:space="preserve">
+    <value>Exo</value>
+  </data>
+  <data name="Exo" xml:space="preserve">
+    <value>Exo</value>
+  </data>
+  <data name="ExoHelp" xml:space="preserve">
+    <value>The characteristic the exo adds. An item that already has it as a natural line is refused.</value>
+  </data>
+  <data name="ExoActionPoints" xml:space="preserve">
+    <value>AP</value>
+  </data>
+  <data name="ExoMovementPoints" xml:space="preserve">
+    <value>MP</value>
+  </data>
+  <data name="ExoRange" xml:space="preserve">
+    <value>Range</value>
+  </data>
+  <data name="ExoSummons" xml:space="preserve">
+    <value>Summons</value>
+  </data>
+  <data name="ExoSpellDamage" xml:space="preserve">
+    <value>% Spell damage</value>
+  </data>
+  <data name="StopOnDrop" xml:space="preserve">
+    <value>Stop on drop</value>
+  </data>
+  <data name="StopOnDropHelp" xml:space="preserve">
+    <value>Stops after a rune that lowered this line. Standard runs only.</value>
+  </data>
+  <data name="DropNever" xml:space="preserve">
+    <value>Never</value>
+  </data>
+  <data name="DropActionPoints" xml:space="preserve">
+    <value>When AP drops</value>
+  </data>
+  <data name="DropMovementPoints" xml:space="preserve">
+    <value>When MP drops</value>
+  </data>
+  <data name="DropRange" xml:space="preserve">
+    <value>When range drops</value>
+  </data>
+  <data name="Line" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="LineExo" xml:space="preserve">
+    <value>Exo {0}</value>
+  </data>
+  <data name="Applying" xml:space="preserve">
+    <value>Passing {0} on {1}</value>
+  </data>
+  <data name="AppliedSC" xml:space="preserve">
+    <value>{0} on {1}: critical success</value>
+  </data>
+  <data name="AppliedSN" xml:space="preserve">
+    <value>{0} on {1}: neutral success</value>
+  </data>
+  <data name="AppliedEC" xml:space="preserve">
+    <value>{0} on {1}: failure</value>
+  </data>
+  <data name="CountRunes" xml:space="preserve">
+    <value>Runes {0}</value>
+  </data>
+  <data name="CountCritical" xml:space="preserve">
+    <value>SC {0}</value>
+  </data>
+  <data name="CountNeutral" xml:space="preserve">
+    <value>SN {0}</value>
+  </data>
+  <data name="CountFailure" xml:space="preserve">
+    <value>EC {0}</value>
+  </data>
+  <data name="CountPool" xml:space="preserve">
+    <value>Reliquat {0}</value>
+  </data>
+  <data name="EndedDone" xml:space="preserve">
+    <value>Done after {0} runes: no rune is left to pass</value>
+  </data>
+  <data name="EndedExo" xml:space="preserve">
+    <value>Exo {0} found after {1} runes</value>
+  </data>
+  <data name="EndedDrop" xml:space="preserve">
+    <value>Stopped after {1} runes: {0} dropped</value>
+  </data>
+  <data name="PauseNoWorkshop" xml:space="preserve">
+    <value>Open the smithmagic workshop and put the item in, then start the profile.</value>
+  </data>
+  <data name="PauseNoItem" xml:space="preserve">
+    <value>Put the item in the smithmagic workshop, then start the profile.</value>
+  </data>
+  <data name="PauseOtherItem" xml:space="preserve">
+    <value>The workshop holds {0}, not the profile's {1}.</value>
+  </data>
+  <data name="PauseNoLines" xml:space="preserve">
+    <value>The game data gives {0} no line to forge.</value>
+  </data>
+  <data name="PauseExoNatural" xml:space="preserve">
+    <value>{0} is already a natural line of {1}: no exo of it.</value>
+  </data>
+  <data name="PauseLines" xml:space="preserve">
+    <value>The profile's lines do not fit the item: {0}</value>
+  </data>
+  <data name="PauseNoResult" xml:space="preserve">
+    <value>No result came for the rune: stopped, nothing more passed.</value>
+  </data>
+  <data name="PauseWorkshop" xml:space="preserve">
+    <value>Paused, the workshop is not as expected: {0}</value>
+  </data>
+  <data name="PreviewMessage" xml:space="preserve">
+    <value>Plays in the smithmagic workshop the character has open, the item put in by hand: no map, no zone.</value>
+  </data>
+</root>

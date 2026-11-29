@@ -57,6 +57,9 @@ public sealed class PackFormatTests
 
         // The layout of 14: 15 adds an entry, texts/es, of a type 14 holds, which a pack of 14 lacks and a host in Spanish reads (D554).
         (15, "aa5ed0452402670d093d715b1c6a91715c09588cc0d5494cdea59e9474b0552d"),
+
+        // 16 adds items/effects, every item's possible effects, which smithmagic reads (D590).
+        (16, "1871c50b9172ac0a8b5031604be1e614515cdf199967aaa395ec1affad6cd87b"),
     ];
 
     private static readonly string[] _criteria = ["c24"];
@@ -258,6 +261,7 @@ public sealed class PackFormatTests
         Append(hash, new HintCatalog(new Hint[] { new(241, 242, 243, 244, 245, 246, -247, -248, 249) }, new HintCategory[] { new(250, 251) }, new IconTable(2, _hintIcons, Pixels(252, 2))));
         Append(hash, new ChallengeCatalog(new Challenge[] { new(253, 254, 255, 256, 257, 258, 0, 1) }, _incompatibles, _completions, _activations));
         Append(hash, new DungeonCatalog(new Dungeon[] { new(264, 265, 266, 267, 268, 269, true, 0, 1, 0, 1, 0, 1, 0, 1) }, _dungeonRooms, new DungeonObject[] { new(270, 272) }, _dungeonBosses, _dungeonSubAreas, _keyReplies, _keyringReplies, _confirmations, _exitReplies));
+        Append(hash, new ItemEffectCatalog(new ItemEffectList[] { new() { ItemId = 279, FirstEffect = 0, EffectCount = 1 } }, new ItemEffect[] { new() { EffectId = 280, DiceNum = 281, DiceSide = 282, Value = 283 } }));
         Append(hash, new byte[] { 229, 230 });
 
         return Convert.ToHexStringLower(hash.GetHashAndReset());

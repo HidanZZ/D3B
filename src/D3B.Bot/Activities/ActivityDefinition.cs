@@ -23,6 +23,9 @@ public sealed class ActivityDefinition
     /// <summary>Gets the settings the activity declares, <see cref="ActivitySettings.None"/> when it has none.</summary>
     public ActivitySettings Settings { get; }
 
+    /// <summary>Gets whether the activity plays in the dialog or exchange the player left open, as <see cref="BotActivity.PlaysInOpenDialog"/> says, before any is made: a behavior playing it says so from its start (D590).</summary>
+    public bool PlaysInOpenDialog { get; init; }
+
     /// <summary>Initializes a new instance of the <see cref="ActivityDefinition"/> class, its name the same in every language.</summary>
     /// <param name="id">The activity's id, unique in the host.</param>
     /// <param name="name">The activity's name, as the app shows it.</param>

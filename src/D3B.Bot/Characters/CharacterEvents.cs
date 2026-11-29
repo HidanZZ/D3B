@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Globalization;
 using D3B.Bot.Fights;
+using D3B.Bot.Smithmagic;
 using D3B.Data.Maps;
 using D3B.Engine.Maps;
 using D3B.Network.Relay;
@@ -136,6 +137,7 @@ public static class CharacterEvents
                 Storage = null,
                 ZaapDialog = null,
                 Exchange = null,
+                Workshop = null,
                 HavenBagOwnerId = null,
                 IsWalkHeld = false,
             },
@@ -201,7 +203,22 @@ public static class CharacterEvents
             StorageObjectRemovedEvent removed when state.Storage is { } storage => state with { Storage = storage with { Stacks = storage.Stacks.Remove(removed.Uid) } },
             StorageObjectsRemovedEvent removed when state.Storage is { } storage => state with { Storage = storage with { Stacks = storage.Stacks.RemoveRange(removed.Uids) } },
             StorageKamasUpdateEvent kamas when state.Storage is { } storage => state with { Storage = storage with { Kamas = kamas.Kamas } },
-            ExchangeLeaveEvent => state with { Storage = null, Exchange = null },
+            ExchangeLeaveEvent => state with { Storage = null, Exchange = null, Workshop = null },
+            WorkshopStartedEvent started => state with { Workshop = new SmithmagicWorkshop { SkillId = started.SkillId } },
+            ExchangeObjectsAddedEvent { HasMagicPool: true, Objects: [{ Item: { } put }] } added when state.Workshop is { } workshop && (workshop.Item is null || workshop.Item.InstanceId == put.Uid) => state with
+            {
+                Workshop = workshop with { Item = ForgeItemOf(put), MagicPool = added.MagicPool },
+            },
+            SmithmagicResultEvent { Details.Item: { } forged } result when state.Workshop is { } workshop => state with
+            {
+                Workshop = workshop with
+                {
+                    Item = ForgeItemOf(forged),
+                    MagicPool = result.Details.MagicPool,
+                    Results = workshop.Results + 1,
+                    LastResult = new ForgeResult((int)result.Result, new ForgeTarget(ForgeItemOf(forged), result.Details.MagicPool), (int)result.Details.Change),
+                },
+            },
             ExchangeRequestedEvent { Type: ExchangeType.Player } asked when asked.SourceId == self || asked.TargetId == self => state with
             {
                 Exchange = new PlayerExchange(asked.SourceId, asked.TargetId),
@@ -264,6 +281,17 @@ public static class CharacterEvents
                 PartyFight = new PartyMemberFight(fighting.MemberId, fighting.FightId, map.MapId),
             },
             _ => state,
+        };
+    }
+
+    private static ForgeItem ForgeItemOf(ObjectItem item)
+    {
+        return new ForgeItem
+        {
+            TemplateId = item.ItemId,
+            InstanceId = item.Uid,
+            Quantity = item.Quantity,
+            Effects = [.. item.Effects.Select(effect => new ForgeEffect(effect.ActionId, effect.ValueCase is ObjectEffect.ValueOneofCase.Integer ? effect.Integer : null, effect.ValueCase is not ObjectEffect.ValueOneofCase.Integer))],
         };
     }
 

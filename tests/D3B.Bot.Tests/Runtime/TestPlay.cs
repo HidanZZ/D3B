@@ -8,6 +8,8 @@ using D3B.Data;
 using D3B.Data.Banks;
 using D3B.Data.Breeds;
 using D3B.Data.Challenges;
+using D3B.Data.Characteristics;
+using Characteristic = D3B.Data.Characteristics.Characteristic;
 using D3B.Data.Dungeons;
 using D3B.Data.Effects;
 using D3B.Data.Icons;
@@ -157,10 +159,29 @@ internal sealed class TestPlay : IAsyncDisposable
     public const int ConfirmReplyId = 20_904;
     public const int DungeonExitReplyId = 15_920;
 
+    // Smithmagic's item and runes, as client 3.7.14.18 numbers them (D590): an amulet rolling 16 to 20 vitality and chance and
+    // 0 to 1 MP, then the vitality's, chance's and MP's runes, and the AP's, which no line of the amulet's raises.
+    public const int AmuletId = 8_253;
+    public const int AmuletType = 1;
+    public const int RuneType = 78;
+    public const int VitalityRuneId = 1_523;
+    public const int PaVitalityRuneId = 1_548;
+    public const int RaVitalityRuneId = 1_554;
+    public const int ChanceRuneId = 1_525;
+    public const int PaChanceRuneId = 1_550;
+    public const int RaChanceRuneId = 1_556;
+    public const int MovementRuneId = 1_558;
+    public const int ActionRuneId = 1_557;
+    public const int VitalityEffect = 125;
+    public const int ChanceEffect = 123;
+    public const int MovementEffect = 128;
+    public const int ActionEffect = 111;
+
     // Items', professions' and monsters' icons are 64 pixels square in a pack (D136).
     private const int IconSize = 64;
 
     private static readonly string[] _weaponZones = ["P"];
+    private static readonly string[] _keywords = ["actionPoints", "vitality", "chance", "movementPoints"];
 
     private static readonly RelaySettings _settings = new()
     {
@@ -416,7 +437,13 @@ internal sealed class TestPlay : IAsyncDisposable
             writer.Add(WorldGraph.EntryName, Graph(otherZone, otherZoneIsEntered, shutMap));
             writer.Add(WorldAtlas.EntryName, Atlas(shutMap));
             writer.Add(BankCatalog.EntryName, new BankCatalog(new[] { new Bank(2_756, MapId) }, new[] { new Banker(BankerNpcId, 0, 0, 2) }, new[] { 64_360, ChestReplyId }));
-            writer.Add(ItemCatalog.EntryName, new ItemCatalog(new[] { new Item(Ash, 403, 38, 1, 5, AshIconId), new Item(Bread, 468, 33, 1, 1, 0, 12, 12), new Item(Chestnut, 404, 38, 20, 5, ChestnutIconId), new Item(Loaf, 1_737, 33, 110, 1, 0, 30, 40), new Item(WheatBag, 7_941, 100, 1, 1, 0), new Item(Weightless, 11_267, 12, 1, 0, 0), new Item(QuestObject, 13_352, QuestType, 1, 0, 0), new Item(ClassPotion, 16_147, 12, 1, 1, 0) }, new[] { new ItemType(12, 1_012, 6, 1), new ItemType(33, 1_033, 6, 1), new ItemType(WoodType, 1_038, 9, 2), new ItemType(100, 1_100, 6, 1), new ItemType(QuestType, 1_148, 14, (int)ItemCategory.Quest) }));
+            writer.Add(ItemCatalog.EntryName, new ItemCatalog(new[] { new Item(Ash, 403, 38, 1, 5, AshIconId), new Item(Bread, 468, 33, 1, 1, 0, 12, 12), new Item(Chestnut, 404, 38, 20, 5, ChestnutIconId), new Item(Loaf, 1_737, 33, 110, 1, 0, 30, 40), new Item(WheatBag, 7_941, 100, 1, 1, 0), new Item(Weightless, 11_267, 12, 1, 0, 0), new Item(QuestObject, 13_352, QuestType, 1, 0, 0), new Item(ClassPotion, 16_147, 12, 1, 1, 0), new Item(ActionRuneId, 1_557, RuneType, 1, 1, 0), new Item(MovementRuneId, 1_558, RuneType, 1, 1, 0), new Item(VitalityRuneId, 1_523, RuneType, 1, 1, 0), new Item(ChanceRuneId, 1_525, RuneType, 1, 1, 0), new Item(PaVitalityRuneId, 1_548, RuneType, 1, 1, 0), new Item(PaChanceRuneId, 1_550, RuneType, 1, 1, 0), new Item(RaVitalityRuneId, 1_554, RuneType, 1, 1, 0), new Item(RaChanceRuneId, 1_556, RuneType, 1, 1, 0), new Item(AmuletId, 8_253, AmuletType, 20, 3, 0) }.OrderBy(item => item.Id).ToArray(), new[] { new ItemType(AmuletType, 1_001, 1, 0), new ItemType(12, 1_012, 6, 1), new ItemType(33, 1_033, 6, 1), new ItemType(WoodType, 1_038, 9, 2), new ItemType(RuneType, 1_078, 9, 2), new ItemType(100, 1_100, 6, 1), new ItemType(QuestType, 1_148, 14, (int)ItemCategory.Quest) }));
+            writer.Add(ItemEffectCatalog.EntryName, ItemEffects());
+            writer.Add(CharacteristicCatalog.EntryName, new CharacteristicCatalog(
+                new Characteristic[] { new(1, 704, 1, 1, Characteristic.NoFormula, true, false), new(11, 701, 1, 2, Characteristic.NoFormula, true, true), new(13, 702, 1, 3, Characteristic.NoFormula, true, true), new(23, 703, 1, 4, Characteristic.NoFormula, true, false) },
+                _keywords,
+                ReadOnlyMemory<int>.Empty,
+                ReadOnlyMemory<string>.Empty));
             writer.Add(IconCatalog.EntryName, new IconCatalog(
                 new IconTable(IconSize, new[] { AshIconId, ChestnutIconId }, Disc(0x8B, 0xC3, 0x4A).Concat(Disc(0x9C, 0x5B, 0x2E)).ToArray()),
                 new IconTable(IconSize, new[] { LumberjackIconId }, Disc(0x3B, 0x82, 0xF6)),
@@ -437,6 +464,10 @@ internal sealed class TestPlay : IAsyncDisposable
             {
                 new(97, 0, 0, '\0', 2, 1, 0, 0, 0, 0, EffectProperties.UseInFight),
                 new(108, 0, 0, '\0', 2, 2, 0, 0, 0, 0, EffectProperties.UseInFight),
+                new(ActionEffect, 0, 1, '+', 0, -1, 1, 0, 100, 0, EffectProperties.None),
+                new(ChanceEffect, 0, 13, '+', 0, -1, 1, 0, 1, 0, EffectProperties.None),
+                new(VitalityEffect, 0, 11, '+', 0, -1, 1, 0, 0.2f, 0, EffectProperties.None),
+                new(MovementEffect, 0, 23, '+', 0, -1, 1, 0, 90, 0, EffectProperties.None),
             }));
             writer.Add(MonsterCatalog.EntryName, new MonsterCatalog(
                 new[] { new Monster { Id = LarvaId, FirstGrade = 0, GradeCount = 2 }, new Monster { Id = MuldoId, Race = MuldoRace, FirstGrade = 2, GradeCount = 1 }, new Monster { Id = ArchmonsterId, Properties = MonsterProperties.IsMiniBoss, FirstGrade = 3, GradeCount = 1 } },
@@ -454,6 +485,34 @@ internal sealed class TestPlay : IAsyncDisposable
         }
 
         return stream.ToArray();
+    }
+
+    // The amulet's lines and the runes' bonuses, as client 3.7.14.18 gives them: Rune Vi 5, Pa Vi 15, Ra Vi 50, Rune Cha 1,
+    // Pa Cha 3, Ra Cha 10, Rune Ga Pme and Rune Ga Pa 1 (D590).
+    private static ItemEffectCatalog ItemEffects()
+    {
+        (int Item, (int Effect, int Least, int Most)[] Effects)[] items =
+        [
+            (ActionRuneId, [(ActionEffect, 1, 0)]),
+            (VitalityRuneId, [(VitalityEffect, 5, 0)]),
+            (ChanceRuneId, [(ChanceEffect, 1, 0)]),
+            (PaVitalityRuneId, [(VitalityEffect, 15, 0)]),
+            (PaChanceRuneId, [(ChanceEffect, 3, 0)]),
+            (RaVitalityRuneId, [(VitalityEffect, 50, 0)]),
+            (RaChanceRuneId, [(ChanceEffect, 10, 0)]),
+            (MovementRuneId, [(MovementEffect, 1, 0)]),
+            (AmuletId, [(VitalityEffect, 16, 20), (ChanceEffect, 16, 20), (MovementEffect, 0, 1)]),
+        ];
+        var lists = new List<ItemEffectList>();
+        var effects = new List<ItemEffect>();
+
+        foreach (var (item, possible) in items.OrderBy(entry => entry.Item))
+        {
+            lists.Add(new ItemEffectList { ItemId = item, FirstEffect = effects.Count, EffectCount = (byte)possible.Length });
+            effects.AddRange(possible.Select(effect => new ItemEffect { EffectId = effect.Effect, DiceNum = effect.Least, DiceSide = effect.Most }));
+        }
+
+        return new ItemEffectCatalog(lists.ToArray(), effects.ToArray());
     }
 
     private static SpellCatalog Spells()

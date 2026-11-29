@@ -7,7 +7,7 @@ using D3B.Data.World;
 namespace D3B.App.ViewModels;
 
 /// <summary>Says a module's <see cref="GameText"/> in the app's language, the game's values named from the pack (D112, D131).</summary>
-/// <remarks>An item, a profession and a sub-area by their names, a map by its coordinates; what the pack does not name, by its id.</remarks>
+/// <remarks>An item, a profession, a sub-area and a characteristic by their names, a map by its coordinates; what the pack does not name, by its id.</remarks>
 internal sealed class GameTextFormatter
 {
     private readonly Localizer _localizer;
@@ -66,6 +66,8 @@ internal sealed class GameTextFormatter
             GameTextKind.Item => Item((int)value.Id),
             GameTextKind.Job => Job((int)value.Id),
             GameTextKind.SubArea => SubArea((int)value.Id),
+            GameTextKind.Characteristic => Characteristic((int)value.Id),
+            GameTextKind.Hundredths => (value.Id / 100.0).ToString("0.##", culture),
             _ => Map(value.Id),
         };
     }
@@ -76,6 +78,16 @@ internal sealed class GameTextFormatter
     public string Item(int itemId)
     {
         return _tables is not null && _tables.Items.TryGetItem(itemId, out var item) && Text(item.NameId) is { } name ? name : _localizer.Format("ResourceNamed", itemId);
+    }
+
+    /// <summary>Names a characteristic.</summary>
+    /// <param name="characteristicId">The characteristic.</param>
+    /// <returns>Its name in the pack's texts, else its id.</returns>
+    public string Characteristic(int characteristicId)
+    {
+        return _tables is not null && _tables.Characteristics.TryGetCharacteristic(characteristicId, out var characteristic) && Text(characteristic.NameId) is { } name
+            ? name
+            : _localizer.Format("CharacteristicNamed", characteristicId);
     }
 
     private string Job(int jobId)

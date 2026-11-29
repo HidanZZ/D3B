@@ -154,6 +154,9 @@ public sealed class SettingDefinition
         if (IsList && value is null)
             return Array.CreateInstance(ElementType, 0);
 
+        if (Kind is SettingKind.RuneLines)
+            return value ?? Array.Empty<RuneLine>();
+
         return Kind is SettingKind.Text or SettingKind.Route or SettingKind.Zone or SettingKind.Sequence or SettingKind.Character ? value ?? "" : value;
     }
 
@@ -239,7 +242,8 @@ public sealed class SettingDefinition
         {
             SettingKind.SubArea => SettingKind.Area,
             SettingKind.Resource => SettingKind.Job,
-            _ => throw new InvalidOperationException($"The setting {Key} is sought within nothing: only sub-areas are, within an area, and resources, within a profession."),
+            SettingKind.RuneLines => SettingKind.Item,
+            _ => throw new InvalidOperationException($"The setting {Key} is sought within nothing: only sub-areas are, within an area, resources, within a profession, and an item's lines, within the item."),
         };
 
         if (parent.Kind != expected || parent.IsList)
@@ -380,6 +384,14 @@ public sealed class SettingDefinition
             SettingKind.Text or SettingKind.Route or SettingKind.Zone or SettingKind.Sequence or SettingKind.Character => JsonValue.Create((string)value!),
             SettingKind.Choice when IsList => new JsonArray([.. GetValues(settings).Select(item => (JsonNode?)JsonValue.Create(NameOf(item)))]),
             SettingKind.Choice => JsonValue.Create(NameOf(value!)),
+            SettingKind.RuneLines => new JsonArray([.. ((IEnumerable<RuneLine>)value!).Select(line => (JsonNode?)new JsonObject
+            {
+                ["characteristic"] = line.Characteristic,
+                ["floor"] = line.Floor,
+                ["pa"] = line.AllowPa,
+                ["ra"] = line.AllowRa,
+                ["priority"] = line.Priority.ToString(),
+            })]),
             _ when IsList => new JsonArray([.. GetValues(settings).Select(item => (JsonNode?)JsonValue.Create((int)item))]),
             _ => value is int id ? JsonValue.Create(id) : null,
         };
@@ -449,6 +461,20 @@ public sealed class SettingDefinition
                         return Problem(SettingProblemKind.Unknown);
 
                     return HasRepeats(choices) ? Problem(SettingProblemKind.Repeated) : null;
+                }
+
+            case SettingKind.RuneLines:
+                {
+                    var lines = (IReadOnlyCollection<RuneLine>)value!;
+
+                    if (IsRequired && lines.Count == 0)
+                        return Problem(SettingProblemKind.Required);
+
+                    if (lines.Select(line => line.Characteristic).Distinct().Count() != lines.Count)
+                        return Problem(SettingProblemKind.Repeated);
+
+                    // The item's natural maxima are the pack's, which the activity reads as it starts: a floor above them stops it there.
+                    return lines.Any(line => line.Floor < 0 || !Enum.IsDefined(line.Priority)) ? Problem(SettingProblemKind.OutOfRange) : null;
                 }
 
             case SettingKind.Npc or SettingKind.NpcReply:
@@ -523,6 +549,8 @@ public sealed class SettingDefinition
             (SettingKind.Text or SettingKind.Route or SettingKind.Zone or SettingKind.Sequence or SettingKind.Character, null) => "",
             (SettingKind.Text or SettingKind.Route or SettingKind.Zone or SettingKind.Sequence or SettingKind.Character, string) => value,
             (SettingKind.Choice, not null) when _enum!.IsInstanceOfType(value) => value,
+            (SettingKind.RuneLines, null) => Array.Empty<RuneLine>(),
+            (SettingKind.RuneLines, IEnumerable<RuneLine> lines) => lines.ToArray(),
             (SettingKind.Job or SettingKind.Area or SettingKind.SubArea or SettingKind.Resource or SettingKind.Item or SettingKind.ItemType or SettingKind.Monster or SettingKind.MonsterFamily or SettingKind.Dungeon or SettingKind.Cell or SettingKind.Npc, null or int) => value,
             _ => throw new ArgumentException($"The setting {Key} does not hold {value ?? "nothing"}.", nameof(value)),
         };
@@ -548,6 +576,14 @@ public sealed class SettingDefinition
 
             case SettingKind.Choice when ChoiceOf(node) is { } choice:
                 return (new(choice), true);
+
+            case SettingKind.RuneLines when node is JsonArray array:
+                {
+                    var lines = array.Select(LineOf).OfType<RuneLine>().ToArray();
+
+                    // What still reads is kept: a line dropped is reported, as a whole setting would be.
+                    return (new(lines), lines.Length == array.Count);
+                }
 
             case SettingKind.Job or SettingKind.Area or SettingKind.SubArea or SettingKind.Resource or SettingKind.Item or SettingKind.ItemType or SettingKind.Monster or SettingKind.MonsterFamily or SettingKind.Dungeon or SettingKind.Cell or SettingKind.Npc when node is null:
                 return (new(null), true);
@@ -579,6 +615,21 @@ public sealed class SettingDefinition
 
         // What still reads is kept: a value dropped is reported, as a whole setting would be.
         return (new(values), values.Count == array.Count);
+    }
+
+    private static RuneLine? LineOf(JsonNode? node)
+    {
+        if (node is not JsonObject line || line["characteristic"] is not JsonValue characteristic || !characteristic.TryGetValue<int>(out var id))
+            return null;
+
+        return new RuneLine
+        {
+            Characteristic = id,
+            Floor = line["floor"] is JsonValue floor && floor.TryGetValue<int>(out var value) ? value : 0,
+            AllowPa = line["pa"] is JsonValue pa && pa.TryGetValue<bool>(out var allowPa) && allowPa,
+            AllowRa = line["ra"] is JsonValue ra && ra.TryGetValue<bool>(out var allowRa) && allowRa,
+            Priority = line["priority"] is JsonValue priority && priority.TryGetValue<string>(out var name) && Enum.TryParse<LinePriority>(name, out var parsed) && Enum.IsDefined(parsed) ? parsed : LinePriority.A,
+        };
     }
 
     private object? ChoiceOf(JsonNode? node)

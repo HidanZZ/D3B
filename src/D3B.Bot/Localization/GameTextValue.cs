@@ -53,4 +53,20 @@ public readonly record struct GameTextValue(GameTextKind Kind, long Id, string? 
     {
         return new GameTextValue(GameTextKind.Job, jobId);
     }
+
+    /// <summary>Gets a characteristic.</summary>
+    /// <param name="characteristicId">The characteristic's id.</param>
+    /// <returns>The value.</returns>
+    public static GameTextValue Characteristic(int characteristicId)
+    {
+        return new GameTextValue(GameTextKind.Characteristic, characteristicId);
+    }
+
+    /// <summary>Gets a decimal number, held in hundredths.</summary>
+    /// <param name="hundredths">The number, in hundredths.</param>
+    /// <returns>The value.</returns>
+    public static GameTextValue Hundredths(long hundredths)
+    {
+        return new GameTextValue(GameTextKind.Hundredths, hundredths);
+    }
 }

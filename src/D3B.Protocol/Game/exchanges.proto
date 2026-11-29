@@ -235,9 +235,16 @@ message ExchangeStartedWithPlayerEvent {
 // Objects went into the exchange between two characters: to both, 28 ms after each move of one side's, one event a move.
 // Measured on 3.7.14.18 (D442): three moves, two by ExchangeObjectMoveRequest and one by
 // ExchangeTransferFromInventoryRequest, three events to each side; each lists the stacks moved, which no step reads yet.
-// A transfer of many stacks makes one event listing them all, an object and a number each (D482).
+// A transfer of many stacks makes one event listing them all, an object and a number each (D482). In the smithmagic
+// workshop, the item the player puts in comes by it, alone, with the magic pool, and so does each rune applied (D590).
 message ExchangeObjectsAddedEvent {
   option (d3b.readable.partial) = true;
+
+  // The smithmagic workshop's magic pool, set on every event of its workshop in the capture of 2026-11-29 (D590): the item
+  // put in, and each rune applied, put in before the result.
+  optional float magic_pool = 2;
+
+  repeated InventoryObject objects = 3;
 }
 
 // Says the character is ready to conclude the exchange with another character, or no longer. Each side's objects come

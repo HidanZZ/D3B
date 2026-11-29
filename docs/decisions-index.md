@@ -1164,3 +1164,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The app's 1.2.1 (D589)
 
 - [D589](decisions/d589-release-1-2-1.md#d589-the-apps-release-after-120-is-121-holding-the-resources-no-bot-saw-counted-the-harvest-that-hurries-and-the-rotation-lengthened-rather-than-wait) The app's release after 1.2.0 is 1.2.1, holding the resources no bot saw counted, the harvest that hurries and the rotation lengthened rather than wait (2026-11-28)
+
+## Smithmagic (D590)
+
+- [D590](decisions/d590-smithmagic.md#d590-smithmagic-forges-the-item-the-player-put-in-the-workshop-one-rune-at-a-time-as-the-dofusfm-strategy-of-the-owners-earlier-tool-chooses-them-fail-closed) Smithmagic forges the item the player put in the workshop, one rune at a time, as the DofusFM strategy of the owner's earlier tool chooses them, fail-closed (2026-11-29)

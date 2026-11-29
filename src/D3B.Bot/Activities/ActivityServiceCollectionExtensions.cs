@@ -42,10 +42,11 @@ public static class ActivityServiceCollectionExtensions
     /// <param name="id">The activity's id, unique in the host.</param>
     /// <param name="name">The activity's name, as the app shows it, in its language (D96).</param>
     /// <param name="describe">Declares each setting, as <c>settings.Number(s =&gt; s.Walks, name, 1, 100)</c>.</param>
+    /// <param name="playsInOpenDialog">Whether the activity plays in the dialog or exchange the player left open, as smithmagic does in its workshop (D590).</param>
     /// <returns>The services.</returns>
     /// <exception cref="InvalidOperationException">An activity with the id is already registered, or the default settings do not hold.</exception>
     /// <exception cref="ArgumentException">A setting is not a public property of the settings, or is declared twice.</exception>
-    public static IServiceCollection AddActivity<TActivity, TSettings>(this IServiceCollection services, string id, LocalizedText name, Action<ActivitySettingsBuilder<TSettings>> describe)
+    public static IServiceCollection AddActivity<TActivity, TSettings>(this IServiceCollection services, string id, LocalizedText name, Action<ActivitySettingsBuilder<TSettings>> describe, bool playsInOpenDialog = false)
         where TActivity : BotActivity
         where TSettings : class, new()
     {
@@ -57,7 +58,7 @@ public static class ActivityServiceCollectionExtensions
         describe(builder);
 
         // The settings reach the activity's constructor, beside the services it asks for.
-        return services.AddDefinition(new ActivityDefinition(id, name, builder.Build(), (provider, settings) => ActivatorUtilities.CreateInstance<TActivity>(provider, settings!)));
+        return services.AddDefinition(new ActivityDefinition(id, name, builder.Build(), (provider, settings) => ActivatorUtilities.CreateInstance<TActivity>(provider, settings!)) { PlaysInOpenDialog = playsInOpenDialog });
     }
 
     private static IServiceCollection AddDefinition(this IServiceCollection services, ActivityDefinition definition)

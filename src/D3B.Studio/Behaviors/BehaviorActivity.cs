@@ -34,6 +34,7 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
     private readonly Lock _attaching = new();
     private readonly ImmutableArray<OutlineState> _always;
     private readonly ImmutableArray<OutlineState> _states;
+    private readonly bool _playsInOpenDialog;
 
     // What the trace last said of each threshold, which only the bot's loop reads and writes.
     private readonly Dictionary<ActivityWatch, bool> _weighed = [];
@@ -115,6 +116,10 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
     /// <inheritdoc/>
     public override bool BanksTheGroup => _visit?.Current?.BanksTheGroup ?? false;
 
+    /// <inheritdoc/>
+    /// <remarks>Asked as the run starts, before any step plays an activity: then whether one the behavior plays says so, smithmagic's in a profile (D590).</remarks>
+    public override bool PlaysInOpenDialog => _visit?.Current?.PlaysInOpenDialog ?? _playsInOpenDialog;
+
     /// <summary>Gets the activity an activity's node plays now, which the behavior speaks for, if one does.</summary>
     internal BotActivity? Playing => _visit?.Current;
 
@@ -127,6 +132,31 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
         _shared = shared;
         _always = Outlined(behavior.Always);
         _states = Outlined(behavior.States);
+        _playsInOpenDialog = Activities(behavior.States).Any(step => step.Definition.PlaysInOpenDialog);
+    }
+
+    // Every activity the behavior's states play, each step once.
+    private static IEnumerable<CompiledStep.Activity> Activities(ImmutableArray<CompiledState> states)
+    {
+        var seen = new HashSet<CompiledStep>();
+        var pending = new Stack<CompiledStep>(states.SelectMany(Entries));
+
+        while (pending.TryPop(out var step))
+        {
+            if (!seen.Add(step))
+                continue;
+
+            if (step is CompiledStep.Activity activity)
+                yield return activity;
+
+            foreach (var next in step.Ways())
+                pending.Push(next);
+        }
+    }
+
+    private static IEnumerable<CompiledStep> Entries(CompiledState state)
+    {
+        return state.Entry is { } entry ? [entry, .. state.States.SelectMany(Entries)] : state.States.SelectMany(Entries);
     }
 
     private static ActivityProgress? ProgressOf(StateVisit visit)

@@ -1,0 +1,25 @@
+using Microsoft.Extensions.Logging;
+
+namespace D3B.Bot.Smithmagic;
+
+/// <summary>The smithmagic's log messages, each naming its bot by its character's id.</summary>
+internal static partial class SmithmagicLog
+{
+    [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: applies rune {Rune} to characteristic {Characteristic}, {Current} toward {Projected}: {Reason}")]
+    public static partial void Applying(ILogger logger, long character, int rune, int characteristic, int current, int projected, string reason);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: rune {Rune} on characteristic {Characteristic} gave {Outcome}, magic pool {Pool}")]
+    public static partial void Applied(ILogger logger, long character, int rune, int characteristic, ForgeOutcome outcome, int pool);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: smithmagic over after {Runes} runes: {Reason}")]
+    public static partial void Over(ILogger logger, long character, int runes, string reason);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: smithmagic over after {Runes} runes, the exo of characteristic {Characteristic} found")]
+    public static partial void ExoFound(ILogger logger, long character, int runes, int characteristic);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: smithmagic stopped after {Runes} runes, characteristic {Characteristic} having dropped")]
+    public static partial void Dropped(ILogger logger, long character, int runes, int characteristic);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Bot {Character}: smithmagic paused after {Runes} runes: {Reason}")]
+    public static partial void Paused(ILogger logger, long character, int runes, string reason);
+}

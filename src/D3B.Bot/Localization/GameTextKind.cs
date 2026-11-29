@@ -20,4 +20,10 @@ public enum GameTextKind
 
     /// <summary>A profession, by its id, named from the pack's texts.</summary>
     Job,
+
+    /// <summary>A characteristic, by its id, named from the pack's texts, such as an item's line in smithmagic (D590).</summary>
+    Characteristic,
+
+    /// <summary>A number of hundredths, written as the app's language writes a decimal number, such as a magic pool (D590).</summary>
+    Hundredths,
 }

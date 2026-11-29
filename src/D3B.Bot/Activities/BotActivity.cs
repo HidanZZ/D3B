@@ -93,6 +93,10 @@ public abstract class BotActivity
     /// <remarks>No by default: the group banks at the share of pods the activity watches, if any (D442).</remarks>
     public virtual bool BanksTheGroup => false;
 
+    /// <summary>Gets whether the activity plays in the dialog or exchange the player left open as it starts, such as the smithmagic workshop, which its run then does not leave (D590).</summary>
+    /// <remarks>No by default: a run leaves at once what it finds open, no step of its own having opened it (D573).</remarks>
+    public virtual bool PlaysInOpenDialog => false;
+
     /// <summary>Runs the next step, chosen from the character's state now.</summary>
     /// <param name="context">The step's behavior context.</param>
     /// <param name="cancellationToken">The step's token: an interruption or the activity's stop cancels it.</param>

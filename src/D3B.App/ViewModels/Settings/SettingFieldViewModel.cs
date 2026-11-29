@@ -51,6 +51,9 @@ internal abstract partial class SettingFieldViewModel : ObservableObject
     /// <summary>Gets whether the field takes a whole row of its section, as a list of tiles or a zone with its map does (D127).</summary>
     public virtual bool IsWide => false;
 
+    /// <summary>Gets whether the field is a table, which shows under its name across the whole row, as an item's lines in smithmagic do (D590).</summary>
+    public virtual bool IsTable => false;
+
     /// <summary>Gets the editor the setting belongs to.</summary>
     protected SettingsEditor Editor { get; }
 

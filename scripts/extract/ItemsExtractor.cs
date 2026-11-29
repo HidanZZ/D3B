@@ -5,7 +5,7 @@ using D3B.Scripts.Unity;
 
 namespace D3B.Scripts.Extract;
 
-/// <summary>Reads the items and their types, and the weapons with their effects and their types' zones.</summary>
+/// <summary>Reads the items and their types, the weapons with their effects and their types' zones, and every item's possible effects.</summary>
 /// <remarks>
 /// <para>
 /// An item keeps what a bot names, sorts and weighs it by, and its icon, which the pack holds for some items only. Of its
@@ -17,6 +17,10 @@ namespace D3B.Scripts.Extract;
 /// writes for it. The fields of a weapon's effect that hold the same on every one of client 3.7.12.12 are left out: the
 /// extraction fails when one no longer does, or when a weapon is of a type that is no weapon's or has no zone, rather than
 /// drop what a later client means by it. A few effects name one the client lacks, which no fight uses: they are counted.
+/// </para>
+/// <para>
+/// Every item's possible effects are kept apart, their effect and dice alone: equipment's lines and runes' bonuses, which
+/// smithmagic reads (D590). The other fields of an item's effect are left out.
 /// </para>
 /// </remarks>
 internal static class ItemsExtractor
@@ -42,7 +46,7 @@ internal static class ItemsExtractor
         return [.. _tables.Select(table => UnityDataTable.PathOf(client, table))];
     }
 
-    public static (ItemCatalog Items, WeaponCatalog Weapons) Read(ClientInstall client, EffectCatalog effects)
+    public static (ItemCatalog Items, WeaponCatalog Weapons, ItemEffectCatalog Effects) Read(ClientInstall client, EffectCatalog effects)
     {
         try
         {
@@ -88,8 +92,9 @@ internal static class ItemsExtractor
             Console.WriteLine($"Items: {catalog.Items.Length:N0}, {catalog.Types.Length:N0} types; {untyped:N0} of a type the client lacks; {heal:N0} whose use only heals");
 
             var weapons = Weapons(records, references, typeRecords, catalog, effects);
+            var itemEffects = PossibleEffects(records, references);
 
-            return (catalog, weapons);
+            return (catalog, weapons, itemEffects);
         }
         catch (Exception exception) when (exception is ArgumentException or OverflowException or KeyNotFoundException)
         {
@@ -210,6 +215,39 @@ internal static class ItemsExtractor
 
         Console.WriteLine($"Weapons: {catalog.Weapons.Length:N0} of {catalog.Types.Length:N0} types, {catalog.Zones.Length:N0} zones; {catalog.Effects.Length:N0} effects, {inFights:N0} of them used in fights, "
             + $"{unknown.Values.Sum():N0} of {unknown.Count:N0} effects the client lacks ({string.Join(", ", unknown.OrderBy(pair => pair.Key).Select(pair => $"{pair.Key} {pair.Value}"))})");
+
+        return catalog;
+    }
+
+    private static ItemEffectCatalog PossibleEffects(IReadOnlyList<UnityFields> records, IReadOnlyDictionary<long, UnityFields> references)
+    {
+        var lists = new List<ItemEffectList>();
+        var effects = new List<ItemEffect>();
+
+        foreach (var record in records.OrderBy(record => record.Int32("id")))
+        {
+            var first = effects.Count;
+
+            foreach (var item in record.Items("possibleEffects"))
+            {
+                var effect = references[item.Reference("rid")];
+
+                effects.Add(new ItemEffect
+                {
+                    EffectId = effect.UInt16("actionId"),
+                    DiceNum = effect.Int32("diceNum"),
+                    DiceSide = effect.Int32("diceSide"),
+                    Value = effect.Int32("value"),
+                });
+            }
+
+            if (effects.Count > first)
+                lists.Add(new ItemEffectList { ItemId = record.Int32("id"), FirstEffect = first, EffectCount = checked((byte)(effects.Count - first)) });
+        }
+
+        var catalog = new ItemEffectCatalog(lists.ToArray(), effects.ToArray());
+
+        Console.WriteLine($"Items' possible effects: {catalog.Effects.Length:N0} of {catalog.Lists.Length:N0} items");
 
         return catalog;
     }

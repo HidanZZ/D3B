@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Name" xml:space="preserve">
+    <value>Forjamagia</value>
+  </data>
+  <data name="SectionItem" xml:space="preserve">
+    <value>Objeto</value>
+  </data>
+  <data name="Item" xml:space="preserve">
+    <value>Objeto</value>
+  </data>
+  <data name="ItemHelp" xml:space="preserve">
+    <value>El objeto que colocas tú mismo en el taller de forjamagia. La ejecución se detiene en seguida si el taller contiene otro.</value>
+  </data>
+  <data name="Lines" xml:space="preserve">
+    <value>Líneas</value>
+  </data>
+  <data name="LinesHelp" xml:space="preserve">
+    <value>Para cada línea natural que sube una runa: el valor que alcanzar, si se permiten sus runas Pa y Ra, y su prioridad. Una línea D nunca se sube.</value>
+  </data>
+  <data name="SectionRun" xml:space="preserve">
+    <value>Ejecución</value>
+  </data>
+  <data name="Run" xml:space="preserve">
+    <value>Tipo de ejecución</value>
+  </data>
+  <data name="RunHelp" xml:space="preserve">
+    <value>Estándar sube las líneas hasta sus mínimos. Exo las sube y luego aplica la runa del exo hasta que el objeto tenga la línea.</value>
+  </data>
+  <data name="RunStandard" xml:space="preserve">
+    <value>Estándar</value>
+  </data>
+  <data name="RunExo" xml:space="preserve">
+    <value>Exo</value>
+  </data>
+  <data name="Exo" xml:space="preserve">
+    <value>Exo</value>
+  </data>
+  <data name="ExoHelp" xml:space="preserve">
+    <value>La característica que añade el exo. Se rechaza un objeto que ya la tiene como línea natural.</value>
+  </data>
+  <data name="ExoActionPoints" xml:space="preserve">
+    <value>PA</value>
+  </data>
+  <data name="ExoMovementPoints" xml:space="preserve">
+    <value>PM</value>
+  </data>
+  <data name="ExoRange" xml:space="preserve">
+    <value>Alcance</value>
+  </data>
+  <data name="ExoSummons" xml:space="preserve">
+    <value>Invocación</value>
+  </data>
+  <data name="ExoSpellDamage" xml:space="preserve">
+    <value>% Daños de hechizos</value>
+  </data>
+  <data name="StopOnDrop" xml:space="preserve">
+    <value>Detener si baja</value>
+  </data>
+  <data name="StopOnDropHelp" xml:space="preserve">
+    <value>Se detiene tras una runa que bajó esta línea. Solo en ejecuciones estándar.</value>
+  </data>
+  <data name="DropNever" xml:space="preserve">
+    <value>Nunca</value>
+  </data>
+  <data name="DropActionPoints" xml:space="preserve">
+    <value>Si bajan los PA</value>
+  </data>
+  <data name="DropMovementPoints" xml:space="preserve">
+    <value>Si bajan los PM</value>
+  </data>
+  <data name="DropRange" xml:space="preserve">
+    <value>Si baja el alcance</value>
+  </data>
+  <data name="Line" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="LineExo" xml:space="preserve">
+    <value>Exo {0}</value>
+  </data>
+  <data name="Applying" xml:space="preserve">
+    <value>Aplica {0} a {1}</value>
+  </data>
+  <data name="AppliedSC" xml:space="preserve">
+    <value>{0} a {1}: éxito crítico</value>
+  </data>
+  <data name="AppliedSN" xml:space="preserve">
+    <value>{0} a {1}: éxito neutro</value>
+  </data>
+  <data name="AppliedEC" xml:space="preserve">
+    <value>{0} a {1}: fracaso</value>
+  </data>
+  <data name="CountRunes" xml:space="preserve">
+    <value>Runas {0}</value>
+  </data>
+  <data name="CountCritical" xml:space="preserve">
+    <value>Éxitos críticos {0}</value>
+  </data>
+  <data name="CountNeutral" xml:space="preserve">
+    <value>Éxitos neutros {0}</value>
+  </data>
+  <data name="CountFailure" xml:space="preserve">
+    <value>Fracasos {0}</value>
+  </data>
+  <data name="CountPool" xml:space="preserve">
+    <value>Pozo {0}</value>
+  </data>
+  <data name="EndedDone" xml:space="preserve">
+    <value>Terminado tras {0} runas: ya no queda ninguna runa que aplicar</value>
+  </data>
+  <data name="EndedExo" xml:space="preserve">
+    <value>Exo {0} conseguido tras {1} runas</value>
+  </data>
+  <data name="EndedDrop" xml:space="preserve">
+    <value>Detenido tras {1} runas: {0} bajó</value>
+  </data>
+  <data name="PauseNoWorkshop" xml:space="preserve">
+    <value>Abre el taller de forjamagia y coloca el objeto, luego inicia el perfil.</value>
+  </data>
+  <data name="PauseNoItem" xml:space="preserve">
+    <value>Coloca el objeto en el taller de forjamagia, luego inicia el perfil.</value>
+  </data>
+  <data name="PauseOtherItem" xml:space="preserve">
+    <value>El taller contiene {0}, no el objeto del perfil, {1}.</value>
+  </data>
+  <data name="PauseNoLines" xml:space="preserve">
+    <value>Los datos del juego no dan a {0} ninguna línea que forjar.</value>
+  </data>
+  <data name="PauseExoNatural" xml:space="preserve">
+    <value>{0} ya es una línea natural de {1}: no hay exo de ella.</value>
+  </data>
+  <data name="PauseLines" xml:space="preserve">
+    <value>Las líneas del perfil no corresponden al objeto: {0}</value>
+  </data>
+  <data name="PauseNoResult" xml:space="preserve">
+    <value>No llegó ningún resultado para la runa: detenido, no se aplica nada más.</value>
+  </data>
+  <data name="PauseWorkshop" xml:space="preserve">
+    <value>En pausa, el taller no está como se esperaba: {0}</value>
+  </data>
+  <data name="PreviewMessage" xml:space="preserve">
+    <value>Juega en el taller de forjamagia que el personaje tiene abierto, el objeto colocado a mano: ni mapa, ni zona.</value>
+  </data>
+</root>

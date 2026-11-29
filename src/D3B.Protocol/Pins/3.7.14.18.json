@@ -148,7 +148,14 @@
     { "readable": "d3b.game.ExchangeTransferToInventoryRequest", "obfuscated": "kbp" },
     { "readable": "d3b.game.ExchangeTransferAllToInventoryRequest", "obfuscated": "kaw" },
     { "readable": "d3b.game.StorageObjectsRemovedEvent", "obfuscated": "isl" },
-    { "readable": "d3b.game.ObjectsAddedEvent", "obfuscated": "isg" }
+    { "readable": "d3b.game.ObjectsAddedEvent", "obfuscated": "isg" },
+    { "readable": "d3b.game.WorkshopStartedEvent", "obfuscated": "jyz" },
+    { "readable": "d3b.game.SmithmagicResultEvent", "obfuscated": "kco" },
+    { "readable": "d3b.game.SmithmagicDetails", "obfuscated": "kco.kcm" },
+    { "readable": "d3b.game.ExchangeObjectUseInWorkshopRequest", "obfuscated": "jxu" }
   ],
-  "enums": []
+  "enums": [
+    { "readable": "d3b.game.SmithmagicResult", "obfuscated": "kco.kcj" },
+    { "readable": "d3b.game.SmithmagicDetails.MagicPoolChange", "obfuscated": "kco.kcm.kck" }
+  ]
 }

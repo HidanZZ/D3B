@@ -3773,4 +3773,58 @@
   <data name="StatusVersionAbout" xml:space="preserve">
     <value>{0} · À propos</value>
   </data>
+  <data name="CharacteristicNamed" xml:space="preserve">
+    <value>Caractéristique {0}</value>
+  </data>
+  <data name="ColumnLines" xml:space="preserve">
+    <value>Lignes de l'objet</value>
+  </data>
+  <data name="LineValueGoal" xml:space="preserve">
+    <value>{0} / {1}</value>
+  </data>
+  <data name="LineRange" xml:space="preserve">
+    <value>Naturel de {0} à {1}</value>
+  </data>
+  <data name="LineRangeFixed" xml:space="preserve">
+    <value>Naturel {0}</value>
+  </data>
+  <data name="RuneLinesChooseItem" xml:space="preserve">
+    <value>Choisissez l'objet pour lister ses lignes.</value>
+  </data>
+  <data name="RuneLinesNone" xml:space="preserve">
+    <value>Aucune rune ne monte une ligne de cet objet.</value>
+  </data>
+  <data name="RuneLinesNoWorkshop" xml:space="preserve">
+    <value>Les valeurs actuelles s'affichent dès qu'un personnage a l'objet dans son atelier de forgemagie.</value>
+  </data>
+  <data name="RuneLinesFrom" xml:space="preserve">
+    <value>Valeurs actuelles : atelier de {0}.</value>
+  </data>
+  <data name="RuneLinesLine" xml:space="preserve">
+    <value>Ligne</value>
+  </data>
+  <data name="RuneLinesRange" xml:space="preserve">
+    <value>Plage</value>
+  </data>
+  <data name="RuneLinesNow" xml:space="preserve">
+    <value>Actuel</value>
+  </data>
+  <data name="RuneLinesFloor" xml:space="preserve">
+    <value>Objectif</value>
+  </data>
+  <data name="RuneLinesPriority" xml:space="preserve">
+    <value>Priorité</value>
+  </data>
+  <data name="RuneLinesPaTip" xml:space="preserve">
+    <value>Autoriser la rune Pa de la ligne</value>
+  </data>
+  <data name="RuneLinesRaTip" xml:space="preserve">
+    <value>Autoriser la rune Ra de la ligne</value>
+  </data>
+  <data name="RuneLinesPriorityTip" xml:space="preserve">
+    <value>De A à C, l'ordre des lignes ; une ligne D n'est jamais montée.</value>
+  </data>
+  <data name="RuneLinesFloorTip" xml:space="preserve">
+    <value>La valeur jusqu'à laquelle l'exécution monte la ligne, au plus son maximum naturel ; les flèches et la molette la changent.</value>
+  </data>
 </root>

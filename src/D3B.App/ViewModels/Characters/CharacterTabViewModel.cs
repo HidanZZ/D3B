@@ -170,6 +170,15 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
     [ObservableProperty]
     public partial IReadOnlyList<string> Facts { get; private set; } = [];
 
+    /// <summary>Gets the values the last run worked on, each against its goal, such as an item's lines in smithmagic, kept once it is over (D590).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLines))]
+    public partial IReadOnlyList<ActivityLineViewModel> Lines { get; private set; } = [];
+
+    /// <summary>Gets what the last run counted beside its lines, such as its runes and its outcomes, a chip each.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<string> LineFacts { get; private set; } = [];
+
     /// <summary>Gets the latest decisions, the latest first.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<DecisionViewModel> Decisions { get; private set; } = [];
@@ -185,6 +194,9 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
 
     /// <summary>Gets whether the rail lists something: nothing plays while it is empty.</summary>
     public bool HasRail => Rail.Count > 0;
+
+    /// <summary>Gets whether the activity works on values against their goals, such as smithmagic's lines (D590).</summary>
+    public bool HasLines => Lines.Count > 0;
 
     /// <summary>Gets whether the session counted a resource.</summary>
     public bool HasTiles => Tiles.Count > 0;
@@ -282,6 +294,7 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
         }
 
         RefreshNow(bot);
+        RefreshLines(bot);
         RefreshRail(bot);
         RefreshSession(bot);
         RefreshDecisions(bot.Bot);
@@ -353,7 +366,9 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
             _ => (run is { IsOver: true } ? bot.ActivityText : _localizer["CardStopped"], GameGlyph.Character),
         };
         NowGlyph = _icons?.Glyph(glyph);
-        NowDetail = string.Join(" · ", new[] { bot.ActivityDoing, bot.ProgressText }.Where(text => text.Length > 0)) is { Length: > 0 } doing ? doing : bot.WhereTip;
+        NowDetail = run is { IsOver: true, Activity.Report.Ended: { } ended } ? new GameTextFormatter(_localizer, _world, _texts, _tables).Say(ended)
+            : string.Join(" · ", new[] { bot.ActivityDoing, bot.ProgressText }.Where(text => text.Length > 0)) is { Length: > 0 } doing ? doing
+            : bot.WhereTip;
         HasProgress = report?.Progress is { Total: > 0 };
         TourText = report?.Progress is { Total: > 0 } tour ? _localizer.Format("TourCount", tour.Done, tour.Total) : "";
         Progress = bot.ProgressPercent;
@@ -363,6 +378,30 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
         Warnings = bot.Warnings;
         OnPropertyChanged(nameof(HasProblem));
         OnPropertyChanged(nameof(HasWarnings));
+    }
+
+    private void RefreshLines(BotViewModel bot)
+    {
+        // The last run's, over or not: what it left is what the owner looks at once it stopped.
+        var report = bot.Bot.Activity?.Activity.Report;
+        var says = new GameTextFormatter(_localizer, _world, _texts, _tables);
+        var culture = _localizer.Culture;
+        IReadOnlyList<ActivityLineViewModel> lines = report is null ? [] : [.. report.Lines.Select(line =>
+        {
+            var maximum = Math.Max(line.Maximum, 1);
+            var value = line.Goal is { } goal ? _localizer.Format("LineValueGoal", line.Value, goal) : line.Value.ToString(culture);
+            var range = line.Minimum == line.Maximum ? _localizer.Format("LineRangeFixed", line.Maximum) : _localizer.Format("LineRange", line.Minimum, line.Maximum);
+
+            return new ActivityLineViewModel(says.Say(line.Name), value, range, Math.Clamp(100.0 * line.Value / maximum, 0, 100), line.Goal is { } marked ? Math.Clamp(100.0 * marked / maximum, 0, 100) : null, line.Goal is not { } reached || line.Value >= reached);
+        })];
+        IReadOnlyList<string> facts = report is null || lines.Count is 0 ? [] : [.. report.Counts.Select(count => says.Say(count.Text))];
+
+        // Read every 250 ms: a list made again would draw its rows again each time.
+        if (!lines.SequenceEqual(Lines))
+            Lines = lines;
+
+        if (!facts.SequenceEqual(LineFacts))
+            LineFacts = facts;
     }
 
     private string EndOf(ActivityRun? run, ActivityProgress? progress)

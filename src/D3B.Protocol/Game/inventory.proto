@@ -38,6 +38,22 @@ message ObjectItem {
 
   // The stack's own id, which the requests moving it name.
   int32 uid = 5;
+
+  // What the object gives: an item's lines, a rune's bonus (D590).
+  repeated ObjectEffect effects = 7;
+}
+
+// One of an object's effects: the effect's id in the client's table, and its value when it is a number, as an item's line
+// is. Measured on the owner's capture of 2026-11-29 (D590): 302 effects of items and runes, each an effect of the pack, its
+// value in the oneof's fifth field; an effect of another kind, such as a weapon's damage roll, sets another of its fields.
+message ObjectEffect {
+  option (d3b.readable.partial) = true;
+
+  int32 action_id = 10;
+
+  oneof value {
+    int32 integer = 5;
+  }
 }
 
 // A new stack in the inventory, as a harvest gives one.

@@ -372,6 +372,9 @@ follower) on the same map, the capture of every connection on; a capture's conte
 
 ## Outside the steps
 
+- **Smithmagic** (D590), the owner's ask of 2026-11-29: the DofusFM strategy of his earlier tool, its runs standard and exo, in the
+  workshop the player opened; made in code and tests on the fake game. Left for later: the strict chooser, experience, prices, logs,
+  crafting and the walk to a workshop.
 - The project's Claude Code setup: `.claude/`, its hooks tested in `tests/D3B.Hooks.Tests`, and `CLAUDE.md`'s rewrite, done on
   2026-11-09 (D398).
 - **Bug reports with the player's capture** (D409 to D411), designed on 2026-11-09 and to do, in five sessions of their own, before

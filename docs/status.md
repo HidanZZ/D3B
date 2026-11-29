@@ -57,8 +57,12 @@ As of 2026-11-28, after D589 (the app's 1.2.1, holding D586 to D588, no format c
   within reach the character does not know, the nearest first, and ends once none is left, each given up named on its card.
 - **Published**: the installer and updates through Velopack (D171); the client build's pack, schema and mapping as the release
   `client-3.7.13.17` (D365), then `client-3.7.14.18` (D428).
+- **Smithmagic** (D590): an activity forging the item the player put in the workshop with the DofusFM strategy of the owner's
+  earlier tool, standard or exo (AP, MP, range, summons, % spell damage), stopping on a line dropped; its profile lists the item's
+  lines. Needs pack format 16 and mapping format 28, which the release `client-3.7.14.18` does not hold yet.
 
 ## Not measured in game
+- Smithmagic (D590): measured on one capture of the client's own runes, tested on the fake game; the bot's runes never sent in game.
 
 - Spanish (D554): the 1,853 texts of the studio and the modules translated by the lead, from the English and the owner's
   French, with a glossary of the game's Spanish names as the lead knows them (merkasako, jalató, PA, PM); no Spanish speaker

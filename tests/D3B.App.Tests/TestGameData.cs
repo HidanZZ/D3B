@@ -60,6 +60,14 @@ internal sealed class TestGameData : IDisposable
         (612, "Garde-manger du Rat Blanc", "White Rat Larder", "Despensa de la Rata Blanca"),
         (613, "Atelier des paysans", "Farmers' Workshop", "Taller de los campesinos"),
         (614, "Bateau vers Amakna", "Boat to Amakna", "Barco hacia Amakna"),
+        (701, "Vitalité", "Vitality", "Vitalidad"),
+        (702, "Chance", "Chance", "Suerte"),
+        (703, "PM", "MP", "PM"),
+        (704, "PA", "AP", "PA"),
+        (1_523, "Rune Vi", "Vi Rune", "Runa Vi"),
+        (1_548, "Rune Pa Vi", "Pa Vi Rune", "Runa Pa Vi"),
+        (1_557, "Rune Ga Pa", "Ga AP Rune", "Runa Ga PA"),
+        (8_253, "Amulette en Mousse", "Moss Amulet", "Amuleto de Musgo"),
     ];
 
     private static readonly int[] _hintPictures = [311, 410, 422];

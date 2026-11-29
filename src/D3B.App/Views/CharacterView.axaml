@@ -627,6 +627,79 @@
                                 </ItemsControl>
                             </StackPanel>
                         </Border>
+                        <StackPanel IsVisible="{Binding HasLines}" Margin="4,16,4,0">
+                            <TextBlock
+                                Classes="SectionTitle"
+                                Margin="2,0,2,10"
+                                Text="{l:Tr ColumnLines}" />
+                            <Border Classes="Tile" Padding="12,8">
+                                <ItemsControl ItemsSource="{Binding Lines}" Name="ActivityLines">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="ch:ActivityLineViewModel">
+                                            <Grid
+                                                ColumnDefinitions="*,96,Auto"
+                                                ColumnSpacing="12"
+                                                MinHeight="28"
+                                                ToolTip.Tip="{Binding Range}">
+                                                <TextBlock
+                                                    Classes="Muted"
+                                                    FontSize="12"
+                                                    Text="{Binding Name}"
+                                                    TextTrimming="CharacterEllipsis"
+                                                    VerticalAlignment="Center" />
+                                                <c:ShareBar
+                                                    Fill="{StaticResource XpFill}"
+                                                    Grid.Column="1"
+                                                    Height="4"
+                                                    IsVisible="{Binding !IsReached}"
+                                                    Mark="{Binding Mark}"
+                                                    MarkBrush="{DynamicResource BrightColor}"
+                                                    Track="{StaticResource BarTrack}"
+                                                    Value="{Binding Fill}"
+                                                    VerticalAlignment="Center" />
+                                                <c:ShareBar
+                                                    Fill="{StaticResource NowFill}"
+                                                    Grid.Column="1"
+                                                    Height="4"
+                                                    IsVisible="{Binding IsReached}"
+                                                    Mark="{Binding Mark}"
+                                                    MarkBrush="{DynamicResource BrightColor}"
+                                                    Track="{StaticResource BarTrack}"
+                                                    Value="{Binding Fill}"
+                                                    VerticalAlignment="Center" />
+                                                <TextBlock
+                                                    Classes="Bright Figures"
+                                                    FontSize="12"
+                                                    FontWeight="SemiBold"
+                                                    Grid.Column="2"
+                                                    MinWidth="52"
+                                                    Text="{Binding Value}"
+                                                    TextAlignment="Right"
+                                                    VerticalAlignment="Center" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding LineFacts}" Margin="0,8,0,0">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <Border Classes="Fact">
+                                            <TextBlock
+                                                Classes="Muted Figures"
+                                                FontSize="11"
+                                                Text="{Binding}"
+                                                VerticalAlignment="Center" />
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
                         <StackPanel Margin="4,16,4,0">
                             <Grid ColumnDefinitions="Auto,*" Margin="2,0,2,10">
                                 <TextBlock Classes="SectionTitle" Text="{l:Tr ColumnBehavior}" />

@@ -136,9 +136,10 @@ public sealed class ActivityRun
     // character as it finds it: a storage, a dialog or an exchange then left at once, no step of this run having opened it. The
     // same for a walk or a use a stopped run left going (D576): its Sacrieur's next run waited 23 s on a walk the client never
     // confirmed, the stopped harvest no longer there to settle it.
-    private static async Task<bool> BeginAsync(BotContext context, CancellationToken cancellationToken)
+    // An activity that plays in what the player opened, the smithmagic workshop, is begun in it (D590).
+    private async Task<bool> BeginAsync(BotContext context, CancellationToken cancellationToken)
     {
-        if (context.State is { IsInDialog: true } or { IsWalking: true } or { IsUsing: true } or { IsWalkHeld: true })
+        if (context.State is { IsWalking: true } or { IsUsing: true } or { IsWalkHeld: true } || (context.State.IsInDialog && !Activity.PlaysInOpenDialog))
             await Recovery.SettleAsync(context, cancellationToken).ConfigureAwait(false);
 
         return true;

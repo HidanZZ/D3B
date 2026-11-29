@@ -65,4 +65,10 @@ public enum SettingKind
 
     /// <summary>A dungeon of the game, by its id in the client's table, its level the least it lets in from (D520).</summary>
     Dungeon,
+
+    /// <summary>
+    /// An item's lines as smithmagic raises them, a list of <see cref="RuneLine"/>, each its floor, its runes allowed and its
+    /// priority, sought within an item setting whose natural lines the app lists (D590).
+    /// </summary>
+    RuneLines,
 }

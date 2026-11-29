@@ -581,6 +581,12 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   `Delays:Answer`, `Delays:WalkArrival`, `Delays:WalkStep`, `Delays:Placed`, `Delays:UseEnd`, `Delays:BankFollow`,
   `Delays:Recovery`), and one below its measured value stops it, saying which. An activity's own delays stay its own,
   such as `HarvestActivity`'s.
+- **Smithmagic** (D590), in `D3B.Bot.Smithmagic`: `SmithmagicActivity` plays in the workshop the player opened, its item put in by
+  hand (`BotActivity.PlaysInOpenDialog`, which the run's start then does not leave), and applies one rune a step, as the DofusFM
+  strategy chooses it (`DofusFm`, `RuneCatalog`, `LinePlans`, `StrategySnapshots`, `ResultClassifier`, pure, ported from the owner's
+  earlier tool with its tests). The workshop is `CharacterState.Workshop` (`SmithmagicWorkshop`), its runes the inventory's stacks;
+  a rune sent is never cut by a stop; anything it does not understand ends it, final. Its lines show in the report
+  (`ActivityReport.Lines`) and, kept once over, on the character's tab.
 
 ## Network and protocol
 
@@ -721,6 +727,9 @@ Built in session 3b (D35 to D38): the relay of the connection phase, in `D3B.Net
   release `report-channel`, read when a report is sent and kept in memory, or `D3B_REPORT_WEBHOOK`; `ReportWebhook` accepts only a
   Discord webhook URL and hides its token when printed. `scripts/release.cs --report-webhook <file>` publishes the asset, replacing it
   when the webhook is revoked. The URL is in no tracked file.
+- Smithmagic's messages (D590): `WorkshopStartedEvent`, `ExchangeObjectUseInWorkshopRequest`, `SmithmagicResultEvent` and an
+  object's effects (`ObjectItem.effects`, `ObjectEffect`), measured on the owner's capture of 2026-11-29 and pinned for 3.7.14.18,
+  mapping format 28. A rune the player applies, or an object moved while in the workshop, is the player's hand (`PlayerActions`).
 
 ## Game data
 
@@ -798,6 +807,8 @@ Built at step 2 (D24 to D33):
   downloaded. With no pack for the installed build, the host does not start: it says which build lacks one and how to
   extract it, names that build to the app (`BotHostStart.MissingBuild`), and exits with code 1. The pack of another build
   is never used.
+- Items' possible effects (D590), pack format 16: `ItemEffectCatalog` (`items/effects`), every item's `possibleEffects`, effect and
+  dice, which smithmagic reads equipment's lines and runes' bonuses from (`SmithmagicTables`).
 
 ## Desktop app
 
@@ -1120,6 +1131,9 @@ bottom panel and the Details hidden until needed.
   `CapturesNoticeViewModel` until then, and the Advanced settings say the same always (Network before D516). The app reads the
   file before the host, which starts with them (`HostRunner`, `BotHost.CreateBuilder(args, settings)`), its own
   configuration and command line winning over them.
+- Smithmagic's profile (D590): the setting kind `RuneLines` is a table, a row a line of the item its setting is sought within, its
+  range, its value in a bot's workshop, its floor, Pa, Ra and priority (`RuneLinesFieldViewModel`), drawn across the form
+  (`SettingFieldViewModel.IsTable`). The character's tab draws an activity's `Lines`, each against its goal, with its counts.
 
 ## Storage
 

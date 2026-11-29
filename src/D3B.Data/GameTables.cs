@@ -22,6 +22,7 @@ public sealed class GameTables
 {
     private readonly Lazy<ItemCatalog> _items;
     private readonly Lazy<WeaponCatalog> _weapons;
+    private readonly Lazy<ItemEffectCatalog> _itemEffects;
     private readonly Lazy<JobCatalog> _jobs;
     private readonly Lazy<InteractiveCatalog> _interactives;
     private readonly Lazy<BankCatalog> _banks;
@@ -47,6 +48,11 @@ public sealed class GameTables
     /// <exception cref="KeyNotFoundException">The pack holds no weapons.</exception>
     /// <exception cref="PackFormatException">Their entry is damaged.</exception>
     public WeaponCatalog Weapons => _weapons.Value;
+
+    /// <summary>Gets the items' possible effects: equipment's lines and runes' bonuses (D590).</summary>
+    /// <exception cref="KeyNotFoundException">The pack holds no items' effects.</exception>
+    /// <exception cref="PackFormatException">Their entry is damaged.</exception>
+    public ItemEffectCatalog ItemEffects => _itemEffects.Value;
 
     /// <summary>Gets the jobs and the skills.</summary>
     /// <exception cref="KeyNotFoundException">The pack holds no jobs.</exception>
@@ -132,6 +138,7 @@ public sealed class GameTables
         // Publication only: a failed read is not remembered, so that a later call reads again.
         _items = new Lazy<ItemCatalog>(() => pack.Read<ItemCatalog>(ItemCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _weapons = new Lazy<WeaponCatalog>(() => pack.Read<WeaponCatalog>(WeaponCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
+        _itemEffects = new Lazy<ItemEffectCatalog>(() => pack.Read<ItemEffectCatalog>(ItemEffectCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _jobs = new Lazy<JobCatalog>(() => pack.Read<JobCatalog>(JobCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _interactives = new Lazy<InteractiveCatalog>(() => pack.Read<InteractiveCatalog>(InteractiveCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _banks = new Lazy<BankCatalog>(() => pack.Read<BankCatalog>(BankCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
