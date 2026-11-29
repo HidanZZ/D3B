@@ -8,6 +8,7 @@ internal sealed partial class RuneLineRowViewModel : ObservableObject
 {
     private readonly Action _changed;
     private readonly bool _quiet;
+    private int _value;
 
     /// <summary>Gets the characteristic the line gives.</summary>
     public int Characteristic { get; }
@@ -24,6 +25,18 @@ internal sealed partial class RuneLineRowViewModel : ObservableObject
     /// <summary>Gets the line's value in the workshop now.</summary>
     [ObservableProperty]
     public partial string Current { get; set; } = "";
+
+    /// <summary>Gets how far the line is toward its natural maximum, from 0 to 100.</summary>
+    [ObservableProperty]
+    public partial double Fill { get; private set; }
+
+    /// <summary>Gets where its floor is toward its natural maximum, from 0 to 100, unless it is ignored.</summary>
+    [ObservableProperty]
+    public partial double? Mark { get; private set; }
+
+    /// <summary>Gets whether the line reached its floor, or is ignored.</summary>
+    [ObservableProperty]
+    public partial bool IsReached { get; private set; } = true;
 
     /// <summary>Gets or sets the value the run raises the line to.</summary>
     [ObservableProperty]
@@ -57,14 +70,37 @@ internal sealed partial class RuneLineRowViewModel : ObservableObject
         _quiet = false;
     }
 
+    /// <summary>Shows the line's value in the workshop now, against its floor.</summary>
+    /// <param name="value">The value.</param>
+    /// <param name="culture">How numbers are written.</param>
+    public void Show(int value, System.Globalization.CultureInfo culture)
+    {
+        _value = value;
+        Current = value.ToString(culture);
+        Gauge();
+    }
+
+    private void Gauge()
+    {
+        var maximum = (double)Math.Max(Maximum, 1);
+
+        Fill = Math.Clamp(100.0 * _value / maximum, 0, 100);
+        Mark = Ignored || Floor is not { } floor ? null : Math.Clamp(100.0 * (double)floor / maximum, 0, 100);
+        IsReached = Ignored || _value >= (int)(Floor ?? 0);
+    }
+
     partial void OnFloorChanged(decimal? value)
     {
+        Gauge();
+
         if (!_quiet && value is not null)
             _changed();
     }
 
     partial void OnIgnoredChanged(bool value)
     {
+        Gauge();
+
         if (!_quiet)
             _changed();
     }

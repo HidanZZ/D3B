@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using D3B.App.Hosting;
 using D3B.App.Localization;
 using D3B.App.ViewModels;
 using D3B.App.ViewModels.Characters;
@@ -144,6 +145,7 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
             var profile = Texts(window);
 
             Drawings.Draw(window, "smithmagic-profile-en");
+            Drawings.Draw(window, "smithmagic-profile-fr");
             main.OpenCharacter(bot.Key);
             main.Refresh();
             Dispatcher.UIThread.RunJobs();
@@ -151,11 +153,6 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
             var tab = (CharacterTabViewModel)main.Editor.Items.Single(item => item.Content is CharacterTabViewModel).Content;
             var waiting = Texts(window);
 
-            Drawings.Draw(window, "smithmagic-waiting-en");
-            main.Settings.UseFrenchCommand.Execute(null);
-            main.Refresh();
-            Dispatcher.UIThread.RunJobs();
-            Drawings.Draw(window, "smithmagic-waiting-fr");
             localizer.Use(Localizer.English);
             main.Refresh();
             Dispatcher.UIThread.RunJobs();
@@ -169,8 +166,8 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         });
 
         Assert.DoesNotContain("Lines", profile);
-        Assert.Contains("Item setup", waiting);
-        Assert.Contains("Not saved: the bot spends no rune until you save it.", waiting);
+        Assert.Contains("Not saved", waiting);
+        Assert.Contains("Waiting for the item's setup: the bot passes no rune until you save it.", waiting);
         Assert.Contains("Vitality", waiting);
         Assert.Contains("16–20", waiting);
         Assert.Contains("Ignore", waiting);
@@ -206,19 +203,163 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
             var tab = (CharacterTabViewModel)main.Editor.Items.Single(item => item.Content is CharacterTabViewModel).Content;
             var running = Texts(window);
 
-            Drawings.Draw(window, "smithmagic-run-en");
             window.Close();
 
-            return (running, tab.Lines.Select(line => line.Value).ToList());
+            return (running, tab.Setup!.Rows.Select(row => row.Current).ToList());
         });
 
         run.Stop();
         connection.Server(new SmithmagicResultEvent { Result = SmithmagicResult.Failure, Details = new SmithmagicDetails { Item = Amulet(17, 18, 1), MagicPool = 0.4f } });
         await run.Completion;
 
-        Assert.Equal(["17 / 18", "18", "1"], lines);
-        Assert.Contains("Saved for every item of this kind.", running);
+        Assert.Equal(["17", "18", "1"], lines);
+        Assert.Contains("Saved", running);
         Assert.Contains("Runes 1", running);
         Assert.Contains("Reliquat 0.4", running);
+    }
+
+    private static ObjectItem Ring(IReadOnlyDictionary<int, int> values)
+    {
+        var item = new ObjectItem { Uid = AmuletUid + 50, ItemId = TestPlay.RingId, Quantity = 1 };
+
+        foreach (var (effect, value) in values)
+            item.Effects.Add(new ObjectEffect { ActionId = effect, Integer = value });
+
+        return item;
+    }
+
+    /// <summary>
+    /// Opens the character's tab in a window at the owner's size, draws it in French then in English, and returns the
+    /// French texts. It all runs in one dispatch: the headless session resets the application between two.
+    /// </summary>
+    private static Task<List<string>> DrawAsync(HostRunner runner, BotActor bot, string name, Action<CharacterTabViewModel, MainWindow>? then = null)
+    {
+        return OnTheUIThreadAsync(() =>
+        {
+            Localizer.Instance.Use(Localizer.French);
+
+            var main = new MainViewModel(runner, Localizer.Instance);
+            var window = new MainWindow { DataContext = main, Width = 1568, Height = 846 };
+            var french = new List<string>();
+
+            main.Refresh();
+            window.Show();
+            main.Refresh();
+            main.OpenCharacter(bot.Key);
+
+            foreach (var language in new[] { Localizer.French, Localizer.English })
+            {
+                Localizer.Instance.Use(language);
+                main.Refresh();
+                Dispatcher.UIThread.RunJobs();
+                main.Refresh();
+                Slides.Finish();
+                Drawings.Draw(window, $"{name}-{(language.Equals(Localizer.French) ? "fr" : "en")}");
+
+                if (language.Equals(Localizer.French))
+                    french = Texts(window);
+            }
+
+            then?.Invoke((CharacterTabViewModel)main.Editor.Items.Single(item => item.Content is CharacterTabViewModel).Content, window);
+            window.Close();
+
+            return french;
+        });
+    }
+
+    [Fact]
+    public async Task TheWorkspaceTakesTheMapsPlaceClosedWaitingForTheRingsSetupThenRunningWithItsHistory()
+    {
+        using var host = await HostAsync();
+        var setups = host.Services.GetRequiredService<SmithmagicSetups>();
+        var runner = await TestHosts.RunningAsync(host);
+        var (connection, bot) = await _play.EnterAsync(301);
+        var activity = new SmithmagicActivity(_play.Tables, setups);
+        var run = bot.StartActivity(activity, "Forgemagie");
+
+        await Polling.UntilAsync(() => activity.Report is not null);
+
+        var closed = await DrawAsync(runner, bot, "smithmagic-closed");
+
+        Assert.Contains("Aucun objet dans un atelier", closed);
+        Assert.Empty(connection.Sent);
+
+        // The ring in the workshop, each line rolled toward its middle, a stack of each line's runes in the bags.
+        var values = TestPlay.RingLines.ToDictionary(line => line.Effect, line => line.Least + ((Math.Max(line.Most, line.Least) - line.Least) / 3));
+        var stacks = TestPlay.RingLines.Select(line => (line.Effect, line.Rune, line.Bonus))
+            .Concat(TestPlay.RingPaRunes)
+            .Append((TestPlay.VitalityEffect, TestPlay.PaVitalityRuneId, 15))
+            .Select((rune, index) => (Uid: 700 + index, Rune: rune.Item2, Effect: rune.Item1, Bonus: rune.Item3))
+            .ToList();
+        var inventory = new InventoryContentEvent();
+
+        inventory.Objects.Add(stacks.Select(stack => new InventoryObject { Item = new ObjectItem { Uid = stack.Uid, ItemId = stack.Rune, Quantity = 40 }, Position = InventoryItem.NotWorn }));
+        connection.Server(inventory);
+        connection.Server(new WorkshopStartedEvent { SkillId = 164 });
+
+        var added = new ExchangeObjectsAddedEvent { MagicPool = 0 };
+
+        added.Objects.Add(new InventoryObject { Item = Ring(values), Position = InventoryItem.NotWorn });
+        connection.Server(added);
+        await bot.ProcessedAsync();
+
+        // Range ignored, its single value already reached, then saved: the run starts.
+        var waiting = await DrawAsync(runner, bot, "smithmagic-waiting", (tab, _) =>
+        {
+            tab.Setup!.Rows.Single(row => row.Name == "Range").Ignored = true;
+            tab.Setup.SaveCommand.Execute(null);
+        });
+
+        Assert.Contains("Non enregistré", waiting);
+        Assert.Contains("101–200", waiting);
+        Assert.Contains("Initiative", waiting);
+        Assert.Empty(connection.Sent);
+
+        // Six runes: each lands every other time, its line raised by its bonus.
+        for (var rune = 1; rune <= 6; rune++)
+        {
+            var sent = connection.Sent.Count;
+
+            await Polling.UntilAsync(() =>
+            {
+                _play.Time.Advance(TimeSpan.FromSeconds(1));
+
+                return connection.Sent.Count > sent;
+            });
+
+            var request = (ExchangeObjectUseInWorkshopRequest)connection.Sent[^1];
+            var used = stacks.Single(stack => stack.Uid == request.Uid);
+
+            if (rune % 2 == 1)
+                values[used.Effect] += used.Bonus;
+
+            connection.Server(new SmithmagicResultEvent { Result = rune % 2 == 1 ? SmithmagicResult.Success : SmithmagicResult.Failure, Details = new SmithmagicDetails { Item = Ring(values), MagicPool = 0 } });
+            await bot.ProcessedAsync();
+        }
+
+        await Polling.UntilAsync(() => activity.Runes == 6);
+
+        // The switch under the workspace brings the map back for as long as the workshop lasts.
+        var clean = false;
+        var map = false;
+        var running = await DrawAsync(runner, bot, "smithmagic-running", (tab, window) =>
+        {
+            // The setup made again in English, its lists bound anew, is still the one saved.
+            clean = !tab.Setup!.IsDirty;
+            tab.ShowMapCommand.Execute(null);
+            Slides.Finish();
+            Drawings.Draw(window, "smithmagic-map-en");
+            map = window.GetVisualDescendants().OfType<Panel>().Single(panel => panel.Name == "Surface").IsEffectivelyVisible && !tab.ShowsWorkshop;
+        });
+
+        run.Stop();
+        await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion);
+
+        Assert.Contains("Enregistré", running);
+        Assert.Contains("Dernières runes", running);
+        Assert.Contains("Runes 6", running);
+        Assert.Contains("Atelier", running);
+        Assert.True(clean);
+        Assert.True(map);
     }
 }

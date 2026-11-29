@@ -3776,18 +3776,6 @@
   <data name="CharacteristicNamed" xml:space="preserve">
     <value>Característica {0}</value>
   </data>
-  <data name="ColumnLines" xml:space="preserve">
-    <value>Líneas del objeto</value>
-  </data>
-  <data name="LineValueGoal" xml:space="preserve">
-    <value>{0} / {1}</value>
-  </data>
-  <data name="LineRange" xml:space="preserve">
-    <value>Natural de {0} a {1}</value>
-  </data>
-  <data name="LineRangeFixed" xml:space="preserve">
-    <value>Natural {0}</value>
-  </data>
   <data name="RuneLinesLine" xml:space="preserve">
     <value>Línea</value>
   </data>
@@ -3803,20 +3791,8 @@
   <data name="RuneLinesFloorTip" xml:space="preserve">
     <value>El valor hasta el que la ejecución sube la línea, como mucho su máximo natural; las flechas y la rueda lo cambian.</value>
   </data>
-  <data name="ColumnItemSetup" xml:space="preserve">
-    <value>Ajuste del objeto</value>
-  </data>
   <data name="ColumnSavedSetups" xml:space="preserve">
     <value>Ajustes guardados</value>
-  </data>
-  <data name="ItemSetupNotSaved" xml:space="preserve">
-    <value>Sin guardar: el bot no aplica ninguna runa hasta que lo guardes.</value>
-  </data>
-  <data name="ItemSetupChanged" xml:space="preserve">
-    <value>Modificado: guardado, se aplica desde la runa siguiente.</value>
-  </data>
-  <data name="ItemSetupSaved" xml:space="preserve">
-    <value>Guardado para todos los objetos de este tipo.</value>
   </data>
   <data name="ItemSetupSave" xml:space="preserve">
     <value>Guardar</value>
@@ -3825,7 +3801,7 @@
     <value>Eliminar el ajuste</value>
   </data>
   <data name="ItemSetupRun" xml:space="preserve">
-    <value>Ejecución</value>
+    <value>Modo</value>
   </data>
   <data name="ItemSetupExo" xml:space="preserve">
     <value>Exo</value>
@@ -3871,5 +3847,38 @@
   </data>
   <data name="RuneLinesIgnoreTip" xml:space="preserve">
     <value>La ejecución deja esta línea como está: no se aplica ninguna runa para subirla.</value>
+  </data>
+  <data name="Workshop" xml:space="preserve">
+    <value>Taller</value>
+  </data>
+  <data name="WorkshopEmptyTitle" xml:space="preserve">
+    <value>Ningún objeto en un taller</value>
+  </data>
+  <data name="WorkshopEmpty" xml:space="preserve">
+    <value>Abre un taller de forjamagia y coloca un objeto: su ajuste aparece aquí.</value>
+  </data>
+  <data name="WorkshopWaiting" xml:space="preserve">
+    <value>Esperando el ajuste del objeto: el bot no aplica ninguna runa hasta que lo guardes.</value>
+  </data>
+  <data name="ItemSetupRevert" xml:space="preserve">
+    <value>Revertir</value>
+  </data>
+  <data name="BadgeSaved" xml:space="preserve">
+    <value>Guardado</value>
+  </data>
+  <data name="BadgeNotSaved" xml:space="preserve">
+    <value>Sin guardar</value>
+  </data>
+  <data name="ItemLevel" xml:space="preserve">
+    <value>Nivel {0}</value>
+  </data>
+  <data name="RuneLinesProgress" xml:space="preserve">
+    <value>Progreso</value>
+  </data>
+  <data name="ColumnLive" xml:space="preserve">
+    <value>Ejecución</value>
+  </data>
+  <data name="ColumnRecent" xml:space="preserve">
+    <value>Últimas runas</value>
   </data>
 </root>

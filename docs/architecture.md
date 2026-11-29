@@ -1132,9 +1132,12 @@ bottom panel and the Details hidden until needed.
   `CapturesNoticeViewModel` until then, and the Advanced settings say the same always (Network before D516). The app reads the
   file before the host, which starts with them (`HostRunner`, `BotHost.CreateBuilder(args, settings)`), its own
   configuration and command line winning over them.
-- Smithmagic (D590, D591): the profile has no setting; the character's tab edits the setup of the item its workshop holds
-  (`ItemSetupViewModel`: a row a line, its range, its value now, its floor and « Ignore », the run, its exo and its stop), saves it
-  in `SmithmagicSetups`, and lists the setups saved, each to delete. It draws an activity's `Lines`, each against its goal.
+- Smithmagic (D590, D591): the profile has no setting. While the character smithmagics or is in a workshop, the character's
+  tab shows the smithmagic workspace (`SmithmagicWorkspaceView`) in the map's place, a Workshop | Map switch under it bringing
+  the map back until the workshop closes. The workspace edits the setup of the item the workshop holds (`ItemSetupViewModel`:
+  a row a line, its range, its value now, its target, a gauge with the target marked and « Ignore », the run, its exo and its
+  stop), saves it in `SmithmagicSetups`, follows the run (the rune in flight, its counts, its last runes) and lists the setups
+  saved, each to delete.
 
 ## Storage
 

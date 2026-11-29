@@ -20,7 +20,7 @@ namespace D3B.Bot.Smithmagic;
 /// changed, or another item put in, is the next rune's, never the one in flight.
 /// </para>
 /// <para>
-/// It fails closed, as the owner's earlier tool did: a workshop it does not understand, a rune stack it cannot tell, a result
+/// Until a workshop is open with an item in, it waits too. It fails closed, as the owner's earlier tool did: a workshop it does not understand, a rune stack it cannot tell, a result
 /// that contradicts itself, or none, ends it with the reason. A rune sent is never cut: a stop asked meanwhile waits for its
 /// result and takes effect before the next rune. A rune the player applies, the connection closing or a fight ends it. An
 /// exo run is done once its line is on the item; a standard run may stop once a line it watches went down.
@@ -37,6 +37,7 @@ public sealed class SmithmagicActivity : BotActivity
     private int _neutrals;
     private int _failures;
     private ActivityReport? _report;
+    private ImmutableArray<ActivityRecent> _recent = [];
 
     /// <summary>Initializes a new instance of the <see cref="SmithmagicActivity"/> class.</summary>
     /// <param name="tables">The pack's tables.</param>
@@ -96,12 +97,9 @@ public sealed class SmithmagicActivity : BotActivity
 
         var state = context.State;
 
-        if (state.Workshop is not { } workshop)
-            throw Paused(context, null, GameText.Of(SmithmagicTexts.Text("PauseNoWorkshop")), "The smithmagic workshop is not open.");
-
-        // Until the player puts an item in, or saves the setup of the one there, the run spends nothing and waits.
-        if (workshop.Item is not { } item)
-            return await WaitAsync(context, GameText.Of(SmithmagicTexts.Text("WaitingItem")), null, open => open.Item is not null, cancellationToken).ConfigureAwait(false);
+        // Until the player opens the workshop and puts an item in, or saves the setup of the one there, the run spends nothing and waits.
+        if (state.Workshop is not { Item: { } item })
+            return await WaitAsync(context, GameText.Of(SmithmagicTexts.Text("WaitingItem")), now => now.Workshop?.Item is not null, cancellationToken).ConfigureAwait(false);
 
         var smithmagic = _smithmagic ??= Tables(context);
         var ranges = SmithmagicTables.RangesOf(_tables, item.TemplateId);
@@ -113,7 +111,7 @@ public sealed class SmithmagicActivity : BotActivity
         {
             var waiting = GameText.Of(SmithmagicTexts.Text("WaitingSetup"), GameTextValue.Item(item.TemplateId));
 
-            return await WaitAsync(context, waiting, null, open => open.Item?.InstanceId != item.InstanceId || _setups.Find(item.TemplateId) is not null, cancellationToken).ConfigureAwait(false);
+            return await WaitAsync(context, waiting, now => now.Workshop?.Item?.InstanceId != item.InstanceId || _setups.Find(item.TemplateId) is not null, cancellationToken).ConfigureAwait(false);
         }
 
         var setup = saved.Reconcile(ranges, smithmagic.Catalog);
@@ -207,6 +205,10 @@ public sealed class SmithmagicActivity : BotActivity
         SmithmagicLog.Applied(context.Log, now.Key.CharacterId, action.RuneTemplateId, action.CharacteristicId, outcome, after.Snapshot!.ReliquatUnits);
 
         var applied = GameText.Of(SmithmagicTexts.Text("Applied" + outcome), GameTextValue.Item(action.RuneTemplateId), GameTextValue.Characteristic(action.CharacteristicId));
+        var change = GameText.Of(SmithmagicTexts.Text("Recent"), GameTextValue.Item(action.RuneTemplateId), GameTextValue.Characteristic(action.CharacteristicId), GameTextValue.Number(action.CurrentValue), GameTextValue.Number(after.Snapshot.ValueOf(action.CharacteristicId)));
+
+        // The last ten runes, newest first, as the workspace lists them.
+        _recent = [new ActivityRecent(change, GameText.Of(SmithmagicTexts.Text("Outcome" + outcome)), outcome is not ForgeOutcome.EC), .. _recent.Take(9)];
 
         if (action.IsExo && exo is { } line && after.Snapshot.ValueOf(line) > 0)
         {
@@ -254,10 +256,10 @@ public sealed class SmithmagicActivity : BotActivity
     }
 
     // Says what the run waits for, then waits, at most the answer's delay, for the workshop to change: the next step looks again.
-    private async Task<bool> WaitAsync(BotContext context, GameText waiting, ImmutableArray<ActivityLine>? lines, Func<SmithmagicWorkshop, bool> changed, CancellationToken cancellationToken)
+    private async Task<bool> WaitAsync(BotContext context, GameText waiting, Func<CharacterState, bool> changed, CancellationToken cancellationToken)
     {
-        Volatile.Write(ref _report, new ActivityReport { Doing = waiting, Lines = lines ?? [], Counts = Counts(0) });
-        await context.WaitUntilAsync(state => state.Workshop is not { } open || changed(open), context.Delays.Answer, cancellationToken).ConfigureAwait(false);
+        Volatile.Write(ref _report, new ActivityReport { Doing = waiting, Counts = Counts(0), Recent = _recent });
+        await context.WaitUntilAsync(changed, context.Delays.Answer, cancellationToken).ConfigureAwait(false);
 
         return true;
     }
@@ -336,7 +338,7 @@ public sealed class SmithmagicActivity : BotActivity
     // The report replaced whole, from the thread that runs the activity.
     private void Show((ImmutableArray<ActivityLine> Lines, int Pool) shown, GameText doing, GameText? ended)
     {
-        Volatile.Write(ref _report, new ActivityReport { Doing = doing, Lines = shown.Lines, Ended = ended, Counts = Counts(shown.Pool) });
+        Volatile.Write(ref _report, new ActivityReport { Doing = doing, Lines = shown.Lines, Ended = ended, Counts = Counts(shown.Pool), Recent = _recent });
     }
 
     private ImmutableArray<ActivityCount> Counts(int pool)

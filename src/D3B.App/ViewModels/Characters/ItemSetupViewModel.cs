@@ -16,6 +16,7 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     private readonly SmithmagicSetups _setups;
     private readonly IReadOnlyList<NaturalRange> _ranges;
     private readonly Localizer _localizer;
+    private readonly IReadOnlyList<RuneDefinition> _catalog;
     private bool _reading;
 
     /// <summary>Gets the item, by its identifier in the client's table.</summary>
@@ -52,20 +53,26 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
 
     /// <summary>Gets whether the setup is saved.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Status))]
+    [NotifyPropertyChangedFor(nameof(Badge))]
+    [NotifyCanExecuteChangedFor(nameof(RevertCommand))]
     public partial bool IsSaved { get; private set; }
 
     /// <summary>Gets whether the setup shown differs from the one saved, or none is.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Status))]
-    [NotifyCanExecuteChangedFor(nameof(SaveCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SaveCommand), nameof(RevertCommand))]
     public partial bool IsDirty { get; private set; }
+
+    /// <summary>Gets the item's icon, if the pack holds it.</summary>
+    public Avalonia.Media.IImage? Icon { get; init; }
+
+    /// <summary>Gets the item's level, said.</summary>
+    public string Level { get; init; } = "";
+
+    /// <summary>Gets the badge saying whether the setup is saved.</summary>
+    public string Badge => IsSaved ? _localizer["BadgeSaved"] : _localizer["BadgeNotSaved"];
 
     /// <summary>Gets whether the run is a standard one.</summary>
     public bool IsStandard => !IsExo;
-
-    /// <summary>Gets what the setup's state means for the run.</summary>
-    public string Status => !IsSaved ? _localizer["ItemSetupNotSaved"] : IsDirty ? _localizer["ItemSetupChanged"] : _localizer["ItemSetupSaved"];
 
     /// <summary>Initializes a new instance of the <see cref="ItemSetupViewModel"/> class.</summary>
     /// <param name="item">The item in the workshop.</param>
@@ -80,6 +87,7 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
         _setups = setups;
         _ranges = ranges;
         _localizer = localizer;
+        _catalog = catalog;
         ItemId = item;
         ItemName = itemName;
 
@@ -119,7 +127,7 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     public void Show(IReadOnlyDictionary<int, int> values)
     {
         foreach (var row in Rows)
-            row.Current = values.GetValueOrDefault(row.Characteristic).ToString(_localizer.Culture);
+            row.Show(values.GetValueOrDefault(row.Characteristic), _localizer.Culture);
     }
 
     private void ChooseRun(SmithmagicRun run)
@@ -129,10 +137,12 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
         Changed();
     }
 
+    // Measured against the setup saved rather than flagged: a view swapping its setup writes values back, such as a list's
+    // choice cleared then set again, and the setup stays clean when they end as saved.
     private void Changed()
     {
         if (!_reading)
-            IsDirty = true;
+            IsDirty = _setups.Find(ItemId) is not { } saved || !Same(saved, Setup);
     }
 
     partial void OnExoChanged(OptionViewModel? value)
@@ -143,6 +153,31 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     partial void OnDropChanged(OptionViewModel? value)
     {
         Changed();
+    }
+
+    private bool CanRevert => IsSaved && IsDirty;
+
+    [RelayCommand(CanExecute = nameof(CanRevert))]
+    private void Revert()
+    {
+        if (_setups.Find(ItemId)?.Reconcile(_ranges, _catalog) is not { } saved)
+            return;
+
+        _reading = true;
+
+        foreach (var row in Rows)
+        {
+            var line = saved.Lines.First(line => line.Characteristic == row.Characteristic);
+
+            row.Floor = line.Floor;
+            row.Ignored = line.Ignored;
+        }
+
+        Exo = Exos.First(option => (ExoTarget)option.Value == saved.Exo);
+        Drop = Drops.First(option => (DropStop)option.Value == saved.StopOnDrop);
+        ChooseRun(saved.Run);
+        _reading = false;
+        IsDirty = false;
     }
 
     [RelayCommand(CanExecute = nameof(IsDirty))]

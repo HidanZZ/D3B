@@ -177,11 +177,40 @@ internal sealed class TestPlay : IAsyncDisposable
     public const int MovementEffect = 128;
     public const int ActionEffect = 111;
 
+    // A ring of ten lines, as the Anneau du Meulou rolls them in client 3.7.14.18, each line's normal rune with it (D590).
+    public const int RingId = 9_000;
+    public const int RingType = 9;
+
+    public static readonly (int Effect, int Characteristic, float PowerRate, int Least, int Most, int Rune, int Bonus)[] RingLines =
+    [
+        (118, 10, 1, 26, 40, 1_519, 1),
+        (174, 44, 0.1f, 101, 200, 7_448, 10),
+        (176, 48, 3, 6, 15, 7_451, 1),
+        (119, 14, 1, 21, 30, 1_524, 1),
+        (VitalityEffect, 11, 0.2f, 71, 100, VitalityRuneId, 5),
+        (112, 16, 20, 4, 5, 7_435, 1),
+        (117, 19, 51, 1, 0, 7_438, 1),
+        (124, 12, 3, 11, 20, 1_521, 1),
+        (115, 18, 10, 3, 5, 7_433, 1),
+        (126, 15, 1, 26, 40, 1_522, 1),
+    ];
+
+    // The Pa runes DofusFM picks to raise those of the ring's lines it does not raise by a normal one; vitality's is PaVitalityRuneId.
+    public static readonly (int Effect, int Rune, int Bonus)[] RingPaRunes =
+    [
+        (118, 1_545, 3),
+        (174, 7_449, 30),
+        (176, 10_057, 3),
+        (119, 1_551, 3),
+        (124, 1_546, 3),
+        (126, 1_547, 3),
+    ];
+
     // Items', professions' and monsters' icons are 64 pixels square in a pack (D136).
     private const int IconSize = 64;
 
     private static readonly string[] _weaponZones = ["P"];
-    private static readonly string[] _keywords = ["actionPoints", "vitality", "chance", "movementPoints"];
+    private static readonly string[] _keywords = ["actionPoints", "strength", "vitality", "wisdom", "chance", "agility", "intelligence", "allDamagesBonus", "criticalHit", "range", "movementPoints", "initiative", "magicFind"];
 
     private static readonly RelaySettings _settings = new()
     {
@@ -437,10 +466,10 @@ internal sealed class TestPlay : IAsyncDisposable
             writer.Add(WorldGraph.EntryName, Graph(otherZone, otherZoneIsEntered, shutMap));
             writer.Add(WorldAtlas.EntryName, Atlas(shutMap));
             writer.Add(BankCatalog.EntryName, new BankCatalog(new[] { new Bank(2_756, MapId) }, new[] { new Banker(BankerNpcId, 0, 0, 2) }, new[] { 64_360, ChestReplyId }));
-            writer.Add(ItemCatalog.EntryName, new ItemCatalog(new[] { new Item(Ash, 403, 38, 1, 5, AshIconId), new Item(Bread, 468, 33, 1, 1, 0, 12, 12), new Item(Chestnut, 404, 38, 20, 5, ChestnutIconId), new Item(Loaf, 1_737, 33, 110, 1, 0, 30, 40), new Item(WheatBag, 7_941, 100, 1, 1, 0), new Item(Weightless, 11_267, 12, 1, 0, 0), new Item(QuestObject, 13_352, QuestType, 1, 0, 0), new Item(ClassPotion, 16_147, 12, 1, 1, 0), new Item(ActionRuneId, 1_557, RuneType, 1, 1, 0), new Item(MovementRuneId, 1_558, RuneType, 1, 1, 0), new Item(VitalityRuneId, 1_523, RuneType, 1, 1, 0), new Item(ChanceRuneId, 1_525, RuneType, 1, 1, 0), new Item(PaVitalityRuneId, 1_548, RuneType, 1, 1, 0), new Item(PaChanceRuneId, 1_550, RuneType, 1, 1, 0), new Item(RaVitalityRuneId, 1_554, RuneType, 1, 1, 0), new Item(RaChanceRuneId, 1_556, RuneType, 1, 1, 0), new Item(AmuletId, 8_253, AmuletType, 20, 3, 0) }.OrderBy(item => item.Id).ToArray(), new[] { new ItemType(AmuletType, 1_001, 1, 0), new ItemType(12, 1_012, 6, 1), new ItemType(33, 1_033, 6, 1), new ItemType(WoodType, 1_038, 9, 2), new ItemType(RuneType, 1_078, 9, 2), new ItemType(100, 1_100, 6, 1), new ItemType(QuestType, 1_148, 14, (int)ItemCategory.Quest) }));
+            writer.Add(ItemCatalog.EntryName, new ItemCatalog(((Item[])[new Item(Ash, 403, 38, 1, 5, AshIconId), new Item(Bread, 468, 33, 1, 1, 0, 12, 12), new Item(Chestnut, 404, 38, 20, 5, ChestnutIconId), new Item(Loaf, 1_737, 33, 110, 1, 0, 30, 40), new Item(WheatBag, 7_941, 100, 1, 1, 0), new Item(Weightless, 11_267, 12, 1, 0, 0), new Item(QuestObject, 13_352, QuestType, 1, 0, 0), new Item(ClassPotion, 16_147, 12, 1, 1, 0), new Item(ActionRuneId, 1_557, RuneType, 1, 1, 0), new Item(MovementRuneId, 1_558, RuneType, 1, 1, 0), new Item(VitalityRuneId, 1_523, RuneType, 1, 1, 0), new Item(ChanceRuneId, 1_525, RuneType, 1, 1, 0), new Item(PaVitalityRuneId, 1_548, RuneType, 1, 1, 0), new Item(PaChanceRuneId, 1_550, RuneType, 1, 1, 0), new Item(RaVitalityRuneId, 1_554, RuneType, 1, 1, 0), new Item(RaChanceRuneId, 1_556, RuneType, 1, 1, 0), new Item(AmuletId, 8_253, AmuletType, 20, 3, 0), new Item(RingId, 9_000, RingType, 120, 3, 0), .. RingLines.Where(line => line.Rune != VitalityRuneId).Select(line => new Item(line.Rune, line.Rune, RuneType, 1, 1, 0)), .. RingPaRunes.Select(rune => new Item(rune.Rune, rune.Rune, RuneType, 1, 1, 0))]).OrderBy(item => item.Id).ToArray(), new[] { new ItemType(AmuletType, 1_001, 1, 0), new ItemType(RingType, 1_009, 3, 0), new ItemType(12, 1_012, 6, 1), new ItemType(33, 1_033, 6, 1), new ItemType(WoodType, 1_038, 9, 2), new ItemType(RuneType, 1_078, 9, 2), new ItemType(100, 1_100, 6, 1), new ItemType(QuestType, 1_148, 14, (int)ItemCategory.Quest) }));
             writer.Add(ItemEffectCatalog.EntryName, ItemEffects());
             writer.Add(CharacteristicCatalog.EntryName, new CharacteristicCatalog(
-                new Characteristic[] { new(1, 704, 1, 1, Characteristic.NoFormula, true, false), new(11, 701, 1, 2, Characteristic.NoFormula, true, true), new(13, 702, 1, 3, Characteristic.NoFormula, true, true), new(23, 703, 1, 4, Characteristic.NoFormula, true, false) },
+                new Characteristic[] { new(1, 704, 1, 1, Characteristic.NoFormula, true, false), new(10, 705, 1, 5, Characteristic.NoFormula, true, true), new(11, 701, 1, 2, Characteristic.NoFormula, true, true), new(12, 706, 1, 6, Characteristic.NoFormula, true, true), new(13, 702, 1, 3, Characteristic.NoFormula, true, true), new(14, 707, 1, 7, Characteristic.NoFormula, true, true), new(15, 708, 1, 8, Characteristic.NoFormula, true, true), new(16, 709, 1, 9, Characteristic.NoFormula, true, false), new(18, 710, 1, 10, Characteristic.NoFormula, true, false), new(19, 711, 1, 11, Characteristic.NoFormula, true, false), new(23, 703, 1, 4, Characteristic.NoFormula, true, false), new(44, 712, 1, 12, Characteristic.NoFormula, true, false), new(48, 713, 1, 13, Characteristic.NoFormula, true, false) },
                 _keywords,
                 ReadOnlyMemory<int>.Empty,
                 ReadOnlyMemory<string>.Empty));
@@ -460,15 +489,16 @@ internal sealed class TestPlay : IAsyncDisposable
                 new[] { new WeaponType { Id = 6, Zone = 0 } },
                 _weaponZones));
             writer.Add(SpellStateCatalog.EntryName, new SpellStateCatalog(Array.Empty<SpellState>(), ReadOnlyMemory<int>.Empty));
-            writer.Add(EffectCatalog.EntryName, new EffectCatalog(new Effect[]
-            {
+            writer.Add(EffectCatalog.EntryName, new EffectCatalog(((Effect[])
+            [
                 new(97, 0, 0, '\0', 2, 1, 0, 0, 0, 0, EffectProperties.UseInFight),
                 new(108, 0, 0, '\0', 2, 2, 0, 0, 0, 0, EffectProperties.UseInFight),
                 new(ActionEffect, 0, 1, '+', 0, -1, 1, 0, 100, 0, EffectProperties.None),
                 new(ChanceEffect, 0, 13, '+', 0, -1, 1, 0, 1, 0, EffectProperties.None),
                 new(VitalityEffect, 0, 11, '+', 0, -1, 1, 0, 0.2f, 0, EffectProperties.None),
                 new(MovementEffect, 0, 23, '+', 0, -1, 1, 0, 90, 0, EffectProperties.None),
-            }));
+                .. RingLines.Where(line => line.Effect != VitalityEffect).Select(line => new Effect(line.Effect, 0, line.Characteristic, '+', 0, -1, 1, 0, line.PowerRate, 0, EffectProperties.None)),
+            ]).OrderBy(effect => effect.Id).ToArray()));
             writer.Add(MonsterCatalog.EntryName, new MonsterCatalog(
                 new[] { new Monster { Id = LarvaId, FirstGrade = 0, GradeCount = 2 }, new Monster { Id = MuldoId, Race = MuldoRace, FirstGrade = 2, GradeCount = 1 }, new Monster { Id = ArchmonsterId, Properties = MonsterProperties.IsMiniBoss, FirstGrade = 3, GradeCount = 1 } },
                 new[] { new MonsterGrade { Grade = 1, Level = 10 }, new MonsterGrade { Grade = 2, Level = 14 }, new MonsterGrade { Grade = 1, Level = 62 }, new MonsterGrade { Grade = 1, Level = 12 } },
@@ -502,6 +532,9 @@ internal sealed class TestPlay : IAsyncDisposable
             (RaChanceRuneId, [(ChanceEffect, 10, 0)]),
             (MovementRuneId, [(MovementEffect, 1, 0)]),
             (AmuletId, [(VitalityEffect, 16, 20), (ChanceEffect, 16, 20), (MovementEffect, 0, 1)]),
+            (RingId, [.. RingLines.Select(line => (line.Effect, line.Least, line.Most))]),
+            .. RingLines.Where(line => line.Rune != VitalityRuneId).Select(line => (line.Rune, new[] { (line.Effect, line.Bonus, 0) })),
+            .. RingPaRunes.Select(rune => (rune.Rune, new[] { (rune.Effect, rune.Bonus, 0) })),
         ];
         var lists = new List<ItemEffectList>();
         var effects = new List<ItemEffect>();

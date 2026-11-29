@@ -3776,18 +3776,6 @@
   <data name="CharacteristicNamed" xml:space="preserve">
     <value>Characteristic {0}</value>
   </data>
-  <data name="ColumnLines" xml:space="preserve">
-    <value>Item lines</value>
-  </data>
-  <data name="LineValueGoal" xml:space="preserve">
-    <value>{0} / {1}</value>
-  </data>
-  <data name="LineRange" xml:space="preserve">
-    <value>Natural {0} to {1}</value>
-  </data>
-  <data name="LineRangeFixed" xml:space="preserve">
-    <value>Natural {0}</value>
-  </data>
   <data name="RuneLinesLine" xml:space="preserve">
     <value>Line</value>
   </data>
@@ -3803,20 +3791,8 @@
   <data name="RuneLinesFloorTip" xml:space="preserve">
     <value>The value the run raises the line to, at most its natural maximum; the arrow keys and the wheel change it.</value>
   </data>
-  <data name="ColumnItemSetup" xml:space="preserve">
-    <value>Item setup</value>
-  </data>
   <data name="ColumnSavedSetups" xml:space="preserve">
     <value>Saved setups</value>
-  </data>
-  <data name="ItemSetupNotSaved" xml:space="preserve">
-    <value>Not saved: the bot spends no rune until you save it.</value>
-  </data>
-  <data name="ItemSetupChanged" xml:space="preserve">
-    <value>Changed: saved, it applies from the next rune.</value>
-  </data>
-  <data name="ItemSetupSaved" xml:space="preserve">
-    <value>Saved for every item of this kind.</value>
   </data>
   <data name="ItemSetupSave" xml:space="preserve">
     <value>Save</value>
@@ -3825,7 +3801,7 @@
     <value>Delete the setup</value>
   </data>
   <data name="ItemSetupRun" xml:space="preserve">
-    <value>Run</value>
+    <value>Mode</value>
   </data>
   <data name="ItemSetupExo" xml:space="preserve">
     <value>Exo</value>
@@ -3871,5 +3847,38 @@
   </data>
   <data name="RuneLinesIgnoreTip" xml:space="preserve">
     <value>The run leaves this line as it is: no rune is passed to raise it.</value>
+  </data>
+  <data name="Workshop" xml:space="preserve">
+    <value>Workshop</value>
+  </data>
+  <data name="WorkshopEmptyTitle" xml:space="preserve">
+    <value>No item in a workshop</value>
+  </data>
+  <data name="WorkshopEmpty" xml:space="preserve">
+    <value>Open a smithmagic workshop and put an item in: its setup shows here.</value>
+  </data>
+  <data name="WorkshopWaiting" xml:space="preserve">
+    <value>Waiting for the item's setup: the bot passes no rune until you save it.</value>
+  </data>
+  <data name="ItemSetupRevert" xml:space="preserve">
+    <value>Revert</value>
+  </data>
+  <data name="BadgeSaved" xml:space="preserve">
+    <value>Saved</value>
+  </data>
+  <data name="BadgeNotSaved" xml:space="preserve">
+    <value>Not saved</value>
+  </data>
+  <data name="ItemLevel" xml:space="preserve">
+    <value>Level {0}</value>
+  </data>
+  <data name="RuneLinesProgress" xml:space="preserve">
+    <value>Progress</value>
+  </data>
+  <data name="ColumnLive" xml:space="preserve">
+    <value>Run</value>
+  </data>
+  <data name="ColumnRecent" xml:space="preserve">
+    <value>Recent runes</value>
   </data>
 </root>

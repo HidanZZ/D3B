@@ -3776,18 +3776,6 @@
   <data name="CharacteristicNamed" xml:space="preserve">
     <value>Caractéristique {0}</value>
   </data>
-  <data name="ColumnLines" xml:space="preserve">
-    <value>Lignes de l'objet</value>
-  </data>
-  <data name="LineValueGoal" xml:space="preserve">
-    <value>{0} / {1}</value>
-  </data>
-  <data name="LineRange" xml:space="preserve">
-    <value>Naturel de {0} à {1}</value>
-  </data>
-  <data name="LineRangeFixed" xml:space="preserve">
-    <value>Naturel {0}</value>
-  </data>
   <data name="RuneLinesLine" xml:space="preserve">
     <value>Ligne</value>
   </data>
@@ -3803,20 +3791,8 @@
   <data name="RuneLinesFloorTip" xml:space="preserve">
     <value>La valeur jusqu'à laquelle l'exécution monte la ligne, au plus son maximum naturel ; les flèches et la molette la changent.</value>
   </data>
-  <data name="ColumnItemSetup" xml:space="preserve">
-    <value>Réglage de l'objet</value>
-  </data>
   <data name="ColumnSavedSetups" xml:space="preserve">
     <value>Réglages enregistrés</value>
-  </data>
-  <data name="ItemSetupNotSaved" xml:space="preserve">
-    <value>Non enregistré : le bot ne passe aucune rune tant que vous ne l'enregistrez pas.</value>
-  </data>
-  <data name="ItemSetupChanged" xml:space="preserve">
-    <value>Modifié : enregistré, il s'applique dès la rune suivante.</value>
-  </data>
-  <data name="ItemSetupSaved" xml:space="preserve">
-    <value>Enregistré pour tous les objets de ce type.</value>
   </data>
   <data name="ItemSetupSave" xml:space="preserve">
     <value>Enregistrer</value>
@@ -3825,7 +3801,7 @@
     <value>Supprimer le réglage</value>
   </data>
   <data name="ItemSetupRun" xml:space="preserve">
-    <value>Exécution</value>
+    <value>Mode</value>
   </data>
   <data name="ItemSetupExo" xml:space="preserve">
     <value>Exo</value>
@@ -3871,5 +3847,38 @@
   </data>
   <data name="RuneLinesIgnoreTip" xml:space="preserve">
     <value>L'exécution laisse cette ligne telle quelle : aucune rune n'est passée pour la monter.</value>
+  </data>
+  <data name="Workshop" xml:space="preserve">
+    <value>Atelier</value>
+  </data>
+  <data name="WorkshopEmptyTitle" xml:space="preserve">
+    <value>Aucun objet dans un atelier</value>
+  </data>
+  <data name="WorkshopEmpty" xml:space="preserve">
+    <value>Ouvrez un atelier de forgemagie et placez-y un objet : son réglage s'affiche ici.</value>
+  </data>
+  <data name="WorkshopWaiting" xml:space="preserve">
+    <value>En attente du réglage de l'objet : le bot ne passe aucune rune tant que vous ne l'enregistrez pas.</value>
+  </data>
+  <data name="ItemSetupRevert" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="BadgeSaved" xml:space="preserve">
+    <value>Enregistré</value>
+  </data>
+  <data name="BadgeNotSaved" xml:space="preserve">
+    <value>Non enregistré</value>
+  </data>
+  <data name="ItemLevel" xml:space="preserve">
+    <value>Niveau {0}</value>
+  </data>
+  <data name="RuneLinesProgress" xml:space="preserve">
+    <value>Progression</value>
+  </data>
+  <data name="ColumnLive" xml:space="preserve">
+    <value>Exécution</value>
+  </data>
+  <data name="ColumnRecent" xml:space="preserve">
+    <value>Dernières runes</value>
   </data>
 </root>

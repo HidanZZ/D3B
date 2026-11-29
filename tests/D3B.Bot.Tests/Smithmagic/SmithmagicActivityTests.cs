@@ -147,6 +147,43 @@ public sealed class SmithmagicActivityTests : IDisposable
     }
 
     [Fact]
+    public async Task AProfileStartedBeforeTheWorkshopOpensWaitsWithNoRuneThenForgesTheItemPutIn()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await play.EnterAsync(301);
+        var activity = new SmithmagicActivity(play.Tables, Setups(Setup()));
+        var run = bot.StartActivity(activity);
+
+        await Polling.UntilAsync(() => activity.Report is not null);
+        play.Time.Advance(TimeSpan.FromSeconds(10));
+        await bot.ProcessedAsync();
+
+        Assert.False(run.IsOver);
+        Assert.Empty(connection.Sent);
+        Assert.Equal("Waiting for a smithmagic workshop with an item in it", activity.Report!.Doing.Format.In(CultureInfo.InvariantCulture));
+
+        var inventory = new InventoryContentEvent();
+
+        inventory.Objects.Add(_runes.Select(rune => new InventoryObject { Item = new ObjectItem { Uid = rune.Uid, ItemId = rune.ItemId, Quantity = 10 }, Position = InventoryItem.NotWorn }));
+        connection.Server(inventory);
+        connection.Server(new WorkshopStartedEvent { SkillId = 168 });
+
+        var added = new ExchangeObjectsAddedEvent { MagicPool = 0 };
+
+        added.Objects.Add(new InventoryObject { Item = Amulet(16, 20), Position = InventoryItem.NotWorn });
+        connection.Server(added);
+
+        Assert.Equal(Use(502), await TestWalks.SentAsync(play, connection, 1));
+        connection.Server(Result(SmithmagicResult.Success, Amulet(20, 20)));
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+
+        var recent = Assert.Single(activity.Report!.Recent);
+
+        Assert.Equal([TestPlay.PaVitalityRuneId, VitalityLine, 16, 20], recent.Text.Values.Select(value => (int)value.Id));
+        Assert.True(recent.Landed);
+    }
+
+    [Fact]
     public async Task AnItemWithNoSetupSavedSpendsNoRuneThenRunsOnceItIsSaved()
     {
         await using var play = new TestPlay();

@@ -86,9 +86,6 @@
   <data name="EndedDrop" xml:space="preserve">
     <value>Arrêté après {1} runes : {0} a baissé</value>
   </data>
-  <data name="PauseNoWorkshop" xml:space="preserve">
-    <value>Ouvrez l'atelier de forgemagie, puis lancez le profil.</value>
-  </data>
   <data name="PauseNoLines" xml:space="preserve">
     <value>Les données du jeu ne donnent à {0} aucune ligne à forger.</value>
   </data>
@@ -104,10 +101,22 @@
   <data name="PauseWorkshop" xml:space="preserve">
     <value>En pause, l'atelier n'est pas comme prévu : {0}</value>
   </data>
-  <data name="WaitingItem" xml:space="preserve">
-    <value>En attente d'un objet dans l'atelier de forgemagie</value>
-  </data>
   <data name="WaitingSetup" xml:space="preserve">
     <value>En attente du réglage de {0} : enregistrez-le dans l'onglet du personnage</value>
+  </data>
+  <data name="Recent" xml:space="preserve">
+    <value>{0} sur {1} : {2} → {3}</value>
+  </data>
+  <data name="OutcomeSC" xml:space="preserve">
+    <value>Succès critique</value>
+  </data>
+  <data name="OutcomeSN" xml:space="preserve">
+    <value>Succès neutre</value>
+  </data>
+  <data name="OutcomeEC" xml:space="preserve">
+    <value>Échec</value>
+  </data>
+  <data name="WaitingItem" xml:space="preserve">
+    <value>En attente d'un atelier de forgemagie avec un objet</value>
   </data>
 </root>

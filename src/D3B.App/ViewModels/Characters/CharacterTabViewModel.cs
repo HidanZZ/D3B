@@ -174,11 +174,6 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
     [ObservableProperty]
     public partial IReadOnlyList<string> Facts { get; private set; } = [];
 
-    /// <summary>Gets the values the last run worked on, each against its goal, such as an item's lines in smithmagic, kept once it is over (D590).</summary>
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasLines))]
-    public partial IReadOnlyList<ActivityLineViewModel> Lines { get; private set; } = [];
-
     /// <summary>Gets the smithmagic setup of the item the character's workshop holds, which the tab edits, if it holds one (D590).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSetup))]
@@ -209,11 +204,29 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
     /// <summary>Gets whether the rail lists something: nothing plays while it is empty.</summary>
     public bool HasRail => Rail.Count > 0;
 
-    /// <summary>Gets whether the activity works on values against their goals, such as smithmagic's lines (D590).</summary>
-    public bool HasLines => Lines.Count > 0;
-
     /// <summary>Gets whether the character's workshop holds an item whose setup the tab edits.</summary>
     public bool HasSetup => Setup is not null;
+
+    /// <summary>Gets whether the character smithmagics, or is in a workshop: the tab then offers the smithmagic workspace in place of the map (D590).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsWorkshop))]
+    public partial bool InWorkshop { get; private set; }
+
+    /// <summary>Gets whether the person chose the map over the workspace for as long as the character stays in the workshop.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsWorkshop))]
+    public partial bool PrefersMap { get; private set; }
+
+    /// <summary>Gets whether the main area shows the smithmagic workspace, which it does by default while the character is in a workshop.</summary>
+    public bool ShowsWorkshop => InWorkshop && !PrefersMap;
+
+    /// <summary>Gets the runes the last smithmagic run applied lately, newest first.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasRecent))]
+    public partial IReadOnlyList<RecentRuneViewModel> Recent { get; private set; } = [];
+
+    /// <summary>Gets whether the run applied a rune lately.</summary>
+    public bool HasRecent => Recent.Count > 0;
 
     /// <summary>Gets whether a smithmagic setup is saved.</summary>
     public bool HasSavedSetups => SavedSetups.Count > 0;
@@ -373,6 +386,18 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
         _showTrace(Key);
     }
 
+    [RelayCommand]
+    private void ShowWorkshop()
+    {
+        PrefersMap = false;
+    }
+
+    [RelayCommand]
+    private void ShowMap()
+    {
+        PrefersMap = true;
+    }
+
     private void RefreshNow(BotViewModel bot)
     {
         var run = bot.Bot.Activity;
@@ -413,6 +438,17 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
         if (saved.Count != SavedSetups.Count || !saved.Select(setup => says.Item(setup.ItemId)).SequenceEqual(SavedSetups.Select(item => item.Name)))
             SavedSetups = [.. saved.Select(setup => new SavedSetupViewModel(says.Item(setup.ItemId), () => _setups.Delete(setup.ItemId)))];
 
+        InWorkshop = bot.Bot.Activity is { IsOver: false, Activity: SmithmagicActivity } || bot.ActivityId() == SmithmagicModule.ActivityId || bot.Bot.State.Workshop is not null;
+
+        // The choice of the map lasts as long as the workshop does: the next one opens on the workspace again.
+        if (!InWorkshop)
+            PrefersMap = false;
+
+        IReadOnlyList<RecentRuneViewModel> recent = [.. (bot.Bot.Activity?.Activity.Report?.Recent ?? []).Select(entry => new RecentRuneViewModel(says.Say(entry.Text), says.Say(entry.Outcome), entry.Landed))];
+
+        if (!recent.SequenceEqual(Recent))
+            Recent = recent;
+
         // The item the workshop holds now, its setup made again only when another item, or the language, came.
         if (bot.Bot.State.Workshop?.Item is not { } item)
         {
@@ -428,7 +464,11 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
             var ranges = SmithmagicTables.RangesOf(_tables, item.TemplateId);
 
             _setupCulture = _localizer.Culture;
-            Setup = ranges.Count is 0 ? null : new ItemSetupViewModel(item.TemplateId, says.Item(item.TemplateId), ranges, _smithmagic.Catalog, _setups, says.Characteristic, _localizer);
+            Setup = ranges.Count is 0 ? null : new ItemSetupViewModel(item.TemplateId, says.Item(item.TemplateId), ranges, _smithmagic.Catalog, _setups, says.Characteristic, _localizer)
+            {
+                Icon = _icons?.Item(item.TemplateId),
+                Level = _tables.Items.TryGetItem(item.TemplateId, out var known) ? _localizer.Format("ItemLevel", known.Level) : "",
+            };
         }
 
         Setup?.Show(_smithmagic.ValuesOf(item));
@@ -439,21 +479,9 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
         // The last run's, over or not: what it left is what the owner looks at once it stopped.
         var report = bot.Bot.Activity?.Activity.Report;
         var says = new GameTextFormatter(_localizer, _world, _texts, _tables);
-        var culture = _localizer.Culture;
-        IReadOnlyList<ActivityLineViewModel> lines = report is null ? [] : [.. report.Lines.Select(line =>
-        {
-            var maximum = Math.Max(line.Maximum, 1);
-            var value = line.Goal is { } goal ? _localizer.Format("LineValueGoal", line.Value, goal) : line.Value.ToString(culture);
-            var range = line.Minimum == line.Maximum ? _localizer.Format("LineRangeFixed", line.Maximum) : _localizer.Format("LineRange", line.Minimum, line.Maximum);
+        IReadOnlyList<string> facts = report is null || report.Lines.IsEmpty ? [] : [.. report.Counts.Select(count => says.Say(count.Text))];
 
-            return new ActivityLineViewModel(says.Say(line.Name), value, range, Math.Clamp(100.0 * line.Value / maximum, 0, 100), line.Goal is { } marked ? Math.Clamp(100.0 * marked / maximum, 0, 100) : null, line.Goal is not { } reached || line.Value >= reached);
-        })];
-        IReadOnlyList<string> facts = report is null || lines.Count is 0 ? [] : [.. report.Counts.Select(count => says.Say(count.Text))];
-
-        // Read every 250 ms: a list made again would draw its rows again each time.
-        if (!lines.SequenceEqual(Lines))
-            Lines = lines;
-
+        // Read every 250 ms: a list made again would draw its chips again each time.
         if (!facts.SequenceEqual(LineFacts))
             LineFacts = facts;
     }

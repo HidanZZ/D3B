@@ -86,9 +86,6 @@
   <data name="EndedDrop" xml:space="preserve">
     <value>Detenido tras {1} runas: {0} bajó</value>
   </data>
-  <data name="PauseNoWorkshop" xml:space="preserve">
-    <value>Abre el taller de forjamagia, luego inicia el perfil.</value>
-  </data>
   <data name="PauseNoLines" xml:space="preserve">
     <value>Los datos del juego no dan a {0} ninguna línea que forjar.</value>
   </data>
@@ -104,10 +101,22 @@
   <data name="PauseWorkshop" xml:space="preserve">
     <value>En pausa, el taller no está como se esperaba: {0}</value>
   </data>
-  <data name="WaitingItem" xml:space="preserve">
-    <value>Esperando un objeto en el taller de forjamagia</value>
-  </data>
   <data name="WaitingSetup" xml:space="preserve">
     <value>Esperando el ajuste de {0}: guárdalo en la pestaña del personaje</value>
+  </data>
+  <data name="Recent" xml:space="preserve">
+    <value>{0} a {1}: {2} → {3}</value>
+  </data>
+  <data name="OutcomeSC" xml:space="preserve">
+    <value>Éxito crítico</value>
+  </data>
+  <data name="OutcomeSN" xml:space="preserve">
+    <value>Éxito neutro</value>
+  </data>
+  <data name="OutcomeEC" xml:space="preserve">
+    <value>Fracaso</value>
+  </data>
+  <data name="WaitingItem" xml:space="preserve">
+    <value>Esperando un taller de forjamagia con un objeto</value>
   </data>
 </root>

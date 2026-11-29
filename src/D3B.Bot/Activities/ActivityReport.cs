@@ -29,6 +29,9 @@ public sealed record ActivityReport
     /// <remarks>The app keeps showing them once the activity is over: they are what it left.</remarks>
     public ImmutableArray<ActivityLine> Lines { get; init; } = [];
 
+    /// <summary>Gets what the activity did lately, newest first, such as the runes smithmagic applied (D590).</summary>
+    public ImmutableArray<ActivityRecent> Recent { get; init; } = [];
+
     /// <summary>Gets what the activity said of its end, such as why it stopped, which the app shows once it is over (D590).</summary>
     public GameText? Ended { get; init; }
 }

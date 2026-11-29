@@ -1,0 +1,413 @@
+<UserControl
+    x:Class="D3B.App.Views.SmithmagicWorkspaceView"
+    x:ClassModifier="internal"
+    x:DataType="ch:CharacterTabViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:c="clr-namespace:D3B.App.Controls"
+    xmlns:ch="clr-namespace:D3B.App.ViewModels.Characters"
+    xmlns:l="clr-namespace:D3B.App.Localization"
+    xmlns:s="clr-namespace:D3B.App.ViewModels.Settings"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <LinearGradientBrush EndPoint="100%,0%" StartPoint="0%,0%" x:Key="LineFill">
+            <GradientStop Color="#5B7FF0" Offset="0" />
+            <GradientStop Color="#8FB1FF" Offset="1" />
+        </LinearGradientBrush>
+        <LinearGradientBrush EndPoint="100%,0%" StartPoint="0%,0%" x:Key="ReachedFill">
+            <GradientStop Color="#2FB54D" Offset="0" />
+            <GradientStop Color="#7EE39A" Offset="1" />
+        </LinearGradientBrush>
+        <SolidColorBrush Color="{DynamicResource VeilColor}" x:Key="LineTrack" />
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="Border.Panel">
+            <Setter Property="Background" Value="{DynamicResource CardBackgroundColor}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="16" />
+        </Style>
+        <Style Selector="Border.Badge">
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="Background" Value="{DynamicResource WarningColor20}" />
+        </Style>
+        <Style Selector="Border.Badge TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource WarningTextColor}" />
+        </Style>
+        <Style Selector="Border.Badge.Saved">
+            <Setter Property="Background" Value="{DynamicResource SuccessColor20}" />
+        </Style>
+        <Style Selector="Border.Badge.Saved TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource SuccessTextColor}" />
+        </Style>
+        <Style Selector="Grid.LineRow">
+            <Setter Property="MinHeight" Value="34" />
+        </Style>
+        <Style Selector="Grid.LineRow.Ignored TextBlock.LineName">
+            <Setter Property="Foreground" Value="{DynamicResource DimColor}" />
+        </Style>
+        <Style Selector="Grid.LineRow.Ignored c|ShareBar">
+            <Setter Property="Opacity" Value="0.4" />
+        </Style>
+        <Style Selector="NumericUpDown.Target">
+            <Setter Property="Height" Value="28" />
+            <Setter Property="MinHeight" Value="28" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="ShowButtonSpinner" Value="False" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{DynamicResource BrightColor}" />
+        </Style>
+        <Style Selector="NumericUpDown.Target TextBox">
+            <Setter Property="MinHeight" Value="28" />
+        </Style>
+        <!--  ShadUI's text box keeps a slot for its clear button, which pushes a centred number to the left; a target has none.  -->
+        <Style Selector="NumericUpDown.Target TextBox /template/ ContentPresenter#ClearButton">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="Border.Fact">
+            <Setter Property="Height" Value="24" />
+            <Setter Property="Padding" Value="8,0" />
+            <Setter Property="Margin" Value="0,0,4,4" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Background" Value="{DynamicResource RecessColor}" />
+        </Style>
+    </UserControl.Styles>
+    <Panel>
+        <!--  No item in a workshop: what to do (D543).  -->
+        <StackPanel Classes="EmptyState" IsVisible="{Binding !HasSetup}">
+            <TextBlock Classes="EmptyTitle" Text="{l:Tr WorkshopEmptyTitle}" />
+            <TextBlock Text="{l:Tr WorkshopEmpty}" />
+        </StackPanel>
+        <!--  The bottom margin keeps the last row clear of the workshop and map switch, which floats over the area.  -->
+        <ScrollViewer IsVisible="{Binding HasSetup}">
+            <Grid
+                ColumnDefinitions="*,280"
+                ColumnSpacing="16"
+                Margin="20,16,20,56">
+                <Border Classes="Panel" DataContext="{Binding Setup}" VerticalAlignment="Top">
+                    <StackPanel Spacing="12">
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="12">
+                            <Border
+                                Background="{DynamicResource RecessColor}"
+                                BorderBrush="{DynamicResource BorderColor}"
+                                BorderThickness="1"
+                                CornerRadius="6"
+                                Height="40"
+                                Width="40">
+                                <Image
+                                    Height="32"
+                                    RenderOptions.BitmapInterpolationMode="HighQuality"
+                                    Source="{Binding Icon}"
+                                    Width="32" />
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock
+                                    Classes="Bright"
+                                    FontSize="16"
+                                    FontWeight="SemiBold"
+                                    Text="{Binding ItemName}"
+                                    TextTrimming="CharacterEllipsis"
+                                    ToolTip.Tip="{Binding ItemName}" />
+                                <TextBlock Classes="Muted" FontSize="12" Text="{Binding Level}" />
+                            </StackPanel>
+                            <Border
+                                Classes="Badge"
+                                Classes.Saved="{Binding IsSaved}"
+                                Grid.Column="2"
+                                VerticalAlignment="Center">
+                                <TextBlock
+                                    FontSize="11"
+                                    FontWeight="SemiBold"
+                                    Text="{Binding Badge}"
+                                    VerticalAlignment="Center" />
+                            </Border>
+                            <Button
+                                Classes="Outline"
+                                Command="{Binding RevertCommand}"
+                                Content="{l:Tr ItemSetupRevert}"
+                                Grid.Column="3"
+                                IsVisible="{Binding IsSaved}"
+                                VerticalAlignment="Center" />
+                            <Button
+                                Classes="Primary"
+                                Command="{Binding SaveCommand}"
+                                Content="{l:Tr ItemSetupSave}"
+                                Grid.Column="4"
+                                Name="SaveSetup"
+                                VerticalAlignment="Center" />
+                        </Grid>
+                        <TextBlock
+                            Foreground="{DynamicResource WarningTextColor}"
+                            IsVisible="{Binding !IsSaved}"
+                            Text="{l:Tr WorkshopWaiting}"
+                            TextWrapping="Wrap" />
+                        <StackPanel>
+                            <Grid ColumnDefinitions="5*,64,48,60,4*,52" ColumnSpacing="10" Height="26">
+                                <TextBlock Classes="Caption Muted" Text="{l:Tr RuneLinesLine}" VerticalAlignment="Center" />
+                                <TextBlock
+                                    Classes="Caption Muted"
+                                    Grid.Column="1"
+                                    Text="{l:Tr RuneLinesRange}"
+                                    TextAlignment="Right"
+                                    VerticalAlignment="Center" />
+                                <TextBlock
+                                    Classes="Caption Muted"
+                                    Grid.Column="2"
+                                    Text="{l:Tr RuneLinesNow}"
+                                    TextAlignment="Right"
+                                    VerticalAlignment="Center" />
+                                <TextBlock
+                                    Classes="Caption Muted"
+                                    Grid.Column="3"
+                                    Text="{l:Tr RuneLinesFloor}"
+                                    TextAlignment="Center"
+                                    VerticalAlignment="Center" />
+                                <TextBlock
+                                    Classes="Caption Muted"
+                                    Grid.Column="4"
+                                    Text="{l:Tr RuneLinesProgress}"
+                                    VerticalAlignment="Center" />
+                                <TextBlock
+                                    Classes="Caption Muted"
+                                    Grid.Column="5"
+                                    Text="{l:Tr RuneLinesIgnore}"
+                                    TextAlignment="Center"
+                                    VerticalAlignment="Center" />
+                            </Grid>
+                            <Border Background="{DynamicResource BorderColor}" Height="1" Margin="0,2,0,4" />
+                            <ItemsControl ItemsSource="{Binding Rows}" Name="SetupRows">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="ch:RuneLineRowViewModel">
+                                        <Grid
+                                            Classes="LineRow"
+                                            Classes.Ignored="{Binding Ignored}"
+                                            ColumnDefinitions="5*,64,48,60,4*,52"
+                                            ColumnSpacing="10">
+                                            <TextBlock
+                                                Classes="LineName"
+                                                Text="{Binding Name}"
+                                                TextTrimming="CharacterEllipsis"
+                                                ToolTip.Tip="{Binding Name}"
+                                                VerticalAlignment="Center" />
+                                            <TextBlock
+                                                Classes="Muted Figures"
+                                                Grid.Column="1"
+                                                Text="{Binding Range}"
+                                                TextAlignment="Right"
+                                                VerticalAlignment="Center" />
+                                            <TextBlock
+                                                Classes="Bright Figures"
+                                                FontWeight="SemiBold"
+                                                Grid.Column="2"
+                                                Text="{Binding Current}"
+                                                TextAlignment="Right"
+                                                VerticalAlignment="Center" />
+                                            <NumericUpDown
+                                                AutomationProperties.Name="{l:Tr RuneLinesFloor}"
+                                                Classes="Target"
+                                                FormatString="0"
+                                                Grid.Column="3"
+                                                HorizontalAlignment="Stretch"
+                                                Increment="1"
+                                                IsEnabled="{Binding !Ignored}"
+                                                Maximum="{Binding Maximum}"
+                                                Minimum="0"
+                                                TextAlignment="Center"
+                                                ToolTip.Tip="{l:Tr RuneLinesFloorTip}"
+                                                Value="{Binding Floor}"
+                                                VerticalAlignment="Center" />
+                                            <c:ShareBar
+                                                Fill="{StaticResource LineFill}"
+                                                Grid.Column="4"
+                                                Height="6"
+                                                IsVisible="{Binding !IsReached}"
+                                                Mark="{Binding Mark}"
+                                                MarkBrush="{DynamicResource BrightColor}"
+                                                Track="{StaticResource LineTrack}"
+                                                Value="{Binding Fill}"
+                                                VerticalAlignment="Center" />
+                                            <c:ShareBar
+                                                Fill="{StaticResource ReachedFill}"
+                                                Grid.Column="4"
+                                                Height="6"
+                                                IsVisible="{Binding IsReached}"
+                                                Mark="{Binding Mark}"
+                                                MarkBrush="{DynamicResource BrightColor}"
+                                                Track="{StaticResource LineTrack}"
+                                                Value="{Binding Fill}"
+                                                VerticalAlignment="Center" />
+                                            <CheckBox
+                                                AutomationProperties.Name="{l:Tr RuneLinesIgnore}"
+                                                Grid.Column="5"
+                                                HorizontalAlignment="Center"
+                                                IsChecked="{Binding Ignored}"
+                                                ToolTip.Tip="{l:Tr RuneLinesIgnoreTip}"
+                                                VerticalAlignment="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                        <Border Background="{DynamicResource BorderColor}" Height="1" />
+                        <WrapPanel ItemSpacing="24" LineSpacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Classes="Muted" Text="{l:Tr ItemSetupRun}" VerticalAlignment="Center" />
+                                <Border Classes="Segmented">
+                                    <ItemsControl ItemsSource="{Binding Runs}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <StackPanel Orientation="Horizontal" Spacing="2" />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="s:SegmentViewModel">
+                                                <Button
+                                                    Classes="Segment"
+                                                    Classes.Selected="{Binding IsSelected}"
+                                                    Command="{Binding ChooseCommand}"
+                                                    Content="{Binding Option.Name}" />
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Border>
+                            </StackPanel>
+                            <StackPanel
+                                IsVisible="{Binding IsExo}"
+                                Orientation="Horizontal"
+                                Spacing="10">
+                                <TextBlock Classes="Muted" Text="{l:Tr ItemSetupExo}" VerticalAlignment="Center" />
+                                <ComboBox
+                                    AutomationProperties.Name="{l:Tr ItemSetupExo}"
+                                    ItemsSource="{Binding Exos}"
+                                    SelectedItem="{Binding Exo}"
+                                    Width="200">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="s:OptionViewModel">
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel
+                                IsVisible="{Binding IsStandard}"
+                                Orientation="Horizontal"
+                                Spacing="10">
+                                <TextBlock Classes="Muted" Text="{l:Tr ItemSetupStop}" VerticalAlignment="Center" />
+                                <ComboBox
+                                    AutomationProperties.Name="{l:Tr ItemSetupStop}"
+                                    ItemsSource="{Binding Drops}"
+                                    SelectedItem="{Binding Drop}"
+                                    Width="200">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="s:OptionViewModel">
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+                <StackPanel Grid.Column="1" Spacing="16">
+                    <Border Classes="Panel">
+                        <StackPanel Spacing="10">
+                            <TextBlock Classes="SectionTitle" Text="{l:Tr ColumnLive}" />
+                            <TextBlock
+                                Classes="Bright"
+                                Text="{Binding NowDetail}"
+                                TextWrapping="Wrap" />
+                            <ItemsControl ItemsSource="{Binding LineFacts}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <Border Classes="Fact">
+                                            <TextBlock
+                                                Classes="Muted Figures"
+                                                FontSize="11"
+                                                Text="{Binding}"
+                                                VerticalAlignment="Center" />
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock
+                                Classes="Caption Muted"
+                                IsVisible="{Binding HasRecent}"
+                                Text="{l:Tr ColumnRecent}" />
+                            <ItemsControl IsVisible="{Binding HasRecent}" ItemsSource="{Binding Recent}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="ch:RecentRuneViewModel">
+                                        <Grid
+                                            ColumnDefinitions="Auto,*"
+                                            ColumnSpacing="8"
+                                            Margin="0,4">
+                                            <Ellipse
+                                                Fill="{DynamicResource SuccessColor}"
+                                                Height="7"
+                                                IsVisible="{Binding Landed}"
+                                                Margin="0,6,0,0"
+                                                VerticalAlignment="Top"
+                                                Width="7" />
+                                            <Ellipse
+                                                Fill="{DynamicResource MutedColor}"
+                                                Height="7"
+                                                IsVisible="{Binding !Landed}"
+                                                Margin="0,6,0,0"
+                                                VerticalAlignment="Top"
+                                                Width="7" />
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock
+                                                    FontSize="12"
+                                                    Text="{Binding Text}"
+                                                    TextWrapping="Wrap" />
+                                                <TextBlock
+                                                    Classes="Muted"
+                                                    FontSize="11"
+                                                    Text="{Binding Outcome}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+                    <Border
+                        Classes="Panel"
+                        IsVisible="{Binding HasSavedSetups}"
+                        Padding="8">
+                        <Expander Header="{l:Tr ColumnSavedSetups}" HorizontalAlignment="Stretch">
+                            <ItemsControl ItemsSource="{Binding SavedSetups}" Margin="22,4,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="ch:SavedSetupViewModel">
+                                        <Grid ColumnDefinitions="*,Auto" MinHeight="30">
+                                            <TextBlock
+                                                Classes="Muted"
+                                                Text="{Binding Name}"
+                                                TextTrimming="CharacterEllipsis"
+                                                VerticalAlignment="Center" />
+                                            <Button
+                                                AutomationProperties.Name="{l:Tr ItemSetupDelete}"
+                                                Classes="Tool Small"
+                                                Command="{Binding DeleteCommand}"
+                                                Grid.Column="1"
+                                                ToolTip.Tip="{l:Tr ItemSetupDelete}">
+                                                <c:Icon Drawing="{StaticResource General.Close}" />
+                                            </Button>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Expander>
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </Panel>
+</UserControl>
