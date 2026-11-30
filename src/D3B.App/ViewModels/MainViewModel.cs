@@ -10,6 +10,8 @@ using D3B.App.ViewModels.AppSettings;
 using D3B.App.ViewModels.Assets;
 using D3B.App.ViewModels.Bottom;
 using D3B.App.ViewModels.Characters;
+using D3B.App.ViewModels.Crafting;
+using D3B.App.ViewModels.Farming;
 using D3B.App.ViewModels.Home;
 using D3B.App.ViewModels.Inspector;
 using D3B.App.ViewModels.Logs;
@@ -48,6 +50,8 @@ internal sealed partial class MainViewModel : ObservableObject
     private const string SettingsTab = "settings";
     private const string CharacterTab = "character:";
     private const string StatisticsTab = "statistics";
+    private const string CraftPageTab = "craft";
+    private const string FarmingPageTab = "farming";
 
     private readonly HostRunner _host;
     private readonly Localizer _localizer;
@@ -127,6 +131,12 @@ internal sealed partial class MainViewModel : ObservableObject
 
     /// <summary>Gets the statistics, a tab of the editor that the activity bar opens (D146, D516).</summary>
     public StatisticsViewModel Statistics { get; }
+
+    /// <summary>Gets the craft page, a tab of the editor the Library opens: a recipe's cost and profit at the marketplace's prices (D598).</summary>
+    public CraftViewModel Craft { get; }
+
+    /// <summary>Gets the farming page, a tab of the editor the Library opens: the monsters ranked by what their drops are worth (D598).</summary>
+    public FarmingViewModel Farming { get; }
 
     /// <summary>Gets the settings, a tab of the editor (D329).</summary>
     public SettingsViewModel Settings { get; }
@@ -270,6 +280,8 @@ internal sealed partial class MainViewModel : ObservableObject
         };
         Properties.Asset.Rename = Assets.RenameAssetAsync;
         Statistics = new StatisticsViewModel(localizer);
+        Craft = new CraftViewModel(localizer, Toasts);
+        Farming = new FarmingViewModel(localizer, Toasts);
         Bottom = new BottomPanelViewModel(Layout, () => _host.Services, new LogsViewModel(localizer, choice, Toasts), new InspectorViewModel(localizer, choice), localizer);
         Bottom.HostFailure = () => IsFailed ? HostFailure : null;
         Bottom.Problems.OpenFolder = folder => OpenFolder?.Invoke(folder);
@@ -415,6 +427,12 @@ internal sealed partial class MainViewModel : ObservableObject
         if (Editor.IsShown(StatisticsTab))
             Statistics.Refresh(services);
 
+        if (Editor.IsShown(CraftPageTab))
+            Craft.Refresh(services);
+
+        if (Editor.IsShown(FarmingPageTab))
+            Farming.Refresh(services);
+
         // Always: the bots' delays the settings show are read once the host runs, whichever tab shows.
         Settings.Refresh(services);
         RefreshPages(services);
@@ -455,6 +473,22 @@ internal sealed partial class MainViewModel : ObservableObject
     {
         Editor.Open(StatisticsTab, () => new EditorTab(StatisticsTab, () => _localizer["ActivityStatistics"], "Toolwindows.Profiler", Statistics, needsHost: true));
         Statistics.Refresh(_host.Services);
+    }
+
+    /// <summary>Shows the craft page's tab: the Library's Craft (D598).</summary>
+    [RelayCommand]
+    public void ShowCraft()
+    {
+        Editor.Open(CraftPageTab, () => new EditorTab(CraftPageTab, () => _localizer["CraftTitle"], "Toolwindows.Craft", Craft, needsHost: true));
+        Craft.Refresh(_host.Services);
+    }
+
+    /// <summary>Shows the farming page's tab: the Library's Farming (D598).</summary>
+    [RelayCommand]
+    public void ShowFarming()
+    {
+        Editor.Open(FarmingPageTab, () => new EditorTab(FarmingPageTab, () => _localizer["FarmingTitle"], "Toolwindows.Farming", Farming, needsHost: true));
+        Farming.Refresh(_host.Services);
     }
 
     /// <summary>Shows the library in the side bar, the keyboard in its search: Ctrl Space (D321, D513).</summary>
@@ -711,6 +745,12 @@ internal sealed partial class MainViewModel : ObservableObject
             case StatisticsTab:
                 ShowStatistics();
                 break;
+            case CraftPageTab:
+                ShowCraft();
+                break;
+            case FarmingPageTab:
+                ShowFarming();
+                break;
             case WorldTab:
                 ShowWorld();
                 break;
@@ -886,6 +926,10 @@ internal sealed partial class MainViewModel : ObservableObject
 
         foreach (var command in CharacterCommands())
             yield return command;
+
+        // Last: the palette shows 30 commands of a scope, the characters' own first among them.
+        yield return Command("CommandShowCraft", "", ShowCraft);
+        yield return Command("CommandShowFarming", "", ShowFarming);
     }
 
     // What a character's tab and the right click do, by its name: play, pause and stop what its state allows; forget an

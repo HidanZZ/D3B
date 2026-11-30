@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="BlockDisconnected" xml:space="preserve">
+    <value>El personaje no está conectado.</value>
+  </data>
+  <data name="BlockFighting" xml:space="preserve">
+    <value>El personaje está en combate.</value>
+  </data>
+  <data name="BlockTakenOver" xml:space="preserve">
+    <value>Has tomado el control del personaje: devuélveselo primero al bot.</value>
+  </data>
+  <data name="BlockBusy" xml:space="preserve">
+    <value>El personaje está ocupado: lleva a cabo una actividad u otro trayecto.</value>
+  </data>
+  <data name="BlockNoMarketplace" xml:space="preserve">
+    <value>Los datos del juego no sitúan ningún mercadillo: actualiza los datos del juego.</value>
+  </data>
+  <data name="NothingSold" xml:space="preserve">
+    <value>Ningún mercadillo que D3B conozca vende estos objetos.</value>
+  </data>
+  <data name="EndNoWorkshop" xml:space="preserve">
+    <value>El elemento del taller no está en el mapa: el trayecto no habría podido volver.</value>
+  </data>
+  <data name="EndNoMarketplace" xml:space="preserve">
+    <value>No se puede llegar a ningún mercadillo que venda estos objetos desde donde está el personaje.</value>
+  </data>
+  <data name="EndNotLeft" xml:space="preserve">
+    <value>El personaje no pudo salir del taller o del diálogo en el que estaba.</value>
+  </data>
+  <data name="EndTravel" xml:space="preserve">
+    <value>Un trayecto falló por el camino: el personaje se detuvo donde está.</value>
+  </data>
+  <data name="EndNotOpened" xml:space="preserve">
+    <value>Un mercadillo no se abrió: el personaje se detuvo allí.</value>
+  </data>
+  <data name="EndClosed" xml:space="preserve">
+    <value>El mercadillo se cerró mientras se leían los precios: el personaje se detuvo allí.</value>
+  </data>
+  <data name="EndNotBack" xml:space="preserve">
+    <value>El personaje no volvió a su punto de partida.</value>
+  </data>
+  <data name="EndBusy" xml:space="preserve">
+    <value>El personaje no pudo empezar el trayecto.</value>
+  </data>
+  <data name="EndInterrupted" xml:space="preserve">
+    <value>Un combate, el jugador o la conexión interrumpió el trayecto por el camino.</value>
+  </data>
+</root>

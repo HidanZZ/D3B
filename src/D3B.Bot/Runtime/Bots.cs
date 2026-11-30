@@ -58,6 +58,9 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
     /// <summary>Gets the host's groups: which bot follows which master (D430, D437).</summary>
     public GroupDirectory Groups { get; } = new();
 
+    /// <summary>Gets every fight's loot of the bots, which each records into as its fight ends, the host's own when it gives one (D597).</summary>
+    public LootHistory Loot { get; init; } = new();
+
     /// <summary>Gets or sets how long every bot's behaviors wait: set, the next wait of each bot reads it, those running included (D151).</summary>
     public BotDelays Delays
     {
@@ -198,6 +201,7 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
 
                 bot.Gate = gate;
                 bot.Mates = _mates;
+                bot.Loot = Loot;
                 bot.Team = new GroupFight(bot, Groups, this);
                 bot.Bank = new GroupBank(bot, Groups, gate, _tables);
                 _bots[key] = bot;

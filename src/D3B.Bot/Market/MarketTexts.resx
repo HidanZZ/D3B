@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="BlockDisconnected" xml:space="preserve">
+    <value>The character is not connected.</value>
+  </data>
+  <data name="BlockFighting" xml:space="preserve">
+    <value>The character is fighting.</value>
+  </data>
+  <data name="BlockTakenOver" xml:space="preserve">
+    <value>You took the character over: give it back to the bot first.</value>
+  </data>
+  <data name="BlockBusy" xml:space="preserve">
+    <value>The character is busy: it runs an activity or another trip.</value>
+  </data>
+  <data name="BlockNoMarketplace" xml:space="preserve">
+    <value>The game data place no marketplace: update the game data.</value>
+  </data>
+  <data name="NothingSold" xml:space="preserve">
+    <value>No marketplace D3B knows sells these items.</value>
+  </data>
+  <data name="EndNoWorkshop" xml:space="preserve">
+    <value>The workshop's element is not on the map, so the trip could not come back to it.</value>
+  </data>
+  <data name="EndNoMarketplace" xml:space="preserve">
+    <value>No marketplace selling these items can be reached from where the character stands.</value>
+  </data>
+  <data name="EndNotLeft" xml:space="preserve">
+    <value>The character could not leave the workshop or dialog it was in.</value>
+  </data>
+  <data name="EndTravel" xml:space="preserve">
+    <value>A journey failed on the way: the character stopped where it stands.</value>
+  </data>
+  <data name="EndNotOpened" xml:space="preserve">
+    <value>A marketplace did not open: the character stopped there.</value>
+  </data>
+  <data name="EndClosed" xml:space="preserve">
+    <value>The marketplace closed while the character read prices: it stopped there.</value>
+  </data>
+  <data name="EndNotBack" xml:space="preserve">
+    <value>The character did not come back where it started.</value>
+  </data>
+  <data name="EndBusy" xml:space="preserve">
+    <value>The character could not start the trip.</value>
+  </data>
+  <data name="EndInterrupted" xml:space="preserve">
+    <value>A fight, the player or the connection interrupted the trip on the way.</value>
+  </data>
+</root>

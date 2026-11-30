@@ -1,0 +1,108 @@
+using D3B.App.Localization;
+using D3B.Bot.Market;
+
+namespace D3B.App.ViewModels.Market;
+
+/// <summary>The marketplace's prices as the craft and farming pages read them: each lot's price, else the cheapest price of one, and their age (D598).</summary>
+/// <remarks>
+/// The lots' own prices (<see cref="IItemLotPrices"/>) are read first. An item only <see cref="IItemPrices"/> knows gives its
+/// cheapest lot alone, an estimate the pages flag: the other sizes may sell at other prices.
+/// </remarks>
+internal sealed class PriceBook
+{
+    /// <summary>How old a price may be before the pages call it stale and offer to fetch it again.</summary>
+    public static readonly TimeSpan StaleAfter = TimeSpan.FromHours(24);
+
+    private readonly IItemPrices? _prices;
+    private readonly IItemLotPrices? _lots;
+    private readonly TimeProvider _time;
+    private int _version;
+
+    /// <summary>Initializes a new instance of the <see cref="PriceBook"/> class.</summary>
+    /// <param name="prices">The cheapest prices of one, if the host keeps them.</param>
+    /// <param name="lots">The lots' prices, if the host keeps them.</param>
+    /// <param name="time">The clock the ages are read on.</param>
+    public PriceBook(IItemPrices? prices, IItemLotPrices? lots, TimeProvider time)
+    {
+        _prices = prices;
+        _lots = lots;
+        _time = time;
+
+        // Recorded on a relay's thread: the pages read the version on theirs.
+        if (prices is not null)
+            prices.Changed += (_, _) => Interlocked.Increment(ref _version);
+    }
+
+    /// <summary>Gets a number that moves each time a price is recorded, so that a page makes its figures again only then.</summary>
+    public int Version => Volatile.Read(ref _version);
+
+    /// <summary>Gets whether the host keeps any price at all.</summary>
+    public bool IsAvailable => _prices is not null || _lots is not null;
+
+    /// <summary>Gets the time now, on the book's clock.</summary>
+    public DateTimeOffset Now => _time.GetUtcNow();
+
+    /// <summary>Gets the lots on sale of an item and their whole prices.</summary>
+    /// <param name="itemId">The item.</param>
+    /// <returns>Its lots, or <see langword="null"/> when no price of it is known.</returns>
+    public IReadOnlyList<LotPrice>? LotsOf(int itemId)
+    {
+        if (_lots?.LotsOf(itemId) is { Count: > 0 } lots)
+            return lots;
+
+        return _prices?.Find(itemId) is { } price ? [new LotPrice(price.LotSize, price.UnitPrice * price.LotSize)] : null;
+    }
+
+    /// <summary>Tells whether an item's lots are only the cheapest one the price of one came from.</summary>
+    /// <param name="itemId">The item.</param>
+    /// <returns>Whether they are an estimate.</returns>
+    public bool IsEstimated(int itemId)
+    {
+        return _lots?.LotsOf(itemId) is not { Count: > 0 } && _prices?.Find(itemId) is not null;
+    }
+
+    /// <summary>Gets the cheapest price of one of an item: its cheapest lot's price over its size, rounded up.</summary>
+    /// <param name="itemId">The item.</param>
+    /// <returns>The price, or <see langword="null"/> when none is known.</returns>
+    public long? UnitOf(int itemId)
+    {
+        if (_prices?.Find(itemId) is { } price)
+            return price.UnitPrice;
+
+        var units = (_lots?.LotsOf(itemId) ?? []).Where(lot => lot is { Size: > 0, Price: > 0 }).Select(lot => (lot.Price + lot.Size - 1) / lot.Size).ToList();
+
+        return units.Count > 0 ? units.Min() : null;
+    }
+
+    /// <summary>Gets when an item's price was seen, the freshest of its sources.</summary>
+    /// <param name="itemId">The item.</param>
+    /// <returns>When, or <see langword="null"/> for an item never priced.</returns>
+    public DateTimeOffset? SeenAt(int itemId)
+    {
+        var lots = _lots?.SeenAt(itemId);
+        var price = _prices?.Find(itemId)?.SeenAt;
+
+        return (lots, price) switch
+        {
+            ({ } a, { } b) => a > b ? a : b,
+            _ => lots ?? price,
+        };
+    }
+
+    /// <summary>Tells whether an item's price is older than <see cref="StaleAfter"/>.</summary>
+    /// <param name="itemId">The item.</param>
+    /// <returns>Whether it is stale; an item never priced is not.</returns>
+    public bool IsStale(int itemId)
+    {
+        return SeenAt(itemId) is { } seen && Now - seen > StaleAfter;
+    }
+
+    /// <summary>Says how long ago an item's price was seen.</summary>
+    /// <param name="localizer">The app's texts.</param>
+    /// <param name="itemId">The item.</param>
+    /// <returns>The age, or an empty text for an item never priced.</returns>
+    public string AgeOf(Localizer localizer, int itemId)
+    {
+        return SeenAt(itemId) is { } seen ? Ago.Of(localizer, "PriceSeen", seen, Now) : "";
+    }
+}

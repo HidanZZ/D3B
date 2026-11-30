@@ -888,4 +888,93 @@
     <Style Selector="Button.ValueToken.Problem">
         <Setter Property="BorderBrush" Value="{DynamicResource PausedEdgeColor}" />
     </Style>
+
+    <!--  The craft and farming pages' tables (D598): a heading pressed to sort by its column, rows lit on hover, figures aligned.  -->
+    <Style Selector="Button.ColumnHead">
+        <Setter Property="Theme" Value="{DynamicResource StudioButton}" />
+        <Setter Property="Background" Value="{DynamicResource ClearColor}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="4,0" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource MutedColor}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Button.ColumnHead.Right">
+        <Setter Property="HorizontalContentAlignment" Value="Right" />
+    </Style>
+    <Style Selector="Button.ColumnHead:pointerover">
+        <Setter Property="Background" Value="{DynamicResource HoverColor}" />
+        <Setter Property="Foreground" Value="{DynamicResource BrightColor}" />
+    </Style>
+    <Style Selector="Button.ColumnHead.On">
+        <Setter Property="Foreground" Value="{DynamicResource BrightColor}" />
+    </Style>
+    <Style Selector="TextBlock.ColumnHead">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource MutedColor}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="4,0" />
+    </Style>
+    <Style Selector="Border.TableRow">
+        <Setter Property="MinHeight" Value="32" />
+        <Setter Property="Padding" Value="4,4" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Background" Value="{DynamicResource ClearColor}" />
+    </Style>
+    <Style Selector="Border.TableRow:pointerover">
+        <Setter Property="Background" Value="{DynamicResource HoverColor}" />
+    </Style>
+    <Style Selector="Border.TableRow.On">
+        <Setter Property="Background" Value="{DynamicResource AccentSoftColor}" />
+    </Style>
+    <Style Selector="Border.TableRow.Faded">
+        <Setter Property="Opacity" Value="0.5" />
+    </Style>
+    <Style Selector="TextBlock.Cell">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="Margin" Value="4,0" />
+    </Style>
+    <Style Selector="TextBlock.Cell.Num">
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="FontFeatures" Value="+tnum" />
+    </Style>
+    <Style Selector="TextBlock.Cell.Strong">
+        <Setter Property="Foreground" Value="{DynamicResource BrightColor}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Border.Thumb">
+        <Setter Property="Width" Value="24" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Background" Value="{DynamicResource RaisedColor}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource VeilColor}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.Thumb.Small">
+        <Setter Property="Width" Value="18" />
+        <Setter Property="Height" Value="18" />
+    </Style>
+    <Style Selector="Border.Thumb.Large">
+        <Setter Property="Width" Value="44" />
+        <Setter Property="Height" Value="44" />
+        <Setter Property="CornerRadius" Value="6" />
+    </Style>
+    <Style Selector="TextBlock.Gain">
+        <Setter Property="Foreground" Value="{DynamicResource SuccessTextColor}" />
+    </Style>
+    <Style Selector="TextBlock.Loss">
+        <Setter Property="Foreground" Value="{DynamicResource ErrorTextColor}" />
+    </Style>
+    <Style Selector="TextBlock.Stale">
+        <Setter Property="Foreground" Value="{DynamicResource WarningTextColor}" />
+    </Style>
 </Styles>

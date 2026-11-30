@@ -7,10 +7,11 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace D3B.Bot.Market;
 
-/// <summary>The marketplaces' prices: those every marketplace browsed through D3B lists, kept by server, the refresh of a list of items in the one a character has open, and the trip to the runes' marketplace to refresh them (D592, D595).</summary>
+/// <summary>The marketplaces' prices: those every marketplace browsed through D3B lists, kept by server with each lot's, the refresh of a list of items in the one a character has open, and the trips to the runes' marketplace, or to every kind a list of items needs, to refresh them (D592, D595, D597).</summary>
 /// <remarks>
-/// Registers <see cref="ItemPrices"/>, given as <see cref="IItemPrices"/>, which D3B's database keeps, the observer that records
-/// what the marketplaces list, and <see cref="IMarketRefresh"/> and <see cref="IPriceTrips"/>, which the app asks. Requires the
+/// Registers <see cref="ItemPrices"/>, given as <see cref="IItemPrices"/> and <see cref="IItemLotPrices"/>, which D3B's database
+/// keeps, the observer that records what the marketplaces list, and <see cref="IMarketRefresh"/>, <see cref="IPriceTrips"/> and
+/// <see cref="IItemPriceTrips"/>, which the app asks. Requires the
 /// bots module.
 /// </remarks>
 public sealed class MarketModule : IModule
@@ -24,9 +25,11 @@ public sealed class MarketModule : IModule
         // The storage module keeps it; a test's host without one gets it empty.
         services.TryAddSingleton<ItemPrices>();
         services.TryAddSingleton<IItemPrices>(services => services.GetRequiredService<ItemPrices>());
+        services.TryAddSingleton<IItemLotPrices>(services => services.GetRequiredService<ItemPrices>());
         services.AddSingleton<IGameObserver>(services => new MarketObserver(services.GetRequiredService<ItemPrices>(), services.GetRequiredService<TimeProvider>()));
         services.TryAddSingleton<IMarketRefresh>(services => new MarketRefresh(services.GetRequiredService<Bots>()));
         services.TryAddSingleton<IPriceTrips>(services => new PriceTrips(services.GetRequiredService<Bots>(), services.GetRequiredService<GameTables>()));
+        services.TryAddSingleton<IItemPriceTrips>(services => new ItemPriceTrips(services.GetRequiredService<Bots>(), services.GetRequiredService<GameTables>()));
     }
 
     /// <inheritdoc/>

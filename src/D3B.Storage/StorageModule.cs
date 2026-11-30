@@ -41,7 +41,8 @@ namespace D3B.Storage;
 /// <see cref="SightingRecorder"/> what each map holds, as <see cref="HarvestSightings"/> (D584), the
 /// <see cref="PlacementRecorder"/> every fight's map and placement cells, as <see cref="FightPlacements"/> (D275), the
 /// <see cref="NpcRecorder"/> the NPCs of the maps and what the bots learned of their dialogs, as <see cref="KnownNpcs"/> (D383), the
-/// <see cref="PriceRecorder"/> the marketplaces' prices, by server and item, as <see cref="ItemPrices"/> (D592), and the
+/// <see cref="PriceRecorder"/> the marketplaces' prices, by server and item, with each lot's, as <see cref="ItemPrices"/> (D592, D597), the
+/// <see cref="LootRecorder"/> every fight's loot of the characters, as <see cref="LootHistory"/> (D597), and the
 /// <see cref="RunRecorder"/> each run of the bots' activities, which the <see cref="RunBook"/> gives the statistics (D146).
 /// </para>
 /// </remarks>
@@ -73,6 +74,9 @@ public sealed class StorageModule : IModule
         services.TryAddSingleton<ItemPrices>();
         services.AddSingleton<PriceRecorder>();
         services.AddHostedService(provider => provider.GetRequiredService<PriceRecorder>());
+        services.TryAddSingleton<LootHistory>();
+        services.AddSingleton<LootRecorder>();
+        services.AddHostedService(provider => provider.GetRequiredService<LootRecorder>());
         services.AddSingleton<RunBook>();
         services.AddSingleton(provider => new RunRecorder(provider.GetRequiredService<IDbContextFactory<StorageContext>>(), provider.GetRequiredService<RunBook>(), provider, provider.GetService<TimeProvider>() ?? TimeProvider.System, provider.GetRequiredService<ILogger<RunRecorder>>()));
         services.AddHostedService(provider => provider.GetRequiredService<RunRecorder>());

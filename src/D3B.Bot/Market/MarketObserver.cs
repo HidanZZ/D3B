@@ -9,7 +9,8 @@ namespace D3B.Bot.Market;
 /// <summary>Records every item's price a marketplace lists through D3B, whoever asked it, the player or a bot (D592).</summary>
 /// <remarks>
 /// Each price goes to the server the game connection plays on (<see cref="GameAccount.ServerId"/>), 0 when its selection was not
-/// seen, and a character chosen makes its server's prices the ones given. A marketplace's lots are those it opened with.
+/// seen, and a character chosen makes its server's prices the ones given. A marketplace's lots are those it opened with; each
+/// size's cheapest price goes with the item's price (D597).
 /// </remarks>
 internal sealed class MarketObserver : IGameObserver
 {
@@ -45,7 +46,7 @@ internal sealed class MarketObserver : IGameObserver
                 _lots[session] = [.. descriptor.LotSizes];
                 break;
             case MarketItemPricesEvent listed when MarketPrices.Cheapest(listed, _lots.GetValueOrDefault(session) ?? [], _time.GetUtcNow()) is { } price:
-                _prices.Record(serverId, price);
+                _prices.Record(serverId, price, MarketPrices.Lots(listed, _lots.GetValueOrDefault(session) ?? []));
                 break;
         }
     }

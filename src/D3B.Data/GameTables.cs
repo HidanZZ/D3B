@@ -12,6 +12,7 @@ using D3B.Data.Jobs;
 using D3B.Data.Monsters;
 using D3B.Data.Npcs;
 using D3B.Data.Packs;
+using D3B.Data.Recipes;
 using D3B.Data.Spells;
 using D3B.Data.WorldMaps;
 
@@ -25,6 +26,9 @@ public sealed class GameTables
     private readonly Lazy<ItemEffectCatalog> _itemEffects;
     private readonly Lazy<JobCatalog> _jobs;
     private readonly Lazy<ForgemagusCatalog> _forgemagus;
+    private readonly Lazy<RecipeCatalog> _recipes;
+    private readonly Lazy<MonsterDropCatalog> _monsterDrops;
+    private readonly Lazy<SubAreaMonsters> _subAreaMonsters;
     private readonly Lazy<InteractiveCatalog> _interactives;
     private readonly Lazy<BankCatalog> _banks;
     private readonly Lazy<NpcCatalog> _npcs;
@@ -65,6 +69,21 @@ public sealed class GameTables
     /// <exception cref="KeyNotFoundException">The pack holds none: it was written before them.</exception>
     /// <exception cref="PackFormatException">Their entry is damaged.</exception>
     public ForgemagusCatalog Forgemagus => _forgemagus.Value;
+
+    /// <summary>Gets the items' recipes (D597).</summary>
+    /// <exception cref="KeyNotFoundException">The pack holds none: it was written before them.</exception>
+    /// <exception cref="PackFormatException">Their entry is damaged.</exception>
+    public RecipeCatalog Recipes => _recipes.Value;
+
+    /// <summary>Gets what the monsters drop (D597).</summary>
+    /// <exception cref="KeyNotFoundException">The pack holds none: it was written before them.</exception>
+    /// <exception cref="PackFormatException">Their entry is damaged.</exception>
+    public MonsterDropCatalog MonsterDrops => _monsterDrops.Value;
+
+    /// <summary>Gets the monsters of each sub-area and the sub-areas of each monster, as the monsters list them (D597).</summary>
+    /// <exception cref="KeyNotFoundException">The pack holds none: it was written before them.</exception>
+    /// <exception cref="PackFormatException">Their entry is damaged.</exception>
+    public SubAreaMonsters SubAreaMonsters => _subAreaMonsters.Value;
 
     /// <summary>Gets the kinds of interactive elements.</summary>
     /// <exception cref="KeyNotFoundException">The pack holds no interactives.</exception>
@@ -153,6 +172,9 @@ public sealed class GameTables
         _itemEffects = new Lazy<ItemEffectCatalog>(() => pack.Read<ItemEffectCatalog>(ItemEffectCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _jobs = new Lazy<JobCatalog>(() => pack.Read<JobCatalog>(JobCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _forgemagus = new Lazy<ForgemagusCatalog>(() => pack.Read<ForgemagusCatalog>(ForgemagusCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
+        _recipes = new Lazy<RecipeCatalog>(() => pack.Read<RecipeCatalog>(RecipeCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
+        _monsterDrops = new Lazy<MonsterDropCatalog>(() => pack.Read<MonsterDropCatalog>(MonsterDropCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
+        _subAreaMonsters = new Lazy<SubAreaMonsters>(() => pack.Read<SubAreaMonsters>(SubAreaMonsters.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _interactives = new Lazy<InteractiveCatalog>(() => pack.Read<InteractiveCatalog>(InteractiveCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _banks = new Lazy<BankCatalog>(() => pack.Read<BankCatalog>(BankCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _npcs = new Lazy<NpcCatalog>(() => pack.Read<NpcCatalog>(NpcCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);

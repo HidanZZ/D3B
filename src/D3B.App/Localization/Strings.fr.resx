@@ -4412,4 +4412,429 @@
   <data name="SetupRefreshPricesTip" xml:space="preserve">
     <value>Avant sa première rune sur un objet, l'exécution marche jusqu'à l'hôtel de vente des runes le plus proche quand une rune du réglage n'a pas de prix ou un prix plus vieux que ceci, les relève toutes, revient et remet l'objet. Un réapprovisionnement relève aussi toutes les runes du réglage.</value>
   </data>
+  <data name="CraftTitle" xml:space="preserve">
+    <value>Coût de craft</value>
+  </data>
+  <data name="FarmingTitle" xml:space="preserve">
+    <value>Rentabilité du farm</value>
+  </data>
+  <data name="CommandShowCraft" xml:space="preserve">
+    <value>Afficher le coût de craft</value>
+  </data>
+  <data name="CommandShowFarming" xml:space="preserve">
+    <value>Afficher la rentabilité du farm</value>
+  </data>
+  <data name="ProfitCharacter" xml:space="preserve">
+    <value>Personnage</value>
+  </data>
+  <data name="ProfitLevel" xml:space="preserve">
+    <value>Niveau {0}</value>
+  </data>
+  <data name="ProfitFetch" xml:space="preserve">
+    <value>Relever les prix</value>
+  </data>
+  <data name="ProfitFetchTip" xml:space="preserve">
+    <value>Envoie le personnage lire {0} prix aux HDV qui les vendent, puis le ramène</value>
+  </data>
+  <data name="ProfitFetchUnavailable" xml:space="preserve">
+    <value>D3B ne peut pas relever les prix ici : l'hôte n'a pas de trajets de prix</value>
+  </data>
+  <data name="ProfitFetchNoCharacter" xml:space="preserve">
+    <value>Choisissez un personnage pour relever les prix</value>
+  </data>
+  <data name="ProfitFetchBlocked" xml:space="preserve">
+    <value>Le personnage ne peut pas aller à l'HDV maintenant</value>
+  </data>
+  <data name="ProfitFetching" xml:space="preserve">
+    <value>Relevé de {0} prix…</value>
+  </data>
+  <data name="ProfitFetched" xml:space="preserve">
+    <value>{0} prix relevés sur {1}</value>
+  </data>
+  <data name="CraftWaiting" xml:space="preserve">
+    <value>Le coût de craft s'affiche une fois l'hôte démarré.</value>
+  </data>
+  <data name="CraftNoRecipes" xml:space="preserve">
+    <value>Ces données de jeu n'ont pas les recettes. Mettez à jour les données du jeu : réextrayez les données du client, ou installez un D3B plus récent.</value>
+  </data>
+  <data name="CraftNoCharacter" xml:space="preserve">
+    <value>Aucun personnage</value>
+  </data>
+  <data name="CraftQuantity" xml:space="preserve">
+    <value>Quantité</value>
+  </data>
+  <data name="CraftSearch" xml:space="preserve">
+    <value>Chercher un objet à crafter</value>
+  </data>
+  <data name="CraftResultsOne" xml:space="preserve">
+    <value>{0} recette</value>
+  </data>
+  <data name="CraftResultsOther" xml:space="preserve">
+    <value>{0} recettes</value>
+  </data>
+  <data name="CraftResultsMore" xml:space="preserve">
+    <value>{0} premières recettes sur {1}</value>
+  </data>
+  <data name="CraftChooseTitle" xml:space="preserve">
+    <value>Choisissez un objet</value>
+  </data>
+  <data name="CraftChoose" xml:space="preserve">
+    <value>Cherchez un objet à gauche : sa recette s'affiche en arbre, chaque ingrédient acheté ou crafté au moins cher, avec ce que le craft coûte et rapporte.</value>
+  </data>
+  <data name="CraftRecipeDetail" xml:space="preserve">
+    <value>{0} · niveau {1}</value>
+  </data>
+  <data name="CraftRecipeOf" xml:space="preserve">
+    <value>{0} niveau {1} · {2} ingrédients</value>
+  </data>
+  <data name="CraftCost" xml:space="preserve">
+    <value>Coût du craft</value>
+  </data>
+  <data name="CraftSell" xml:space="preserve">
+    <value>Se vend</value>
+  </data>
+  <data name="CraftProfit" xml:space="preserve">
+    <value>Bénéfice</value>
+  </data>
+  <data name="CraftRoi" xml:space="preserve">
+    <value>Rendement {0}</value>
+  </data>
+  <data name="CraftRoiNoSell" xml:space="preserve">
+    <value>Aucun prix de l'objet</value>
+  </data>
+  <data name="CraftRoiIncomplete" xml:space="preserve">
+    <value>Prix manquants</value>
+  </data>
+  <data name="CraftNoSellPrice" xml:space="preserve">
+    <value>Aucun prix</value>
+  </data>
+  <data name="CraftAtLeast" xml:space="preserve">
+    <value>≥ {0}</value>
+  </data>
+  <data name="CraftMissingNoteOne" xml:space="preserve">
+    <value>{0} ingrédient sans prix non compté</value>
+  </data>
+  <data name="CraftMissingNoteOther" xml:space="preserve">
+    <value>{0} ingrédients sans prix non comptés</value>
+  </data>
+  <data name="CraftEstimates" xml:space="preserve">
+    <value>Certains prix ne sont que le lot le moins cher vu : les autres tailles de lot peuvent coûter plus ou moins. Relevez les prix pour avoir chaque lot.</value>
+  </data>
+  <data name="CraftRecipe" xml:space="preserve">
+    <value>Recette</value>
+  </data>
+  <data name="CraftRuleTip" xml:space="preserve">
+    <value>Chaque ingrédient est acheté en quantité exacte, jamais plus, les plus gros lots d'abord : 71, c'est 7 lots de 10 et 1 de 1. Une taille de lot que personne ne vend passe à la suivante plus petite. Un ingrédient qui a une recette est crafté quand ses propres ingrédients coûtent moins ; l'épingle le garde acheté.</value>
+  </data>
+  <data name="CraftColumnIngredient" xml:space="preserve">
+    <value>Ingrédient</value>
+  </data>
+  <data name="CraftColumnQuantity" xml:space="preserve">
+    <value>Qté</value>
+  </data>
+  <data name="CraftColumnUnit" xml:space="preserve">
+    <value>Prix unitaire</value>
+  </data>
+  <data name="CraftColumnSeen" xml:space="preserve">
+    <value>Vu</value>
+  </data>
+  <data name="CraftColumnWay" xml:space="preserve">
+    <value>Mode</value>
+  </data>
+  <data name="CraftColumnCost" xml:space="preserve">
+    <value>Coût</value>
+  </data>
+  <data name="CraftColumnItem" xml:space="preserve">
+    <value>Objet</value>
+  </data>
+  <data name="CraftColumnNeed" xml:space="preserve">
+    <value>Requis</value>
+  </data>
+  <data name="CraftColumnHave" xml:space="preserve">
+    <value>En sac</value>
+  </data>
+  <data name="CraftColumnBuy" xml:space="preserve">
+    <value>À acheter</value>
+  </data>
+  <data name="CraftChoiceBuy" xml:space="preserve">
+    <value>Acheter</value>
+  </data>
+  <data name="CraftChoiceCraft" xml:space="preserve">
+    <value>Crafter</value>
+  </data>
+  <data name="CraftChoiceMissing" xml:space="preserve">
+    <value>Sans prix</value>
+  </data>
+  <data name="CraftChoiceAlwaysBuy" xml:space="preserve">
+    <value>Acheté</value>
+  </data>
+  <data name="CraftTimes" xml:space="preserve">
+    <value>× {0}</value>
+  </data>
+  <data name="CraftUnfold" xml:space="preserve">
+    <value>Afficher ou masquer ses ingrédients</value>
+  </data>
+  <data name="CraftAlwaysBuy" xml:space="preserve">
+    <value>Toujours acheter</value>
+  </data>
+  <data name="CraftAlwaysBuyTip" xml:space="preserve">
+    <value>Toujours l'acheter, ne jamais le crafter</value>
+  </data>
+  <data name="CraftLotsTip" xml:space="preserve">
+    <value>Lots : {0}</value>
+  </data>
+  <data name="CraftLotPart" xml:space="preserve">
+    <value>{0} × {1}</value>
+  </data>
+  <data name="CraftUncoveredTip" xml:space="preserve">
+    <value>{0} restants sans lot de 1 en vente : prix incomplet</value>
+  </data>
+  <data name="CraftNoPriceTip" xml:space="preserve">
+    <value>Aucun prix vu</value>
+  </data>
+  <data name="CraftEstimatedTip" xml:space="preserve">
+    <value>Seul son lot le moins cher est connu : une estimation</value>
+  </data>
+  <data name="CraftBuyOrCraftTip" xml:space="preserve">
+    <value>Achat {0} · Craft {1}</value>
+  </data>
+  <data name="CraftShopping" xml:space="preserve">
+    <value>Liste d'achats</value>
+  </data>
+  <data name="CraftNoPrice" xml:space="preserve">
+    <value>Aucun prix</value>
+  </data>
+  <data name="FarmingWaiting" xml:space="preserve">
+    <value>La rentabilité du farm s'affiche une fois l'hôte démarré.</value>
+  </data>
+  <data name="FarmingNoDrops" xml:space="preserve">
+    <value>Ces données de jeu n'ont pas les butins des monstres. Mettez à jour les données du jeu : réextrayez les données du client, ou installez un D3B plus récent.</value>
+  </data>
+  <data name="FarmingNoCharacter" xml:space="preserve">
+    <value>Aucun personnage</value>
+  </data>
+  <data name="FarmingTabMonsters" xml:space="preserve">
+    <value>Monstres</value>
+  </data>
+  <data name="FarmingTabResources" xml:space="preserve">
+    <value>Ressources</value>
+  </data>
+  <data name="FarmingTabCalibration" xml:space="preserve">
+    <value>Mes combats</value>
+  </data>
+  <data name="FarmingSearch" xml:space="preserve">
+    <value>Chercher un monstre ou une ressource</value>
+  </data>
+  <data name="FarmingAssumptions" xml:space="preserve">
+    <value>Hypothèses</value>
+  </data>
+  <data name="FarmingProspecting" xml:space="preserve">
+    <value>Prospection</value>
+  </data>
+  <data name="FarmingBonus" xml:space="preserve">
+    <value>Bonus de butin %</value>
+  </data>
+  <data name="FarmingFights" xml:space="preserve">
+    <value>Combats</value>
+  </data>
+  <data name="FarmingLevelRange" xml:space="preserve">
+    <value>Niveaux</value>
+  </data>
+  <data name="FarmingLevelMin" xml:space="preserve">
+    <value>Niveau minimum</value>
+  </data>
+  <data name="FarmingLevelMax" xml:space="preserve">
+    <value>Niveau maximum</value>
+  </data>
+  <data name="FarmingGradeLabel" xml:space="preserve">
+    <value>Grade des monstres</value>
+  </data>
+  <data name="FarmingGradeAverage" xml:space="preserve">
+    <value>Moyenne</value>
+  </data>
+  <data name="FarmingGrade" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="FarmingArea" xml:space="preserve">
+    <value>Zone</value>
+  </data>
+  <data name="FarmingSubArea" xml:space="preserve">
+    <value>Sous-zone</value>
+  </data>
+  <data name="FarmingEveryArea" xml:space="preserve">
+    <value>Toutes les zones</value>
+  </data>
+  <data name="FarmingEverySubArea" xml:space="preserve">
+    <value>Toutes les sous-zones</value>
+  </data>
+  <data name="FarmingOnlyProfileZones" xml:space="preserve">
+    <value>Zones de mon profil de combat</value>
+  </data>
+  <data name="FarmingZonesTipOne" xml:space="preserve">
+    <value>Son profil chasse dans {0} sous-zone</value>
+  </data>
+  <data name="FarmingZonesTipOther" xml:space="preserve">
+    <value>Son profil chasse dans {0} sous-zones</value>
+  </data>
+  <data name="FarmingZonesNoProfile" xml:space="preserve">
+    <value>Le personnage n'a pas de profil</value>
+  </data>
+  <data name="FarmingZonesNotFighting" xml:space="preserve">
+    <value>Le profil du personnage n'est pas un profil de combat</value>
+  </data>
+  <data name="FarmingZonesAutomatic" xml:space="preserve">
+    <value>Le profil choisit sa sous-zone à chaque tour : inconnue à l'avance</value>
+  </data>
+  <data name="FarmingZonesNone" xml:space="preserve">
+    <value>Le profil ne nomme aucune sous-zone</value>
+  </data>
+  <data name="FarmingFightSpeed" xml:space="preserve">
+    <value>Un combat dure {0} s en moyenne ({1} combats)</value>
+  </data>
+  <data name="FarmingNoFightSpeed" xml:space="preserve">
+    <value>Aucun combat du personnage connu : pas de gain à l'heure</value>
+  </data>
+  <data name="FarmingFormula" xml:space="preserve">
+    <value>Chaque combat est contre un groupe qui contient exactement un exemplaire du monstre.
+Chance d'un butin = min(100 %, taux au grade × prospection / 100 × (1 + bonus / 100)), rien sous le seuil de prospection du butin.
+Attendu sur N combats = N × chance, au plus N × le maximum par combat.
+Valeur = attendu × le prix d'un exemplaire à l'HDV.
+Le taux est la moyenne des grades du butin, sauf si un grade est choisi (D598).</value>
+  </data>
+  <data name="FarmingPerHourTip" xml:space="preserve">
+    <value>La valeur divisée par les heures que prennent les combats, au combat moyen du personnage</value>
+  </data>
+  <data name="FarmingValueHeading" xml:space="preserve">
+    <value>Pour {0} combats</value>
+  </data>
+  <data name="FarmingSummaryOne" xml:space="preserve">
+    <value>{0} monstre classé</value>
+  </data>
+  <data name="FarmingSummaryOther" xml:space="preserve">
+    <value>{0} monstres classés</value>
+  </data>
+  <data name="FarmingSummaryMore" xml:space="preserve">
+    <value>{0} premiers des {1} monstres classés</value>
+  </data>
+  <data name="FarmingFetchNothing" xml:space="preserve">
+    <value>Tous les prix affichés sont connus et récents</value>
+  </data>
+  <data name="FarmingEmpty" xml:space="preserve">
+    <value>Aucun monstre avec butin pour ces filtres</value>
+  </data>
+  <data name="FarmingColumnMonster" xml:space="preserve">
+    <value>Monstre</value>
+  </data>
+  <data name="FarmingColumnLevel" xml:space="preserve">
+    <value>Niveau</value>
+  </data>
+  <data name="FarmingColumnPlace" xml:space="preserve">
+    <value>Où</value>
+  </data>
+  <data name="FarmingColumnPerHour" xml:space="preserve">
+    <value>Par heure</value>
+  </data>
+  <data name="FarmingColumnDrop" xml:space="preserve">
+    <value>Butin</value>
+  </data>
+  <data name="FarmingColumnRate" xml:space="preserve">
+    <value>Taux</value>
+  </data>
+  <data name="FarmingColumnChance" xml:space="preserve">
+    <value>Chance</value>
+  </data>
+  <data name="FarmingColumnExpected" xml:space="preserve">
+    <value>Attendu</value>
+  </data>
+  <data name="FarmingColumnPrice" xml:space="preserve">
+    <value>Prix</value>
+  </data>
+  <data name="FarmingColumnValue" xml:space="preserve">
+    <value>Valeur</value>
+  </data>
+  <data name="FarmingColumnResource" xml:space="preserve">
+    <value>Ressource</value>
+  </data>
+  <data name="FarmingColumnBestMonster" xml:space="preserve">
+    <value>Meilleur monstre</value>
+  </data>
+  <data name="FarmingColumnSources" xml:space="preserve">
+    <value>Sources</value>
+  </data>
+  <data name="FarmingColumnFights" xml:space="preserve">
+    <value>Combats</value>
+  </data>
+  <data name="FarmingColumnObserved" xml:space="preserve">
+    <value>Vu / combat</value>
+  </data>
+  <data name="FarmingColumnPredicted" xml:space="preserve">
+    <value>Prévu / combat</value>
+  </data>
+  <data name="FarmingColumnRatio" xml:space="preserve">
+    <value>Ratio</value>
+  </data>
+  <data name="FarmingLevels" xml:space="preserve">
+    <value>Niveaux {0}–{1}</value>
+  </data>
+  <data name="FarmingPlaceMore" xml:space="preserve">
+    <value>{0} +{1}</value>
+  </data>
+  <data name="FarmingUnpricedOne" xml:space="preserve">
+    <value>{0} sans prix</value>
+  </data>
+  <data name="FarmingUnpricedOther" xml:space="preserve">
+    <value>{0} sans prix</value>
+  </data>
+  <data name="FarmingSourcesOne" xml:space="preserve">
+    <value>{0} monstre</value>
+  </data>
+  <data name="FarmingSourcesOther" xml:space="preserve">
+    <value>{0} monstres</value>
+  </data>
+  <data name="FarmingCriteria" xml:space="preserve">
+    <value>Conditions</value>
+  </data>
+  <data name="FarmingCriteriaTip" xml:space="preserve">
+    <value>Le jeu pose des conditions à ce butin, que la prévision ignore</value>
+  </data>
+  <data name="FarmingUnderThreshold" xml:space="preserve">
+    <value>Prospection trop basse</value>
+  </data>
+  <data name="FarmingUnderThresholdTip" xml:space="preserve">
+    <value>Il faut {0} de prospection ; {1} est supposé : il ne tombe jamais</value>
+  </data>
+  <data name="FarmingDropTip" xml:space="preserve">
+    <value>{0} % × {1} / 100 × (1 + {2} / 100) = {3} par combat
+Sur {4} combats : {5}</value>
+  </data>
+  <data name="FarmingCapTip" xml:space="preserve">
+    <value>Au plus {0} par combat</value>
+  </data>
+  <data name="FarmingCalibrationNote" xml:space="preserve">
+    <value>Les monstres que le personnage a combattus : ce que ses combats ont rapporté en moyenne, face à la prévision à la prospection de chaque combat. Le butin d'un combat est celui du groupe : un objet que plusieurs de ses monstres lâchent compte pour chacun.</value>
+  </data>
+  <data name="FarmingCalibrationEmpty" xml:space="preserve">
+    <value>Aucun combat du personnage avec butin n'est encore connu</value>
+  </data>
+  <data name="WorkshopCraftCost" xml:space="preserve">
+    <value>Craft {0} · avec runes {1}</value>
+  </data>
+  <data name="WorkshopCraftCostPartial" xml:space="preserve">
+    <value>Craft ≥ {0}</value>
+  </data>
+  <data name="WorkshopCraftCostTip" xml:space="preserve">
+    <value>Ce que coûte le craft de l'objet aux prix de l'HDV, ses ingrédients achetés en lots exacts ou craftés, au moins cher ; puis avec les runes dépensées par ce passage</value>
+  </data>
+  <data name="ProfitPricesMissingOne" xml:space="preserve">
+    <value>{0} prix manquant</value>
+  </data>
+  <data name="ProfitPricesMissingOther" xml:space="preserve">
+    <value>{0} prix manquants</value>
+  </data>
+  <data name="ProfitPricesOldOne" xml:space="preserve">
+    <value>{0} prix ancien</value>
+  </data>
+  <data name="ProfitPricesOldOther" xml:space="preserve">
+    <value>{0} prix anciens</value>
+  </data>
 </root>

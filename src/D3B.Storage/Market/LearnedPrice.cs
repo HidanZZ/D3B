@@ -17,4 +17,7 @@ public sealed class LearnedPrice
 
     /// <summary>Gets or sets when the marketplace listed it.</summary>
     public DateTimeOffset SeenAt { get; set; }
+
+    /// <summary>Gets or sets the lots listed with that price, each size's cheapest, as <c>size:price</c> pairs joined by <c>;</c>, by ascending size; null when not kept (D597).</summary>
+    public string? Lots { get; set; }
 }

@@ -14,6 +14,8 @@
     xmlns:c="clr-namespace:D3B.App.Controls"
     xmlns:l="clr-namespace:D3B.App.Localization"
     xmlns:ch="clr-namespace:D3B.App.ViewModels.Characters"
+    xmlns:craft="clr-namespace:D3B.App.ViewModels.Crafting"
+    xmlns:farming="clr-namespace:D3B.App.ViewModels.Farming"
     xmlns:routes="clr-namespace:D3B.App.ViewModels.Routes"
     xmlns:world="clr-namespace:D3B.App.ViewModels.World"
     xmlns:zones="clr-namespace:D3B.App.ViewModels.Zones"
@@ -135,6 +137,8 @@
                         Command="{Binding ShowStatisticsCommand}"
                         Header="{l:Tr ActivityStatistics}"
                         IsChecked="{Binding IsStatisticsShown, Mode=OneWay}" />
+                    <MenuItem Command="{Binding ShowCraftCommand}" Header="{l:Tr CraftTitle}" />
+                    <MenuItem Command="{Binding ShowFarmingCommand}" Header="{l:Tr FarmingTitle}" />
                     <Separator />
                     <MenuItem Classes="Heading" Header="{l:Tr MenuViews}" />
                     <MenuItem
@@ -477,6 +481,24 @@
                                     Orientation="Horizontal"
                                     Spacing="2"
                                     VerticalAlignment="Center">
+                                    <!--  The Library's pages that weigh the marketplace's prices (D598).  -->
+                                    <Button
+                                        AutomationProperties.Name="{l:Tr CraftTitle}"
+                                        Classes="Tool Small"
+                                        Command="{Binding ShowCraftCommand}"
+                                        Name="LibraryCraft"
+                                        ToolTip.Tip="{l:Tr CraftTitle}">
+                                        <c:Icon Drawing="{StaticResource Toolwindows.Craft}" />
+                                    </Button>
+                                    <Button
+                                        AutomationProperties.Name="{l:Tr FarmingTitle}"
+                                        Classes="Tool Small"
+                                        Command="{Binding ShowFarmingCommand}"
+                                        Margin="0,0,6,0"
+                                        Name="LibraryFarming"
+                                        ToolTip.Tip="{l:Tr FarmingTitle}">
+                                        <c:Icon Drawing="{StaticResource Toolwindows.Farming}" />
+                                    </Button>
                                     <Button
                                         AutomationProperties.Name="{l:Tr LibraryByFolder}"
                                         Classes="Tool Small"
@@ -643,6 +665,12 @@
                                                     </DataTemplate>
                                                     <DataTemplate x:DataType="statistics:StatisticsViewModel">
                                                         <views:StatisticsView />
+                                                    </DataTemplate>
+                                                    <DataTemplate x:DataType="craft:CraftViewModel">
+                                                        <views:CraftView />
+                                                    </DataTemplate>
+                                                    <DataTemplate x:DataType="farming:FarmingViewModel">
+                                                        <views:FarmingView />
                                                     </DataTemplate>
                                                     <DataTemplate x:DataType="vm:ModulePageViewModel">
                                                         <ContentControl Content="{Binding Content}">

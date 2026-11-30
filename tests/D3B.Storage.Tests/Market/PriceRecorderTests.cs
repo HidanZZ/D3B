@@ -25,7 +25,7 @@ public sealed class PriceRecorderTests : IDisposable
             var prices = first.Services.GetRequiredService<ItemPrices>();
 
             prices.Record(401, new ItemPrice(1_523, 120, 10, seen));
-            prices.Record(401, new ItemPrice(1_523, 110, 100, seen.AddMinutes(5)));
+            prices.Record(401, new ItemPrice(1_523, 110, 100, seen.AddMinutes(5)), [new LotPrice(1, 130), new LotPrice(100, 11_000)]);
             prices.Record(402, new ItemPrice(1_523, 900, 1, seen.AddMinutes(1)));
             prices.Record(401, new ItemPrice(1_557, 95_000, 1, seen.AddMinutes(2)));
             await first.Services.GetRequiredService<PriceRecorder>().WrittenAsync();
@@ -37,6 +37,8 @@ public sealed class PriceRecorderTests : IDisposable
         Assert.Equal(3, known.Count);
         Assert.Equal(new ItemPrice(1_523, 110, 100, seen.AddMinutes(5)), known.Find(401, 1_523));
         Assert.Equal(new ItemPrice(1_523, 900, 1, seen.AddMinutes(1)), known.Find(402, 1_523));
+        Assert.Equal([new LotPrice(1, 130), new LotPrice(100, 11_000)], known.FindLots(401, 1_523));
+        Assert.Null(known.FindLots(402, 1_523));
 
         // No character chosen yet: the server of the freshest price is the one given.
         Assert.Equal(401, known.ServerId);

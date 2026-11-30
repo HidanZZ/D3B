@@ -388,6 +388,9 @@ follower) on the same map, the capture of every connection on; a capture's conte
   size (1, 10 or 100) of each rune of the setup that is out, bought in one trip with the prices; a saved setup started anywhere,
   the item taken to the nearest workshop for it; made in code and tests on the fake game, the forgemagus skills and workshops
   measured on the client and the captures. Left for later: a run of it in game.
+- **The craft and farming pages** (D598): a recipe's cost in exact lots, buy or craft down the tree, profit and the shopping
+  list; the monsters ranked by their drops' worth over N fights of one of them, the resources and the fights against the
+  forecast; made in code and headless drawings. Left for later: the pages run on the client's data and in the running app.
 - The project's Claude Code setup: `.claude/`, its hooks tested in `tests/D3B.Hooks.Tests`, and `CLAUDE.md`'s rewrite, done on
   2026-11-09 (D398).
 - **Bug reports with the player's capture** (D409 to D411), designed on 2026-11-09 and to do, in five sessions of their own, before

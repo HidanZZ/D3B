@@ -4,14 +4,17 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using D3B.App.Controls;
 using D3B.App.Localization;
+using D3B.App.ViewModels.Market;
 using D3B.Bot.Activities;
 using D3B.Bot.Characters;
+using D3B.Bot.Crafting;
 using D3B.Bot.Localization;
 using D3B.Bot.Market;
 using D3B.Bot.Runtime;
 using D3B.Bot.Smithmagic;
 using D3B.Data;
 using D3B.Data.Icons;
+using D3B.Data.Recipes;
 using D3B.Data.Texts;
 using D3B.Data.World;
 using Microsoft.Extensions.DependencyInjection;
@@ -55,6 +58,9 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     private IPriceTrips? _trips;
     private BotActor? _bot;
     private SmithmagicTables? _smithmagic;
+    private PriceBook? _book;
+    private RecipeCatalog? _recipes;
+    private long _spentKamas;
     private TimeProvider _time = TimeProvider.System;
     private CultureInfo? _setupCulture;
     private IReadOnlyList<SmithmagicSetup> _saved = [];
@@ -269,6 +275,8 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
             _prices = services.GetService<IItemPrices>();
             _market = services.GetService<IMarketRefresh>();
             _trips = _tables is null ? null : services.GetService<IPriceTrips>();
+            _book = new PriceBook(_prices, services.GetService<IItemLotPrices>(), services.GetService<TimeProvider>() ?? TimeProvider.System);
+            _recipes = _tables is null ? null : ProfitSources.Optional(() => _tables.Recipes);
             _icons = GameIcons.Of(_tables);
             _time = services.GetService<TimeProvider>() ?? TimeProvider.System;
             KamasGlyph = _icons?.Glyph(GameGlyph.Kamas);
@@ -589,6 +597,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         var priced = session.Runes - session.Unpriced;
 
         Spent = Kamas(session.KamasSpent);
+        _spentKamas = session.KamasSpent;
         AverageCost = priced > 0 ? _localizer.Format("AverageCost", Kamas(session.KamasSpent / priced)) : "";
 
         Bought = session.KamasBought > 0 ? Kamas(session.KamasBought) : "";
@@ -834,7 +843,30 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
             parts.Add(_localizer.Format(stale is 1 ? "PricesStaleOne" : "PricesStaleOther", stale, hours));
 
         PriceHint = string.Join(" · ", parts);
+        RefreshCraftCost();
         PriceAge = known.MinBy(price => price.SeenAt) is { } oldest ? _localizer.Format("PricesOldest", Ago.Of(_localizer, "PriceSeen", oldest.SeenAt, now)) : "";
+    }
+
+    // The item's own craft at the marketplace's prices, small in the header, and with the runes the run spent (D598).
+    private void RefreshCraftCost()
+    {
+        if (Setup is not { } setup)
+            return;
+
+        if (_recipes?.Find(setup.ItemId) is null || _book is null)
+        {
+            setup.CraftCost = "";
+            setup.CraftCostTip = "";
+
+            return;
+        }
+
+        var plan = CraftPlanner.Plan(_recipes, setup.ItemId, 1, _book.LotsOf, new HashSet<int>());
+
+        setup.CraftCost = plan.IsComplete
+            ? _localizer.Format("WorkshopCraftCost", Kamas(plan.KnownCost), Kamas(plan.KnownCost + _spentKamas))
+            : _localizer.Format("WorkshopCraftCostPartial", Kamas(plan.KnownCost));
+        setup.CraftCostTip = _localizer["WorkshopCraftCostTip"];
     }
 
     // Whether the character has the runes' marketplace open to buy from, which is asked in place.

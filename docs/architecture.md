@@ -608,6 +608,15 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   price as `IMarketRefresh` does, and comes back, the same item put in the same workshop; it tells its step (`MarketTripStep`)
   and ends at the first failure (`MarketTripEnd`). `IPriceTrips` (`PriceTrips`) sends an idle bot on it for a list of items and
   says why one cannot go (`PriceTripBlock`: disconnected, fighting, taken over, busy, no marketplace in the pack).
+  `Marketplaces` (D597) places the seven kinds of marketplace (`MarketplaceKind`) from the hints' pictures, finds each by its
+  interactive, and gives the kind that sells an item type, three kinds' lists as the captures measured them, four guessed by
+  super-type. `IItemPriceTrips` (`ItemPriceTrips`) groups any items by kind and makes one `MarketTrip` of a stop a kind
+  (`MarketStop`), each time to the nearest kind not yet visited, the items of a type the opened marketplace does not sell left
+  out, back once; it says why it cannot go in the app's language (`MarketTexts`). `IItemLotPrices`, `ItemPrices` too, gives
+  each lot size's cheapest offer of an item's last listing (`MarketPrices.Lots`, `LotPrice`), kept with its price.
+- **The fights' loot** (D597), in `D3B.Bot.Fights`: at each fight's end a bot records into the host's `LootHistory`
+  (`ILootHistory`, `Bots.Loot`) a `LootRecord`: the map, the enemy team's monsters but their summons, the items won, the
+  fight's duration from its start, and the character's own prospecting.
 - **Smithmagic's restock** (D594, D596): a setup may restock (`RestockSetup`, off by default). A rune DofusFM chooses and no stack
   holds (`StrategyPause.MissingRune`) then sends the run on one `MarketTrip` that buys (`RestockTrip`): the rune lacking and each
   rune of the setup none of which is left, one lot each of its own size (`RestockSetup.Lots`, 1, 10 or 100, 10 by default), then
@@ -810,6 +819,11 @@ Built at step 2 (D24 to D33):
     characteristics' coloured pictures, the DXT5 sprites the characteristics' table names, halved to 32 and keyed by the
     characteristic, which a pack written before lacks with no format bump;
     the app draws no spell's icon since the strategies went (D244);
+  - in entries of their own a pack written before lacks with no format bump, each `GameTables` throwing
+    `KeyNotFoundException` then (D597): `recipes/catalog`, the items' recipes by the item crafted, job, level and ingredients
+    (`RecipeCatalog`); `monsters/drops`, each monster's drops, a chance a grade, the count and whether a criterion holds them,
+    found by monster and by item (`MonsterDropCatalog`); and `monsters/subareas`, the sub-areas' own monsters found both ways
+    (`SubAreaMonsters`);
   - the world's maps, from format 10 (D308, D369): the 40 worlds the client draws and their zooms, 100 % to 20 %, each
     world's origin, size of a map and size of its image (`WorldMapCatalog`, `GameTables.WorldMaps`), and each of the
     1,250 tiles, a JPEG of at most 1,024 pixels square, an entry of its own that `WorldMapTiles` reads alone, so that a
@@ -1194,6 +1208,17 @@ bottom panel and the Details hidden until needed.
   idle bot on a price trip (`IPriceTrips`, « Fetch prices at the HDV »), disabled with its reason otherwise; the run's panel
   follows that trip as a run's (« Reading prices 12/40 »), the workspace staying while it goes; the costs say the oldest price's
   age, and the Restock section holds the setup's refresh before a run and its hours.
+- **The craft and farming pages** (D598, `D3B.App.ViewModels.Crafting`, `D3B.App.ViewModels.Farming`, `CraftView`, `FarmingView`):
+  two tabs of the editor, opened by the Library's header (a hammer, crossed swords), the View menu and the palette, read while
+  they show, made again only when an input, a price, the loot or the language changed. They read the host through
+  `ProfitSources` (`D3B.App.ViewModels.Market`): D597's recipes, drops and sub-areas' monsters, the prices (`PriceBook`, each
+  lot's from `IItemLotPrices`, else the cheapest lot of `IItemPrices` flagged as an estimate, 24 h before stale), the trips
+  (`IItemPriceTrips`, « Fetch prices »), the characters online and known (`ProfitCharacters`) and their loot (`ILootHistory`).
+  The reckoning is `D3B.Bot`'s, pure: `ExactLots` splits a quantity into the lots on sale, largest first, never more;
+  `CraftPlanner` chooses buy or craft down the tree and lists what to buy; `DropRates`, `FarmingForecasts` and `LootCalibration`
+  give a drop's chance, the monsters' ranking, the resources' best monster and the fights against the forecast. The tables are
+  rows of the studio's own (`Button.ColumnHead` sorting, `Border.TableRow`, `TextBlock.Cell`, `Border.Thumb` in
+  `Themes/Styles.axaml`). The smithmagic workspace's header says the item's craft cost and, with the runes spent, the whole.
 
 ## Storage
 
@@ -1241,7 +1266,11 @@ cells in session 9f3 (D275); the NPCs and their dialogs in session 7d3b (D383).
   nor text. Migration `Npcs`.
 - **The marketplaces' prices** (`PriceRecorder`, D592): `Prices`, by game server and item, the cheapest price of one, its lot
   and when it was listed, the freshest each, read back into `ItemPrices` before the host starts and written as the bots see
-  them, as the graphics are. Migration `MarketPrices`.
+  them, as the graphics are. Migration `MarketPrices`; each lot's cheapest price with it, as `size:price` pairs (`Lots`, D597,
+  migration `CraftAndFarming`).
+- **The fights' loot** (`LootRecorder`, D597): `Loots`, one row a fight of a character, its end, map, monsters, items,
+  duration and prospecting, read back into `LootHistory` before the host starts and written as the bots record them.
+  Migration `CraftAndFarming`.
 - **Runs** (`RunRecorder`, `RunBook`, D146): each activity's run, its character, profile, times and outcome, the items it
   brought, the experience its character gained in its professions, its banks and the fights that cut it, and the fights its
   character won and lost, its deaths and the experience and kamas they gave (D505, migration `FightFigures`); the recorder looks at the bots every 5 s and

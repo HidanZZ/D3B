@@ -50,6 +50,9 @@ public sealed class StorageContext : DbContext
     /// <summary>Gets the marketplaces' prices the bots saw, by server and item (D592).</summary>
     public DbSet<LearnedPrice> Prices => Set<LearnedPrice>();
 
+    /// <summary>Gets every fight's loot the characters recorded (D597).</summary>
+    public DbSet<KeptLoot> Loots => Set<KeptLoot>();
+
     /// <summary>Initializes a new instance of the <see cref="StorageContext"/> class.</summary>
     /// <param name="options">The context's options: SQLite, on the database's file.</param>
     public StorageContext(DbContextOptions<StorageContext> options)
@@ -144,6 +147,13 @@ public sealed class StorageContext : DbContext
         {
             price.ToTable("Prices");
             price.HasKey(learned => new { learned.ServerId, learned.ItemId });
+        });
+
+        modelBuilder.Entity<KeptLoot>(loot =>
+        {
+            loot.ToTable("Loots");
+            loot.HasKey(kept => kept.Id);
+            loot.HasIndex(kept => new { kept.AccountId, kept.CharacterId });
         });
     }
 }

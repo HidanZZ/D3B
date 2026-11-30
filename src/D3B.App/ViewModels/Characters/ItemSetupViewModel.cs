@@ -37,6 +37,18 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     [ObservableProperty]
     public partial IReadOnlyList<SegmentViewModel> Runs { get; private set; } = [];
 
+    /// <summary>Gets what crafting the item costs at the marketplace's prices and, with the runes the run spent, what it costs in all, or nothing when it has no recipe (D598).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasCraftCost))]
+    public partial string CraftCost { get; set; } = "";
+
+    /// <summary>Gets what the craft's cost leaves out or how it is reckoned, for its tooltip.</summary>
+    [ObservableProperty]
+    public partial string CraftCostTip { get; set; } = "";
+
+    /// <summary>Gets whether the item's craft cost is said.</summary>
+    public bool HasCraftCost => CraftCost.Length > 0;
+
     /// <summary>Gets the paces, as segments, the one chosen marked.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<SegmentViewModel> Paces { get; private set; } = [];

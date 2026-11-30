@@ -270,7 +270,11 @@ Tables the first milestone needs, with the fields of their records:
 | `Npc.NpcsDataRoot` | 6,472 | `id`, `nameId`, `dialogMessages`, `dialogReplies`, `actions`, `gender`, `look`, `animFunList`, `fastAnimsFun`, `tooltipVisible`, `dialogData`, `defaultSkinId` |
 | `Npc.NpcActionsDataRoot` | 16 | `id`, `realId`, `nameId` |
 
-Recipes, in `Job.RecipesDataRoot`, wait for crafting (step 11).
+`Job.RecipesDataRoot` holds 4,743 recipes of 15 jobs on client 3.7.14.18, each keyed by the item it crafts: `resultId`,
+`resultNameId`, `resultTypeId`, `resultLevel`, `ingredientIds` and `quantities` paired one to one (24,591 ingredients, none of an
+item the items lack), `jobId` and `skillId`. The pack keeps the item, the job, the level and the ingredients (D597).
+`AuctionHousesDataRoot` holds 7 rows, `id`, `typeId` and `allowedQuantities` (1, 10, 100, 1000): no table names the item types
+a marketplace sells, which the server lists as it opens (D597).
 
 What the world tables hold, as the pack keeps them (D27, D29):
 
@@ -504,7 +508,7 @@ them from format 5 (D182).
 | `SpellLevelsDataRoot` | 34,320 | A level's grade, AP, ranges, critical chance, stacks, casts per turn and target, global ones, interval, initial and global cooldowns, the least level, a criterion on states, flags in 16 bits, effects and critical effects, preview zones | Every field, but the 69 levels of no spell |
 | `EffectsDataRoot` | 884 | An effect's characteristic and its operator, category, element, whether it boosts, is active and used in fights, its priority and power rate, its opposite | Those fields and its description |
 | `SpellStatesDataRoot` | 6,377 | A state's flags, effects and spell level | All but its icon |
-| `MonstersDataRoot` | 5,129 | A monster's flags, race, grades, spells and their grades, characteristic ratios, drops, sub-areas, aggression, souls | All but its drops, looks, sub-areas, achievements and aggression's criterion |
+| `MonstersDataRoot` | 5,129 | A monster's flags, race, grades, spells and their grades, characteristic ratios, drops, sub-areas, aggression, souls | All but its looks, achievements and aggression's criterion; its `drops` and the sub-areas' monsters apart (D597) |
 | `MonsterRacesDataRoot`, `MonsterSuperRacesDataRoot` | 265, 35 | Races and their super-races | Their names |
 | `BreedsDataRoot`, `BreedRolesDataRoot` | 19, 8 | A breed's points per characteristic, spells and roles; the roles | All but looks and descriptions |
 | `CharacteristicsDataRoot` | 123 | A characteristic's keyword, category and scaling formula | All but its asset |
@@ -513,6 +517,13 @@ them from format 5 (D182).
 | `SpellBombsDataRoot`, `SpellBombWallsDataRoot` | 10, 8 | The Rogue's bombs and the walls between them | All |
 | `LuaFormulasDataRoot` | 38 | Formulas in Lua: a monster's characteristics and experience by level, experience tables, a group's bonus, and others of guilds, alliances and seasons | The 4 characteristics name |
 | `SpellTypesDataRoot`, `SpellScriptsDataRoot` | 3,274, 14,934 | Spells' types, named by texts their records write as text; spells' animations | No |
+
+A monster's `drops`, measured on client 3.7.14.18 (D597): 13,567 drops of 2,348 monsters, 3,513 items, each `dropId`,
+`monsterId`, `objectId`, `percentDropForGrade1` to `5` in percent, `count`, `criterions`, `hasCriterions` (8,645 set),
+`hiddenIfInvalidCriterions`, `specificDropCoefficient` (a coefficient by grade under a criterion, such as a 0.2 for `ST=2`) and
+`disableDropModificator`. No field gives a prospection threshold. `count` is 63 for 12,916 drops, 1 for 641, 2 and 100 for four
+each, its meaning not measured. A monster of more than five grades, such as monster 64 of eight, has still five chances.
+`globalDrops` (an item, a criterion on the receiver, a least and a most chance) and `temporisDrops` are events' and not kept.
 
 **Flags**, as the client's code names each bit, with how many records set it:
 

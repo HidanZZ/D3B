@@ -263,6 +263,25 @@
                                         Height="18">
                                         <TextBlock FontWeight="SemiBold" Text="{Binding Badge}" />
                                     </Border>
+                                    <!--  The item's craft at the marketplace's prices, and with the runes spent (D598).  -->
+                                    <StackPanel
+                                        IsVisible="{Binding HasCraftCost}"
+                                        Name="CraftCost"
+                                        Orientation="Horizontal"
+                                        Spacing="4"
+                                        ToolTip.Tip="{Binding CraftCostTip}"
+                                        VerticalAlignment="Center">
+                                        <c:Icon
+                                            Classes="Small"
+                                            Drawing="{StaticResource Toolwindows.Craft}"
+                                            Opacity="0.7"
+                                            VerticalAlignment="Center" />
+                                        <TextBlock
+                                            Classes="Muted Figures"
+                                            FontSize="11"
+                                            Text="{Binding CraftCost}"
+                                            VerticalAlignment="Center" />
+                                    </StackPanel>
                                 </StackPanel>
                             </StackPanel>
                             <StackPanel

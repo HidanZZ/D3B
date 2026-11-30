@@ -1,0 +1,292 @@
+using D3B.App.ViewModels.Market;
+using D3B.Bot.Characters;
+using D3B.Bot.Fights;
+using D3B.Bot.Market;
+using D3B.Bot.Runtime;
+using D3B.Bot.Tests;
+using D3B.Bot.Tests.Smithmagic;
+using D3B.Data;
+using D3B.Data.Icons;
+using D3B.Data.Items;
+using D3B.Data.Jobs;
+using D3B.Data.Monsters;
+using D3B.Data.Packs;
+using D3B.Data.Recipes;
+using D3B.Data.Tests;
+using D3B.Data.Texts;
+using D3B.Data.World;
+using Microsoft.Extensions.Time.Testing;
+
+namespace D3B.App.Tests;
+
+/// <summary>
+/// The craft and farming pages' world (D598): a headgear of the tailor crafted of wool, leather, a horn and a thread itself
+/// crafted of wool and a feather, each priced by lots; five monsters in three sub-areas of two areas dropping them; a
+/// character's fights won against gobballs.
+/// </summary>
+internal sealed class ProfitTestData : IDisposable
+{
+    public const int Headgear = 8_100;
+    public const int Wool = 8_101;
+    public const int Leather = 8_102;
+    public const int Thread = 8_103;
+    public const int Feather = 8_104;
+    public const int Horn = 8_105;
+    public const int Beak = 8_106;
+    public const int Tailor = 27;
+    public const int Gobball = 2_001;
+    public const int RoyalGobball = 2_002;
+    public const int Piwi = 2_003;
+    public const int Tofu = 2_004;
+    public const int BlackGobbly = 2_005;
+    public const int Pastures = 441;
+    public const int PiwiPlain = 442;
+    public const int AstrubForest = 443;
+    private const int IconSize = 8;
+
+    private static readonly (int Id, string French, string English, string Spanish)[] _names =
+    [
+        (101, "Amakna", "Amakna", "Amakna"),
+        (102, "Astrub", "Astrub", "Astrub"),
+        (141, "Pâturages des Bouftous", "Gobball Pastures", "Pastos de Jalatós"),
+        (142, "Plaine des Pious", "Piwi Plain", "Llanura de Píos"),
+        (143, "Forêt d'Astrub", "Astrub Forest", "Bosque de Astrub"),
+        (227, "Tailleur", "Tailor", "Sastre"),
+        (300, "Coiffe du Bouftou", "Gobball Headgear", "Gorro de Jalató"),
+        (301, "Laine de Bouftou", "Gobball Wool", "Lana de Jalató"),
+        (302, "Cuir de Bouftou", "Gobball Leather", "Cuero de Jalató"),
+        (303, "Fil de Laine", "Wool Thread", "Hilo de Lana"),
+        (304, "Plume de Piou", "Piwi Feather", "Pluma de Pío"),
+        (305, "Corne de Bouftou", "Gobball Horn", "Cuerno de Jalató"),
+        (306, "Bec de Tofu", "Tofu Beak", "Pico de Tofu"),
+        (401, "Bouftou", "Gobball", "Jalató"),
+        (402, "Bouftou Royal", "Royal Gobball", "Jalató Real"),
+        (403, "Piou Bleu", "Blue Piwi", "Pío Azul"),
+        (404, "Tofu", "Tofu", "Tofu"),
+        (405, "Bouftou Noir", "Black Gobbly", "Jalató Negro"),
+    ];
+
+    private readonly TemporaryDirectory _directory = new();
+    private readonly GamePack _pack;
+
+    public GameTables Tables { get; }
+
+    public GameTexts Texts { get; }
+
+    public GameWorld World { get; }
+
+    public TestItemPrices Prices { get; } = new();
+
+    public TestLotPrices Lots { get; } = new();
+
+    public TestPriceTrips Trips { get; } = new();
+
+    public TestLootHistory Loot { get; } = new();
+
+    public RecipeCatalog Recipes { get; } = new([
+        new Recipe(Headgear, Tailor, 20, [new Ingredient(Wool, 4), new Ingredient(Leather, 2), new Ingredient(Thread, 3), new Ingredient(Horn, 1)]),
+        new Recipe(Thread, Tailor, 5, [new Ingredient(Wool, 2), new Ingredient(Feather, 1)]),
+    ]);
+
+    public MonsterDropCatalog Drops { get; } = new([
+        new MonsterDrop(Gobball, Wool, [30, 32, 34, 36, 38], 0, 0, false),
+        new MonsterDrop(Gobball, Leather, [8, 9, 10, 11, 12], 0, 0, false),
+        new MonsterDrop(Gobball, Horn, [1, 1.2, 1.4, 1.6, 1.8], 100, 1, true),
+        new MonsterDrop(RoyalGobball, Wool, [80], 0, 0, false),
+        new MonsterDrop(RoyalGobball, Horn, [20], 200, 1, false),
+        new MonsterDrop(Piwi, Feather, [40, 42, 44, 46, 48], 0, 0, false),
+        new MonsterDrop(Tofu, Beak, [25, 27, 29, 31, 33], 0, 0, false),
+        new MonsterDrop(BlackGobbly, Wool, [45, 47, 49, 51, 53], 0, 0, false),
+        new MonsterDrop(BlackGobbly, Leather, [15, 16, 17, 18, 19], 0, 0, false),
+    ]);
+
+    public SubAreaMonsters SubAreaMonsters { get; } = new(new Dictionary<int, IReadOnlyList<int>>
+    {
+        [Pastures] = [Gobball, RoyalGobball, BlackGobbly],
+        [PiwiPlain] = [Piwi, Tofu],
+        [AstrubForest] = [Gobball, Tofu],
+    });
+
+    public ProfitTestData()
+    {
+        var path = _directory.Combine("profit.pack");
+        var info = new PackInfo { ClientVersion = TestInstall.Version, Fingerprint = "0123456789abcdef", ExtractorVersion = "0.0.0-test" };
+        int[] items = [Headgear, Wool, Leather, Thread, Feather, Horn, Beak];
+        int[] monsterLooks = [1, 2, 3, 4, 5];
+
+        using (var stream = File.Create(path))
+        using (var writer = new PackWriter(stream, info, 3))
+        {
+            writer.Add(TextTable.EntryName(TextLanguages.French), new TextTable(TextLanguages.French, [.. _names.Select(name => name.Id)], [.. _names.Select(name => name.French)]));
+            writer.Add(TextTable.EntryName(TextLanguages.English), new TextTable(TextLanguages.English, [.. _names.Select(name => name.Id)], [.. _names.Select(name => name.English)]));
+            writer.Add(TextTable.EntryName(TextLanguages.Spanish), new TextTable(TextLanguages.Spanish, [.. _names.Select(name => name.Id)], [.. _names.Select(name => name.Spanish)]));
+            writer.Add(ItemCatalog.EntryName, new ItemCatalog(items.Select((id, index) => new Item(id, 300 + index, 15, 20, 1, id)).ToArray(), new[] { new ItemType(15, 2015, 9, 2) }));
+            writer.Add(JobCatalog.EntryName, new JobCatalog(new[] { new Job(Job.Base, 200, Job.NoIcon), new Job(Tailor, 227, Job.NoIcon) }, Array.Empty<Skill>()));
+            writer.Add(MonsterCatalog.EntryName, new MonsterCatalog(
+                new[]
+                {
+                    new Monster { Id = Gobball, NameId = 401, GfxId = 1, FirstGrade = 0, GradeCount = 5 },
+                    new Monster { Id = RoyalGobball, NameId = 402, GfxId = 2, FirstGrade = 5, GradeCount = 1 },
+                    new Monster { Id = Piwi, NameId = 403, GfxId = 3, FirstGrade = 6, GradeCount = 5 },
+                    new Monster { Id = Tofu, NameId = 404, GfxId = 4, FirstGrade = 11, GradeCount = 5 },
+                    new Monster { Id = BlackGobbly, NameId = 405, GfxId = 5, FirstGrade = 16, GradeCount = 5 },
+                },
+                Grades(1, 5).Concat(Grades(50, 1)).Concat(Grades(1, 5)).Concat(Grades(4, 5)).Concat(Grades(30, 5)).ToArray(),
+                ReadOnlyMemory<MonsterSpell>.Empty,
+                ReadOnlyMemory<byte>.Empty,
+                ReadOnlyMemory<MonsterRatio>.Empty,
+                ReadOnlyMemory<MonsterRace>.Empty,
+                ReadOnlyMemory<MonsterRace>.Empty));
+            writer.Add(IconCatalog.EntryName, new IconCatalog(
+                new IconTable(IconSize, items, (byte[])[.. items.SelectMany((_, index) => Square(index))]),
+                new IconTable(IconSize, Array.Empty<int>(), Array.Empty<byte>()),
+                new IconTable(IconSize, Array.Empty<int>(), Array.Empty<byte>()),
+                new IconTable(IconSize, monsterLooks, (byte[])[.. monsterLooks.SelectMany(look => Square(look + 3))]),
+                new IconTable(IconSize, Array.Empty<int>(), Array.Empty<byte>()),
+                new IconTable(IconSize, new[] { (int)GameGlyph.Kamas }, Square(7, white: true))));
+            writer.Add(WorldAtlas.EntryName, new WorldAtlas(
+                ReadOnlyMemory<MapPosition>.Empty,
+                new SubArea[] { new(Pastures, 141, 1, 10, SubArea.NoZaap, true, 0, 0, 0, 0), new(PiwiPlain, 142, 1, 5, SubArea.NoZaap, true, 0, 0, 0, 0), new(AstrubForest, 143, 2, 10, SubArea.NoZaap, true, 0, 0, 0, 0) },
+                new Area[] { new(1, 101, 0), new(2, 102, 0) },
+                ReadOnlyMemory<Waypoint>.Empty,
+                ReadOnlyMemory<int>.Empty,
+                ReadOnlyMemory<int>.Empty));
+            writer.Complete();
+        }
+
+        _pack = GamePack.Open(path);
+        Tables = new GameTables(_pack);
+        Texts = new GameTexts(_pack);
+        World = new GameWorld(_pack);
+    }
+
+    /// <summary>The headgear's ingredients priced by lots, seen an hour ago, the horn three days ago, the headgear itself.</summary>
+    public void PriceTheCraft(DateTimeOffset now)
+    {
+        var hour = now.AddHours(-1);
+
+        Price(Wool, hour, new LotPrice(1, 30), new LotPrice(10, 250), new LotPrice(100, 2_300));
+        Price(Leather, hour, new LotPrice(1, 210), new LotPrice(10, 1_900));
+        Price(Thread, hour, new LotPrice(1, 140), new LotPrice(10, 1_300));
+        Price(Feather, hour, new LotPrice(1, 25), new LotPrice(10, 200));
+        Price(Horn, now.AddDays(-3), new LotPrice(1, 640));
+        Price(Headgear, hour, new LotPrice(1, 2_900));
+    }
+
+
+    /// <summary>Sets an item's lots, and its cheapest price of one as the marketplace's observer would.</summary>
+    public void Price(int item, DateTimeOffset seen, params LotPrice[] lots)
+    {
+        Lots.Set(item, lots, seen);
+        Prices.Set(item, lots.Min(lot => (lot.Price + lot.Size - 1) / lot.Size), seen);
+    }
+
+    public ProfitSources Sources(FakeTimeProvider time, Bots? bots = null)
+    {
+        return new ProfitSources
+        {
+            Tables = Tables,
+            Prices = new PriceBook(Prices, Lots, time),
+            Recipes = Recipes,
+            Drops = Drops,
+            SubAreaMonsters = SubAreaMonsters,
+            Texts = Texts,
+            World = World,
+            Trips = Trips,
+            Loot = Loot,
+            Bots = bots,
+            Time = time,
+        };
+    }
+
+    public void Dispose()
+    {
+        _pack.Dispose();
+        _directory.Dispose();
+    }
+
+    private static IEnumerable<MonsterGrade> Grades(int first, int count)
+    {
+        return Enumerable.Range(0, count).Select(grade => new MonsterGrade { Grade = (byte)(grade + 1), Level = (ushort)(first + grade) });
+    }
+
+    private static byte[] Square(int hue, bool white = false)
+    {
+        (byte Red, byte Green, byte Blue)[] hues = [(0xC8, 0x9A, 0x3E), (0xE8, 0xE0, 0xC8), (0x9C, 0x5B, 0x2E), (0xD6, 0xC8, 0x9A), (0x5B, 0x8D, 0xD6), (0xB8, 0xB0, 0xA0), (0xE0, 0x8A, 0x3A), (0x8B, 0xC3, 0x4A), (0x6A, 0x5B, 0xD6), (0xC8, 0x6A, 0x3E)];
+        var (red, green, blue) = white ? ((byte)0xFF, (byte)0xFF, (byte)0xFF) : hues[hue % hues.Length];
+        var pixels = new byte[IconSize * IconSize * 4];
+
+        for (var at = 0; at < pixels.Length; at += 4)
+        {
+            var x = at / 4 % IconSize;
+            var y = at / 4 / IconSize;
+
+            // A rounded square, its corners left clear.
+            if ((x is 0 or IconSize - 1) && (y is 0 or IconSize - 1))
+                continue;
+
+            (pixels[at], pixels[at + 1], pixels[at + 2], pixels[at + 3]) = (red, green, blue, 255);
+        }
+
+        return pixels;
+    }
+
+    internal sealed class TestLotPrices : IItemLotPrices
+    {
+        private readonly Dictionary<int, (IReadOnlyList<LotPrice> Lots, DateTimeOffset Seen)> _lots = [];
+
+        public void Set(int item, IReadOnlyList<LotPrice> lots, DateTimeOffset seen)
+        {
+            _lots[item] = (lots, seen);
+        }
+
+        public IReadOnlyList<LotPrice>? LotsOf(int itemId)
+        {
+            return _lots.TryGetValue(itemId, out var known) ? known.Lots : null;
+        }
+
+        public DateTimeOffset? SeenAt(int itemId)
+        {
+            return _lots.TryGetValue(itemId, out var known) ? known.Seen : null;
+        }
+    }
+
+    internal sealed class TestPriceTrips : IItemPriceTrips
+    {
+        public List<IReadOnlyCollection<int>> Asked { get; } = [];
+
+        public string? Block { get; set; }
+
+        public bool CanFetch(CharacterKey character, out string? whyNot)
+        {
+            whyNot = Block;
+
+            return Block is null;
+        }
+
+        public Task<int> FetchAsync(CharacterKey character, IReadOnlyCollection<int> itemIds, CancellationToken cancellationToken)
+        {
+            Asked.Add(itemIds);
+
+            return Task.FromResult(itemIds.Count);
+        }
+    }
+
+    internal sealed class TestLootHistory : ILootHistory
+    {
+        private readonly List<(CharacterKey Character, LootRecord Record)> _records = [];
+
+        public event EventHandler<CharacterKey>? Recorded;
+
+        public void Add(CharacterKey character, LootRecord record)
+        {
+            _records.Add((character, record));
+            Recorded?.Invoke(this, character);
+        }
+
+        public IReadOnlyList<LootRecord> Of(CharacterKey character)
+        {
+            return [.. _records.Where(record => record.Character == character).Select(record => record.Record)];
+        }
+    }
+}

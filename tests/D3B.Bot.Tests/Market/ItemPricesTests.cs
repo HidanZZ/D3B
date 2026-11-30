@@ -65,4 +65,25 @@ public sealed class ItemPricesTests
 
         Assert.Equal(403, prices.ServerId);
     }
+
+    [Fact]
+    public void AnItemsLotsGoWithItsFreshestPriceOfTheChosenServer()
+    {
+        var prices = new ItemPrices();
+
+        prices.PlayOn(401);
+        prices.Record(401, new ItemPrice(1_523, 12, 10, _seen), [new LotPrice(1, 15), new LotPrice(10, 120)]);
+        prices.Record(402, new ItemPrice(1_523, 9, 1, _seen), [new LotPrice(1, 9)]);
+
+        Assert.Equal([new LotPrice(1, 15), new LotPrice(10, 120)], prices.LotsOf(1_523));
+        Assert.Equal(_seen, prices.SeenAt(1_523));
+        Assert.Null(prices.LotsOf(1_557));
+        Assert.Null(prices.SeenAt(1_557));
+
+        // A fresher price listed without its lots leaves none: lots of another listing would not match it.
+        prices.Record(401, new ItemPrice(1_523, 11, 10, _seen.AddMinutes(1)));
+
+        Assert.Null(prices.LotsOf(1_523));
+        Assert.Equal([new LotPrice(1, 9)], prices.FindLots(402, 1_523));
+    }
 }

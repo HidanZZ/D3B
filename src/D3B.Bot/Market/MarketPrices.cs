@@ -42,4 +42,35 @@ public static class MarketPrices
 
         return cheapest;
     }
+
+    /// <summary>Gets the cheapest price of each lot size a marketplace lists of an item (D597).</summary>
+    /// <param name="listed">What the marketplace lists of the item: its offers, each its price by lot.</param>
+    /// <param name="lotSizes">The lots the marketplace sells by, in the order the prices list them; none for <see cref="DefaultLotSizes"/>.</param>
+    /// <returns>Each size someone sells, by ascending size, with the price of its cheapest offer, the whole lot's.</returns>
+    public static IReadOnlyList<LotPrice> Lots(MarketItemPricesEvent listed, IReadOnlyList<int> lotSizes)
+    {
+        ArgumentNullException.ThrowIfNull(listed);
+        ArgumentNullException.ThrowIfNull(lotSizes);
+
+        var lots = lotSizes.Count > 0 ? lotSizes : DefaultLotSizes;
+        var cheapest = new SortedDictionary<int, long>();
+
+        foreach (var offer in listed.Offers)
+        {
+            for (var index = 0; index < offer.Prices.Count && index < lots.Count; index++)
+            {
+                var price = offer.Prices[index];
+                var size = lots[index];
+
+                // A lot nobody sells is listed at 0.
+                if (price <= 0 || size <= 0)
+                    continue;
+
+                if (!cheapest.TryGetValue(size, out var known) || price < known)
+                    cheapest[size] = price;
+            }
+        }
+
+        return [.. cheapest.Select(pair => new LotPrice(pair.Key, pair.Value))];
+    }
 }

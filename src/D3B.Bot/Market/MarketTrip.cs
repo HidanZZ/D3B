@@ -5,7 +5,7 @@ using D3B.Bot.Smithmagic;
 
 namespace D3B.Bot.Market;
 
-/// <summary>A trip to the nearest runes' marketplace and back, within a behavior: there, purchases if the caller makes any, then the prices read (D594, D595).</summary>
+/// <summary>A trip to marketplaces and back, within a behavior: the nearest runes' marketplace, purchases if the caller makes any, then the prices read (D594, D595); or the nearest of each kind of marketplace the items need, their prices read (D597).</summary>
 /// <remarks>
 /// <para>
 /// Where it started is remembered first: the map, and from a workshop with an item in it, the element of the map offering
@@ -14,10 +14,12 @@ namespace D3B.Bot.Market;
 /// whole); the journey goes as the bank's does, zaaps allowed by the character's rules.
 /// </para>
 /// <para>
-/// At the marketplace, the caller's purchases come first, then each price not listed by them is asked as
-/// <see cref="MarketRefresh"/> asks it, one request at a time with the bot's delays. Back on the map it started from, the
-/// trip opens the workshop again and puts the same item in. The marketplace closing, or a journey or the workshop failing,
-/// ends the trip where it stands, never a second try.
+/// A trip of several stops goes each time to the nearest marketplace of a kind it has yet to visit, so that the stops come in
+/// the order of the shortest next step, and visits every kind it can reach once. At each, the caller's purchases come
+/// first, at the first stop only, then each price not listed by them is asked as <see cref="MarketRefresh"/> asks it, one
+/// request at a time with the bot's delays, the items of a type the marketplace did not open with left out. Back on the map
+/// it started from, the trip opens the workshop again and puts the same item in. A marketplace not opening or closing, or a
+/// journey or the workshop failing, ends the trip where it stands, never a second try.
 /// </para>
 /// </remarks>
 internal sealed class MarketTrip
@@ -29,7 +31,7 @@ internal sealed class MarketTrip
 
     /// <summary>Initializes a new instance of the <see cref="MarketTrip"/> class.</summary>
     /// <param name="context">The behavior's context.</param>
-    /// <param name="marketplaces">The maps of the runes' marketplaces (<see cref="RuneMarketplaces.Maps"/>).</param>
+    /// <param name="marketplaces">The maps of the runes' marketplaces (<see cref="RuneMarketplaces.Maps"/>), which <see cref="RunAsync(Func{CancellationToken, Task{IReadOnlySet{int}?}}?, IReadOnlyCollection{int}, CancellationToken)"/> goes to.</param>
     /// <param name="buys">Whether the caller buys there, which the steps tell.</param>
     /// <param name="show">Tells where the trip stands, none once over.</param>
     public MarketTrip(BotContext context, IReadOnlySet<long> marketplaces, bool buys, Action<MarketTripStep?> show)
@@ -40,16 +42,40 @@ internal sealed class MarketTrip
         _show = show;
     }
 
-    /// <summary>Makes the trip.</summary>
+    /// <summary>Initializes a new instance of the <see cref="MarketTrip"/> class, for a trip of several stops that buys nothing (<see cref="RunAsync(IReadOnlyList{MarketStop}, CancellationToken)"/>).</summary>
+    /// <param name="context">The behavior's context.</param>
+    /// <param name="show">Tells where the trip stands, none once over.</param>
+    public MarketTrip(BotContext context, Action<MarketTripStep?> show)
+        : this(context, new HashSet<long>(), false, show)
+    {
+    }
+
+    /// <summary>Makes the trip to the nearest runes' marketplace.</summary>
     /// <param name="buy">The purchases, made first at the marketplace: the items they listed, or <see langword="null"/> when the marketplace closed on them.</param>
     /// <param name="prices">The items whose prices are read there, those the purchases listed aside.</param>
     /// <param name="cancellationToken">The behavior's token.</param>
     /// <returns>How it ended.</returns>
-    public async Task<MarketTripResult> RunAsync(Func<CancellationToken, Task<IReadOnlySet<int>?>>? buy, IReadOnlyCollection<int> prices, CancellationToken cancellationToken)
+    public Task<MarketTripResult> RunAsync(Func<CancellationToken, Task<IReadOnlySet<int>?>>? buy, IReadOnlyCollection<int> prices, CancellationToken cancellationToken)
+    {
+        var runes = new MarketStop(MarketplaceKind.Runes, _marketplaces, RuneMarketplaces.RuneType, [.. prices], null);
+
+        return RunAsync([runes], buy, cancellationToken);
+    }
+
+    /// <summary>Makes a trip of several stops, reading prices only.</summary>
+    /// <param name="stops">The marketplaces to stop at, a kind each, in any order.</param>
+    /// <param name="cancellationToken">The behavior's token.</param>
+    /// <returns>How it ended.</returns>
+    public Task<MarketTripResult> RunAsync(IReadOnlyList<MarketStop> stops, CancellationToken cancellationToken)
+    {
+        return RunAsync(stops, null, cancellationToken);
+    }
+
+    private async Task<MarketTripResult> RunAsync(IReadOnlyList<MarketStop> stops, Func<CancellationToken, Task<IReadOnlySet<int>?>>? buy, CancellationToken cancellationToken)
     {
         try
         {
-            return await TripAsync(buy, prices, cancellationToken).ConfigureAwait(false);
+            return await TripAsync(stops, buy, cancellationToken).ConfigureAwait(false);
         }
         finally
         {
@@ -57,11 +83,11 @@ internal sealed class MarketTrip
         }
     }
 
-    private async Task<MarketTripResult> TripAsync(Func<CancellationToken, Task<IReadOnlySet<int>?>>? buy, IReadOnlyCollection<int> prices, CancellationToken cancellationToken)
+    private async Task<MarketTripResult> TripAsync(IReadOnlyList<MarketStop> stops, Func<CancellationToken, Task<IReadOnlySet<int>?>>? buy, CancellationToken cancellationToken)
     {
         var context = _context;
         var state = context.State;
-        var asked = prices.Count;
+        var asked = stops.Sum(stop => stop.Items.Distinct().Count());
         Origin origin;
 
         if (state.Workshop is { Item: { } item } workshop)
@@ -80,8 +106,10 @@ internal sealed class MarketTrip
             return new MarketTripResult(MarketTripEnd.NoMarketplace, false, 0, asked);
         }
 
-        // The trip leaves only for a marketplace it can reach, the zaaps allowed as the bank's journey allows them.
-        if (_marketplaces.Count is 0 || !CanReach())
+        // The trip leaves only for marketplaces it can reach, the zaaps allowed as the bank's journey allows them.
+        var remaining = stops.Where(stop => stop.Maps.Count > 0 && CanReach(stop.Maps)).ToList();
+
+        if (remaining.Count is 0)
             return new MarketTripResult(MarketTripEnd.NoMarketplace, false, 0, asked);
 
         var fromWorkshop = origin.Workshop is not null;
@@ -95,36 +123,48 @@ internal sealed class MarketTrip
                 return new MarketTripResult(MarketTripEnd.NotLeft, fromWorkshop, 0, asked);
         }
 
-        Show(MarketTripPhase.Travelling);
+        var recorded = new StrongBox<int>();
 
-        if (await context.TravelAsync(_marketplaces, null, true, cancellationToken).ConfigureAwait(false) is not TravelOutcome.Arrived)
-            return new MarketTripResult(MarketTripEnd.Travel, true, 0, asked);
-
-        if (!RuneMarketplaces.TryFind(context.State, out var marketplace)
-            || !await context.OpenMarketplaceAsync(marketplace, RuneMarketplaces.SkillId, cancellationToken).ConfigureAwait(false)
-            || context.State.Marketplace?.Sells(RuneMarketplaces.RuneType) is not true)
-            return new MarketTripResult(MarketTripEnd.NotOpened, true, 0, asked);
-
-        IReadOnlySet<int> listed = new HashSet<int>();
-
-        if (buy is not null)
+        while (remaining.Count > 0)
         {
-            if (await buy(cancellationToken).ConfigureAwait(false) is not { } bought)
-                return new MarketTripResult(MarketTripEnd.Closed, true, 0, asked);
+            Show(MarketTripPhase.Travelling);
 
-            listed = bought;
+            var maps = remaining.SelectMany(stop => stop.Maps).ToHashSet();
+
+            if (await context.TravelAsync(maps, null, true, cancellationToken).ConfigureAwait(false) is not TravelOutcome.Arrived)
+                return new MarketTripResult(MarketTripEnd.Travel, true, recorded.Value, asked);
+
+            var here = remaining.Where(stop => context.State.MapId is { } arrived && stop.Maps.Contains(arrived)).ToList();
+
+            if (here.Count is 0)
+                return new MarketTripResult(MarketTripEnd.Travel, true, recorded.Value, asked);
+
+            foreach (var stop in here)
+            {
+                remaining.Remove(stop);
+
+                if (await VisitAsync(stop, buy, recorded, cancellationToken).ConfigureAwait(false) is { } end)
+                    return new MarketTripResult(end, true, recorded.Value, asked);
+
+                buy = null;
+            }
         }
 
-        return await ReadAndComeBackAsync(origin, prices, listed, cancellationToken).ConfigureAwait(false);
+        Show(MarketTripPhase.Returning);
+
+        if (!await ComeBackAsync(origin, cancellationToken).ConfigureAwait(false))
+            return new MarketTripResult(MarketTripEnd.NotBack, true, recorded.Value, asked);
+
+        return new MarketTripResult(null, false, recorded.Value, asked);
     }
 
-    private bool CanReach()
+    private bool CanReach(IReadOnlySet<long> marketplaces)
     {
         var context = _context;
         var state = context.State;
 
         return state.MapId is { } mapId && state.Cell is { } cell && context.Maps.TryGet(mapId, out var map)
-            && context.World.TryGetVertex(map, cell, out var vertex) && context.World.TryFind(vertex, _marketplaces, WorldTravel.RulesOf(context), out _);
+            && context.World.TryGetVertex(map, cell, out var vertex) && context.World.TryFind(vertex, marketplaces, WorldTravel.RulesOf(context), out _);
     }
 
     private void Show(MarketTripPhase phase, int? item = null, int done = 0, int total = 0)
@@ -132,29 +172,40 @@ internal sealed class MarketTrip
         _show(new MarketTripStep(phase, _buys, item, done, total));
     }
 
-    private async Task<MarketTripResult> ReadAndComeBackAsync(Origin origin, IReadOnlyCollection<int> prices, IReadOnlySet<int> listed, CancellationToken cancellationToken)
+    // Opens the stop's marketplace, buys if asked, reads the prices and leaves it: why the trip ends there, if it does.
+    private async Task<MarketTripEnd?> VisitAsync(MarketStop stop, Func<CancellationToken, Task<IReadOnlySet<int>?>>? buy, StrongBox<int> recorded, CancellationToken cancellationToken)
     {
         var context = _context;
-        var items = prices.Distinct().Where(item => !listed.Contains(item)).ToList();
-        var recorded = new StrongBox<int>();
+
+        if (!Marketplaces.TryFind(context.State, stop.Kind, out var marketplace)
+            || !await context.OpenMarketplaceAsync(marketplace, Marketplaces.SkillId, cancellationToken).ConfigureAwait(false)
+            || context.State.Marketplace?.Sells(stop.SoldType) is not true)
+            return MarketTripEnd.NotOpened;
+
+        IReadOnlySet<int> listed = new HashSet<int>();
+
+        if (buy is not null)
+        {
+            if (await buy(cancellationToken).ConfigureAwait(false) is not { } bought)
+                return MarketTripEnd.Closed;
+
+            listed = bought;
+        }
+
+        var open = context.State.Marketplace;
+        var items = stop.Items.Distinct()
+            .Where(item => !listed.Contains(item) && (stop.Types is null || (stop.Types.TryGetValue(item, out var type) && open?.Sells(type) is true)))
+            .ToList();
 
         if (items.Count > 0)
         {
             await MarketRefresh.AskAsync(context, items, recorded, index => Show(MarketTripPhase.Reading, items[index], index, items.Count), cancellationToken).ConfigureAwait(false);
 
             if (context.State.Marketplace is not { IsBuying: true })
-                return new MarketTripResult(MarketTripEnd.Closed, true, recorded.Value, prices.Count);
+                return MarketTripEnd.Closed;
         }
 
-        if (!await context.LeaveAsync(cancellationToken).ConfigureAwait(false))
-            return new MarketTripResult(MarketTripEnd.Closed, true, recorded.Value, prices.Count);
-
-        Show(MarketTripPhase.Returning);
-
-        if (!await ComeBackAsync(origin, cancellationToken).ConfigureAwait(false))
-            return new MarketTripResult(MarketTripEnd.NotBack, true, recorded.Value, prices.Count);
-
-        return new MarketTripResult(null, false, recorded.Value, prices.Count);
+        return await context.LeaveAsync(cancellationToken).ConfigureAwait(false) ? null : MarketTripEnd.Closed;
     }
 
     private async Task<bool> ComeBackAsync(Origin origin, CancellationToken cancellationToken)

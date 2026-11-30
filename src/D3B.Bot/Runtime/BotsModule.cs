@@ -59,11 +59,16 @@ public sealed class BotsModule : IModule
             services.GetRequiredService<ILoggerFactory>())
         {
             Delays = delays,
+            Loot = services.GetRequiredService<LootHistory>(),
 
             // Measuring the AI on fights the player starts, through D3B.Host, which has no card to switch it on (D198, D244).
             FightsAlone = bot.Configuration.GetValue<bool>("Fights:Alone"),
         });
         bot.Services.AddSingleton<IGameObserver>(services => services.GetRequiredService<Bots>());
+
+        // Every bot records its fights' loot there; the storage module keeps it, and a test's host without one gets it empty (D597).
+        bot.Services.TryAddSingleton<LootHistory>();
+        bot.Services.TryAddSingleton<ILootHistory>(services => services.GetRequiredService<LootHistory>());
 
         // Whatever the bots do, every map they enter teaches what its elements' graphics offer (D138).
         bot.Services.TryAddSingleton<GraphicSkills>();

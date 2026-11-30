@@ -1766,3 +1766,8 @@ opened was on map 212601859, listed by the map's information as interactive 318 
 `InteractiveUsedEvent` of no duration and `MarketBuyerStartedEvent` in the same millisecond; the client's hints place a runes'
 marketplace (category 2, picture 220) on that map and four others. `MarketOfferUpdatedEvent` also came once with no purchase, for the
 item followed then. The client sends `itq` after the marketplace opens, as after a workshop opens, which D3B does not send.
+
+The item types each marketplace opens with were read again for D597 from the owner's captures of 2026-11-29 and 2026-11-30, with a
+decoder never committed printing ids only: the runes' 8 (26, 78, 189, 211, 233, 258, 335, 336), the resources' 68 and the
+equipment's 31, the same at every opening of each. The client's hints draw seven kinds of marketplace, each its own picture, and
+its interactives name each its own element; the consumables', creatures', souls' and cosmetics' were never opened.

@@ -7,7 +7,7 @@ using D3B.Data.World;
 namespace D3B.App.ViewModels;
 
 /// <summary>Says a module's <see cref="GameText"/> in the app's language, the game's values named from the pack (D112, D131).</summary>
-/// <remarks>An item, a profession, a sub-area and a characteristic by their names, a map by its coordinates; what the pack does not name, by its id.</remarks>
+/// <remarks>An item, a profession, a monster, an area, a sub-area and a characteristic by their names, a map by its coordinates; what the pack does not name, by its id.</remarks>
 internal sealed class GameTextFormatter
 {
     private readonly Localizer _localizer;
@@ -88,6 +88,30 @@ internal sealed class GameTextFormatter
         return _tables is not null && _tables.Characteristics.TryGetCharacteristic(characteristicId, out var characteristic) && Text(characteristic.NameId) is { } name
             ? name
             : _localizer.Format("CharacteristicNamed", characteristicId);
+    }
+
+    /// <summary>Names a monster.</summary>
+    /// <param name="monsterId">The monster.</param>
+    /// <returns>Its name in the pack's texts, else its id.</returns>
+    public string Monster(int monsterId)
+    {
+        return _tables is not null && _tables.Monsters.TryGetMonster(monsterId, out var monster) && Text(monster.NameId) is { } name ? name : _localizer.Format("MonsterNamed", monsterId);
+    }
+
+    /// <summary>Names an area.</summary>
+    /// <param name="areaId">The area.</param>
+    /// <returns>Its name in the pack's texts, else its id.</returns>
+    public string Area(int areaId)
+    {
+        return _world is not null && _world.Atlas.TryGetArea(areaId, out var area) && Text(area.NameId) is { } name ? name : _localizer.Format("AreaNamed", areaId);
+    }
+
+    /// <summary>Names a sub-area.</summary>
+    /// <param name="subAreaId">The sub-area.</param>
+    /// <returns>Its name in the pack's texts, else its id.</returns>
+    public string SubAreaName(int subAreaId)
+    {
+        return SubArea(subAreaId);
     }
 
     private string Job(int jobId)

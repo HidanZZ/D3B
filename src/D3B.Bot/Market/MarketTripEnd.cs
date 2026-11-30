@@ -1,12 +1,12 @@
 namespace D3B.Bot.Market;
 
-/// <summary>Why a trip to the runes' marketplace ended before it was back where it started (D595).</summary>
+/// <summary>Why a trip to a marketplace ended before it was back where it started (D595, D597).</summary>
 public enum MarketTripEnd
 {
     /// <summary>The workshop's element is not on the map: the trip could not come back to it, so it did not leave.</summary>
     NoWorkshop,
 
-    /// <summary>No runes' marketplace is known, or none can be reached from where the character stands: it did not leave.</summary>
+    /// <summary>No marketplace of the kinds sought is known, or none can be reached from where the character stands: it did not leave.</summary>
     NoMarketplace,
 
     /// <summary>The character did not leave the workshop or dialog it was in, or the item did not come back out of the workshop.</summary>
@@ -15,7 +15,7 @@ public enum MarketTripEnd
     /// <summary>A journey failed on the way.</summary>
     Travel,
 
-    /// <summary>The marketplace did not open to buy runes.</summary>
+    /// <summary>A marketplace did not open to buy from, or not as the kind sought.</summary>
     NotOpened,
 
     /// <summary>The marketplace closed, or stopped answering, while the character was at it.</summary>

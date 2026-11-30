@@ -18,6 +18,7 @@ using D3B.Data.Jobs;
 using D3B.Data.Maps;
 using D3B.Data.Monsters;
 using D3B.Data.Packs;
+using D3B.Data.Recipes;
 using D3B.Data.Spells;
 using D3B.Data.Texts;
 using D3B.Data.World;
@@ -102,6 +103,7 @@ internal static class ExtractCommand
             .Concat(WorldExtractor.Inputs(client))
             .Concat(ItemsExtractor.Inputs(client))
             .Concat(JobsExtractor.Inputs(client))
+            .Concat(RecipesExtractor.Inputs(client))
             .Concat(InteractivesExtractor.Inputs(client))
             .Concat(BanksExtractor.Inputs(client))
             .Concat(NpcsExtractor.Inputs(client))
@@ -138,12 +140,14 @@ internal static class ExtractCommand
         var (items, weapons, itemEffects) = ItemsExtractor.Read(client, effects);
         var jobs = JobsExtractor.Read(client, items);
         var forgemagus = JobsExtractor.ReadForgemagus(client, items);
+        var recipes = RecipesExtractor.Read(client, items, jobs);
         var characteristics = CharacteristicsExtractor.Read(client, TextsExtractor.Held(client));
         var spells = SpellsExtractor.Read(client, effects);
         var states = StatesExtractor.Read(client, spells);
-        var (monsters, monsterSubAreas) = MonstersExtractor.Read(client, spells);
+        var (monsters, monsterSubAreas, drops) = MonstersExtractor.Read(client, spells, items);
         var breeds = BreedsExtractor.Read(client, spells, characteristics);
         var atlas = WorldExtractor.ReadAtlas(client, items, jobs, monsters, monsterSubAreas);
+        var subAreaMonsters = WorldExtractor.ReadSubAreaMonsters(atlas, monsterSubAreas);
         var interactives = InteractivesExtractor.Read(client);
         var banks = BanksExtractor.Read(client, atlas, graph);
         var npcs = NpcsExtractor.Read(client, TextsExtractor.Held(client));
@@ -188,6 +192,7 @@ internal static class ExtractCommand
             writer.Add(ItemEffectCatalog.EntryName, itemEffects);
             writer.Add(JobCatalog.EntryName, jobs);
             writer.Add(ForgemagusCatalog.EntryName, forgemagus);
+            writer.Add(RecipeCatalog.EntryName, recipes);
             writer.Add(InteractiveCatalog.EntryName, interactives);
             writer.Add(BankCatalog.EntryName, banks);
             writer.Add(NpcCatalog.EntryName, npcs);
@@ -200,6 +205,8 @@ internal static class ExtractCommand
             writer.Add(SpellStateCatalog.EntryName, states);
             writer.Add(EffectCatalog.EntryName, effects);
             writer.Add(MonsterCatalog.EntryName, monsters);
+            writer.Add(MonsterDropCatalog.EntryName, drops);
+            writer.Add(SubAreaMonsters.EntryName, subAreaMonsters);
             writer.Add(BreedCatalog.EntryName, breeds);
             writer.Add(CharacteristicCatalog.EntryName, characteristics);
             writer.Add(WorldMapCatalog.EntryName, worldMaps);

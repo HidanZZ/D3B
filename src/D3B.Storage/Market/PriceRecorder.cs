@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Threading.Channels;
 using D3B.Bot.Market;
 using Microsoft.EntityFrameworkCore;
@@ -27,6 +28,33 @@ internal sealed class PriceRecorder : BackgroundService
         _prices.Recorded += OnRecorded;
     }
 
+    // Lots kept as text, a few pairs an item: "1:120;10:1100".
+    private static string? TextOf(IReadOnlyList<LotPrice>? lots)
+    {
+        return lots is { Count: > 0 } ? string.Join(';', lots.Select(lot => string.Create(CultureInfo.InvariantCulture, $"{lot.Size}:{lot.Price}"))) : null;
+    }
+
+    private static List<LotPrice>? LotsOf(string? text)
+    {
+        if (string.IsNullOrEmpty(text))
+            return null;
+
+        var lots = new List<LotPrice>();
+
+        foreach (var pair in text.Split(';'))
+        {
+            var parts = pair.Split(':');
+
+            // A row this version cannot read keeps its price and loses its lots.
+            if (parts.Length is not 2 || !int.TryParse(parts[0], NumberStyles.None, CultureInfo.InvariantCulture, out var size) || !long.TryParse(parts[1], NumberStyles.None, CultureInfo.InvariantCulture, out var price))
+                return null;
+
+            lots.Add(new LotPrice(size, price));
+        }
+
+        return lots;
+    }
+
     /// <summary>Takes back what the database kept.</summary>
     /// <param name="cancellationToken">Stops the read.</param>
     /// <returns>How many prices, every server's.</returns>
@@ -39,7 +67,7 @@ internal sealed class PriceRecorder : BackgroundService
             var prices = await context.Prices.AsNoTracking().ToListAsync(cancellationToken).ConfigureAwait(false);
 
             foreach (var price in prices)
-                _prices.Remember(price.ServerId, new ItemPrice(price.ItemId, price.UnitPrice, price.LotSize, price.SeenAt));
+                _prices.Remember(price.ServerId, new ItemPrice(price.ItemId, price.UnitPrice, price.LotSize, price.SeenAt), LotsOf(price.Lots));
 
             return prices.Count;
         }
@@ -122,6 +150,7 @@ internal sealed class PriceRecorder : BackgroundService
                 learned.UnitPrice = price.UnitPrice;
                 learned.LotSize = price.LotSize;
                 learned.SeenAt = price.SeenAt;
+                learned.Lots = TextOf(_prices.FindLots(key.ServerId, key.ItemId));
             }
 
             await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

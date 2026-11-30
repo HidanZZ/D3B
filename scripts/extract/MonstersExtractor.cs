@@ -1,4 +1,5 @@
 using System.Globalization;
+using D3B.Data.Items;
 using D3B.Data.Monsters;
 using D3B.Data.Spells;
 using D3B.Scripts.Unity;
@@ -13,9 +14,10 @@ namespace D3B.Scripts.Extract;
 /// and starting spells the pack lacks are counted, not relied on yet (client.md).
 /// </para>
 /// <para>
-/// Drops, looks, animations, achievements, idols and the aggression's immunity criteria are left out. A monster's
-/// <c>subareas</c> are not kept: the atlas keeps the sub-areas' own lists, which the extraction holds against them
-/// (<see cref="WorldExtractor"/>).
+/// Looks, animations, achievements, idols, the aggression's immunity criteria and the drops of events (<c>globalDrops</c>,
+/// <c>temporisDrops</c>) are left out. A monster's <c>drops</c> are kept apart (D597), as its <c>subareas</c> are: the atlas keeps
+/// the sub-areas' own lists, which the extraction holds against them (<see cref="WorldExtractor"/>), and
+/// <see cref="SubAreaMonsters"/> both, by sub-area and by monster.
 /// </para>
 /// </remarks>
 internal static class MonstersExtractor
@@ -27,7 +29,7 @@ internal static class MonstersExtractor
         return [.. _tables.Select(table => UnityDataTable.PathOf(client, table))];
     }
 
-    public static (MonsterCatalog Monsters, IReadOnlySet<(int SubAreaId, int MonsterId)> SubAreas) Read(ClientInstall client, SpellCatalog spells)
+    public static (MonsterCatalog Monsters, IReadOnlySet<(int SubAreaId, int MonsterId)> SubAreas, MonsterDropCatalog Drops) Read(ClientInstall client, SpellCatalog spells, ItemCatalog items)
     {
         try
         {
@@ -37,6 +39,7 @@ internal static class MonstersExtractor
             var spellGrades = new List<byte>();
             var ratios = new List<MonsterRatio>();
             var subAreas = new HashSet<(int SubAreaId, int MonsterId)>();
+            var drops = new List<MonsterDrop>();
 
             foreach (var record in UnityDataTable.ReadById(client, "monsters").OrderBy(record => record.Integer("id")))
             {
@@ -78,6 +81,9 @@ internal static class MonstersExtractor
                 foreach (var subArea in record.Int32Array("subareas"))
                     subAreas.Add((subArea, id));
 
+                foreach (var drop in record.Items("drops"))
+                    drops.Add(Drop(drop, id, monsterGrades.Count));
+
                 for (var i = 0; i < ids.Length; i++)
                 {
                     monsterSpells.Add(new MonsterSpell(ids[i], spellGrades.Count, checked((byte)monsterGrades.Count)));
@@ -104,15 +110,40 @@ internal static class MonstersExtractor
             var missingRaces = monsters.Count(monster => !catalog.TryGetRace(monster.Race, out _));
             var missingSuperRaces = races.Count(race => !catalog.TryGetSuperRace(race.SuperRaceId, out _));
 
+            var dropCatalog = new MonsterDropCatalog(drops);
+            var counts = drops.GroupBy(drop => drop.MaxPerFight).OrderByDescending(group => group.Count()).Take(4).Select(group => $"{group.Key} ({group.Count():N0})");
+
+            Console.WriteLine($"Drops: {drops.Count:N0} of {drops.Select(drop => drop.MonsterId).Distinct().Count():N0} monsters, {drops.Select(drop => drop.ItemId).Distinct().Count():N0} items; with a criterion: {drops.Count(drop => drop.HasCriteria):N0}; of an item the items lack: {drops.Count(drop => !items.TryGetItem(drop.ItemId, out _)):N0}; most common counts: {string.Join(", ", counts)}");
             Console.WriteLine($"Monsters: {monsters.Count:N0}, {grades.Count:N0} grades, {monsterSpells.Count:N0} spells, {ratios.Count:N0} characteristic ratios; {races.Length:N0} races, {superRaces.Length:N0} super-races");
             Console.WriteLine($"  naming a spell the pack lacks: {missingSpells:N0} spells; a starting spell level it lacks: {missingStarts:N0} grades; a race it lacks: {missingRaces:N0} monsters; a super-race it lacks: {missingSuperRaces:N0} races");
 
-            return (catalog, subAreas);
+            return (catalog, subAreas, dropCatalog);
         }
         catch (Exception exception) when (exception is ArgumentException or OverflowException)
         {
             throw new InvalidDataException($"The monsters' tables do not fit what the extractor measured: {exception.Message}", exception);
         }
+    }
+
+    /// <summary>Reads one of a monster's drops: its chance at each of the monster's grades, its count and whether a criterion holds it.</summary>
+    /// <remarks>
+    /// Client 3.7.14.18 gives a drop five chances, <c>percentDropForGrade1</c> to <c>5</c>, in percent, and no prospection's
+    /// threshold: the drop keeps 0. A monster of more grades than five, such as a boss of eight, is given the fifth's chance
+    /// at the grades above, which no capture has measured.
+    /// </remarks>
+    private static MonsterDrop Drop(UnityFields record, int monster, int gradeCount)
+    {
+        if (record.Integer("monsterId") != monster)
+            throw new InvalidDataException($"Monster {monster} holds a drop of monster {record.Integer("monsterId")}.");
+
+        var percents = new double[gradeCount];
+
+        for (var grade = 1; grade <= gradeCount; grade++)
+            percents[grade - 1] = Math.Round(record.Single($"percentDropForGrade{Math.Min(grade, 5)}"), 4);
+
+        var threshold = record.Has("findCeil") ? checked((int)record.Integer("findCeil")) : 0;
+
+        return new MonsterDrop(monster, checked((int)record.Integer("objectId")), percents, threshold, checked((int)record.Integer("count")), record.Boolean("hasCriterions"));
     }
 
     private static MonsterGrade Grade(UnityFields record, int monster, int grade)

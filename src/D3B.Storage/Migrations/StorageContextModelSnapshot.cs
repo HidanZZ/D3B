@@ -79,6 +79,45 @@ namespace D3B.Storage.Migrations
                     b.ToTable("Characters", (string)null);
                 });
 
+            modelBuilder.Entity("D3B.Storage.Fights.KeptLoot", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("AccountId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("CharacterId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("DurationMs")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Items")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("MapId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Monsters")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Prospection")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccountId", "CharacterId");
+
+                    b.ToTable("Loots", (string)null);
+                });
+
             modelBuilder.Entity("D3B.Storage.Fights.LearnedPlacement", b =>
                 {
                     b.Property<long>("FromMapId")
@@ -182,6 +221,9 @@ namespace D3B.Storage.Migrations
 
                     b.Property<int>("LotSize")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("Lots")
+                        .HasColumnType("TEXT");
 
                     b.Property<DateTimeOffset>("SeenAt")
                         .HasColumnType("TEXT");

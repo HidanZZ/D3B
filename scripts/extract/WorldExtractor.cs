@@ -114,6 +114,26 @@ internal static class WorldExtractor
         }
     }
 
+    /// <summary>Gets the monsters of each sub-area from the atlas, by sub-area and by monster, for the pages that ask where a monster lives (D597).</summary>
+    /// <remarks>The sub-areas' own lists, as a hunt reads them: the monsters of events and quests only their own <c>subareas</c> name stay out.</remarks>
+    public static SubAreaMonsters ReadSubAreaMonsters(WorldAtlas atlas, IReadOnlySet<(int SubAreaId, int MonsterId)> monsterSubAreas)
+    {
+        var lists = new Dictionary<int, IReadOnlyList<int>>();
+
+        foreach (var subArea in atlas.SubAreas.Span)
+        {
+            if (subArea.MonsterCount > 0)
+                lists[subArea.Id] = atlas.MonstersOf(subArea).ToArray();
+        }
+
+        var table = new SubAreaMonsters(lists);
+        var monsters = lists.Values.SelectMany(list => list).Distinct().Count();
+
+        Console.WriteLine($"Sub-area monsters: {lists.Count:N0} sub-areas, {monsters:N0} monsters, {lists.Values.Sum(list => list.Count):N0} pairs; pairs only the monsters name, left out: {monsterSubAreas.Count(pair => !lists.TryGetValue(pair.SubAreaId, out var list) || !list.Contains(pair.MonsterId)):N0}");
+
+        return table;
+    }
+
     /// <summary>Reads the sub-areas, in ascending order, each with the resources professions gather there and the monsters that live there.</summary>
     /// <remarks>
     /// <para>

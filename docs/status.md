@@ -72,6 +72,17 @@ As of 2026-11-28, after D589 (the app's 1.2.1, holding D586 to D588, no format c
 - **The marketplaces' prices** (D592): every item's price a marketplace lists through D3B, the player's browsing included, kept by
   game server and item in D3B's database; the bot asks a character's open marketplace for a list of items, one at a time as the
   client does, stopping as it closes. Its messages measured on the owner's capture of 2026-11-29 and pinned, mapping format 29.
+- **The data and prices of crafting and farming** (D597): the pack's recipes, monsters' drops and sub-areas' monsters, in
+  entries of their own (format 16 still); one price trip for any items through the nearest marketplace of each kind they need,
+  back once; each lot's cheapest price kept with the item's; every fight's map, monsters, loot, duration and prospecting kept
+  by character in D3B's database. Needs a pack extracted with them, which the release `client-3.7.14.18` does not hold yet.
+- **The craft and farming pages** (D598): two tabs the Library opens. The craft page costs an item's recipe as a tree, each
+  ingredient bought in exactly its quantity by the largest lots first or crafted from its own recipe when cheaper, a pin to keep
+  one bought, the total, the item's price, profit and return, the shopping list against the bags, the prices missing or older
+  than 24 h and « Fetch prices »; the smithmagic workspace says the item's craft cost in its header. The farming page ranks the
+  monsters by what their drops are worth over N fights of one of them (1,000 by default), by prospecting, bonus, grade, levels,
+  area and the fighting profile's sub-areas, an hour's worth at the character's average fight, the resources' best monster,
+  and the character's fights against the forecast.
 
 ## Not measured in game
 - Smithmagic (D590): measured on one capture of the client's own runes, tested on the fake game; the bot's runes never sent in game.
@@ -88,6 +99,12 @@ As of 2026-11-28, after D589 (the app's 1.2.1, holding D586 to D588, no format c
 - Smithmagic's lots and start (D596): the lot's size and price of a purchase measured on two captures; the purchases by the lot,
   the merged trip and the walk to a workshop tested on the fake game and seen in headless drawings only; one of the seven
   workshops entered on a capture, the six others assumed to offer the same six skills.
+- Crafting and farming's data (D597): the trip through several marketplaces tested on the fake game only, never in game; the
+  types of the consumables', creatures', souls' and cosmetics' marketplaces guessed, never opened, and skill 355 taken to open
+  every kind; the drops' `count` (63 for most) not understood; the fights' loot never recorded from a real fight.
+- The craft and farming pages (D598): seen in headless drawings only, on a fixture of the test's own, not the running app nor
+  the client's data; the drop formula is the owner's model, never set against the client's own; the craft cost in the
+  smithmagic workspace's header not drawn, the test pack holding no recipe.
 
 - Spanish (D554): the 1,853 texts of the studio and the modules translated by the lead, from the English and the owner's
   French, with a glossary of the game's Spanish names as the lead knows them (merkasako, jalató, PA, PM); no Spanish speaker

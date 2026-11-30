@@ -14,9 +14,10 @@ namespace D3B.Bot.Market;
 /// included, and D3B's database keeps from one run to the next. Safe across threads: the relay's read loops record, the app reads.
 /// </para>
 /// </remarks>
-public sealed class ItemPrices : IItemPrices
+public sealed class ItemPrices : IItemPrices, IItemLotPrices
 {
     private readonly ConcurrentDictionary<(int ServerId, int ItemId), ItemPrice> _prices = new();
+    private readonly ConcurrentDictionary<(int ServerId, int ItemId), (ItemPrice Price, IReadOnlyList<LotPrice> Lots)> _lots = new();
     private readonly Lock _gate = new();
     private int _serverId;
     private DateTimeOffset _freshest = DateTimeOffset.MinValue;
@@ -61,15 +62,39 @@ public sealed class ItemPrices : IItemPrices
         return _prices.Where(pair => pair.Key.ServerId == serverId).ToDictionary(pair => pair.Key.ItemId, pair => pair.Value);
     }
 
+    /// <inheritdoc/>
+    public IReadOnlyList<LotPrice>? LotsOf(int itemId)
+    {
+        return FindLots(ServerId, itemId);
+    }
+
+    /// <inheritdoc/>
+    public DateTimeOffset? SeenAt(int itemId)
+    {
+        return FindLots(ServerId, itemId) is null ? null : Find(itemId)?.SeenAt;
+    }
+
+    /// <summary>Finds the lots last listed of an item on a server, those of its freshest price (D597).</summary>
+    /// <param name="serverId">The server.</param>
+    /// <param name="itemId">The item.</param>
+    /// <returns>The lots by ascending size, or null when its freshest price came with none.</returns>
+    public IReadOnlyList<LotPrice>? FindLots(int serverId, int itemId)
+    {
+        // The lots go with the price they were listed with: a fresher price recorded without them leaves none.
+        return _lots.TryGetValue((serverId, itemId), out var lots) && _prices.TryGetValue((serverId, itemId), out var price) && ReferenceEquals(price, lots.Price) ? lots.Lots : null;
+    }
+
     /// <summary>Takes back a price seen before, such as what the database kept, without raising <see cref="Recorded"/>.</summary>
     /// <param name="serverId">The server it was seen on.</param>
     /// <param name="price">The price.</param>
+    /// <param name="lots">The lots listed with it, by ascending size, if they were kept (D597).</param>
     /// <remarks>Until a character is chosen, the server of the freshest price remembered is the one given.</remarks>
-    public void Remember(int serverId, ItemPrice price)
+    public void Remember(int serverId, ItemPrice price, IReadOnlyList<LotPrice>? lots = null)
     {
         ArgumentNullException.ThrowIfNull(price);
 
-        Keep(serverId, price);
+        if (Keep(serverId, price) && lots is { Count: > 0 })
+            _lots[(serverId, price.ItemId)] = (price, lots);
 
         lock (_gate)
         {
@@ -84,13 +109,17 @@ public sealed class ItemPrices : IItemPrices
     /// <summary>Records a price a marketplace showed, unless a fresher one of the item is known there.</summary>
     /// <param name="serverId">The server it was seen on.</param>
     /// <param name="price">The price.</param>
+    /// <param name="lots">The lots listed with it, each size's cheapest, by ascending size, if known (D597).</param>
     /// <returns>Whether it was kept.</returns>
-    public bool Record(int serverId, ItemPrice price)
+    public bool Record(int serverId, ItemPrice price, IReadOnlyList<LotPrice>? lots = null)
     {
         ArgumentNullException.ThrowIfNull(price);
 
         if (!Keep(serverId, price))
             return false;
+
+        if (lots is { Count: > 0 })
+            _lots[(serverId, price.ItemId)] = (price, lots);
 
         Recorded?.Invoke(serverId, price);
 

@@ -4412,4 +4412,429 @@
   <data name="SetupRefreshPricesTip" xml:space="preserve">
     <value>Before its first rune on an item, the run walks to the nearest runes' marketplace when a rune of the setup has no price or one older than this, reads them all, comes back and puts the item back in. A restock reads every rune of the setup too.</value>
   </data>
+  <data name="CraftTitle" xml:space="preserve">
+    <value>Craft cost</value>
+  </data>
+  <data name="FarmingTitle" xml:space="preserve">
+    <value>Farming profit</value>
+  </data>
+  <data name="CommandShowCraft" xml:space="preserve">
+    <value>Show the craft cost</value>
+  </data>
+  <data name="CommandShowFarming" xml:space="preserve">
+    <value>Show the farming profit</value>
+  </data>
+  <data name="ProfitCharacter" xml:space="preserve">
+    <value>Character</value>
+  </data>
+  <data name="ProfitLevel" xml:space="preserve">
+    <value>Level {0}</value>
+  </data>
+  <data name="ProfitFetch" xml:space="preserve">
+    <value>Fetch prices</value>
+  </data>
+  <data name="ProfitFetchTip" xml:space="preserve">
+    <value>Sends the character to the marketplaces that sell them to read {0} prices, then back</value>
+  </data>
+  <data name="ProfitFetchUnavailable" xml:space="preserve">
+    <value>D3B cannot fetch prices here: the host has no price trips</value>
+  </data>
+  <data name="ProfitFetchNoCharacter" xml:space="preserve">
+    <value>Choose a character to fetch the prices</value>
+  </data>
+  <data name="ProfitFetchBlocked" xml:space="preserve">
+    <value>The character cannot go to the marketplace now</value>
+  </data>
+  <data name="ProfitFetching" xml:space="preserve">
+    <value>Fetching {0} prices…</value>
+  </data>
+  <data name="ProfitFetched" xml:space="preserve">
+    <value>{0} prices read out of {1}</value>
+  </data>
+  <data name="CraftWaiting" xml:space="preserve">
+    <value>The craft cost shows once the host runs.</value>
+  </data>
+  <data name="CraftNoRecipes" xml:space="preserve">
+    <value>This game data has no recipes. Update the game data: extract the client's data again, or install a newer D3B.</value>
+  </data>
+  <data name="CraftNoCharacter" xml:space="preserve">
+    <value>No character</value>
+  </data>
+  <data name="CraftQuantity" xml:space="preserve">
+    <value>Quantity</value>
+  </data>
+  <data name="CraftSearch" xml:space="preserve">
+    <value>Search an item to craft</value>
+  </data>
+  <data name="CraftResultsOne" xml:space="preserve">
+    <value>{0} recipe</value>
+  </data>
+  <data name="CraftResultsOther" xml:space="preserve">
+    <value>{0} recipes</value>
+  </data>
+  <data name="CraftResultsMore" xml:space="preserve">
+    <value>First {0} of {1} recipes</value>
+  </data>
+  <data name="CraftChooseTitle" xml:space="preserve">
+    <value>Choose an item</value>
+  </data>
+  <data name="CraftChoose" xml:space="preserve">
+    <value>Search an item on the left: its recipe shows as a tree, each ingredient bought or crafted, the cheaper way, with what the craft costs and earns.</value>
+  </data>
+  <data name="CraftRecipeDetail" xml:space="preserve">
+    <value>{0} · level {1}</value>
+  </data>
+  <data name="CraftRecipeOf" xml:space="preserve">
+    <value>{0} level {1} · {2} ingredients</value>
+  </data>
+  <data name="CraftCost" xml:space="preserve">
+    <value>Craft cost</value>
+  </data>
+  <data name="CraftSell" xml:space="preserve">
+    <value>Sells for</value>
+  </data>
+  <data name="CraftProfit" xml:space="preserve">
+    <value>Profit</value>
+  </data>
+  <data name="CraftRoi" xml:space="preserve">
+    <value>Return {0}</value>
+  </data>
+  <data name="CraftRoiNoSell" xml:space="preserve">
+    <value>No price of the item</value>
+  </data>
+  <data name="CraftRoiIncomplete" xml:space="preserve">
+    <value>Prices missing</value>
+  </data>
+  <data name="CraftNoSellPrice" xml:space="preserve">
+    <value>No price</value>
+  </data>
+  <data name="CraftAtLeast" xml:space="preserve">
+    <value>≥ {0}</value>
+  </data>
+  <data name="CraftMissingNoteOne" xml:space="preserve">
+    <value>{0} ingredient without a price left out</value>
+  </data>
+  <data name="CraftMissingNoteOther" xml:space="preserve">
+    <value>{0} ingredients without a price left out</value>
+  </data>
+  <data name="CraftEstimates" xml:space="preserve">
+    <value>Some prices are only the cheapest lot seen: the other lot sizes may cost more or less. Fetch the prices for every lot's own.</value>
+  </data>
+  <data name="CraftRecipe" xml:space="preserve">
+    <value>Recipe</value>
+  </data>
+  <data name="CraftRuleTip" xml:space="preserve">
+    <value>Each ingredient is bought in exactly its quantity, never more, the largest lots first: 71 is 7 lots of 10 and 1 of 1. A lot size nobody sells passes to the next smaller one. An ingredient with a recipe is crafted when its own ingredients cost less; the pin keeps it bought.</value>
+  </data>
+  <data name="CraftColumnIngredient" xml:space="preserve">
+    <value>Ingredient</value>
+  </data>
+  <data name="CraftColumnQuantity" xml:space="preserve">
+    <value>Qty</value>
+  </data>
+  <data name="CraftColumnUnit" xml:space="preserve">
+    <value>Unit price</value>
+  </data>
+  <data name="CraftColumnSeen" xml:space="preserve">
+    <value>Seen</value>
+  </data>
+  <data name="CraftColumnWay" xml:space="preserve">
+    <value>Way</value>
+  </data>
+  <data name="CraftColumnCost" xml:space="preserve">
+    <value>Cost</value>
+  </data>
+  <data name="CraftColumnItem" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="CraftColumnNeed" xml:space="preserve">
+    <value>Need</value>
+  </data>
+  <data name="CraftColumnHave" xml:space="preserve">
+    <value>Have</value>
+  </data>
+  <data name="CraftColumnBuy" xml:space="preserve">
+    <value>Buy</value>
+  </data>
+  <data name="CraftChoiceBuy" xml:space="preserve">
+    <value>Buy</value>
+  </data>
+  <data name="CraftChoiceCraft" xml:space="preserve">
+    <value>Craft</value>
+  </data>
+  <data name="CraftChoiceMissing" xml:space="preserve">
+    <value>No price</value>
+  </data>
+  <data name="CraftChoiceAlwaysBuy" xml:space="preserve">
+    <value>Bought</value>
+  </data>
+  <data name="CraftTimes" xml:space="preserve">
+    <value>× {0}</value>
+  </data>
+  <data name="CraftUnfold" xml:space="preserve">
+    <value>Show or hide its ingredients</value>
+  </data>
+  <data name="CraftAlwaysBuy" xml:space="preserve">
+    <value>Always buy</value>
+  </data>
+  <data name="CraftAlwaysBuyTip" xml:space="preserve">
+    <value>Always buy it, never craft it</value>
+  </data>
+  <data name="CraftLotsTip" xml:space="preserve">
+    <value>Lots: {0}</value>
+  </data>
+  <data name="CraftLotPart" xml:space="preserve">
+    <value>{0} × {1}</value>
+  </data>
+  <data name="CraftUncoveredTip" xml:space="preserve">
+    <value>{0} left with no lot of 1 on sale: not fully priced</value>
+  </data>
+  <data name="CraftNoPriceTip" xml:space="preserve">
+    <value>No price seen of it</value>
+  </data>
+  <data name="CraftEstimatedTip" xml:space="preserve">
+    <value>Only its cheapest lot is known: an estimate</value>
+  </data>
+  <data name="CraftBuyOrCraftTip" xml:space="preserve">
+    <value>Buy {0} · Craft {1}</value>
+  </data>
+  <data name="CraftShopping" xml:space="preserve">
+    <value>Shopping list</value>
+  </data>
+  <data name="CraftNoPrice" xml:space="preserve">
+    <value>No price</value>
+  </data>
+  <data name="FarmingWaiting" xml:space="preserve">
+    <value>The farming profit shows once the host runs.</value>
+  </data>
+  <data name="FarmingNoDrops" xml:space="preserve">
+    <value>This game data has no monster drops. Update the game data: extract the client's data again, or install a newer D3B.</value>
+  </data>
+  <data name="FarmingNoCharacter" xml:space="preserve">
+    <value>No character</value>
+  </data>
+  <data name="FarmingTabMonsters" xml:space="preserve">
+    <value>Monsters</value>
+  </data>
+  <data name="FarmingTabResources" xml:space="preserve">
+    <value>Resources</value>
+  </data>
+  <data name="FarmingTabCalibration" xml:space="preserve">
+    <value>My fights</value>
+  </data>
+  <data name="FarmingSearch" xml:space="preserve">
+    <value>Search a monster or a resource</value>
+  </data>
+  <data name="FarmingAssumptions" xml:space="preserve">
+    <value>Assumptions</value>
+  </data>
+  <data name="FarmingProspecting" xml:space="preserve">
+    <value>Prospecting</value>
+  </data>
+  <data name="FarmingBonus" xml:space="preserve">
+    <value>Drop bonus %</value>
+  </data>
+  <data name="FarmingFights" xml:space="preserve">
+    <value>Fights</value>
+  </data>
+  <data name="FarmingLevelRange" xml:space="preserve">
+    <value>Levels</value>
+  </data>
+  <data name="FarmingLevelMin" xml:space="preserve">
+    <value>Least level</value>
+  </data>
+  <data name="FarmingLevelMax" xml:space="preserve">
+    <value>Most level</value>
+  </data>
+  <data name="FarmingGradeLabel" xml:space="preserve">
+    <value>Monsters' grade</value>
+  </data>
+  <data name="FarmingGradeAverage" xml:space="preserve">
+    <value>Average</value>
+  </data>
+  <data name="FarmingGrade" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="FarmingArea" xml:space="preserve">
+    <value>Area</value>
+  </data>
+  <data name="FarmingSubArea" xml:space="preserve">
+    <value>Sub-area</value>
+  </data>
+  <data name="FarmingEveryArea" xml:space="preserve">
+    <value>Every area</value>
+  </data>
+  <data name="FarmingEverySubArea" xml:space="preserve">
+    <value>Every sub-area</value>
+  </data>
+  <data name="FarmingOnlyProfileZones" xml:space="preserve">
+    <value>Only my fighting profile's zones</value>
+  </data>
+  <data name="FarmingZonesTipOne" xml:space="preserve">
+    <value>Its profile hunts in {0} sub-area</value>
+  </data>
+  <data name="FarmingZonesTipOther" xml:space="preserve">
+    <value>Its profile hunts in {0} sub-areas</value>
+  </data>
+  <data name="FarmingZonesNoProfile" xml:space="preserve">
+    <value>The character has no profile</value>
+  </data>
+  <data name="FarmingZonesNotFighting" xml:space="preserve">
+    <value>The character's profile is not a fighting one</value>
+  </data>
+  <data name="FarmingZonesAutomatic" xml:space="preserve">
+    <value>The profile chooses its sub-area at each tour: not known ahead</value>
+  </data>
+  <data name="FarmingZonesNone" xml:space="preserve">
+    <value>The profile names no sub-area</value>
+  </data>
+  <data name="FarmingFightSpeed" xml:space="preserve">
+    <value>A fight lasts {0} s on average ({1} fights)</value>
+  </data>
+  <data name="FarmingNoFightSpeed" xml:space="preserve">
+    <value>No fight of the character known: no rate an hour</value>
+  </data>
+  <data name="FarmingFormula" xml:space="preserve">
+    <value>Each fight is against a group holding exactly one of the monster.
+Chance of a drop = min(100 %, rate at the grade × prospecting / 100 × (1 + bonus / 100)), nothing under the drop's prospecting threshold.
+Expected over N fights = N × chance, at most N × the most a fight drops.
+Worth = expected × the price of one on the marketplace.
+The rate is the average of the drop's grades unless a grade is chosen (D598).</value>
+  </data>
+  <data name="FarmingPerHourTip" xml:space="preserve">
+    <value>The worth divided by the hours the fights take, at the character's average fight</value>
+  </data>
+  <data name="FarmingValueHeading" xml:space="preserve">
+    <value>Per {0} fights</value>
+  </data>
+  <data name="FarmingSummaryOne" xml:space="preserve">
+    <value>{0} monster ranked</value>
+  </data>
+  <data name="FarmingSummaryOther" xml:space="preserve">
+    <value>{0} monsters ranked</value>
+  </data>
+  <data name="FarmingSummaryMore" xml:space="preserve">
+    <value>First {0} of {1} monsters ranked</value>
+  </data>
+  <data name="FarmingFetchNothing" xml:space="preserve">
+    <value>Every price shown is known and recent</value>
+  </data>
+  <data name="FarmingEmpty" xml:space="preserve">
+    <value>No monster with drops under these filters</value>
+  </data>
+  <data name="FarmingColumnMonster" xml:space="preserve">
+    <value>Monster</value>
+  </data>
+  <data name="FarmingColumnLevel" xml:space="preserve">
+    <value>Level</value>
+  </data>
+  <data name="FarmingColumnPlace" xml:space="preserve">
+    <value>Where</value>
+  </data>
+  <data name="FarmingColumnPerHour" xml:space="preserve">
+    <value>Per hour</value>
+  </data>
+  <data name="FarmingColumnDrop" xml:space="preserve">
+    <value>Drop</value>
+  </data>
+  <data name="FarmingColumnRate" xml:space="preserve">
+    <value>Rate</value>
+  </data>
+  <data name="FarmingColumnChance" xml:space="preserve">
+    <value>Chance</value>
+  </data>
+  <data name="FarmingColumnExpected" xml:space="preserve">
+    <value>Expected</value>
+  </data>
+  <data name="FarmingColumnPrice" xml:space="preserve">
+    <value>Price</value>
+  </data>
+  <data name="FarmingColumnValue" xml:space="preserve">
+    <value>Worth</value>
+  </data>
+  <data name="FarmingColumnResource" xml:space="preserve">
+    <value>Resource</value>
+  </data>
+  <data name="FarmingColumnBestMonster" xml:space="preserve">
+    <value>Best monster</value>
+  </data>
+  <data name="FarmingColumnSources" xml:space="preserve">
+    <value>Sources</value>
+  </data>
+  <data name="FarmingColumnFights" xml:space="preserve">
+    <value>Fights</value>
+  </data>
+  <data name="FarmingColumnObserved" xml:space="preserve">
+    <value>Seen / fight</value>
+  </data>
+  <data name="FarmingColumnPredicted" xml:space="preserve">
+    <value>Predicted / fight</value>
+  </data>
+  <data name="FarmingColumnRatio" xml:space="preserve">
+    <value>Ratio</value>
+  </data>
+  <data name="FarmingLevels" xml:space="preserve">
+    <value>Levels {0}–{1}</value>
+  </data>
+  <data name="FarmingPlaceMore" xml:space="preserve">
+    <value>{0} +{1}</value>
+  </data>
+  <data name="FarmingUnpricedOne" xml:space="preserve">
+    <value>{0} unpriced</value>
+  </data>
+  <data name="FarmingUnpricedOther" xml:space="preserve">
+    <value>{0} unpriced</value>
+  </data>
+  <data name="FarmingSourcesOne" xml:space="preserve">
+    <value>{0} monster</value>
+  </data>
+  <data name="FarmingSourcesOther" xml:space="preserve">
+    <value>{0} monsters</value>
+  </data>
+  <data name="FarmingCriteria" xml:space="preserve">
+    <value>Conditions</value>
+  </data>
+  <data name="FarmingCriteriaTip" xml:space="preserve">
+    <value>The game sets conditions on this drop, which the forecast ignores</value>
+  </data>
+  <data name="FarmingUnderThreshold" xml:space="preserve">
+    <value>Prospecting too low</value>
+  </data>
+  <data name="FarmingUnderThresholdTip" xml:space="preserve">
+    <value>It needs {0} prospecting; {1} is assumed: it never drops</value>
+  </data>
+  <data name="FarmingDropTip" xml:space="preserve">
+    <value>{0} % × {1} / 100 × (1 + {2} / 100) = {3} a fight
+Over {4} fights: {5}</value>
+  </data>
+  <data name="FarmingCapTip" xml:space="preserve">
+    <value>At most {0} a fight</value>
+  </data>
+  <data name="FarmingCalibrationNote" xml:space="preserve">
+    <value>The monsters the character fought: what its fights brought on average, against the forecast at each fight's prospecting. A fight's loot is the group's: an item several of its monsters drop counts for each.</value>
+  </data>
+  <data name="FarmingCalibrationEmpty" xml:space="preserve">
+    <value>No fight of the character with loot is known yet</value>
+  </data>
+  <data name="WorkshopCraftCost" xml:space="preserve">
+    <value>Craft {0} · with runes {1}</value>
+  </data>
+  <data name="WorkshopCraftCostPartial" xml:space="preserve">
+    <value>Craft ≥ {0}</value>
+  </data>
+  <data name="WorkshopCraftCostTip" xml:space="preserve">
+    <value>What crafting the item costs at the marketplace's prices, its ingredients bought in exact lots or crafted, the cheaper way; then with the runes this run spent</value>
+  </data>
+  <data name="ProfitPricesMissingOne" xml:space="preserve">
+    <value>{0} price missing</value>
+  </data>
+  <data name="ProfitPricesMissingOther" xml:space="preserve">
+    <value>{0} prices missing</value>
+  </data>
+  <data name="ProfitPricesOldOne" xml:space="preserve">
+    <value>{0} old price</value>
+  </data>
+  <data name="ProfitPricesOldOther" xml:space="preserve">
+    <value>{0} old prices</value>
+  </data>
 </root>

@@ -1192,3 +1192,11 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## Smithmagic's restock by lots, and runs started from a saved setup (D596)
 
 - [D596](decisions/d596-smithmagic-restock-lots-and-start.md#d596-a-restock-goes-once-a-rune-is-out-buys-one-lot-of-its-own-size-of-each-rune-of-the-setup-that-is-out-in-one-trip-with-the-prices-and-a-saved-setup-starts-a-run-anywhere-the-item-taken-to-the-nearest-workshop-for-it) A restock goes once a rune is out, buys one lot of its own size of each rune of the setup that is out in one trip with the prices, and a saved setup starts a run anywhere, the item taken to the nearest workshop for it (2026-11-30)
+
+## The data and prices of crafting and farming (D597)
+
+- [D597](decisions/d597-craft-and-farming-data.md#d597-the-pack-adds-the-recipes-the-monsters-drops-and-the-sub-areas-monsters-a-price-trip-goes-through-the-nearest-marketplace-of-each-kind-a-list-of-items-needs-and-comes-back-once-each-lots-price-is-kept-and-every-fights-loot-is-recorded) The pack adds the recipes, the monsters' drops and the sub-areas' monsters, a price trip goes through the nearest marketplace of each kind a list of items needs and comes back once, each lot's price is kept, and every fight's loot is recorded (2026-11-30)
+
+## The craft and farming pages (D598)
+
+- [D598](decisions/d598-craft-and-farming-pages.md#d598-the-library-opens-a-craft-page-that-costs-a-recipe-at-the-marketplaces-prices-each-ingredient-bought-in-exact-lots-or-crafted-the-cheaper-way-and-a-farming-page-that-ranks-the-monsters-by-what-their-drops-are-worth-over-n-fights-of-one-of-them) The Library opens a craft page that costs a recipe at the marketplace's prices, each ingredient bought in exact lots or crafted the cheaper way, and a farming page that ranks the monsters by what their drops are worth over N fights of one of them (2026-11-30)

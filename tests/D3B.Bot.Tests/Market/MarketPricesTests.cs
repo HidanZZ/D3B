@@ -47,4 +47,13 @@ public sealed class MarketPricesTests
         Assert.Null(MarketPrices.Cheapest(Listed(1_523), MarketPrices.DefaultLotSizes, _seen));
         Assert.Null(MarketPrices.Cheapest(Listed(1_523, [0, 0, 0, 0]), MarketPrices.DefaultLotSizes, _seen));
     }
+
+    [Fact]
+    public void EachLotSizeSoldGivesItsCheapestOffersPriceTheWholeLots()
+    {
+        var lots = MarketPrices.Lots(Listed(1_523, [150, 1_400, 0, 0], [140, 1_500, 13_000, 0]), MarketPrices.DefaultLotSizes);
+
+        Assert.Equal([new LotPrice(1, 140), new LotPrice(10, 1_400), new LotPrice(100, 13_000)], lots);
+        Assert.Empty(MarketPrices.Lots(Listed(1_557), MarketPrices.DefaultLotSizes));
+    }
 }

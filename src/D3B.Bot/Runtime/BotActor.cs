@@ -146,6 +146,9 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
     /// <summary>Gets or sets the cells the host's other bots stand on or walk to, which the bot's walks keep clear of (D456).</summary>
     internal MapMates? Mates { get; set; }
 
+    /// <summary>Gets or sets the host's loot history, which each fight's end is recorded into (D597).</summary>
+    internal LootHistory? Loot { get; set; }
+
     /// <summary>Gets or sets the bot's part in its group's fights, which the AI asks during the placement (D431, D434).</summary>
     internal IFightTeam? Team { get; set; }
 
@@ -200,6 +203,22 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
         Time = time;
         _log = log;
         _loop = Task.Run(ReadInboxAsync);
+    }
+
+    // What the fight brought: the enemy team's monsters, its summons aside, and the character's own prospecting, the team's not being read.
+    private static LootRecord LootOf(CharacterState state, FightEnd end, DateTimeOffset now, DateTimeOffset? began)
+    {
+        var fight = state.Fight;
+        var monsters = fight is null ? [] : fight.Fighters.Values.Where(fighter => fighter.Team != fight.Team && fighter.SummonerId is null && fighter.MonsterId is not null).Select(fighter => fighter.MonsterId!.Value).ToArray();
+        var mapId = end.FromMapId ?? state.MapId ?? 0;
+
+        return new LootRecord(
+            now,
+            unchecked((int)mapId),
+            monsters,
+            [.. end.Items.Select(item => (item.Key, item.Value))],
+            began is { } start && now > start ? now - start : TimeSpan.Zero,
+            state.Characteristics.GetValueOrDefault(LootHistory.Prospecting));
     }
 
     private static ObjectDisposedException Stopped()
@@ -556,6 +575,7 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
             _lastFightEnd = end;
             Volatile.Write(ref _lastEndedFight, Volatile.Read(ref _fightsBegun));
             Journal.Add(new FightEndEntry(Time.GetUtcNow(), end.Outcome, end.Experience, end.Kamas, end.Items.Values.Sum()));
+            Loot?.Record(Key, LootOf(state, end, Time.GetUtcNow(), FightBeganAt));
             _activity?.Count(end, state.Fight.Fighters.GetValueOrDefault(Key.CharacterId) is { IsAlive: false });
         }
 

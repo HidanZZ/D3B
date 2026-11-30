@@ -56,8 +56,9 @@ namespace D3B.Bot.Tests.Runtime;
 /// of 10 to 12 on an enemy for 3 AP at a range of 1 to 4, spell 0's punch, a sword, <see cref="SwordItemId"/>, striking
 /// earth 20 to 25 for 3 AP once a turn, the universal capture net's taming spell, <see cref="TamingSpellId"/>, 1 AP at a range
 /// of 1 to 7 once a fight, and the two effects of the tactics' tests; no breed or state. The pack's hints place a runes'
-/// marketplace on <see cref="EastMapId"/>, whose bush a test may list as it (D594), and a smithmagic workshop there, whose
-/// bush a test may list as offering the amulets' smithmagic skill (D596).
+/// marketplace on <see cref="EastMapId"/>, whose bush a test may list as it (D594), a resources' marketplace there too, whose
+/// stall a test may list as it (D597), and a smithmagic workshop there, whose bush a test may list as offering the amulets'
+/// smithmagic skill (D596).
 /// </remarks>
 internal sealed class TestPlay : IAsyncDisposable
 {
@@ -120,6 +121,9 @@ internal sealed class TestPlay : IAsyncDisposable
     public const int ChestElementId = 514_702;
     public const int ChestGfxId = 7_002;
     public const int MarketplaceInstanceId = 1_012;
+    public const int StallElementId = 514_703;
+    public const int StallCell = 302;
+    public const int StallInstanceId = 1_013;
     public const int SubAreaId = 440;
     public const long AccountId = 7;
     public const uint TeleportFlag = 1 << 3;
@@ -512,7 +516,7 @@ internal sealed class TestPlay : IAsyncDisposable
         {
             writer.Add(MapData.EntryName(MapId), new MapData(MapId, NorthMapId, 0, 0, 0, cells, new[] { new MapInteractive(TreeElementId, TreeCell, TreeGfxId), new MapInteractive(DoorElementId, DoorCell, DoorGfxId) }));
             writer.Add(MapData.EntryName(NorthMapId), new MapData(NorthMapId, 0, MapId, 0, 0, open, new[] { new MapInteractive(NeighboursElementId, NeighboursElementCell, TreeGfxId) }));
-            writer.Add(MapData.EntryName(EastMapId), new MapData(EastMapId, 0, 0, MapId, 0, open, new[] { new MapInteractive(BushElementId, 300, BushGfxId) }));
+            writer.Add(MapData.EntryName(EastMapId), new MapData(EastMapId, 0, 0, MapId, 0, open, new[] { new MapInteractive(BushElementId, 300, BushGfxId), new MapInteractive(StallElementId, StallCell, BushGfxId) }));
             writer.Add(MapData.EntryName(InsideMapId), new MapData(InsideMapId, 0, 0, 0, 0, open, new[] { new MapInteractive(ChestElementId, 300, ChestGfxId) }));
             writer.Add(MapData.EntryName(OtherInsideMapId), new MapData(OtherInsideMapId, 0, 0, 0, 0, open, Array.Empty<MapInteractive>()));
 
@@ -542,7 +546,7 @@ internal sealed class TestPlay : IAsyncDisposable
             writer.Add(DungeonCatalog.EntryName, Dungeons());
             // The kinds the server names the tests' elements by: the tree, a smithmagic workshop, the door and the runes' marketplace.
             writer.Add(InteractiveCatalog.EntryName, new InteractiveCatalog(new Interactive[] { new(34, 90_034), new(120, 90_120), new(316, 90_316), new(318, 90_318) }));
-            writer.Add(HintCatalog.EntryName, new HintCatalog(new[] { new Hint(2_926, 2, 220, 3_414, EastMapId, 1, 1, 0, 0), new Hint(2_927, 3, 308, 3_415, EastMapId, 1, 1, 0, 0) }, new[] { new HintCategory(2, 1), new HintCategory(3, 2) }, new IconTable(IconSize, Array.Empty<int>(), Array.Empty<byte>())));
+            writer.Add(HintCatalog.EntryName, new HintCatalog(new[] { new Hint(2_926, 2, 220, 3_414, EastMapId, 1, 1, 0, 0), new Hint(2_927, 3, 308, 3_415, EastMapId, 1, 1, 0, 0), new Hint(2_928, 2, 226, 3_416, EastMapId, 1, 1, 0, 0) }, new[] { new HintCategory(2, 1), new HintCategory(3, 2) }, new IconTable(IconSize, Array.Empty<int>(), Array.Empty<byte>())));
             writer.Add(WeaponCatalog.EntryName, new WeaponCatalog(
                 new[] { new Weapon { ItemId = SwordItemId, TypeId = 6, ApCost = 3, MinRange = 1, Range = 1, CriticalHitProbability = 0, MaxCastPerTurn = 1, Properties = SpellLevelProperties.CastTestLos, FirstEffect = 0, EffectCount = 1 } },
                 new[] { new WeaponEffect { EffectId = 97, DiceNum = 20, DiceSide = 25 } },

@@ -23,6 +23,7 @@
 #:include extract/MapsExtractor.cs
 #:include extract/MonstersExtractor.cs
 #:include extract/NpcsExtractor.cs
+#:include extract/RecipesExtractor.cs
 #:include extract/SpellsExtractor.cs
 #:include extract/StatesExtractor.cs
 #:include extract/TextsExtractor.cs
