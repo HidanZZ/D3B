@@ -13,7 +13,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace D3B.App.ViewModels.Market;
 
-/// <summary>What the craft and farming pages read from the host: the game's tables, the prices, the trips that fetch them, the characters and their loot (D598).</summary>
+/// <summary>What the craft and farming pages read from the host: the game's tables, the prices and the sales histories, the trips that fetch them, the characters and their loot (D598, D600).</summary>
 internal sealed record ProfitSources
 {
     /// <summary>Gets the game's tables.</summary>
@@ -21,6 +21,9 @@ internal sealed record ProfitSources
 
     /// <summary>Gets the marketplace's prices.</summary>
     public required PriceBook Prices { get; init; }
+
+    /// <summary>Gets the items' sales histories on the marketplace, if the host keeps them (D600).</summary>
+    public IItemHistory? History { get; init; }
 
     /// <summary>Gets the recipes, or <see langword="null"/> when the pack holds none: one written before them.</summary>
     public RecipeCatalog? Recipes { get; init; }
@@ -74,6 +77,7 @@ internal sealed record ProfitSources
             Drops = Optional(() => tables.MonsterDrops),
             SubAreaMonsters = Optional(() => tables.SubAreaMonsters),
             Prices = new PriceBook(services.GetService<IItemPrices>(), services.GetService<IItemLotPrices>(), time),
+            History = services.GetService<IItemHistory>(),
             Texts = services.GetService<GameTexts>(),
             World = services.GetService<GameWorld>(),
             Trips = services.GetService<IItemPriceTrips>(),

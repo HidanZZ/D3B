@@ -1,6 +1,7 @@
 using Avalonia.Headless;
 using D3B.App.Localization;
 using D3B.App.ViewModels.Farming;
+using D3B.Bot.Market;
 using Microsoft.Extensions.Time.Testing;
 
 namespace D3B.App.Tests.ViewModels.Farming;
@@ -120,6 +121,89 @@ public sealed class FarmingViewModelTests : IDisposable
         Assert.Equal(
             [("Gobball Leather", "Black Gobbly"), ("Gobball Wool", "Royal Gobball"), ("Piwi Feather", "Blue Piwi"), ("Tofu Beak", "Tofu")],
             resources);
+    }
+
+    [Fact]
+    public async Task EachDropAndResourceSaysWhatTheMarketplaceSellsADayAndHowLongSellingWhatTheFightsBringTakes()
+    {
+        _data.SellTheResources(_now);
+
+        var (black, resources, issues) = await OnTheUIThreadAsync(() =>
+        {
+            var farming = new FarmingViewModel(_localizer);
+
+            farming.Use(_data.Sources(_time));
+
+            return (farming.Monsters.Single(monster => monster.Name == "Black Gobbly"), farming.Resources, farming.Issues);
+        });
+
+        var wool = black.Drops.Single(drop => drop.ItemId == ProfitTestData.Wool).Volume;
+        var leather = black.Drops.Single(drop => drop.ItemId == ProfitTestData.Leather).Volume;
+
+        // 590 wools a day over 29.5 days gone by: 600 a day, which sells the 490 wools of 1 000 fights in 0.82 day.
+        Assert.Equal(("600", _localizer.Format("FarmingDaysValue", "0.82"), false), (wool.SoldPerDay, wool.DaysToSell, wool.IsOversupplied));
+        Assert.StartsWith(_localizer.Format("FarmingVolumeTip", "600", "600", "600", "—", "—", "").Split('\n')[0], wool.Tip, StringComparison.Ordinal);
+        Assert.Equal(30, wool.Days.Count);
+
+        // One leather a day: the 170 of the fights take 167 days, past the week the page allows.
+        Assert.Equal((_localizer.Format("FarmingDaysValue", "167"), true), (leather.DaysToSell, leather.IsOversupplied));
+
+        var beak = resources.Single(resource => resource.ItemId == ProfitTestData.Beak).Volume;
+        var feather = resources.Single(resource => resource.ItemId == ProfitTestData.Feather).Volume;
+
+        Assert.Equal(("0", "∞", true), (beak.SoldPerDay, beak.DaysToSell, beak.IsOversupplied));
+        Assert.Equal(("—", "—", true), (feather.SoldPerDay, feather.DaysToSell, feather.IsUnknown));
+        Assert.Contains(_localizer.Plural("ProfitHistoriesMissing", 1), issues, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task TheResourcesSortByWhatTheMarketplaceSellsAndByTheDaysToSellThoseWithoutAHistoryLast()
+    {
+        _data.SellTheResources(_now);
+
+        Task<List<string>> SortedAsync(params FarmingResourceSort[] presses)
+        {
+            return OnTheUIThreadAsync(() =>
+            {
+                var farming = new FarmingViewModel(_localizer);
+
+                farming.Use(_data.Sources(_time));
+
+                foreach (var press in presses)
+                    farming.SortResourcesByCommand.Execute(press);
+
+                return farming.Resources.Select(resource => resource.Name).ToList();
+            });
+        }
+
+        Assert.Equal(["Gobball Wool", "Gobball Leather", "Tofu Beak", "Piwi Feather"], await SortedAsync(FarmingResourceSort.Volume));
+        Assert.Equal(["Tofu Beak", "Gobball Leather", "Gobball Wool", "Piwi Feather"], await SortedAsync(FarmingResourceSort.DaysToSell));
+        Assert.Equal(["Gobball Wool", "Gobball Leather", "Tofu Beak", "Piwi Feather"], await SortedAsync(FarmingResourceSort.DaysToSell, FarmingResourceSort.DaysToSell));
+
+        // The worth's ranking is the page's own, whatever the resources' order.
+        Assert.Equal(["Gobball Leather", "Gobball Wool", "Piwi Feather", "Tofu Beak"], await SortedAsync(FarmingResourceSort.Volume, FarmingResourceSort.Value));
+        Assert.Equal(["Black Gobbly", "Gobball", "Royal Gobball", "Blue Piwi", "Tofu"], await RankedAsync(farming => farming.SortResourcesByCommand.Execute(FarmingResourceSort.DaysToSell)));
+    }
+
+    [Fact]
+    public async Task AnItemLackingOnlyItsSalesHistoryCountsInTheMissingNotice()
+    {
+        var asked = await OnTheUIThreadAsync(() =>
+        {
+            _data.Price(ProfitTestData.Feather, _now, new LotPrice(1, 25));
+            _data.Price(ProfitTestData.Beak, _now, new LotPrice(1, 60));
+            _data.Price(ProfitTestData.Horn, _now, new LotPrice(1, 640));
+            _data.SellTheResources(_now);
+
+            var farming = new FarmingViewModel(_localizer);
+
+            farming.Use(_data.Sources(_time));
+
+            return farming.Issues;
+        });
+
+        // Every price is known and recent: only the feather's history is missing.
+        Assert.Equal(_localizer.Plural("ProfitHistoriesMissing", 1), asked);
     }
 
     [Fact]

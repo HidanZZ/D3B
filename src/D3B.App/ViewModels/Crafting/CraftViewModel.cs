@@ -530,7 +530,7 @@ internal sealed partial class CraftViewModel : ObservableObject
         }
 
         Issues = issues;
-        IssuesText = PriceIssues.Say(_localizer, issues.Count(issue => issue.IsMissing), issues.Count(issue => !issue.IsMissing));
+        IssuesText = PriceIssues.Say(_localizer, issues.Count(issue => issue.IsMissing), issues.Count(issue => !issue.IsMissing), 0);
     }
 
     private Dictionary<int, int> Bags()

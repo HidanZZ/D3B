@@ -1204,3 +1204,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The price trip's stops (D599)
 
 - [D599](decisions/d599-price-trip-stops.md#d599-a-price-trip-routes-an-item-only-to-a-marketplace-kind-whose-opening-listed-its-type-seeks-each-marketplace-on-its-hints-map-then-one-door-away-and-skips-one-that-is-not-found-does-not-open-or-closes-saying-why-then-goes-on-and-comes-back-once) A price trip routes an item only to a marketplace kind whose opening listed its type, seeks each marketplace on its hint's map then one door away, and skips one that is not found, does not open or closes, saying why, then goes on and comes back once (2026-11-30)
+
+## The marketplace's sales volume (D600)
+
+- [D600](decisions/d600-market-sales-volume.md#d600-every-items-sales-history-the-marketplaces-give-is-kept-by-server-replaced-by-the-latest-a-price-trip-asks-it-right-after-each-price-unless-one-younger-than-6-hours-is-known-and-the-farming-page-says-what-the-marketplace-sells-a-day-and-the-days-selling-the-fights-drops-takes-flagged-past-7-days) Every item's sales history the marketplaces give is kept by server, replaced by the latest, a price trip asks it right after each price unless one younger than 6 hours is known, and the farming page says what the marketplace sells a day and the days selling the fights' drops takes, flagged past 7 days (2026-11-30)

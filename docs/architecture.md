@@ -616,7 +616,12 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   a kind (`MarketStop`), each time to the nearest kind not yet visited, the items of a type the opened marketplace does not sell
   left out, back once; it gives the prices read, the stops skipped and the items no kind sells (`ItemPriceFetch`), and says why
   it cannot go, in the app's language (`MarketTexts`). `IItemLotPrices`, `ItemPrices` too, gives
-  each lot size's cheapest offer of an item's last listing (`MarketPrices.Lots`, `LotPrice`), kept with its price.
+  each lot size's cheapest offer of an item's last listing (`MarketPrices.Lots`, `LotPrice`), kept with its price. The same
+  observer records every sales history a marketplace gives (D600, `MarketPrices.History`) into `ItemHistories`
+  (`IItemHistory`), by server and the item last asked on the connection, the latest replacing the item's: the hours of the last
+  day and the days of the last month (`ItemHistory`, `MarketSale`), with the sales over 24 hours, a day over 7 and 30 days, the
+  average prices and the days to sell a count. `ItemPriceTrips` asks each item's history right after its price, the item still
+  followed, unless one younger than 6 hours is known on the bot's server (`HistoryFreshFor`).
 - **The fights' loot** (D597), in `D3B.Bot.Fights`: at each fight's end a bot records into the host's `LootHistory`
   (`ILootHistory`, `Bots.Loot`) a `LootRecord`: the map, the enemy team's monsters but their summons, the items won, the
   fight's duration from its start, and the character's own prospecting.
@@ -1222,6 +1227,9 @@ bottom panel and the Details hidden until needed.
   give a drop's chance, the monsters' ranking, the resources' best monster and the fights against the forecast. The tables are
   rows of the studio's own (`Button.ColumnHead` sorting, `Border.TableRow`, `TextBlock.Cell`, `Border.Thumb` in
   `Themes/Styles.axaml`). The smithmagic workspace's header says the item's craft cost and, with the runes spent, the whole.
+  The farming page's drops and resources say what the marketplace sells a day over 30 days, the last 24 hours, the week and
+  the month's line in its tooltip (`Controls.Sparkline`), and the days selling the fights' count takes, flagged past 7 days
+  (`FarmingVolumeViewModel`, D600), from `ProfitSources.History`; the resources sort by worth, sales or days to sell.
 
 ## Storage
 
@@ -1271,6 +1279,9 @@ cells in session 9f3 (D275); the NPCs and their dialogs in session 7d3b (D383).
   and when it was listed, the freshest each, read back into `ItemPrices` before the host starts and written as the bots see
   them, as the graphics are. Migration `MarketPrices`; each lot's cheapest price with it, as `size:price` pairs (`Lots`, D597,
   migration `CraftAndFarming`).
+- **The items' sales histories** (`HistoryRecorder`, D600): `Histories`, by game server and item, when the history was read
+  and its hours and days, each series as `time:price:quantity` triples, the time in Unix milliseconds, the latest each, read back
+  into `ItemHistories` before the host starts and written as the bots read them. Migration `SalesHistories`.
 - **The fights' loot** (`LootRecorder`, D597): `Loots`, one row a fight of a character, its end, map, monsters, items,
   duration and prospecting, read back into `LootHistory` before the host starts and written as the bots record them.
   Migration `CraftAndFarming`.

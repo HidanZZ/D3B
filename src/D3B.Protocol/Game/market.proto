@@ -121,12 +121,14 @@ message MarketBuyResultEvent {
   bool success = 3;
 }
 
-// Asks the open marketplace for an item's sales of the last day, by hour, and of the last month, by day.
+// Asks the open marketplace for an item's sales of the last day, by hour, and of the last month, by day (D600). Measured: the
+// player's client sent it while it followed the item, its offers shown, and the server answered 60 ms later.
 message MarketItemHistoryRequest {
   int32 item_id = 1;
 }
 
-// An item's sales: 21 hours and 30 days in the capture, each with its average price of one.
+// An item's sales: 21 hours and 30 days in the capture, each with its average price of one. An hour without sales is left out;
+// the days are UTC's, the last today's so far, its quantity the sum of today's hours. Its second field no capture sets.
 message MarketItemHistoryEvent {
   option (d3b.readable.partial) = true;
 
@@ -141,9 +143,9 @@ message MarketSales {
 
   int32 item_id = 2;
 
-  // When the period began, as an ISO 8601 time in UTC.
+  // When the period's last sale was, as an ISO 8601 time in UTC to the nanosecond: an hour's matched its day's last.
   string time = 3;
 
-  // How many were sold.
+  // How many items were sold, not lots: 2 and 1,053 among the capture's hours.
   int32 quantity = 4;
 }

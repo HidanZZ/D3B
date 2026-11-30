@@ -6,6 +6,7 @@ using D3B.App.Controls;
 using D3B.App.Localization;
 using D3B.App.ViewModels.Market;
 using D3B.Bot.Farming;
+using D3B.Bot.Market;
 using D3B.Data.Monsters;
 
 namespace D3B.App.ViewModels.Farming;
@@ -19,8 +20,13 @@ namespace D3B.App.ViewModels.Farming;
 /// times the marketplace's price of one; an hour's, once the character's fights tell how long one lasts.
 /// </para>
 /// <para>
-/// Read with the window's refresh while its tab shows; the ranking is made again only when an input, a price, the loot or
-/// the language changed.
+/// Each drop and resource also says how much of it the marketplace sells, from its sales history (D600): a day over the
+/// month, the last 24 hours and the week in its tooltip, and the days selling what the fights bring takes at the month's
+/// rate, flagged past <see cref="OversuppliedAfterDays"/>. The ranking stays by worth; the resources may be sorted by both.
+/// </para>
+/// <para>
+/// Read with the window's refresh while its tab shows; the ranking is made again only when an input, a price, a history,
+/// the loot or the language changed.
 /// </para>
 /// </remarks>
 internal sealed partial class FarmingViewModel : ObservableObject
@@ -28,6 +34,9 @@ internal sealed partial class FarmingViewModel : ObservableObject
     private const int RowsShown = 150;
     private const int FetchedAtMost = 100;
     private const int LevelCap = 200;
+
+    /// <summary>How many days selling what the fights bring may take before the page flags the item as more than the marketplace takes (D600).</summary>
+    public const double OversuppliedAfterDays = 7;
 
     private readonly Localizer _localizer;
     private readonly Toasts? _toasts;
@@ -42,6 +51,7 @@ internal sealed partial class FarmingViewModel : ObservableObject
     private FrozenSet<int> _archmonsters = FrozenSet<int>.Empty;
     private string _signature = "";
     private int _lootVersion;
+    private int _historyVersion;
     private CultureInfo? _culture;
     private IReadOnlyList<int> _toFetch = [];
     private IReadOnlySet<int>? _zones;
@@ -146,6 +156,16 @@ internal sealed partial class FarmingViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsAscending { get; private set; }
 
+    /// <summary>Gets the column the resources are sorted by.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SortsResourcesByValue), nameof(SortsResourcesByVolume), nameof(SortsResourcesByDaysToSell))]
+    public partial FarmingResourceSort ResourceSort { get; private set; }
+
+    /// <summary>Gets whether the resources are sorted the smallest first.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ResourceSortArrow))]
+    public partial bool AreResourcesAscending { get; private set; }
+
     /// <summary>Gets the monsters ranked, as many as shown.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<FarmingMonsterViewModel> Monsters { get; private set; } = [];
@@ -236,6 +256,18 @@ internal sealed partial class FarmingViewModel : ObservableObject
     /// <summary>Gets the sort's arrow, the way it goes.</summary>
     public string SortArrow => IsAscending ? "▲" : "▼";
 
+    /// <summary>Gets whether the resources are sorted by worth.</summary>
+    public bool SortsResourcesByValue => ResourceSort is FarmingResourceSort.Value;
+
+    /// <summary>Gets whether the resources are sorted by what the marketplace sells a day.</summary>
+    public bool SortsResourcesByVolume => ResourceSort is FarmingResourceSort.Volume;
+
+    /// <summary>Gets whether the resources are sorted by the days selling them takes.</summary>
+    public bool SortsResourcesByDaysToSell => ResourceSort is FarmingResourceSort.DaysToSell;
+
+    /// <summary>Gets the resources' sort's arrow, the way it goes.</summary>
+    public string ResourceSortArrow => AreResourcesAscending ? "▲" : "▼";
+
     /// <summary>Initializes a new instance of the <see cref="FarmingViewModel"/> class.</summary>
     /// <param name="localizer">The app's texts.</param>
     /// <param name="toasts">What the app says briefly, if it says.</param>
@@ -269,6 +301,10 @@ internal sealed partial class FarmingViewModel : ObservableObject
 
         if (sources.Loot is { } loot)
             loot.Recorded += (_, _) => Interlocked.Increment(ref _lootVersion);
+
+        // Recorded on a relay's thread: the page reads the version on its own.
+        if (sources.History is { } history)
+            history.Changed += (_, _) => Interlocked.Increment(ref _historyVersion);
 
         if (_drops is not null)
         {
@@ -575,7 +611,7 @@ internal sealed partial class FarmingViewModel : ObservableObject
         var least = Parse(MinLevelText, culture, 1, 0, 10_000);
         var most = Parse(MaxLevelText, culture, LevelCap, 0, 10_000);
         var search = Search.Trim();
-        var signature = string.Join('|', inputs, least, most, search, OnlyProfileZones, HideGuardians, HideArchmonsters, Area?.Id, SubArea?.Id, Character?.Key, Sort, IsAscending, culture.Name, _sources.Prices.Version, Volatile.Read(ref _lootVersion), _sources.Prices.Now.Ticks / TimeSpan.TicksPerHour);
+        var signature = string.Join('|', inputs, least, most, search, OnlyProfileZones, HideGuardians, HideArchmonsters, Area?.Id, SubArea?.Id, Character?.Key, Sort, IsAscending, ResourceSort, AreResourcesAscending, culture.Name, _sources.Prices.Version, Volatile.Read(ref _historyVersion), Volatile.Read(ref _lootVersion), _sources.Prices.Now.Ticks / TimeSpan.TicksPerHour);
 
         RefreshFetch();
 
@@ -591,7 +627,7 @@ internal sealed partial class FarmingViewModel : ObservableObject
         var sorted = Sorted(ranked, fight);
 
         Monsters = [.. sorted.Take(RowsShown).Select((forecast, index) => MonsterOf(forecast, index + 1, fight))];
-        Resources = [.. FarmingForecasts.BestByResource(ranked).Take(RowsShown).Select(ResourceOf)];
+        Resources = [.. SortedResources(FarmingForecasts.BestByResource(ranked)).Take(RowsShown).Select(resource => ResourceOf(resource.Source, resource.Volume))];
         IsEmpty = ranked.Count == 0;
         ValueHeading = _localizer.Format("FarmingValueHeading", inputs.Fights.ToString("N0", culture));
         Summary = ranked.Count > RowsShown
@@ -621,6 +657,58 @@ internal sealed partial class FarmingViewModel : ObservableObject
         };
 
         return ordered.ThenBy(forecast => forecast.MonsterId);
+    }
+
+    // The resources by the column chosen; those without a history last whichever way the volume or the days go.
+    private IEnumerable<(ResourceSource Source, FarmingVolumeViewModel Volume)> SortedResources(IReadOnlyList<ResourceSource> sources)
+    {
+        var resources = sources.Select((source, index) => (Source: source, Volume: VolumeOf(source.ItemId, source.Drop.Expected), Index: index)).ToList();
+
+        IOrderedEnumerable<(ResourceSource Source, FarmingVolumeViewModel Volume, int Index)> ordered = (ResourceSort, AreResourcesAscending) switch
+        {
+            (FarmingResourceSort.Volume, false) => resources.OrderBy(resource => resource.Volume.IsUnknown).ThenByDescending(resource => resource.Volume.PerDay),
+            (FarmingResourceSort.Volume, true) => resources.OrderBy(resource => resource.Volume.IsUnknown).ThenBy(resource => resource.Volume.PerDay),
+            (FarmingResourceSort.DaysToSell, false) => resources.OrderBy(resource => resource.Volume.IsUnknown).ThenByDescending(resource => resource.Volume.DaysValue),
+            (FarmingResourceSort.DaysToSell, true) => resources.OrderBy(resource => resource.Volume.IsUnknown).ThenBy(resource => resource.Volume.DaysValue),
+
+            // The worth's order is the forecasts' own: the most worth first, those without a price last by count.
+            (_, true) => resources.OrderByDescending(resource => resource.Index),
+            _ => resources.OrderBy(resource => resource.Index),
+        };
+
+        return ordered.ThenBy(resource => resource.Index).Select(resource => (resource.Source, resource.Volume));
+    }
+
+    // What the marketplace sells of an item, and the days selling a count of it takes, from its last history.
+    private FarmingVolumeViewModel VolumeOf(int itemId, double count)
+    {
+        var culture = _localizer.Culture;
+
+        if (_sources?.History?.Of(itemId) is not { } history)
+            return new FarmingVolumeViewModel { SoldPerDay = "—", DaysToSell = "—", Tip = _localizer["FarmingVolumeUnknown"] };
+
+        var perDay = history.SoldPerDay(ItemHistory.Month);
+        var days = history.DaysToSell(count);
+        var today = history.SeenAt.UtcDateTime.Date;
+        var sold = history.Days.GroupBy(sale => sale.Time.UtcDateTime.Date).ToDictionary(day => day.Key, day => day.Sum(sale => (double)sale.Quantity));
+
+        return new FarmingVolumeViewModel
+        {
+            SoldPerDay = KamasText.Count(culture, perDay),
+            DaysToSell = double.IsPositiveInfinity(days) ? "∞" : _localizer.Format("FarmingDaysValue", KamasText.Count(culture, days)),
+            Tip = _localizer.Format(
+                "FarmingVolumeTip",
+                history.SoldLastDay.ToString("N0", culture),
+                KamasText.Count(culture, history.SoldPerDay(ItemHistory.Week)),
+                KamasText.Count(culture, perDay),
+                history.AveragePrice(ItemHistory.Week) is { } week ? KamasText.Of(_localizer, week) : "—",
+                history.AveragePrice(ItemHistory.Month) is { } month ? KamasText.Of(_localizer, month) : "—",
+                Ago.Of(_localizer, "PriceSeen", history.SeenAt, _sources.Prices.Now)),
+            Days = [.. Enumerable.Range(0, ItemHistory.Month).Select(day => sold.GetValueOrDefault(today.AddDays(day + 1 - ItemHistory.Month)))],
+            PerDay = perDay,
+            DaysValue = days,
+            IsOversupplied = days > OversuppliedAfterDays,
+        };
     }
 
     private FarmingMonsterViewModel MonsterOf(MonsterForecast forecast, int rank, TimeSpan fight)
@@ -667,6 +755,7 @@ internal sealed partial class FarmingViewModel : ObservableObject
             Expected = KamasText.Count(culture, drop.Expected),
             Price = drop.UnitPrice is { } price ? KamasText.Of(_localizer, price) : "—",
             Value = drop.Value is { } value ? KamasText.Of(_localizer, value) : "—",
+            Volume = VolumeOf(drop.ItemId, drop.Expected),
             Tip = drop.IsUnderThreshold
                 ? _localizer.Format("FarmingUnderThresholdTip", drop.Drop.ProspectionThreshold, inputs.Prospecting)
                 : _localizer.Format("FarmingDropTip", drop.Percent.ToString("0.###", culture), inputs.Prospecting, inputs.BonusPercent.ToString("0.#", culture), drop.Chance.ToString("0.###%", culture), fights.ToString("N0", culture), KamasText.Count(culture, drop.Expected))
@@ -676,21 +765,25 @@ internal sealed partial class FarmingViewModel : ObservableObject
         };
     }
 
-    private FarmingResourceViewModel ResourceOf(ResourceSource source)
+    private FarmingResourceViewModel ResourceOf(ResourceSource source, FarmingVolumeViewModel volume)
     {
         var culture = _localizer.Culture;
 
-        return new FarmingResourceViewModel(
-            _icons?.Item(source.ItemId),
-            Says().Item(source.ItemId),
-            _icons?.Monster(source.MonsterId),
-            Says().Monster(source.MonsterId),
-            source.Drop.Chance.ToString("0.###%", culture),
-            KamasText.Count(culture, source.Drop.Expected),
-            source.Drop.UnitPrice is { } price ? KamasText.Of(_localizer, price) : "—",
-            source.Drop.Value is { } value ? KamasText.Of(_localizer, value) : "—",
-            _localizer.Plural("FarmingSources", source.Sources),
-            source.Drop.UnitPrice is null);
+        return new FarmingResourceViewModel
+        {
+            ItemId = source.ItemId,
+            Icon = _icons?.Item(source.ItemId),
+            Name = Says().Item(source.ItemId),
+            MonsterIcon = _icons?.Monster(source.MonsterId),
+            Monster = Says().Monster(source.MonsterId),
+            Chance = source.Drop.Chance.ToString("0.###%", culture),
+            Expected = KamasText.Count(culture, source.Drop.Expected),
+            Price = source.Drop.UnitPrice is { } price ? KamasText.Of(_localizer, price) : "—",
+            Value = source.Drop.Value is { } value ? KamasText.Of(_localizer, value) : "—",
+            Sources = _localizer.Plural("FarmingSources", source.Sources),
+            Volume = volume,
+            IsUnpriced = source.Drop.UnitPrice is null,
+        };
     }
 
     private void RefreshCalibration(FarmingInputs inputs)
@@ -725,9 +818,11 @@ internal sealed partial class FarmingViewModel : ObservableObject
         var items = shown.SelectMany(forecast => forecast.Drops.Where(drop => drop.Chance > 0).Select(drop => drop.ItemId)).Distinct().ToList();
         var missing = items.Where(item => prices.SeenAt(item) is null).ToList();
         var stale = items.Where(prices.IsStale).ToList();
+        var unknownSales = _sources.History is { } history ? items.Where(item => history.Of(item) is null).ToList() : [];
 
-        _toFetch = [.. missing.Concat(stale).Take(FetchedAtMost)];
-        Issues = PriceIssues.Say(_localizer, missing.Count, stale.Count);
+        // A trip reads each item's history right after its price (D600): an item lacking only its history is fetched too.
+        _toFetch = [.. missing.Concat(stale).Concat(unknownSales).Distinct().Take(FetchedAtMost)];
+        Issues = PriceIssues.Say(_localizer, missing.Count, stale.Count, unknownSales.Count);
     }
 
     private void RefreshFetch()
@@ -784,6 +879,15 @@ internal sealed partial class FarmingViewModel : ObservableObject
         IsAscending = Sort == sort ? !IsAscending : sort is FarmingSort.Name or FarmingSort.Level;
         Sort = sort;
         OnPropertyChanged(nameof(SortArrow));
+        Rank();
+    }
+
+    [RelayCommand]
+    private void SortResourcesBy(FarmingResourceSort sort)
+    {
+        // The same column again turns the order; another starts the most first.
+        AreResourcesAscending = ResourceSort == sort && !AreResourcesAscending;
+        ResourceSort = sort;
         Rank();
     }
 

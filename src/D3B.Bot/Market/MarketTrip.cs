@@ -36,6 +36,7 @@ internal sealed class MarketTrip
     private readonly bool _buys;
     private readonly bool _skips;
     private readonly Action<MarketTripStep?> _show;
+    private readonly Func<int, bool>? _history;
     private readonly List<MarketStopSkip> _skipped = [];
 
     /// <summary>Initializes a new instance of the <see cref="MarketTrip"/> class.</summary>
@@ -44,25 +45,27 @@ internal sealed class MarketTrip
     /// <param name="buys">Whether the caller buys there, which the steps tell.</param>
     /// <param name="show">Tells where the trip stands, none once over.</param>
     public MarketTrip(BotContext context, IReadOnlySet<long> marketplaces, bool buys, Action<MarketTripStep?> show)
-        : this(context, marketplaces, buys, false, show)
+        : this(context, marketplaces, buys, false, null, show)
     {
     }
 
     /// <summary>Initializes a new instance of the <see cref="MarketTrip"/> class, for a trip of several stops that buys nothing (<see cref="RunAsync(IReadOnlyList{MarketStop}, CancellationToken)"/>).</summary>
     /// <param name="context">The behavior's context.</param>
+    /// <param name="history">Tells whether an item's sales history is wanted, asked right after its price (D600), if given.</param>
     /// <param name="show">Tells where the trip stands, none once over.</param>
-    public MarketTrip(BotContext context, Action<MarketTripStep?> show)
-        : this(context, new HashSet<long>(), false, true, show)
+    public MarketTrip(BotContext context, Func<int, bool>? history, Action<MarketTripStep?> show)
+        : this(context, new HashSet<long>(), false, true, history, show)
     {
     }
 
-    private MarketTrip(BotContext context, IReadOnlySet<long> marketplaces, bool buys, bool skips, Action<MarketTripStep?> show)
+    private MarketTrip(BotContext context, IReadOnlySet<long> marketplaces, bool buys, bool skips, Func<int, bool>? history, Action<MarketTripStep?> show)
     {
         _context = context;
         _marketplaces = marketplaces;
         _buys = buys;
         _skips = skips;
         _show = show;
+        _history = history;
     }
 
     /// <summary>Gets the marketplaces a trip of several stops skipped, in the order it came to them.</summary>
@@ -231,7 +234,7 @@ internal sealed class MarketTrip
 
         if (items.Count > 0)
         {
-            await MarketRefresh.AskAsync(context, items, recorded, index => Show(MarketTripPhase.Reading, items[index], index, items.Count), cancellationToken).ConfigureAwait(false);
+            await MarketRefresh.AskAsync(context, items, recorded, index => Show(MarketTripPhase.Reading, items[index], index, items.Count), _history, cancellationToken).ConfigureAwait(false);
 
             if (context.State.Marketplace is not { IsBuying: true })
                 return MarketStopEnd.Closed;

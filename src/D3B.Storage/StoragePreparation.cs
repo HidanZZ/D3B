@@ -35,12 +35,13 @@ internal sealed class StoragePreparation : IHostPreparation
     private readonly PlacementRecorder _placements;
     private readonly NpcRecorder _npcs;
     private readonly PriceRecorder _prices;
+    private readonly HistoryRecorder _histories;
     private readonly LootRecorder _loots;
     private readonly RunBook _runs;
     private readonly VariableRecorder _variables;
     private readonly ILogger<StoragePreparation> _log;
 
-    public StoragePreparation(StorageSettings settings, IDbContextFactory<StorageContext> contexts, AccountBook accounts, GraphicRecorder graphics, RegrowthRecorder regrowths, SightingRecorder sightings, PlacementRecorder placements, NpcRecorder npcs, PriceRecorder prices, LootRecorder loots, RunBook runs, VariableRecorder variables, ILogger<StoragePreparation> log)
+    public StoragePreparation(StorageSettings settings, IDbContextFactory<StorageContext> contexts, AccountBook accounts, GraphicRecorder graphics, RegrowthRecorder regrowths, SightingRecorder sightings, PlacementRecorder placements, NpcRecorder npcs, PriceRecorder prices, HistoryRecorder histories, LootRecorder loots, RunBook runs, VariableRecorder variables, ILogger<StoragePreparation> log)
     {
         _settings = settings;
         _contexts = contexts;
@@ -51,6 +52,7 @@ internal sealed class StoragePreparation : IHostPreparation
         _placements = placements;
         _npcs = npcs;
         _prices = prices;
+        _histories = histories;
         _loots = loots;
         _runs = runs;
         _variables = variables;
@@ -83,12 +85,13 @@ internal sealed class StoragePreparation : IHostPreparation
             var placements = await _placements.LoadAsync(cancellationToken).ConfigureAwait(false);
             var (npcs, questions, outcomes) = await _npcs.LoadAsync(cancellationToken).ConfigureAwait(false);
             var prices = await _prices.LoadAsync(cancellationToken).ConfigureAwait(false);
+            var histories = await _histories.LoadAsync(cancellationToken).ConfigureAwait(false);
             var loots = await _loots.LoadAsync(cancellationToken).ConfigureAwait(false);
 
             var variables = await _variables.LoadAsync(cancellationToken).ConfigureAwait(false);
 
             await _runs.LoadAsync(cancellationToken).ConfigureAwait(false);
-            StorageLog.Opened(_log, _settings.Path, _accounts.Accounts.Count, _accounts.Characters.Count, graphics, regrowths, sightings, placements, npcs, questions, outcomes, prices, loots, _runs.Runs.Count, variables);
+            StorageLog.Opened(_log, _settings.Path, _accounts.Accounts.Count, _accounts.Characters.Count, graphics, regrowths, sightings, placements, npcs, questions, outcomes, prices, histories, loots, _runs.Runs.Count, variables);
 
             return null;
         }

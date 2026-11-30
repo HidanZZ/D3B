@@ -84,6 +84,10 @@ As of 2026-11-28, after D589 (the app's 1.2.1, holding D586 to D588, no format c
   monsters by what their drops are worth over N fights of one of them (1,000 by default), by prospecting, bonus, grade, levels,
   area and the fighting profile's sub-areas, an hour's worth at the character's average fight, the resources' best monster,
   and the character's fights against the forecast.
+- **The marketplace's sales volume** (D600): every sales history a marketplace gives, the player's or asked by a price trip
+  right after each price (unless one younger than 6 hours is known), kept by server and item in D3B's database; the farming
+  page's drops and resources say what sells a day over 30 days, the last 24 hours and the week in a tooltip with the month's
+  line, and the days selling the fights' count takes, flagged past 7 days; the resources sort by both.
 
 ## Not measured in game
 - Smithmagic (D590): measured on one capture of the client's own runes, tested on the fake game; the bot's runes never sent in game.
@@ -107,6 +111,9 @@ As of 2026-11-28, after D589 (the app's 1.2.1, holding D586 to D588, no format c
 - The craft and farming pages (D598): seen in headless drawings only, on a fixture of the test's own, not the running app nor
   the client's data; the drop formula is the owner's model, never set against the client's own; the craft cost in the
   smithmagic workspace's header not drawn, the test pack holding no recipe.
+- The marketplace's sales volume (D600): one history measured on one capture, the player's, of an item followed; the bot's
+  history requests tested on the fake game only, never sent in game, nor for an item not followed; the volume columns seen in
+  headless drawings only, their tooltip and its line not drawn.
 
 - Spanish (D554): the 1,853 texts of the studio and the modules translated by the lead, from the English and the owner's
   French, with a glossary of the game's Spanish names as the lead knows them (merkasako, jalató, PA, PM); no Spanish speaker

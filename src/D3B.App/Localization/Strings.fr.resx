@@ -4723,7 +4723,7 @@ Le taux est la moyenne des grades du butin, sauf si un grade est choisi (D598).<
     <value>{0} premiers des {1} monstres classés</value>
   </data>
   <data name="FarmingFetchNothing" xml:space="preserve">
-    <value>Tous les prix affichés sont connus et récents</value>
+    <value>Tous les prix et historiques de ventes affichés sont connus et récents</value>
   </data>
   <data name="FarmingEmpty" xml:space="preserve">
     <value>Aucun monstre avec butin pour ces filtres</value>
@@ -4836,5 +4836,37 @@ Sur {4} combats : {5}</value>
   </data>
   <data name="ProfitPricesOldOther" xml:space="preserve">
     <value>{0} prix anciens</value>
+  </data>
+  <data name="ProfitHistoriesMissingOne" xml:space="preserve">
+    <value>{0} historique de ventes manquant</value>
+  </data>
+  <data name="ProfitHistoriesMissingOther" xml:space="preserve">
+    <value>{0} historiques de ventes manquants</value>
+  </data>
+  <data name="FarmingColumnSoldPerDay" xml:space="preserve">
+    <value>Vendus/jour</value>
+  </data>
+  <data name="FarmingColumnDaysToSell" xml:space="preserve">
+    <value>Jours de vente</value>
+  </data>
+  <data name="FarmingSoldPerDayTip" xml:space="preserve">
+    <value>Combien l'HDV en vend par jour, en moyenne sur 30 jours ; l'infobulle du chiffre donne les dernières 24 heures, la moyenne sur 7 jours et le mois jour par jour</value>
+  </data>
+  <data name="FarmingDaysToSellTip" xml:space="preserve">
+    <value>Combien de jours l'HDV met à écouler ce que rapportent les combats, au rythme de ses ventes par jour sur 30 jours ; signalé au-delà de 7 jours</value>
+  </data>
+  <data name="FarmingDaysValue" xml:space="preserve">
+    <value>{0} j</value>
+  </data>
+  <data name="FarmingVolumeTip" xml:space="preserve">
+    <value>Vendus ces dernières 24 h : {0}
+Vendus par jour sur 7 jours : {1}
+Vendus par jour sur 30 jours : {2}
+Prix moyen sur 7 jours : {3}
+Prix moyen sur 30 jours : {4}
+Historique des ventes lu {5}</value>
+  </data>
+  <data name="FarmingVolumeUnknown" xml:space="preserve">
+    <value>Aucun historique de ventes connu : relever les prix le lit</value>
   </data>
 </root>

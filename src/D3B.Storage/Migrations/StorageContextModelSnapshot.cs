@@ -211,6 +211,30 @@ namespace D3B.Storage.Migrations
                     b.ToTable("Sightings", (string)null);
                 });
 
+            modelBuilder.Entity("D3B.Storage.Market.LearnedHistory", b =>
+                {
+                    b.Property<int>("ServerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Days")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Hours")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("SeenAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ServerId", "ItemId");
+
+                    b.ToTable("Histories", (string)null);
+                });
+
             modelBuilder.Entity("D3B.Storage.Market.LearnedPrice", b =>
                 {
                     b.Property<int>("ServerId")

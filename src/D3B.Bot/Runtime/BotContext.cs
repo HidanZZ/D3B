@@ -91,6 +91,9 @@ public sealed class BotContext
     /// <summary>Gets the bot the behavior runs on, for what its state does not hold, such as its connection and last fight.</summary>
     public BotActor Actor => _bot;
 
+    /// <summary>Gets the game server the connection plays on, 0 when its selection was not seen: each has its own marketplaces (D592).</summary>
+    internal int ServerId => _behavior.Session.Account?.ServerId ?? 0;
+
     internal BotContext(BotActor bot, RunningBehavior behavior)
     {
         _bot = bot;

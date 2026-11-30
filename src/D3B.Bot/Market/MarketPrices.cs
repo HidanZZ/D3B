@@ -1,8 +1,10 @@
+using System.Collections.Immutable;
+using System.Globalization;
 using D3B.Protocol.Game;
 
 namespace D3B.Bot.Market;
 
-/// <summary>Reads an item's price out of what a marketplace lists of it (D592).</summary>
+/// <summary>Reads an item's price out of what a marketplace lists of it (D592), and its sales out of its history (D600).</summary>
 public static class MarketPrices
 {
     /// <summary>Gets the lots every marketplace sells by, smallest first, which its prices list in order, as the earlier tool read them on client 3.6.</summary>
@@ -72,5 +74,33 @@ public static class MarketPrices
         }
 
         return [.. cheapest.Select(pair => new LotPrice(pair.Key, pair.Value))];
+    }
+
+    /// <summary>Reads an item's sales history out of a marketplace's answer (D600).</summary>
+    /// <param name="itemId">The item asked.</param>
+    /// <param name="answer">The answer: its sales by hour and by day.</param>
+    /// <param name="seenAt">When the marketplace gave it.</param>
+    /// <returns>The history, each series the oldest first; a period of another item, or whose time does not read, left out.</returns>
+    public static ItemHistory History(int itemId, MarketItemHistoryEvent answer, DateTimeOffset seenAt)
+    {
+        ArgumentNullException.ThrowIfNull(answer);
+
+        return new ItemHistory(itemId, seenAt, Sales(itemId, answer.Hours), Sales(itemId, answer.Days));
+    }
+
+    private static ImmutableArray<MarketSale> Sales(int itemId, IEnumerable<MarketSales> periods)
+    {
+        var sales = new List<MarketSale>();
+
+        foreach (var period in periods)
+        {
+            // Measured: an ISO 8601 time in UTC, to the nanosecond, which the parse rounds to the tick.
+            if (period.ItemId != itemId || !DateTimeOffset.TryParse(period.Time, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var time))
+                continue;
+
+            sales.Add(new MarketSale(time, period.AveragePrice, period.Quantity));
+        }
+
+        return [.. sales.OrderBy(sale => sale.Time)];
     }
 }

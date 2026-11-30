@@ -4723,7 +4723,7 @@ La tasa es la media de los grados del botín salvo que se elija un grado (D598).
     <value>Primeros {0} de {1} monstruos clasificados</value>
   </data>
   <data name="FarmingFetchNothing" xml:space="preserve">
-    <value>Todos los precios mostrados son conocidos y recientes</value>
+    <value>Todos los precios e historiales de ventas mostrados son conocidos y recientes</value>
   </data>
   <data name="FarmingEmpty" xml:space="preserve">
     <value>Ningún monstruo con botín con estos filtros</value>
@@ -4836,5 +4836,37 @@ En {4} combates: {5}</value>
   </data>
   <data name="ProfitPricesOldOther" xml:space="preserve">
     <value>{0} precios antiguos</value>
+  </data>
+  <data name="ProfitHistoriesMissingOne" xml:space="preserve">
+    <value>Falta {0} historial de ventas</value>
+  </data>
+  <data name="ProfitHistoriesMissingOther" xml:space="preserve">
+    <value>Faltan {0} historiales de ventas</value>
+  </data>
+  <data name="FarmingColumnSoldPerDay" xml:space="preserve">
+    <value>Vendidos/día</value>
+  </data>
+  <data name="FarmingColumnDaysToSell" xml:space="preserve">
+    <value>Días de venta</value>
+  </data>
+  <data name="FarmingSoldPerDayTip" xml:space="preserve">
+    <value>Cuántos vende el mercadillo al día, de media en 30 días; la ayuda de la cifra da las últimas 24 horas, la media de 7 días y el mes día a día</value>
+  </data>
+  <data name="FarmingDaysToSellTip" xml:space="preserve">
+    <value>Cuántos días tarda el mercadillo en vender lo que traen los combates, al ritmo de lo que vendió al día en 30 días; señalado a partir de 7 días</value>
+  </data>
+  <data name="FarmingDaysValue" xml:space="preserve">
+    <value>{0} d</value>
+  </data>
+  <data name="FarmingVolumeTip" xml:space="preserve">
+    <value>Vendidos en las últimas 24 h: {0}
+Vendidos al día en 7 días: {1}
+Vendidos al día en 30 días: {2}
+Precio medio en 7 días: {3}
+Precio medio en 30 días: {4}
+Historial de ventas leído {5}</value>
+  </data>
+  <data name="FarmingVolumeUnknown" xml:space="preserve">
+    <value>No se conoce ningún historial de ventas: buscar los precios lo lee</value>
   </data>
 </root>

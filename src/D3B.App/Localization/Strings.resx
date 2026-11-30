@@ -4723,7 +4723,7 @@ The rate is the average of the drop's grades unless a grade is chosen (D598).</v
     <value>First {0} of {1} monsters ranked</value>
   </data>
   <data name="FarmingFetchNothing" xml:space="preserve">
-    <value>Every price shown is known and recent</value>
+    <value>Every price and sales history shown is known and recent</value>
   </data>
   <data name="FarmingEmpty" xml:space="preserve">
     <value>No monster with drops under these filters</value>
@@ -4836,5 +4836,37 @@ Over {4} fights: {5}</value>
   </data>
   <data name="ProfitPricesOldOther" xml:space="preserve">
     <value>{0} old prices</value>
+  </data>
+  <data name="ProfitHistoriesMissingOne" xml:space="preserve">
+    <value>{0} sales history missing</value>
+  </data>
+  <data name="ProfitHistoriesMissingOther" xml:space="preserve">
+    <value>{0} sales histories missing</value>
+  </data>
+  <data name="FarmingColumnSoldPerDay" xml:space="preserve">
+    <value>Sold/day</value>
+  </data>
+  <data name="FarmingColumnDaysToSell" xml:space="preserve">
+    <value>Days to sell</value>
+  </data>
+  <data name="FarmingSoldPerDayTip" xml:space="preserve">
+    <value>How many the marketplace sells a day, averaged over 30 days; the figure's tooltip gives the last 24 hours, the 7 days' average and the month day by day</value>
+  </data>
+  <data name="FarmingDaysToSellTip" xml:space="preserve">
+    <value>How many days the marketplace takes to sell what the fights bring, at what it sold a day over 30 days; flagged past 7 days</value>
+  </data>
+  <data name="FarmingDaysValue" xml:space="preserve">
+    <value>{0} d</value>
+  </data>
+  <data name="FarmingVolumeTip" xml:space="preserve">
+    <value>Sold in the last 24 h: {0}
+Sold a day over 7 days: {1}
+Sold a day over 30 days: {2}
+Average price over 7 days: {3}
+Average price over 30 days: {4}
+Sales history read {5}</value>
+  </data>
+  <data name="FarmingVolumeUnknown" xml:space="preserve">
+    <value>No sales history known: fetching the prices reads it</value>
   </data>
 </root>

@@ -178,3 +178,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [The data and prices of crafting and farming (D597)](d597-craft-and-farming-data.md): 1 decision, 5 KB.
 - [The craft and farming pages (D598)](d598-craft-and-farming-pages.md): 1 decision, 5 KB.
 - [The price trip's stops (D599)](d599-price-trip-stops.md): 1 decision, 4 KB.
+- [The marketplace's sales volume (D600)](d600-market-sales-volume.md): 1 decision, 4 KB.

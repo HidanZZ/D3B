@@ -61,7 +61,7 @@ public sealed class ItemPriceTripsTests
         CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
 
         var prices = new ItemPrices();
-        await using var play = new TestPlay([new MarketObserver(prices, TimeProvider.System)]);
+        await using var play = new TestPlay([new MarketObserver(prices, new ItemHistories(prices), TimeProvider.System)]);
         var trips = new ItemPriceTrips(play.Bots, play.Tables);
         var (connection, bot) = await play.EnterAsync(TestPlay.TreeCell + 14, TestPlay.MapId, _account);
         var read = 0;
@@ -196,6 +196,55 @@ public sealed class ItemPriceTripsTests
     }
 
     [Fact]
+    public async Task EachItemsHistoryIsAskedRightAfterItsPriceUnlessAFreshOneIsKnownOnTheBotsServer()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
+
+        var prices = new ItemPrices();
+        var histories = new ItemHistories(prices);
+        await using var play = new TestPlay([new MarketObserver(prices, histories, TimeProvider.System)]);
+        var trips = new ItemPriceTrips(play.Bots, play.Tables, histories);
+        var (connection, _) = await play.EnterAsync(TestPlay.TreeCell + 14, TestPlay.MapId, _account);
+        var server = new Server(play, connection, mapId => mapId is TestPlay.EastMapId ? Marketplaces(253) : TestPlay.Information(300, mapId));
+        var now = play.Time.GetUtcNow();
+
+        // The chestnut's history on the bot's server is 5 hours old, fresh; on another server it would not count.
+        histories.Remember(401, new ItemHistory(TestPlay.Chestnut, now.AddHours(-5), [], []));
+        histories.Remember(402, new ItemHistory(TestPlay.Ash, now.AddMinutes(-5), [], []));
+
+        var going = trips.FetchAsync(TestPlay.Key, [TestPlay.Ash, TestPlay.Chestnut], TestContext.Current.CancellationToken);
+
+        Assert.Equal(TestPlay.StallElementId, Assert.IsType<InteractiveUseRequest>(await server.NextAsync()).ElementId);
+        connection.Server(new InteractiveUsedEvent { ElementId = TestPlay.StallElementId, ActorId = TestPlay.CharacterId, SkillId = 355 });
+        connection.Server(new MarketBuyerStartedEvent { Marketplace = new MarketDescriptor { LotSizes = { 1, 10, 100, 1000 }, ItemTypes = { ResourceTypeId } } });
+        Assert.Equal(new MarketItemPricesRequest { ItemId = TestPlay.Ash, Follow = true }, await server.NextAsync());
+        connection.Server(Listed(TestPlay.Ash, ResourceTypeId, 12, 100, 900, 0));
+
+        // The ash still followed, as the player's client asks it.
+        Assert.Equal(new MarketItemHistoryRequest { ItemId = TestPlay.Ash }, await server.NextAsync());
+        connection.Server(new MarketItemHistoryEvent
+        {
+            Hours = { new MarketSales { ItemId = TestPlay.Ash, AveragePrice = 11, Time = "2026-11-29T20:44:43.070871912Z", Quantity = 610 } },
+            Days = { new MarketSales { ItemId = TestPlay.Ash, AveragePrice = 12, Time = "2026-11-29T21:26:18.866391232Z", Quantity = 18_287 } },
+        });
+        Assert.Equal(new MarketItemPricesRequest { ItemId = TestPlay.Ash }, await server.NextAsync());
+        Assert.Equal(new MarketItemPricesRequest { ItemId = TestPlay.Chestnut, Follow = true }, await server.NextAsync());
+        connection.Server(Listed(TestPlay.Chestnut, ResourceTypeId, 30, 0, 0, 0));
+        Assert.Equal(new MarketItemPricesRequest { ItemId = TestPlay.Chestnut }, await server.NextAsync());
+        Assert.Equal(new DialogLeaveRequest(), await server.NextAsync());
+        connection.Server(new ExchangeLeaveEvent());
+
+        var fetched = await server.UntilDoneAsync(going);
+        var ash = histories.Find(401, TestPlay.Ash);
+
+        Assert.Equal(2, fetched.Recorded);
+        Assert.Single(connection.Sent, request => request is MarketItemHistoryRequest);
+        Assert.NotNull(ash);
+        Assert.Equal([(new DateTimeOffset(2026, 11, 29, 20, 44, 43, TimeSpan.Zero).AddTicks(708_719), 11L, 610)], ash.Hours.Select(sale => (sale.Time, sale.AveragePrice, sale.Quantity)));
+        Assert.Equal(18_287, ash.Days.Single().Quantity);
+    }
+
+    [Fact]
     public async Task AHintsMapWithoutItsMarketplaceIsSkippedSayingWhyAndTheTripGoesOnThenComesBack()
     {
         CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
@@ -234,7 +283,7 @@ public sealed class ItemPriceTripsTests
 
         // The consumables' hint stands on the first map, in front of the door; the marketplace is in the inside, as Astrub's cosmetics' is.
         var prices = new ItemPrices();
-        await using var play = TestPlay.WithAnInsideLeft([new MarketObserver(prices, TimeProvider.System)]);
+        await using var play = TestPlay.WithAnInsideLeft([new MarketObserver(prices, new ItemHistories(prices), TimeProvider.System)]);
         var trips = new ItemPriceTrips(play.Bots, play.Tables);
         var (connection, bot) = await play.EnterAsync(TestPlay.TreeCell + 14, TestPlay.MapId, _account);
         var server = new Server(play, connection, mapId => mapId is TestPlay.InsideMapId ? Inside(396) : TestPlay.Information(TestPlay.TreeCell + 14, mapId));

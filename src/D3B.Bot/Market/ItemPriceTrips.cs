@@ -13,18 +13,25 @@ namespace D3B.Bot.Market;
 /// one <see cref="MarketTrip"/> of a stop a kind, a behavior of the character's bot, which buys nothing and skips a marketplace
 /// that fails, saying why: from a workshop with an item in it, the item comes back in the same workshop. It goes only when the
 /// bot is idle, as <see cref="PriceTrips"/> does: connected, not fighting, not taken over, running no activity nor behavior.
+/// Given the histories, it asks each item's sales history right after its price, unless the item's on the bot's server is
+/// younger than <see cref="HistoryFreshFor"/> (D600).
 /// </remarks>
 internal sealed class ItemPriceTrips : IItemPriceTrips
 {
+    /// <summary>How long a sales history is fresh enough that a trip does not ask it again (D600).</summary>
+    public static readonly TimeSpan HistoryFreshFor = TimeSpan.FromHours(6);
+
     private readonly Bots _bots;
     private readonly GameTables _tables;
+    private readonly ItemHistories? _histories;
     private readonly Lazy<IReadOnlyDictionary<MarketplaceKind, IReadOnlySet<long>>> _marketplaces;
     private readonly ConcurrentDictionary<CharacterKey, bool> _going = new();
 
-    public ItemPriceTrips(Bots bots, GameTables tables)
+    public ItemPriceTrips(Bots bots, GameTables tables, ItemHistories? histories = null)
     {
         _bots = bots;
         _tables = tables;
+        _histories = histories;
         _marketplaces = new Lazy<IReadOnlyDictionary<MarketplaceKind, IReadOnlySet<long>>>(() => Enum.GetValues<MarketplaceKind>().ToDictionary(kind => kind, kind => Marketplaces.Maps(tables, kind)));
     }
 
@@ -59,7 +66,7 @@ internal sealed class ItemPriceTrips : IItemPriceTrips
 
         async Task<MarketTripResult> TripAsync(BotContext context, CancellationToken token)
         {
-            var trip = new MarketTrip(context, static _ => { });
+            var trip = new MarketTrip(context, HistoryWish(context), static _ => { });
 
             try
             {
@@ -139,5 +146,16 @@ internal sealed class ItemPriceTrips : IItemPriceTrips
         }
 
         return ([.. kinds.Select(pair => new MarketStop(pair.Key, _marketplaces.Value[pair.Key], pair.Value.Types[pair.Value.Items[0]], pair.Value.Items, pair.Value.Types))], unsold);
+    }
+
+    // An item's history is wanted when none of it on the bot's server is younger than HistoryFreshFor.
+    private Func<int, bool>? HistoryWish(BotContext context)
+    {
+        if (_histories is not { } histories)
+            return null;
+
+        var serverId = context.ServerId;
+
+        return itemId => histories.Find(serverId, itemId) is not { } known || context.Time.GetUtcNow() - known.SeenAt >= HistoryFreshFor;
     }
 }

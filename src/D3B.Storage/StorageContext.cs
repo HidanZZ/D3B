@@ -50,6 +50,9 @@ public sealed class StorageContext : DbContext
     /// <summary>Gets the marketplaces' prices the bots saw, by server and item (D592).</summary>
     public DbSet<LearnedPrice> Prices => Set<LearnedPrice>();
 
+    /// <summary>Gets the items' sales histories the bots read, by server and item (D600).</summary>
+    public DbSet<LearnedHistory> Histories => Set<LearnedHistory>();
+
     /// <summary>Gets every fight's loot the characters recorded (D597).</summary>
     public DbSet<KeptLoot> Loots => Set<KeptLoot>();
 
@@ -147,6 +150,12 @@ public sealed class StorageContext : DbContext
         {
             price.ToTable("Prices");
             price.HasKey(learned => new { learned.ServerId, learned.ItemId });
+        });
+
+        modelBuilder.Entity<LearnedHistory>(history =>
+        {
+            history.ToTable("Histories");
+            history.HasKey(learned => new { learned.ServerId, learned.ItemId });
         });
 
         modelBuilder.Entity<KeptLoot>(loot =>

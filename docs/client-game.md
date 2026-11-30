@@ -1771,3 +1771,19 @@ The item types each marketplace opens with were read again for D597 from the own
 decoder never committed printing ids only: the runes' 8 (26, 78, 189, 211, 233, 258, 335, 336), the resources' 68 and the
 equipment's 31, the same at every opening of each. The client's hints draw seven kinds of marketplace, each its own picture, and
 its interactives name each its own element; the consumables', creatures', souls' and cosmetics' were never opened.
+
+The history was read again for D600 with a decoder never committed, printing item ids, times, prices and quantities only, on
+the same capture of 2026-11-29 (the only one of the captures of 2026-11-29 and 2026-11-30 that opens a history; their name's time
+is UTC). The player clicked a rune (`MarketItemPricesRequest`, followed), bought two lots of it, then opened its history 1.8 s
+after the second purchase, the rune still followed; the client stopped following it 4.4 s after the answer. Whether the server answers a history
+request for an item not followed was not tried.
+
+| What | Measured |
+| --- | --- |
+| The request | One field, the item's id: 3 bytes |
+| The answer | 60 ms later, 2,144 bytes: 21 records in field 1, 30 in field 3, each of the item asked; field 2 never set |
+| The hours | The 24 hours before the answer, those without sales left out: 21 of 24, the oldest first, the first 23 h 29 min before the answer |
+| The days | 30 calendar days of UTC, the oldest first, the last today's so far: its quantity, 18,287, is the sum of today's hours exactly |
+| A record's time | ISO 8601 in UTC to the nanosecond (`2026-11-29T21:26:18.866391232Z`), that of the period's last sale, not its start: an hour's time is its day's time when it is that day's last; the last hour's is 3 s before the answer |
+| The price | The average price of one, in kamas: 143 to 292 by day for a rune listed at 178 the one, 1,772 the ten |
+| The quantity | Items, not lots: 2, 610 and 1,053 among the hours |

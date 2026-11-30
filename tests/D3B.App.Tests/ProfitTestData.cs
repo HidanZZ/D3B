@@ -79,6 +79,8 @@ internal sealed class ProfitTestData : IDisposable
 
     public TestItemPrices Prices { get; } = new();
 
+    public ItemHistories History { get; } = new(new ItemPrices());
+
     public TestLotPrices Lots { get; } = new();
 
     public TestPriceTrips Trips { get; } = new();
@@ -177,6 +179,16 @@ internal sealed class ProfitTestData : IDisposable
         Price(Headgear, hour, new LotPrice(1, 2_900));
     }
 
+    /// <summary>
+    /// The marketplace's sales read now (D600): 590 wools and one leather each of the last 30 days, today's sold by an hour
+    /// ago, and 200 wools in each of the last three hours; tofu beaks never sold; no history of the feather.
+    /// </summary>
+    public void SellTheResources(DateTimeOffset now)
+    {
+        History.Remember(0, Sales(Wool, now, 590, 200));
+        History.Remember(0, Sales(Leather, now, 1, 0));
+        History.Remember(0, new ItemHistory(Beak, now, [], []));
+    }
 
     /// <summary>Sets an item's lots, and its cheapest price of one as the marketplace's observer would.</summary>
     public void Price(int item, DateTimeOffset seen, params LotPrice[] lots)
@@ -191,6 +203,7 @@ internal sealed class ProfitTestData : IDisposable
         {
             Tables = Tables,
             Prices = new PriceBook(Prices, Lots, time),
+            History = History,
             Recipes = Recipes,
             Drops = Drops,
             SubAreaMonsters = SubAreaMonsters,
@@ -207,6 +220,16 @@ internal sealed class ProfitTestData : IDisposable
     {
         _pack.Dispose();
         _directory.Dispose();
+    }
+
+    // A history read now: each of the 29 days before today sold at 23:00, today an hour ago; the last three hours each sold.
+    private static ItemHistory Sales(int item, DateTimeOffset now, int daily, int hourly)
+    {
+        var today = new DateTimeOffset(now.UtcDateTime.Date, TimeSpan.Zero);
+        var days = Enumerable.Range(0, ItemHistory.Month).Select(day => new MarketSale(day < ItemHistory.Month - 1 ? today.AddDays(day + 1 - ItemHistory.Month).AddHours(23) : now.AddHours(-1), 30, daily));
+        var hours = hourly > 0 ? Enumerable.Range(1, 3).Select(hour => new MarketSale(now.AddHours(-hour), 30, hourly)) : [];
+
+        return new ItemHistory(item, now, [.. hours.Reverse()], [.. days]);
     }
 
     private static IEnumerable<MonsterGrade> Grades(int first, int count)

@@ -52,6 +52,8 @@ public sealed class CraftFarmViewsTests : IAsyncDisposable
 
         var now = _play.Time.GetUtcNow();
 
+        _data.SellTheResources(now);
+
         _data.PriceTheCraft(now);
 
         for (var fight = 0; fight < 24; fight++)
@@ -164,6 +166,9 @@ public sealed class CraftFarmViewsTests : IAsyncDisposable
         Assert.Contains("Pour 1 000 combats", french.Select(text => text.Replace('\u202f', ' ').Replace('\u00a0', ' ')));
         Assert.Contains(french, text => text.StartsWith("Un combat dure", StringComparison.Ordinal));
         Assert.Contains("Meilleur monstre", resources);
+        Assert.Contains("Vendus/jour", french);
+        Assert.Contains("Jours de vente", resources);
+        Assert.Contains("∞", resources);
         Assert.Contains("Bouftou", calibration);
         Assert.Contains("Vu / combat", calibration);
     }

@@ -44,7 +44,7 @@ public sealed class MarketRefreshTests
     public async Task EveryPriceTheMarketplaceListsAsThePlayerBrowsesIsRecordedForTheServerPlayedOn()
     {
         var prices = new ItemPrices();
-        await using var play = new TestPlay([new MarketObserver(prices, TimeProvider.System)]);
+        await using var play = new TestPlay([new MarketObserver(prices, new ItemHistories(prices), TimeProvider.System)]);
         var (connection, bot) = await play.EnterAsync(300, TestPlay.MapId, _account);
 
         connection.Server(Runes());
@@ -61,10 +61,49 @@ public sealed class MarketRefreshTests
     }
 
     [Fact]
+    public async Task EveryHistoryTheMarketplaceGivesAsThePlayerBrowsesReplacesTheItemsOnTheServerPlayedOn()
+    {
+        var prices = new ItemPrices();
+        var histories = new ItemHistories(prices);
+        var changed = new List<int>();
+        await using var play = new TestPlay([new MarketObserver(prices, histories, TimeProvider.System)]);
+        var (connection, bot) = await play.EnterAsync(300, TestPlay.MapId, _account);
+
+        prices.PlayOn(401);
+        histories.Remember(401, new ItemHistory(TestPlay.VitalityRuneId, DateTimeOffset.UnixEpoch, [new MarketSale(DateTimeOffset.UnixEpoch, 1, 1)], []));
+        histories.Changed += (_, itemId) => changed.Add(itemId);
+        connection.Server(Runes());
+        connection.Client(new MarketItemHistoryRequest { ItemId = TestPlay.VitalityRuneId });
+        connection.Server(new MarketItemHistoryEvent
+        {
+            Hours =
+            {
+                new MarketSales { ItemId = TestPlay.VitalityRuneId, AveragePrice = 157, Time = "2026-11-29T21:26:18.866391232Z", Quantity = 1_420 },
+                new MarketSales { ItemId = TestPlay.VitalityRuneId, AveragePrice = 166, Time = "2026-11-28T21:57:35.680005626Z", Quantity = 1_600 },
+            },
+            Days = { new MarketSales { ItemId = TestPlay.VitalityRuneId, AveragePrice = 164, Time = "2026-11-29T21:26:18.866391232Z", Quantity = 18_287 } },
+        });
+
+        // An item never sold: its history holds no period, which names no item.
+        connection.Client(new MarketItemHistoryRequest { ItemId = TestPlay.ActionRuneId });
+        connection.Server(new MarketItemHistoryEvent());
+        await bot.ProcessedAsync();
+
+        var vitality = histories.Of(TestPlay.VitalityRuneId);
+
+        Assert.NotNull(vitality);
+        Assert.Equal([1_600, 1_420], vitality.Hours.Select(sale => sale.Quantity));
+        Assert.Equal((164L, 18_287), (vitality.Days.Single().AveragePrice, vitality.Days.Single().Quantity));
+        Assert.Equal(new ItemHistory(TestPlay.ActionRuneId, histories.Find(401, TestPlay.ActionRuneId)!.SeenAt, [], []), histories.Find(401, TestPlay.ActionRuneId));
+        Assert.Equal([TestPlay.VitalityRuneId, TestPlay.ActionRuneId], changed);
+        Assert.False(bot.IsPaused);
+    }
+
+    [Fact]
     public async Task TheRefreshAsksOneItemAtATimeAndStopsAsTheMarketplaceCloses()
     {
         var prices = new ItemPrices();
-        await using var play = new TestPlay([new MarketObserver(prices, TimeProvider.System)]);
+        await using var play = new TestPlay([new MarketObserver(prices, new ItemHistories(prices), TimeProvider.System)]);
         var refresh = new MarketRefresh(play.Bots);
         var changes = 0;
 
