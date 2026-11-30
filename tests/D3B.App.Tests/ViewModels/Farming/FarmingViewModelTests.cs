@@ -66,7 +66,7 @@ public sealed class FarmingViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task ADropUnderItsThresholdOrWithConditionsIsSaidSo()
+    public async Task ADropUnderItsThresholdIsSaidSoAndOneWithConditionsIsLeftOut()
     {
         var (royal, gobball, tofu) = await OnTheUIThreadAsync(() =>
         {
@@ -78,7 +78,7 @@ public sealed class FarmingViewModelTests : IDisposable
         });
 
         Assert.True(royal.Drops.Single(drop => drop.ItemId == ProfitTestData.Horn).IsUnderThreshold);
-        Assert.True(gobball.Drops.Single(drop => drop.ItemId == ProfitTestData.Horn).HasCriteria);
+        Assert.DoesNotContain(gobball.Drops, drop => drop.ItemId == ProfitTestData.Horn);
         Assert.Equal(_localizer.Plural("FarmingUnpriced", 1), tofu.Unpriced);
     }
 
@@ -109,8 +109,9 @@ public sealed class FarmingViewModelTests : IDisposable
             return farming.Resources.Select(resource => (resource.Name, resource.Monster)).ToList();
         });
 
+        // The horn is gone: the gobball's has conditions, and the royal gobball's is out of reach at 100 prospecting.
         Assert.Equal(
-            [("Gobball Leather", "Black Gobbly"), ("Gobball Wool", "Royal Gobball"), ("Gobball Horn", "Gobball"), ("Piwi Feather", "Blue Piwi"), ("Tofu Beak", "Tofu")],
+            [("Gobball Leather", "Black Gobbly"), ("Gobball Wool", "Royal Gobball"), ("Piwi Feather", "Blue Piwi"), ("Tofu Beak", "Tofu")],
             resources);
     }
 

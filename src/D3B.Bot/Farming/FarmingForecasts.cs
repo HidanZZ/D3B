@@ -36,18 +36,19 @@ public static class FarmingForecasts
     }
 
     /// <summary>Forecasts monsters and ranks them, the most worth first.</summary>
+    /// <remarks>A drop the game puts conditions on (a quest's, an event's) is left out: farming cannot count on it.</remarks>
     /// <param name="drops">The drops of every monster.</param>
     /// <param name="monsterIds">The monsters to rank.</param>
     /// <param name="inputs">What the forecast assumes.</param>
     /// <param name="unitPrice">The price of one of an item, or <see langword="null"/> when none is known.</param>
-    /// <returns>Those that drop something, ranked.</returns>
+    /// <returns>Those that drop something without conditions, ranked.</returns>
     public static IReadOnlyList<MonsterForecast> Rank(MonsterDropCatalog drops, IEnumerable<int> monsterIds, FarmingInputs inputs, Func<int, long?> unitPrice)
     {
         ArgumentNullException.ThrowIfNull(drops);
         ArgumentNullException.ThrowIfNull(monsterIds);
 
         return [.. monsterIds.Distinct()
-            .Select(monster => (Monster: monster, Drops: drops.OfMonster(monster)))
+            .Select(monster => (Monster: monster, Drops: drops.OfMonster(monster).Where(drop => !drop.HasCriteria).ToList()))
             .Where(monster => monster.Drops.Count > 0)
             .Select(monster => Of(monster.Monster, monster.Drops, inputs, unitPrice))
             .OrderByDescending(forecast => forecast.Value)

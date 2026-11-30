@@ -321,6 +321,12 @@
                                     TextWrapping="Wrap" />
                             </CheckBox>
                         </Border>
+                        <CheckBox IsChecked="{Binding HideGuardians}" Name="HideGuardians">
+                            <TextBlock
+                                FontSize="12"
+                                Text="{l:Tr FarmingHideGuardians}"
+                                TextWrapping="Wrap" />
+                        </CheckBox>
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                             <c:Icon
                                 Classes="Small"
@@ -565,12 +571,6 @@
                                                                                                 Source="{Binding Icon}" />
                                                                                         </Border>
                                                                                         <TextBlock Classes="Cell" Text="{Binding Name}" />
-                                                                                        <Border
-                                                                                            Classes="Badge Warn"
-                                                                                            Height="16"
-                                                                                            IsVisible="{Binding HasCriteria}">
-                                                                                            <TextBlock Text="{l:Tr FarmingCriteria}" />
-                                                                                        </Border>
                                                                                         <Border
                                                                                             Classes="Badge Bad"
                                                                                             Height="16"

@@ -38,6 +38,7 @@ internal sealed partial class FarmingViewModel : ObservableObject
     private GameTextFormatter? _says;
     private FrozenDictionary<int, (int Least, int Most)> _levels = FrozenDictionary<int, (int, int)>.Empty;
     private IReadOnlyList<int> _monsters = [];
+    private FrozenSet<int> _guardians = FrozenSet<int>.Empty;
     private string _signature = "";
     private int _lootVersion;
     private CultureInfo? _culture;
@@ -88,6 +89,10 @@ internal sealed partial class FarmingViewModel : ObservableObject
     /// <summary>Gets or sets whether only the monsters of the character's fighting profile's sub-areas are ranked.</summary>
     [ObservableProperty]
     public partial bool OnlyProfileZones { get; set; }
+
+    /// <summary>Gets or sets whether the dungeons' guardians, the bosses, are left out: a fighting profile does not meet them.</summary>
+    [ObservableProperty]
+    public partial bool HideGuardians { get; set; } = true;
 
     /// <summary>Gets whether the character's profile names its sub-areas, so that the switch may be set.</summary>
     [ObservableProperty]
@@ -264,6 +269,7 @@ internal sealed partial class FarmingViewModel : ObservableObject
         {
             _monsters = [.. _drops.All.Select(drop => drop.MonsterId).Distinct()];
             _levels = _monsters.ToFrozenDictionary(monster => monster, LevelsOf);
+            _guardians = GuardiansOf(sources.Tables);
         }
 
         _culture = null;
@@ -497,11 +503,31 @@ internal sealed partial class FarmingViewModel : ObservableObject
             choice.IsSelected = choice == chosen;
     }
 
+    // The bosses the dungeons name, and the monsters the client flags as bosses; a pack without dungeons gives the flags alone.
+    private static FrozenSet<int> GuardiansOf(D3B.Data.GameTables tables)
+    {
+        var guardians = tables.Monsters.Monsters.ToArray().Where(monster => monster.Properties.HasFlag(MonsterProperties.IsBoss)).Select(monster => monster.Id).ToHashSet();
+
+        try
+        {
+            guardians.UnionWith(tables.Dungeons.Bosses.ToArray());
+        }
+        catch (KeyNotFoundException)
+        {
+            // An older pack holds no dungeons.
+        }
+
+        return guardians.ToFrozenSet();
+    }
+
     private bool IsKept(int monster, int least, int most, string search)
     {
         var (low, high) = _levels.GetValueOrDefault(monster);
 
         if (high < least || low > most)
+            return false;
+
+        if (HideGuardians && _guardians.Contains(monster))
             return false;
 
         var places = _subAreas?.SubAreasOf(monster) ?? [];
@@ -517,7 +543,7 @@ internal sealed partial class FarmingViewModel : ObservableObject
 
         return search.Length == 0
             || Says().Monster(monster).Contains(search, StringComparison.CurrentCultureIgnoreCase)
-            || _drops!.OfMonster(monster).Any(drop => Says().Item(drop.ItemId).Contains(search, StringComparison.CurrentCultureIgnoreCase));
+            || _drops!.OfMonster(monster).Any(drop => !drop.HasCriteria && Says().Item(drop.ItemId).Contains(search, StringComparison.CurrentCultureIgnoreCase));
     }
 
     private TimeSpan AverageFight()
@@ -540,7 +566,7 @@ internal sealed partial class FarmingViewModel : ObservableObject
         var least = Parse(MinLevelText, culture, 1, 0, 10_000);
         var most = Parse(MaxLevelText, culture, LevelCap, 0, 10_000);
         var search = Search.Trim();
-        var signature = string.Join('|', inputs, least, most, search, OnlyProfileZones, Area?.Id, SubArea?.Id, Character?.Key, Sort, IsAscending, culture.Name, _sources.Prices.Version, Volatile.Read(ref _lootVersion), _sources.Prices.Now.Ticks / TimeSpan.TicksPerHour);
+        var signature = string.Join('|', inputs, least, most, search, OnlyProfileZones, HideGuardians, Area?.Id, SubArea?.Id, Character?.Key, Sort, IsAscending, culture.Name, _sources.Prices.Version, Volatile.Read(ref _lootVersion), _sources.Prices.Now.Ticks / TimeSpan.TicksPerHour);
 
         RefreshFetch();
 
@@ -635,9 +661,7 @@ internal sealed partial class FarmingViewModel : ObservableObject
             Tip = drop.IsUnderThreshold
                 ? _localizer.Format("FarmingUnderThresholdTip", drop.Drop.ProspectionThreshold, inputs.Prospecting)
                 : _localizer.Format("FarmingDropTip", drop.Percent.ToString("0.###", culture), inputs.Prospecting, inputs.BonusPercent.ToString("0.#", culture), drop.Chance.ToString("0.###%", culture), fights.ToString("N0", culture), KamasText.Count(culture, drop.Expected))
-                    + (drop.Drop.MaxPerFight > 0 ? "\n" + _localizer.Format("FarmingCapTip", drop.Drop.MaxPerFight) : "")
-                    + (drop.Drop.HasCriteria ? "\n" + _localizer["FarmingCriteriaTip"] : ""),
-            HasCriteria = drop.Drop.HasCriteria,
+                    + (drop.Drop.MaxPerFight > 0 ? "\n" + _localizer.Format("FarmingCapTip", drop.Drop.MaxPerFight) : ""),
             IsUnderThreshold = drop.IsUnderThreshold,
             IsUnpriced = drop.UnitPrice is null,
         };
@@ -788,6 +812,11 @@ internal sealed partial class FarmingViewModel : ObservableObject
     }
 
     partial void OnOnlyProfileZonesChanged(bool value)
+    {
+        Rank();
+    }
+
+    partial void OnHideGuardiansChanged(bool value)
     {
         Rank();
     }

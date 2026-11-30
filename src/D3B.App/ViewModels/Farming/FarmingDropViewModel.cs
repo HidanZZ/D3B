@@ -32,9 +32,6 @@ internal sealed record FarmingDropViewModel
     /// <summary>Gets the formula with its values, for its tooltip.</summary>
     public required string Tip { get; init; }
 
-    /// <summary>Gets whether the drop has conditions the tables state and the forecast ignores.</summary>
-    public bool HasCriteria { get; init; }
-
     /// <summary>Gets whether the prospecting assumed is under the drop's threshold.</summary>
     public bool IsUnderThreshold { get; init; }
 

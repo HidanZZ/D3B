@@ -4670,6 +4670,9 @@
   <data name="FarmingOnlyProfileZones" xml:space="preserve">
     <value>Zones de mon profil de combat</value>
   </data>
+  <data name="FarmingHideGuardians" xml:space="preserve">
+    <value>Masquer les gardiens de donjon</value>
+  </data>
   <data name="FarmingZonesTipOne" xml:space="preserve">
     <value>Son profil chasse dans {0} sous-zone</value>
   </data>
@@ -4790,12 +4793,6 @@ Le taux est la moyenne des grades du butin, sauf si un grade est choisi (D598).<
   </data>
   <data name="FarmingSourcesOther" xml:space="preserve">
     <value>{0} monstres</value>
-  </data>
-  <data name="FarmingCriteria" xml:space="preserve">
-    <value>Conditions</value>
-  </data>
-  <data name="FarmingCriteriaTip" xml:space="preserve">
-    <value>Le jeu pose des conditions à ce butin, que la prévision ignore</value>
   </data>
   <data name="FarmingUnderThreshold" xml:space="preserve">
     <value>Prospection trop basse</value>

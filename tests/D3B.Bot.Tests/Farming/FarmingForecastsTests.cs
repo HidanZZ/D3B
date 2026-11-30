@@ -55,11 +55,20 @@ public sealed class FarmingForecastsTests
     {
         var ranked = FarmingForecasts.Rank(_drops, [Tofu, Piwi, Gobball, 99], new FarmingInputs(), PriceOf);
 
-        // Gobball 26,000; Piwi 500 feathers at 10 and 100 wools at 20, 7,000; Tofu's beaks have no price.
-        Assert.Equal([Gobball, Piwi, Tofu], ranked.Select(forecast => forecast.MonsterId));
-        Assert.Equal(7_000, ranked[1].Value, 6);
+        // Piwi 500 feathers at 10 and 100 wools at 20, 7,000; Gobball 300 wools at 20, its horn left out; Tofu's beaks have no price.
+        Assert.Equal([Piwi, Gobball, Tofu], ranked.Select(forecast => forecast.MonsterId));
+        Assert.Equal(7_000, ranked[0].Value, 6);
         Assert.Equal(0, ranked[2].Value);
         Assert.Equal(1, ranked[2].Unpriced);
+    }
+
+    [Fact]
+    public void ADropWithConditionsIsLeftOutOfTheRanking()
+    {
+        var gobball = FarmingForecasts.Rank(_drops, [Gobball], new FarmingInputs(), PriceOf).Single();
+
+        Assert.Equal([Wool], gobball.Drops.Select(drop => drop.ItemId));
+        Assert.Equal(6_000, gobball.Value, 6);
     }
 
     [Fact]
@@ -81,7 +90,7 @@ public sealed class FarmingForecastsTests
 
         Assert.Equal(Gobball, wool.MonsterId);
         Assert.Equal(2, wool.Sources);
-        Assert.Equal([Horn, Wool, Feather, Beak], sources.Select(source => source.ItemId));
+        Assert.Equal([Wool, Feather, Beak], sources.Select(source => source.ItemId));
     }
 
     [Fact]

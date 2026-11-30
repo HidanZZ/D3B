@@ -4670,6 +4670,9 @@
   <data name="FarmingOnlyProfileZones" xml:space="preserve">
     <value>Only my fighting profile's zones</value>
   </data>
+  <data name="FarmingHideGuardians" xml:space="preserve">
+    <value>Hide dungeon guardians</value>
+  </data>
   <data name="FarmingZonesTipOne" xml:space="preserve">
     <value>Its profile hunts in {0} sub-area</value>
   </data>
@@ -4790,12 +4793,6 @@ The rate is the average of the drop's grades unless a grade is chosen (D598).</v
   </data>
   <data name="FarmingSourcesOther" xml:space="preserve">
     <value>{0} monsters</value>
-  </data>
-  <data name="FarmingCriteria" xml:space="preserve">
-    <value>Conditions</value>
-  </data>
-  <data name="FarmingCriteriaTip" xml:space="preserve">
-    <value>The game sets conditions on this drop, which the forecast ignores</value>
   </data>
   <data name="FarmingUnderThreshold" xml:space="preserve">
     <value>Prospecting too low</value>

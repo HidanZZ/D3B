@@ -4670,6 +4670,9 @@
   <data name="FarmingOnlyProfileZones" xml:space="preserve">
     <value>Zonas de mi perfil de combate</value>
   </data>
+  <data name="FarmingHideGuardians" xml:space="preserve">
+    <value>Ocultar los guardianes de mazmorra</value>
+  </data>
   <data name="FarmingZonesTipOne" xml:space="preserve">
     <value>Su perfil caza en {0} subzona</value>
   </data>
@@ -4790,12 +4793,6 @@ La tasa es la media de los grados del botín salvo que se elija un grado (D598).
   </data>
   <data name="FarmingSourcesOther" xml:space="preserve">
     <value>{0} monstruos</value>
-  </data>
-  <data name="FarmingCriteria" xml:space="preserve">
-    <value>Condiciones</value>
-  </data>
-  <data name="FarmingCriteriaTip" xml:space="preserve">
-    <value>El juego pone condiciones a este botín, que la previsión ignora</value>
   </data>
   <data name="FarmingUnderThreshold" xml:space="preserve">
     <value>Prospección baja</value>
