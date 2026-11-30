@@ -6,13 +6,13 @@ using D3B.Data.Packs;
 
 namespace D3B.Bot.Market;
 
-/// <summary>Sends a character, its bot idle, through the nearest marketplace of each kind a list of items needs to read their prices, then back where it started (D597).</summary>
+/// <summary>Sends a character, its bot idle, through the nearest marketplace of each kind a list of items needs to read their prices, then back where it started (D597, D599).</summary>
 /// <remarks>
 /// The items are grouped by the kind of marketplace that sells their type (<see cref="Marketplaces.KindOf(GameTables, int, out int)"/>);
-/// an item the pack lacks, or of a type no known marketplace sells, is left out. The trip is one <see cref="MarketTrip"/> of a
-/// stop a kind, a behavior of the character's bot, which buys nothing: from a workshop with an item in it, the item comes
-/// back in the same workshop. It goes only when the bot is idle, as <see cref="PriceTrips"/> does: connected, not fighting, not
-/// taken over, running no activity nor behavior.
+/// an item the pack lacks, or of a type no marketplace D3B saw open lists, is left out before leaving, and said. The trip is
+/// one <see cref="MarketTrip"/> of a stop a kind, a behavior of the character's bot, which buys nothing and skips a marketplace
+/// that fails, saying why: from a workshop with an item in it, the item comes back in the same workshop. It goes only when the
+/// bot is idle, as <see cref="PriceTrips"/> does: connected, not fighting, not taken over, running no activity nor behavior.
 /// </remarks>
 internal sealed class ItemPriceTrips : IItemPriceTrips
 {
@@ -35,7 +35,7 @@ internal sealed class ItemPriceTrips : IItemPriceTrips
         return whyNot is null;
     }
 
-    public async Task<int> FetchAsync(CharacterKey character, IReadOnlyCollection<int> itemIds, CancellationToken cancellationToken)
+    public async Task<ItemPriceFetch> FetchAsync(CharacterKey character, IReadOnlyCollection<int> itemIds, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(itemIds);
 
@@ -45,7 +45,7 @@ internal sealed class ItemPriceTrips : IItemPriceTrips
         if (!_bots.TryGet(character, out var bot))
             throw new InvalidOperationException(MarketTexts.Text("BlockDisconnected").ToString());
 
-        var stops = StopsOf(itemIds);
+        var (stops, unsold) = StopsOf(itemIds);
 
         if (stops.Count is 0)
             throw new InvalidOperationException(MarketTexts.Text("NothingSold").ToString());
@@ -55,10 +55,25 @@ internal sealed class ItemPriceTrips : IItemPriceTrips
             throw new InvalidOperationException(MarketTexts.Text("BlockBusy").ToString());
 
         MarketTripResult result;
+        IReadOnlyList<MarketStopSkip> skipped = [];
+
+        async Task<MarketTripResult> TripAsync(BotContext context, CancellationToken token)
+        {
+            var trip = new MarketTrip(context, static _ => { });
+
+            try
+            {
+                return await trip.RunAsync(stops, token).ConfigureAwait(false);
+            }
+            finally
+            {
+                skipped = [.. trip.Skipped];
+            }
+        }
 
         try
         {
-            result = await bot.RunAsync((context, token) => new MarketTrip(context, static _ => { }).RunAsync(stops, token), cancellationToken).ConfigureAwait(false);
+            result = await bot.RunAsync(TripAsync, cancellationToken).ConfigureAwait(false);
         }
         catch (InvalidOperationException)
         {
@@ -73,7 +88,7 @@ internal sealed class ItemPriceTrips : IItemPriceTrips
             _going.TryRemove(character, out _);
         }
 
-        return result.End is { } end ? throw new InvalidOperationException(MarketTexts.Text($"End{end}").ToString()) : result.Recorded;
+        return result.End is { } end ? throw new InvalidOperationException(MarketTexts.Text($"End{end}").ToString()) : new ItemPriceFetch(result.Recorded, skipped, unsold);
     }
 
     private string? BlockOf(CharacterKey character)
@@ -93,17 +108,23 @@ internal sealed class ItemPriceTrips : IItemPriceTrips
         return _marketplaces.Value.Values.All(maps => maps.Count is 0) ? "BlockNoMarketplace" : null;
     }
 
-    // One stop a kind of marketplace that sells some of the items, the items of each in the order asked.
-    private List<MarketStop> StopsOf(IEnumerable<int> itemIds)
+    // One stop a kind of marketplace that sells some of the items, the items of each in the order asked; and the items no
+    // marketplace D3B saw open lists, or none the pack places, in the order asked.
+    private (List<MarketStop> Stops, List<int> Unsold) StopsOf(IEnumerable<int> itemIds)
     {
         var kinds = new Dictionary<MarketplaceKind, (List<int> Items, Dictionary<int, int> Types)>();
+        var unsold = new List<int>();
 
         try
         {
             foreach (var itemId in itemIds.Distinct())
             {
                 if (Marketplaces.KindOf(_tables, itemId, out var type) is not { } kind || _marketplaces.Value[kind].Count is 0)
+                {
+                    unsold.Add(itemId);
+
                     continue;
+                }
 
                 if (!kinds.TryGetValue(kind, out var stop))
                     kinds[kind] = stop = ([], []);
@@ -114,9 +135,9 @@ internal sealed class ItemPriceTrips : IItemPriceTrips
         }
         catch (Exception exception) when (exception is KeyNotFoundException or PackFormatException)
         {
-            return [];
+            return ([], [.. itemIds.Distinct()]);
         }
 
-        return [.. kinds.Select(pair => new MarketStop(pair.Key, _marketplaces.Value[pair.Key], pair.Value.Types[pair.Value.Items[0]], pair.Value.Items, pair.Value.Types))];
+        return ([.. kinds.Select(pair => new MarketStop(pair.Key, _marketplaces.Value[pair.Key], pair.Value.Types[pair.Value.Items[0]], pair.Value.Items, pair.Value.Types))], unsold);
     }
 }

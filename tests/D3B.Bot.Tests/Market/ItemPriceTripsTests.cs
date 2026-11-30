@@ -13,6 +13,8 @@ namespace D3B.Bot.Tests.Market;
 public sealed class ItemPriceTripsTests
 {
     private const int ResourceTypeId = 38;
+    private const int BreadTypeId = 33;
+    private const int ConsumablesInstanceId = 1_014;
 
     private static readonly GameAccount _account = TestPlay.Account with { ServerId = 401 };
 
@@ -27,6 +29,22 @@ public sealed class ItemPriceTripsTests
             InteractiveId = 313,
             OnCurrentMap = true,
             EnabledSkills = { new InteractiveSkill { SkillId = 355, InstanceId = TestPlay.StallInstanceId } },
+        });
+
+        return information;
+    }
+
+    // The inside behind the first map's door, its chest listed as the consumables' marketplace.
+    private static MapInformationEvent Inside(int cell)
+    {
+        var information = TestPlay.Information(cell, TestPlay.InsideMapId);
+
+        information.InteractiveElements.Add(new InteractiveElement
+        {
+            ElementId = TestPlay.ChestElementId,
+            InteractiveId = 315,
+            OnCurrentMap = true,
+            EnabledSkills = { new InteractiveSkill { SkillId = 355, InstanceId = ConsumablesInstanceId } },
         });
 
         return information;
@@ -105,7 +123,9 @@ public sealed class ItemPriceTripsTests
         connection.Client(new MapInformationRequest { MapId = TestPlay.MapId });
         connection.Server(TestPlay.Information(279));
 
-        Assert.Equal(3, await TestWalks.AdvanceUntilDoneAsync(play.Time, going));
+        var fetched = await TestWalks.AdvanceUntilDoneAsync(play.Time, going);
+
+        Assert.Equal((3, 0, 0), (fetched.Recorded, fetched.Skipped.Count, fetched.Unsold.Count));
         Assert.Equal(TestPlay.MapId, bot.State.MapId);
         Assert.Single(connection.Sent, request => request is MapChangeRequest);
         Assert.Equal(2, connection.Sent.Count(request => request is InteractiveUseRequest));
@@ -139,9 +159,233 @@ public sealed class ItemPriceTripsTests
         var trips = new ItemPriceTrips(play.Bots, play.Tables);
         var (connection, _) = await play.EnterAsync(TestPlay.TreeCell + 14);
 
-        var refused = await Assert.ThrowsAsync<InvalidOperationException>(() => trips.FetchAsync(TestPlay.Key, [TestPlay.QuestObject, 999_999], TestContext.Current.CancellationToken));
+        var refused = await Assert.ThrowsAsync<InvalidOperationException>(() => trips.FetchAsync(TestPlay.Key, [TestPlay.QuestObject, TestPlay.CosmeticShield, 999_999], TestContext.Current.CancellationToken));
 
         Assert.Equal("No marketplace D3B knows sells these items.", refused.Message);
         Assert.Empty(connection.Sent);
+    }
+
+    [Fact]
+    public async Task AnItemOfATypeNoMarketplaceOpenedListsIsLeftOutBeforeLeavingAndSaid()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
+
+        // The cosmetics' hint on the map north would have drawn the trip there for the shield, as a guess of its kind did in Astrub.
+        await using var play = new TestPlay();
+        var trips = new ItemPriceTrips(play.Bots, play.Tables);
+        var (connection, bot) = await play.EnterAsync(TestPlay.TreeCell + 14);
+        var server = new Server(play, connection, mapId => mapId is TestPlay.EastMapId ? Marketplaces(253) : TestPlay.Information(300, mapId));
+        var going = trips.FetchAsync(TestPlay.Key, [TestPlay.CosmeticShield, TestPlay.Ash], TestContext.Current.CancellationToken);
+
+        Assert.Equal(TestPlay.StallElementId, Assert.IsType<InteractiveUseRequest>(await server.NextAsync()).ElementId);
+        connection.Server(new InteractiveUsedEvent { ElementId = TestPlay.StallElementId, ActorId = TestPlay.CharacterId, SkillId = 355 });
+        connection.Server(new MarketBuyerStartedEvent { Marketplace = new MarketDescriptor { LotSizes = { 1, 10, 100, 1000 }, ItemTypes = { ResourceTypeId } } });
+        Assert.Equal(new MarketItemPricesRequest { ItemId = TestPlay.Ash, Follow = true }, await server.NextAsync());
+        connection.Server(Listed(TestPlay.Ash, ResourceTypeId, 12, 100, 900, 0));
+        Assert.Equal(new MarketItemPricesRequest { ItemId = TestPlay.Ash }, await server.NextAsync());
+        Assert.Equal(new DialogLeaveRequest(), await server.NextAsync());
+        connection.Server(new ExchangeLeaveEvent());
+
+        var fetched = await server.UntilDoneAsync(going);
+
+        Assert.Equal((1, 0), (fetched.Recorded, fetched.Skipped.Count));
+        Assert.Equal([TestPlay.CosmeticShield], fetched.Unsold);
+        Assert.Equal(["Items no marketplace D3B has seen open sells were left out: 1."], fetched.Notes);
+        Assert.Equal([TestPlay.EastMapId, TestPlay.MapId], server.Entered);
+        Assert.Equal(TestPlay.MapId, bot.State.MapId);
+    }
+
+    [Fact]
+    public async Task AHintsMapWithoutItsMarketplaceIsSkippedSayingWhyAndTheTripGoesOnThenComesBack()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
+
+        // The equipment's hint stands on the map north, which no door leaves and whose information names no marketplace.
+        await using var play = new TestPlay();
+        var trips = new ItemPriceTrips(play.Bots, play.Tables);
+        var (connection, bot) = await play.EnterAsync(TestPlay.TreeCell + 14);
+        var server = new Server(play, connection, mapId => mapId is TestPlay.EastMapId ? Marketplaces(253) : TestPlay.Information(300, mapId));
+        var going = trips.FetchAsync(TestPlay.Key, [TestPlay.AmuletId, TestPlay.Ash], TestContext.Current.CancellationToken);
+
+        Assert.Equal(TestPlay.StallElementId, Assert.IsType<InteractiveUseRequest>(await server.NextAsync()).ElementId);
+        connection.Server(new InteractiveUsedEvent { ElementId = TestPlay.StallElementId, ActorId = TestPlay.CharacterId, SkillId = 355 });
+        connection.Server(new MarketBuyerStartedEvent { Marketplace = new MarketDescriptor { LotSizes = { 1, 10, 100, 1000 }, ItemTypes = { ResourceTypeId } } });
+        Assert.Equal(new MarketItemPricesRequest { ItemId = TestPlay.Ash, Follow = true }, await server.NextAsync());
+        connection.Server(Listed(TestPlay.Ash, ResourceTypeId, 12, 100, 900, 0));
+        Assert.Equal(new MarketItemPricesRequest { ItemId = TestPlay.Ash }, await server.NextAsync());
+        Assert.Equal(new DialogLeaveRequest(), await server.NextAsync());
+        connection.Server(new ExchangeLeaveEvent());
+
+        var fetched = await server.UntilDoneAsync(going);
+
+        Assert.Equal(1, fetched.Recorded);
+        Assert.Equal([new MarketStopSkip(MarketplaceKind.Equipment, MarketStopEnd.NotFound, 1)], fetched.Skipped);
+        Assert.Equal(["The equipment's marketplace was skipped, unread prices: 1. It is neither on its hint's map nor one door away."], fetched.Notes);
+        Assert.Contains(TestPlay.NorthMapId, server.Entered);
+        Assert.Equal(TestPlay.MapId, server.Entered[^1]);
+        Assert.Equal(TestPlay.MapId, bot.State.MapId);
+        Assert.Single(connection.Sent, request => request is InteractiveUseRequest);
+    }
+
+    [Fact]
+    public async Task AMarketplaceOneDoorAwayFromItsHintIsFoundAndItsPricesRead()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
+
+        // The consumables' hint stands on the first map, in front of the door; the marketplace is in the inside, as Astrub's cosmetics' is.
+        var prices = new ItemPrices();
+        await using var play = TestPlay.WithAnInsideLeft([new MarketObserver(prices, TimeProvider.System)]);
+        var trips = new ItemPriceTrips(play.Bots, play.Tables);
+        var (connection, bot) = await play.EnterAsync(TestPlay.TreeCell + 14, TestPlay.MapId, _account);
+        var server = new Server(play, connection, mapId => mapId is TestPlay.InsideMapId ? Inside(396) : TestPlay.Information(TestPlay.TreeCell + 14, mapId));
+        var going = trips.FetchAsync(TestPlay.Key, [TestPlay.Bread], TestContext.Current.CancellationToken);
+
+        Assert.Equal(new InteractiveUseRequest { ElementId = TestPlay.ChestElementId, SkillInstanceId = ConsumablesInstanceId }, await server.NextAsync());
+        Assert.Equal([TestPlay.InsideMapId], server.Entered);
+        connection.Server(new InteractiveUsedEvent { ElementId = TestPlay.ChestElementId, ActorId = TestPlay.CharacterId, SkillId = 355 });
+        connection.Server(new MarketBuyerStartedEvent { Marketplace = new MarketDescriptor { LotSizes = { 1, 10, 100, 1000 }, ItemTypes = { BreadTypeId } } });
+        Assert.Equal(new MarketItemPricesRequest { ItemId = TestPlay.Bread, Follow = true }, await server.NextAsync());
+        connection.Server(Listed(TestPlay.Bread, BreadTypeId, 30, 250, 0, 0));
+        Assert.Equal(new MarketItemPricesRequest { ItemId = TestPlay.Bread }, await server.NextAsync());
+        Assert.Equal(new DialogLeaveRequest(), await server.NextAsync());
+        connection.Server(new ExchangeLeaveEvent());
+
+        var fetched = await server.UntilDoneAsync(going);
+
+        Assert.Equal((1, 0, 0), (fetched.Recorded, fetched.Skipped.Count, fetched.Unsold.Count));
+        Assert.Equal(25L, prices.Find(401, TestPlay.Bread)?.UnitPrice);
+        Assert.Equal([TestPlay.InsideMapId, TestPlay.MapId], server.Entered);
+        Assert.Equal(TestPlay.MapId, bot.State.MapId);
+    }
+
+    [Fact]
+    public async Task AMarketplaceThatNeverOpensIsSkippedAndTheNextReadBeforeComingBack()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
+
+        await using var play = new TestPlay();
+        var trips = new ItemPriceTrips(play.Bots, play.Tables);
+        var (connection, bot) = await play.EnterAsync(TestPlay.TreeCell + 14);
+        var server = new Server(play, connection, mapId => mapId is TestPlay.EastMapId ? Marketplaces(253) : TestPlay.Information(300, mapId));
+        var going = trips.FetchAsync(TestPlay.Key, [TestPlay.Ash, TestPlay.VitalityRuneId], TestContext.Current.CancellationToken);
+
+        // The resources' stall is used, then nothing opens: the bot's answer delay passes.
+        Assert.Equal(TestPlay.StallElementId, Assert.IsType<InteractiveUseRequest>(await server.NextAsync()).ElementId);
+        connection.Server(new InteractiveUsedEvent { ElementId = TestPlay.StallElementId, ActorId = TestPlay.CharacterId, SkillId = 355 });
+
+        Assert.Equal(TestPlay.BushElementId, Assert.IsType<InteractiveUseRequest>(await server.NextAsync()).ElementId);
+        connection.Server(new InteractiveUsedEvent { ElementId = TestPlay.BushElementId, ActorId = TestPlay.CharacterId, SkillId = 355 });
+        connection.Server(new MarketBuyerStartedEvent { Marketplace = new MarketDescriptor { LotSizes = { 1, 10, 100, 1000 }, ItemTypes = { TestPlay.RuneType } } });
+        Assert.Equal(new MarketItemPricesRequest { ItemId = TestPlay.VitalityRuneId, Follow = true }, await server.NextAsync());
+        connection.Server(Listed(TestPlay.VitalityRuneId, TestPlay.RuneType, 150, 1_400, 0, 0));
+        Assert.Equal(new MarketItemPricesRequest { ItemId = TestPlay.VitalityRuneId }, await server.NextAsync());
+        Assert.Equal(new DialogLeaveRequest(), await server.NextAsync());
+        connection.Server(new ExchangeLeaveEvent());
+
+        var fetched = await server.UntilDoneAsync(going);
+
+        Assert.Equal(1, fetched.Recorded);
+        Assert.Equal([new MarketStopSkip(MarketplaceKind.Resources, MarketStopEnd.NotOpened, 1)], fetched.Skipped);
+        Assert.Equal(TestPlay.MapId, bot.State.MapId);
+        Assert.Equal([TestPlay.EastMapId, TestPlay.MapId], server.Entered);
+    }
+
+    // The server's side of a trip's journeys: each walk walked, each map entered by a map action, a scroll or the first map's
+    // door answered with the map's information, so that a test reads only the marketplaces' requests, whatever way it goes.
+    private sealed class Server
+    {
+        private readonly TestPlay _play;
+        private readonly TestConnection _connection;
+        private readonly Func<long, MapInformationEvent> _information;
+        private int _read;
+
+        public Server(TestPlay play, TestConnection connection, Func<long, MapInformationEvent> information)
+        {
+            _play = play;
+            _connection = connection;
+            _information = information;
+        }
+
+        // The maps entered, in order.
+        public List<long> Entered { get; } = [];
+
+        public async Task<IMessage> NextAsync()
+        {
+            while (true)
+            {
+                var request = await TestWalks.SentAsync(_play, _connection, ++_read);
+
+                if (!await AnswerAsync(request))
+                    return request;
+            }
+        }
+
+        // Answers the journeys left, the way back among them, until the trip is over.
+        public async Task<T> UntilDoneAsync<T>(Task<T> trip)
+        {
+            var deadline = _play.Time.GetUtcNow() + TimeSpan.FromMinutes(10);
+
+            while (!trip.IsCompleted)
+            {
+                Assert.True(_play.Time.GetUtcNow() < deadline, "The trip was not over in 10 minutes of the clock.");
+
+                if (_connection.Sent.Count > _read)
+                {
+                    var request = _connection.Sent[_read++];
+
+                    Assert.True(await AnswerAsync(request), $"The trip sent {request}, which the test did not expect.");
+
+                    continue;
+                }
+
+                _play.Time.Advance(TimeSpan.FromMilliseconds(250));
+                await Task.Delay(5, TestContext.Current.CancellationToken);
+            }
+
+            return await trip;
+        }
+
+        // Answers the request if it is a journey's, the _read-th D3B sent.
+        private async Task<bool> AnswerAsync(IMessage request)
+        {
+            switch (request)
+            {
+                case MapMovementRequest walk:
+                    var to = ((long)walk.MapId, (int)(walk.KeyMovements[^1] & 0xFFF)) switch
+                    {
+                        (TestPlay.MapId, TestPlay.NorthActionCell) => TestPlay.NorthMapId,
+                        (TestPlay.MapId, TestPlay.ActionCell) => TestPlay.EastMapId,
+                        (TestPlay.InsideMapId or TestPlay.OtherInsideMapId, TestPlay.OtherActionCell) => TestPlay.MapId,
+                        _ => (long?)null,
+                    };
+
+                    await TestWalks.WalkedAsync(_play, _connection, _read, to is { } changed ? new MapCurrentEvent { MapId = changed } : null);
+
+                    if (to is { } entered)
+                        Enter(entered);
+
+                    return true;
+                case MapChangeRequest change:
+                    _connection.Server(new MapCurrentEvent { MapId = change.MapId });
+                    Enter(change.MapId);
+
+                    return true;
+                case InteractiveUseRequest { ElementId: TestPlay.DoorElementId }:
+                    _connection.Server(new InteractiveUsedEvent { ActorId = TestPlay.CharacterId, ElementId = TestPlay.DoorElementId, SkillId = 184 });
+                    _connection.Server(new MapCurrentEvent { MapId = TestPlay.InsideMapId });
+                    Enter(TestPlay.InsideMapId);
+
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        private void Enter(long mapId)
+        {
+            Entered.Add(mapId);
+            _connection.Client(new MapInformationRequest { MapId = mapId });
+            _connection.Server(_information(mapId));
+        }
     }
 }

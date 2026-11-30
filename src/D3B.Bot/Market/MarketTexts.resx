@@ -86,4 +86,37 @@
   <data name="EndInterrupted" xml:space="preserve">
     <value>A fight, the player or the connection interrupted the trip on the way.</value>
   </data>
+  <data name="KindResources" xml:space="preserve">
+    <value>The resources' marketplace</value>
+  </data>
+  <data name="KindEquipment" xml:space="preserve">
+    <value>The equipment's marketplace</value>
+  </data>
+  <data name="KindConsumables" xml:space="preserve">
+    <value>The consumables' marketplace</value>
+  </data>
+  <data name="KindRunes" xml:space="preserve">
+    <value>The runes' marketplace</value>
+  </data>
+  <data name="KindCreatures" xml:space="preserve">
+    <value>The creatures' marketplace</value>
+  </data>
+  <data name="KindSouls" xml:space="preserve">
+    <value>The souls' marketplace</value>
+  </data>
+  <data name="KindCosmetics" xml:space="preserve">
+    <value>The cosmetics' marketplace</value>
+  </data>
+  <data name="SkippedNotFound" xml:space="preserve">
+    <value>{0} was skipped, unread prices: {1}. It is neither on its hint's map nor one door away.</value>
+  </data>
+  <data name="SkippedNotOpened" xml:space="preserve">
+    <value>{0} was skipped, unread prices: {1}. It did not open, or not as that marketplace.</value>
+  </data>
+  <data name="SkippedClosed" xml:space="preserve">
+    <value>{0} was skipped, unread prices: {1}. It closed while the character read prices.</value>
+  </data>
+  <data name="Unsold" xml:space="preserve">
+    <value>Items no marketplace D3B has seen open sells were left out: {0}.</value>
+  </data>
 </root>

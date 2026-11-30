@@ -5,7 +5,7 @@ using D3B.Data.Packs;
 
 namespace D3B.Bot.Market;
 
-/// <summary>Every kind of marketplace: where the pack's hints place each, the element the server names it by, and the item types it sells (D597).</summary>
+/// <summary>Every kind of marketplace: where the pack's hints place each, the element the server names it by, and the item types it sells (D597, D599).</summary>
 /// <remarks>
 /// <para>
 /// Measured on client 3.7.14.18: the hints of category 2 (« Hôtels de vente ») draw seven kinds, each its own picture, and
@@ -14,9 +14,14 @@ namespace D3B.Bot.Market;
 /// </para>
 /// <para>
 /// The client holds no table of the types each sells: the server names them as the marketplace opens. The owner's captures of
-/// 2026-11-29 and 2026-11-30 opened three kinds, whose lists are kept here as they came: the runes' 8 types, the resources' 68
-/// and the equipment's 31. The four others were never opened: their types are guessed from the items' super-types, and a
-/// trip checks every list against the one the marketplace opens with.
+/// 2026-11-29 and 2026-11-30 opened four kinds, whose lists are kept here as they came: the runes' 8 types, the resources' 68,
+/// the equipment's 31 and the consumables' 38. An item of a type none of them lists is sold by no marketplace D3B knows of:
+/// the three kinds never opened are not guessed, since a guess sent a trip to a marketplace that sells nothing it asked (D599).
+/// </para>
+/// <para>
+/// A hint stands on the map in front of its marketplace, not always on the map that holds it: in Astrub the cosmetics' hint
+/// stands on map 191105028, whose information names no marketplace, and doors lead from it into two insides. The trip looks
+/// on the hint's map, then one door away (D599).
 /// </para>
 /// </remarks>
 public static class Marketplaces
@@ -50,8 +55,11 @@ public static class Marketplaces
 
     private static readonly FrozenSet<int> _equipment = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 16, 17, 19, 21, 22, 23, 82, 114, 151, 169, 217, 240, 271, 273, 274, 275, 276, 277, 279, 280];
 
-    // Guessed: full soul stones, and dungeon guardians' and archmonsters' souls.
-    private static readonly FrozenSet<int> _souls = [85, 327, 328];
+    private static readonly FrozenSet<int> _consumables =
+    [
+        12, 13, 25, 33, 37, 42, 43, 49, 69, 74, 75, 76, 79, 86, 89, 94, 100, 112, 165, 166, 172, 173, 176, 184, 188, 200, 214, 216, 218,
+        223, 226, 236, 261, 291, 293, 302, 303, 310,
+    ];
 
     /// <summary>Gets the hints' picture of a kind of marketplace.</summary>
     /// <param name="kind">The kind.</param>
@@ -69,11 +77,10 @@ public static class Marketplaces
         return _places[kind].InteractiveId;
     }
 
-    /// <summary>Gets the kind of marketplace that sells an item type.</summary>
+    /// <summary>Gets the kind of marketplace that sells an item type, as the marketplaces opened listed them.</summary>
     /// <param name="typeId">The item type.</param>
-    /// <param name="superTypeId">Its super-type, which the kinds never opened are guessed by.</param>
-    /// <returns>The kind, or <see langword="null"/> when no marketplace is known to sell it.</returns>
-    public static MarketplaceKind? KindOf(int typeId, int superTypeId)
+    /// <returns>The kind, or <see langword="null"/> when no marketplace D3B saw open lists the type.</returns>
+    public static MarketplaceKind? KindOf(int typeId)
     {
         if (_runes.Contains(typeId))
             return MarketplaceKind.Runes;
@@ -84,23 +91,14 @@ public static class Marketplaces
         if (_equipment.Contains(typeId))
             return MarketplaceKind.Equipment;
 
-        if (_souls.Contains(typeId))
-            return MarketplaceKind.Souls;
-
-        return superTypeId switch
-        {
-            6 or 70 => MarketplaceKind.Consumables,
-            12 => MarketplaceKind.Creatures,
-            22 or 25 => MarketplaceKind.Cosmetics,
-            _ => null,
-        };
+        return _consumables.Contains(typeId) ? MarketplaceKind.Consumables : null;
     }
 
     /// <summary>Gets the kind of marketplace that sells an item, as the pack types it.</summary>
     /// <param name="tables">The pack's tables.</param>
     /// <param name="itemId">The item.</param>
     /// <param name="typeId">The item's type, when the pack holds the item.</param>
-    /// <returns>The kind, or <see langword="null"/> when the pack lacks the item or no marketplace is known to sell its type.</returns>
+    /// <returns>The kind, or <see langword="null"/> when the pack lacks the item or no marketplace D3B saw open lists its type.</returns>
     public static MarketplaceKind? KindOf(GameTables tables, int itemId, out int typeId)
     {
         ArgumentNullException.ThrowIfNull(tables);
@@ -112,7 +110,7 @@ public static class Marketplaces
 
         typeId = item.TypeId;
 
-        return KindOf(item.TypeId, tables.Items.TryGetType(item.TypeId, out var type) ? type.SuperTypeId : 0);
+        return KindOf(item.TypeId);
     }
 
     /// <summary>Gets the maps the pack's hints place a kind of marketplace on.</summary>
@@ -135,7 +133,7 @@ public static class Marketplaces
         }
     }
 
-    /// <summary>Finds a kind of marketplace on the character's map.</summary>
+    /// <summary>Finds a kind of marketplace on the character's map, as the map's information names its elements.</summary>
     /// <param name="state">The character's state.</param>
     /// <param name="kind">The kind.</param>
     /// <param name="elementId">The marketplace's element, when found.</param>

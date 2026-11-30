@@ -58,7 +58,8 @@ namespace D3B.Bot.Tests.Runtime;
 /// of 1 to 7 once a fight, and the two effects of the tactics' tests; no breed or state. The pack's hints place a runes'
 /// marketplace on <see cref="EastMapId"/>, whose bush a test may list as it (D594), a resources' marketplace there too, whose
 /// stall a test may list as it (D597), and a smithmagic workshop there, whose bush a test may list as offering the amulets'
-/// smithmagic skill (D596).
+/// smithmagic skill (D596); a consumables' marketplace on <see cref="MapId"/>, in front of the door to the insides, and an
+/// equipment's and a cosmetics' on <see cref="NorthMapId"/>, which a test may list on the map or one door away (D599).
 /// </remarks>
 internal sealed class TestPlay : IAsyncDisposable
 {
@@ -106,6 +107,10 @@ internal sealed class TestPlay : IAsyncDisposable
     public const int Weightless = 10_967;
     public const int QuestObject = 13_052;
     public const int QuestType = 148;
+
+    // A cosmetic shield, of a type no marketplace D3B saw open lists (D599).
+    public const int CosmeticShield = 31_100;
+    public const int CosmeticType = 248;
     public const int AshIconId = 38_017;
     public const int ChestnutIconId = 38_086;
     public const int LumberjackIconId = 1;
@@ -294,11 +299,11 @@ internal sealed class TestPlay : IAsyncDisposable
     {
     }
 
-    private TestPlay(IReadOnlyList<IGameObserver> observers, IReadOnlyList<NpcWay> npcWays, int[] blocked, int[]? otherZone = null, bool otherZoneIsEntered = true, int[]? ledge = null, bool shutMap = false)
+    private TestPlay(IReadOnlyList<IGameObserver> observers, IReadOnlyList<NpcWay> npcWays, int[] blocked, int[]? otherZone = null, bool otherZoneIsEntered = true, int[]? ledge = null, bool shutMap = false, bool insideLeft = false)
     {
         var path = _directory.Combine("data-3.pack");
 
-        File.WriteAllBytes(path, Pack(blocked, otherZone ?? [], otherZoneIsEntered, ledge ?? [], shutMap));
+        File.WriteAllBytes(path, Pack(blocked, otherZone ?? [], otherZoneIsEntered, ledge ?? [], shutMap, insideLeft));
         _pack = GamePack.Open(path);
         Maps = new GameMaps(_pack);
         World = new GameWorld(_pack);
@@ -342,6 +347,13 @@ internal sealed class TestPlay : IAsyncDisposable
     public static TestPlay WithAMapNoWayLeadsTo()
     {
         return new TestPlay([], [], [], null, true, null, true);
+    }
+
+    /// <summary>A play whose <see cref="InsideMapId"/> is left by a map action from <see cref="OtherActionCell"/> to <see cref="MapId"/>, as a marketplace's inside is (D599).</summary>
+    /// <param name="observers">The observers that see the game connections too, after the bots.</param>
+    public static TestPlay WithAnInsideLeft(IReadOnlyList<IGameObserver> observers)
+    {
+        return new TestPlay(observers, [], [], null, true, null, false, true);
     }
 
     /// <summary>The character as the server's confirmation of the choice describes it.</summary>
@@ -504,7 +516,7 @@ internal sealed class TestPlay : IAsyncDisposable
             new[] { DungeonExitReplyId });
     }
 
-    private static byte[] Pack(int[] blocked, int[] otherZone, bool otherZoneIsEntered, int[] ledge, bool shutMap)
+    private static byte[] Pack(int[] blocked, int[] otherZone, bool otherZoneIsEntered, int[] ledge, bool shutMap, bool insideLeft)
     {
         var cells = Enumerable.Range(0, MapData.CellCount).Select(cell => blocked.Contains(cell) ? Wall() : Walkable(cell, otherZone.Contains(cell) ? 2 : 1, ledge.Contains(cell) ? LedgeFloor : 0, ledge.Length > 0 && cell == StairCell ? 1 : 0)).ToArray();
         var open = Enumerable.Range(0, MapData.CellCount).Select(cell => Walkable(cell)).ToArray();
@@ -523,10 +535,10 @@ internal sealed class TestPlay : IAsyncDisposable
             if (shutMap)
                 writer.Add(MapData.EntryName(ShutMapId), new MapData(ShutMapId, 0, 0, 0, 0, open, new[] { new MapInteractive(NeighboursElementId + 1, TreeCell, TreeGfxId) }));
 
-            writer.Add(WorldGraph.EntryName, Graph(otherZone, otherZoneIsEntered, shutMap));
+            writer.Add(WorldGraph.EntryName, Graph(otherZone, otherZoneIsEntered, shutMap, insideLeft));
             writer.Add(WorldAtlas.EntryName, Atlas(shutMap));
             writer.Add(BankCatalog.EntryName, new BankCatalog(new[] { new Bank(2_756, MapId) }, new[] { new Banker(BankerNpcId, 0, 0, 2) }, new[] { 64_360, ChestReplyId }));
-            writer.Add(ItemCatalog.EntryName, new ItemCatalog(((Item[])[new Item(Ash, 403, 38, 1, 5, AshIconId), new Item(Bread, 468, 33, 1, 1, 0, 12, 12), new Item(Chestnut, 404, 38, 20, 5, ChestnutIconId), new Item(Loaf, 1_737, 33, 110, 1, 0, 30, 40), new Item(WheatBag, 7_941, 100, 1, 1, 0), new Item(Weightless, 11_267, 12, 1, 0, 0), new Item(QuestObject, 13_352, QuestType, 1, 0, 0), new Item(ClassPotion, 16_147, 12, 1, 1, 0), new Item(ActionRuneId, 1_557, RuneType, 1, 1, SmithmagicIconOf(ActionRuneId)), new Item(MovementRuneId, 1_558, RuneType, 1, 1, SmithmagicIconOf(MovementRuneId)), new Item(VitalityRuneId, 1_523, RuneType, 1, 1, SmithmagicIconOf(VitalityRuneId)), new Item(ChanceRuneId, 1_525, RuneType, 1, 1, SmithmagicIconOf(ChanceRuneId)), new Item(PaVitalityRuneId, 1_548, RuneType, 1, 1, SmithmagicIconOf(PaVitalityRuneId)), new Item(PaChanceRuneId, 1_550, RuneType, 1, 1, SmithmagicIconOf(PaChanceRuneId)), new Item(RaVitalityRuneId, 1_554, RuneType, 1, 1, SmithmagicIconOf(RaVitalityRuneId)), new Item(RaChanceRuneId, 1_556, RuneType, 1, 1, SmithmagicIconOf(RaChanceRuneId)), new Item(AmuletId, 8_253, AmuletType, 20, 3, SmithmagicIconOf(AmuletId)), new Item(RingId, 9_000, RingType, 120, 3, SmithmagicIconOf(RingId)), new Item(RingTwinId, 9_001, RingType, 110, 3, SmithmagicIconOf(RingId)), .. RingLines.Where(line => line.Rune != VitalityRuneId).Select(line => new Item(line.Rune, line.Rune, RuneType, 1, 1, SmithmagicIconOf(line.Rune))), .. RingPaRunes.Select(rune => new Item(rune.Rune, rune.Rune, RuneType, 1, 1, SmithmagicIconOf(rune.Rune)))]).OrderBy(item => item.Id).ToArray(), new[] { new ItemType(AmuletType, 1_001, 1, 0), new ItemType(RingType, 1_009, 3, 0), new ItemType(12, 1_012, 6, 1), new ItemType(33, 1_033, 6, 1), new ItemType(WoodType, 1_038, 9, 2), new ItemType(RuneType, 1_078, 9, 2), new ItemType(100, 1_100, 6, 1), new ItemType(QuestType, 1_148, 14, (int)ItemCategory.Quest) }));
+            writer.Add(ItemCatalog.EntryName, new ItemCatalog(((Item[])[new Item(Ash, 403, 38, 1, 5, AshIconId), new Item(Bread, 468, 33, 1, 1, 0, 12, 12), new Item(Chestnut, 404, 38, 20, 5, ChestnutIconId), new Item(Loaf, 1_737, 33, 110, 1, 0, 30, 40), new Item(WheatBag, 7_941, 100, 1, 1, 0), new Item(Weightless, 11_267, 12, 1, 0, 0), new Item(QuestObject, 13_352, QuestType, 1, 0, 0), new Item(ClassPotion, 16_147, 12, 1, 1, 0), new Item(CosmeticShield, 31_100, CosmeticType, 1, 1, 0), new Item(ActionRuneId, 1_557, RuneType, 1, 1, SmithmagicIconOf(ActionRuneId)), new Item(MovementRuneId, 1_558, RuneType, 1, 1, SmithmagicIconOf(MovementRuneId)), new Item(VitalityRuneId, 1_523, RuneType, 1, 1, SmithmagicIconOf(VitalityRuneId)), new Item(ChanceRuneId, 1_525, RuneType, 1, 1, SmithmagicIconOf(ChanceRuneId)), new Item(PaVitalityRuneId, 1_548, RuneType, 1, 1, SmithmagicIconOf(PaVitalityRuneId)), new Item(PaChanceRuneId, 1_550, RuneType, 1, 1, SmithmagicIconOf(PaChanceRuneId)), new Item(RaVitalityRuneId, 1_554, RuneType, 1, 1, SmithmagicIconOf(RaVitalityRuneId)), new Item(RaChanceRuneId, 1_556, RuneType, 1, 1, SmithmagicIconOf(RaChanceRuneId)), new Item(AmuletId, 8_253, AmuletType, 20, 3, SmithmagicIconOf(AmuletId)), new Item(RingId, 9_000, RingType, 120, 3, SmithmagicIconOf(RingId)), new Item(RingTwinId, 9_001, RingType, 110, 3, SmithmagicIconOf(RingId)), .. RingLines.Where(line => line.Rune != VitalityRuneId).Select(line => new Item(line.Rune, line.Rune, RuneType, 1, 1, SmithmagicIconOf(line.Rune))), .. RingPaRunes.Select(rune => new Item(rune.Rune, rune.Rune, RuneType, 1, 1, SmithmagicIconOf(rune.Rune)))]).OrderBy(item => item.Id).ToArray(), new[] { new ItemType(AmuletType, 1_001, 1, 0), new ItemType(RingType, 1_009, 3, 0), new ItemType(12, 1_012, 6, 1), new ItemType(33, 1_033, 6, 1), new ItemType(WoodType, 1_038, 9, 2), new ItemType(RuneType, 1_078, 9, 2), new ItemType(100, 1_100, 6, 1), new ItemType(QuestType, 1_148, 14, (int)ItemCategory.Quest), new ItemType(CosmeticType, 1_248, 22, 0) }));
             writer.Add(ItemEffectCatalog.EntryName, ItemEffects());
             writer.Add(CharacteristicCatalog.EntryName, new CharacteristicCatalog(
                 new Characteristic[] { new(1, 704, 1, 1, Characteristic.NoFormula, true, false), new(10, 705, 1, 5, Characteristic.NoFormula, true, true), new(11, 701, 1, 2, Characteristic.NoFormula, true, true), new(12, 706, 1, 6, Characteristic.NoFormula, true, true), new(13, 702, 1, 3, Characteristic.NoFormula, true, true), new(14, 707, 1, 7, Characteristic.NoFormula, true, true), new(15, 708, 1, 8, Characteristic.NoFormula, true, true), new(16, 709, 1, 9, Characteristic.NoFormula, true, false), new(18, 710, 1, 10, Characteristic.NoFormula, true, false), new(19, 711, 1, 11, Characteristic.NoFormula, true, false), new(23, 703, 1, 4, Characteristic.NoFormula, true, false), new(44, 712, 1, 12, Characteristic.NoFormula, true, false), new(48, 713, 1, 13, Characteristic.NoFormula, true, false) },
@@ -546,7 +558,7 @@ internal sealed class TestPlay : IAsyncDisposable
             writer.Add(DungeonCatalog.EntryName, Dungeons());
             // The kinds the server names the tests' elements by: the tree, a smithmagic workshop, the door and the runes' marketplace.
             writer.Add(InteractiveCatalog.EntryName, new InteractiveCatalog(new Interactive[] { new(34, 90_034), new(120, 90_120), new(316, 90_316), new(318, 90_318) }));
-            writer.Add(HintCatalog.EntryName, new HintCatalog(new[] { new Hint(2_926, 2, 220, 3_414, EastMapId, 1, 1, 0, 0), new Hint(2_927, 3, 308, 3_415, EastMapId, 1, 1, 0, 0), new Hint(2_928, 2, 226, 3_416, EastMapId, 1, 1, 0, 0) }, new[] { new HintCategory(2, 1), new HintCategory(3, 2) }, new IconTable(IconSize, Array.Empty<int>(), Array.Empty<byte>())));
+            writer.Add(HintCatalog.EntryName, new HintCatalog(new[] { new Hint(2_926, 2, 220, 3_414, EastMapId, 1, 1, 0, 0), new Hint(2_927, 3, 308, 3_415, EastMapId, 1, 1, 0, 0), new Hint(2_928, 2, 226, 3_416, EastMapId, 1, 1, 0, 0), new Hint(2_929, 2, 228, 3_417, MapId, 1, 1, 0, 0), new Hint(2_930, 2, 227, 3_418, NorthMapId, 1, 1, 0, 0), new Hint(2_931, 2, 229, 3_419, NorthMapId, 1, 1, 0, 0) }, new[] { new HintCategory(2, 1), new HintCategory(3, 2) }, new IconTable(IconSize, Array.Empty<int>(), Array.Empty<byte>())));
             writer.Add(WeaponCatalog.EntryName, new WeaponCatalog(
                 new[] { new Weapon { ItemId = SwordItemId, TypeId = 6, ApCost = 3, MinRange = 1, Range = 1, CriticalHitProbability = 0, MaxCastPerTurn = 1, Properties = SpellLevelProperties.CastTestLos, FirstEffect = 0, EffectCount = 1 } },
                 new[] { new WeaponEffect { EffectId = 97, DiceNum = 20, DiceSide = 25 } },
@@ -648,7 +660,7 @@ internal sealed class TestPlay : IAsyncDisposable
         return new MapCell(MapCellProperties.None, 0, 0, 0, 0, 0, 0);
     }
 
-    private static WorldGraph Graph(int[] otherZone, bool otherZoneIsEntered, bool shutMap)
+    private static WorldGraph Graph(int[] otherZone, bool otherZoneIsEntered, bool shutMap, bool insideLeft)
     {
         // Vertices in ascending order of map and zone: north, the first and its second zone if it has one, east, inside, the other inside.
         List<(long Map, int Zone)> vertices = [(NorthMapId, 1), (MapId, 1), (EastMapId, 1), (InsideMapId, 1), (OtherInsideMapId, 1)];
@@ -663,6 +675,9 @@ internal sealed class TestPlay : IAsyncDisposable
             ((EastMapId, 1), (MapId, 1), Transition(WorldTransitionType.Scroll, 4, 252, MapId)),
             ((OtherInsideMapId, 1), (MapId, 1), Transition(WorldTransitionType.MapAction, WorldTransition.NoDirection, OtherActionCell, MapId)),
         ];
+
+        if (insideLeft)
+            moves.Add(((InsideMapId, 1), (MapId, 1), Transition(WorldTransitionType.MapAction, WorldTransition.NoDirection, OtherActionCell, MapId)));
 
         // The graph holds no edge between two zones of a map: the second zone leaves east by a map action from its first cell, and is entered from east by another (D425).
         if (otherZone.Length > 0)

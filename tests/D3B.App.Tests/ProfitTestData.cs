@@ -257,6 +257,10 @@ internal sealed class ProfitTestData : IDisposable
 
         public string? Block { get; set; }
 
+        public IReadOnlyList<MarketStopSkip> Skipped { get; set; } = [];
+
+        public IReadOnlyList<int> Unsold { get; set; } = [];
+
         public bool CanFetch(CharacterKey character, out string? whyNot)
         {
             whyNot = Block;
@@ -264,11 +268,11 @@ internal sealed class ProfitTestData : IDisposable
             return Block is null;
         }
 
-        public Task<int> FetchAsync(CharacterKey character, IReadOnlyCollection<int> itemIds, CancellationToken cancellationToken)
+        public Task<ItemPriceFetch> FetchAsync(CharacterKey character, IReadOnlyCollection<int> itemIds, CancellationToken cancellationToken)
         {
             Asked.Add(itemIds);
 
-            return Task.FromResult(itemIds.Count);
+            return Task.FromResult(new ItemPriceFetch(itemIds.Count - Unsold.Count - Skipped.Sum(skip => skip.Items), Skipped, Unsold));
         }
     }
 

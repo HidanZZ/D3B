@@ -1200,3 +1200,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The craft and farming pages (D598)
 
 - [D598](decisions/d598-craft-and-farming-pages.md#d598-the-library-opens-a-craft-page-that-costs-a-recipe-at-the-marketplaces-prices-each-ingredient-bought-in-exact-lots-or-crafted-the-cheaper-way-and-a-farming-page-that-ranks-the-monsters-by-what-their-drops-are-worth-over-n-fights-of-one-of-them) The Library opens a craft page that costs a recipe at the marketplace's prices, each ingredient bought in exact lots or crafted the cheaper way, and a farming page that ranks the monsters by what their drops are worth over N fights of one of them (2026-11-30)
+
+## The price trip's stops (D599)
+
+- [D599](decisions/d599-price-trip-stops.md#d599-a-price-trip-routes-an-item-only-to-a-marketplace-kind-whose-opening-listed-its-type-seeks-each-marketplace-on-its-hints-map-then-one-door-away-and-skips-one-that-is-not-found-does-not-open-or-closes-saying-why-then-goes-on-and-comes-back-once) A price trip routes an item only to a marketplace kind whose opening listed its type, seeks each marketplace on its hint's map then one door away, and skips one that is not found, does not open or closes, saying why, then goes on and comes back once (2026-11-30)

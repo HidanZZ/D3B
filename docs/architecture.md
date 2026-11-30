@@ -606,13 +606,16 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   remembers the map it started on and, from a workshop with an item in it, the workshop's element and the item, leaves only when
   it can come back and reach a marketplace (zaaps as banking allows them), makes its caller's purchases if any, reads each other
   price as `IMarketRefresh` does, and comes back, the same item put in the same workshop; it tells its step (`MarketTripStep`)
-  and ends at the first failure (`MarketTripEnd`). `IPriceTrips` (`PriceTrips`) sends an idle bot on it for a list of items and
-  says why one cannot go (`PriceTripBlock`: disconnected, fighting, taken over, busy, no marketplace in the pack).
+  and ends at the first failure (`MarketTripEnd`); on a trip of several stops it skips a marketplace that fails instead, saying
+  why (`MarketStopSkip`, `MarketStopEnd`, D599), and seeks each marketplace on its hint's map then in the insides one door away
+  (`WorldInsides`), every wait bounded by `Delays:Answer`. `IPriceTrips` (`PriceTrips`) sends an idle bot on it for a list of
+  items and says why one cannot go (`PriceTripBlock`: disconnected, fighting, taken over, busy, no marketplace in the pack).
   `Marketplaces` (D597) places the seven kinds of marketplace (`MarketplaceKind`) from the hints' pictures, finds each by its
-  interactive, and gives the kind that sells an item type, three kinds' lists as the captures measured them, four guessed by
-  super-type. `IItemPriceTrips` (`ItemPriceTrips`) groups any items by kind and makes one `MarketTrip` of a stop a kind
-  (`MarketStop`), each time to the nearest kind not yet visited, the items of a type the opened marketplace does not sell left
-  out, back once; it says why it cannot go in the app's language (`MarketTexts`). `IItemLotPrices`, `ItemPrices` too, gives
+  interactive, and gives the kind that sells an item type by the lists of the four kinds the captures opened (D599); the three
+  others are never routed to. `IItemPriceTrips` (`ItemPriceTrips`) groups any items by kind and makes one `MarketTrip` of a stop
+  a kind (`MarketStop`), each time to the nearest kind not yet visited, the items of a type the opened marketplace does not sell
+  left out, back once; it gives the prices read, the stops skipped and the items no kind sells (`ItemPriceFetch`), and says why
+  it cannot go, in the app's language (`MarketTexts`). `IItemLotPrices`, `ItemPrices` too, gives
   each lot size's cheapest offer of an item's last listing (`MarketPrices.Lots`, `LotPrice`), kept with its price.
 - **The fights' loot** (D597), in `D3B.Bot.Fights`: at each fight's end a bot records into the host's `LootHistory`
   (`ILootHistory`, `Bots.Loot`) a `LootRecord`: the map, the enemy team's monsters but their summons, the items won, the

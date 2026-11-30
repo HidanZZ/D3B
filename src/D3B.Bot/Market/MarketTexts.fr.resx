@@ -86,4 +86,37 @@
   <data name="EndInterrupted" xml:space="preserve">
     <value>Un combat, le joueur ou la connexion a interrompu le trajet en chemin.</value>
   </data>
+  <data name="KindResources" xml:space="preserve">
+    <value>L'hôtel de vente des ressources</value>
+  </data>
+  <data name="KindEquipment" xml:space="preserve">
+    <value>L'hôtel de vente des équipements</value>
+  </data>
+  <data name="KindConsumables" xml:space="preserve">
+    <value>L'hôtel de vente des consommables</value>
+  </data>
+  <data name="KindRunes" xml:space="preserve">
+    <value>L'hôtel de vente des runes</value>
+  </data>
+  <data name="KindCreatures" xml:space="preserve">
+    <value>L'hôtel de vente des créatures</value>
+  </data>
+  <data name="KindSouls" xml:space="preserve">
+    <value>L'hôtel de vente des âmes</value>
+  </data>
+  <data name="KindCosmetics" xml:space="preserve">
+    <value>L'hôtel de vente des cosmétiques</value>
+  </data>
+  <data name="SkippedNotFound" xml:space="preserve">
+    <value>{0} a été sauté, prix non lus : {1}. Il n'est ni sur la carte de son indice ni à une porte de là.</value>
+  </data>
+  <data name="SkippedNotOpened" xml:space="preserve">
+    <value>{0} a été sauté, prix non lus : {1}. Il ne s'est pas ouvert, ou pas comme cet hôtel de vente.</value>
+  </data>
+  <data name="SkippedClosed" xml:space="preserve">
+    <value>{0} a été sauté, prix non lus : {1}. Il s'est fermé pendant la lecture des prix.</value>
+  </data>
+  <data name="Unsold" xml:space="preserve">
+    <value>Objets laissés de côté, qu'aucun hôtel de vente vu ouvert par D3B ne vend : {0}.</value>
+  </data>
 </root>

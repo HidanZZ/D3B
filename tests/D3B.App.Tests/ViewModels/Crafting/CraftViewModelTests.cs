@@ -1,8 +1,15 @@
+using System.Globalization;
 using Avalonia.Headless;
+using D3B.App.Controls;
 using D3B.App.Localization;
+using D3B.App.ViewModels;
 using D3B.App.ViewModels.Crafting;
 using D3B.Bot.Crafting;
 using D3B.Bot.Market;
+using D3B.Bot.Tests.Runtime;
+using D3B.Data.Tests;
+using D3B.Storage.Accounts;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 
 namespace D3B.App.Tests.ViewModels.Crafting;
@@ -165,5 +172,45 @@ public sealed class CraftViewModelTests : IDisposable
         });
 
         Assert.Equal(["Wool Thread"], names);
+    }
+
+    [Fact]
+    public async Task AFetchSaysWhichMarketplaceItSkippedAndWhyAndHowManyItemsNoneSells()
+    {
+        var ct = TestContext.Current.CancellationToken;
+
+        await using var play = new TestPlay();
+        using var game = new TestGameData();
+        using var directory = new TemporaryDirectory();
+        using var host = await TestHosts.WithStorageAsync(play, directory.Combine("d3b.db"), game);
+        var accounts = host.Services.GetRequiredService<AccountBook>();
+        var toasts = new Toasts();
+
+        await accounts.SeeAsync(TestPlay.Account, [new ListedCharacter(TestPlay.CharacterId, "Character", 200)], play.Time.GetUtcNow(), ct);
+        _data.Trips.Skipped = [new MarketStopSkip(MarketplaceKind.Consumables, MarketStopEnd.NotFound, 2)];
+        _data.Trips.Unsold = [ProfitTestData.Horn];
+
+        var shown = await await OnTheUIThreadAsync(async () =>
+        {
+            CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
+
+            var craft = new CraftViewModel(_localizer, toasts);
+
+            craft.Use(_data.Sources(_time) with { Accounts = accounts });
+            craft.ChooseCharacter(TestPlay.Key);
+            craft.Show(ProfitTestData.Headgear);
+            await craft.FetchPricesCommand.ExecuteAsync(null);
+
+            return toasts.Recent.Select(toast => (toast.Text, toast.Tone)).ToList();
+        });
+
+        Assert.Equal(
+            [
+                ("The consumables' marketplace was skipped, unread prices: 2. It is neither on its hint's map nor one door away.", Tone.Warning),
+                ("Items no marketplace D3B has seen open sells were left out: 1.", Tone.Warning),
+            ],
+            shown[^2..]);
+        Assert.Equal(Tone.Warning, shown[^3].Tone);
+        Assert.Single(_data.Trips.Asked);
     }
 }

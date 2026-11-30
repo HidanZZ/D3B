@@ -74,8 +74,9 @@ As of 2026-11-28, after D589 (the app's 1.2.1, holding D586 to D588, no format c
   client does, stopping as it closes. Its messages measured on the owner's capture of 2026-11-29 and pinned, mapping format 29.
 - **The data and prices of crafting and farming** (D597): the pack's recipes, monsters' drops and sub-areas' monsters, in
   entries of their own (format 16 still); one price trip for any items through the nearest marketplace of each kind they need,
-  back once; each lot's cheapest price kept with the item's; every fight's map, monsters, loot, duration and prospecting kept
-  by character in D3B's database. Needs a pack extracted with them, which the release `client-3.7.14.18` does not hold yet.
+  back once, the items no opened marketplace lists left out and a marketplace that fails skipped, each said (D599); each lot's
+  cheapest price kept with the item's; every fight's map, monsters, loot, duration and prospecting kept by character in D3B's
+  database. Needs a pack extracted with them, which the release `client-3.7.14.18` does not hold yet.
 - **The craft and farming pages** (D598): two tabs the Library opens. The craft page costs an item's recipe as a tree, each
   ingredient bought in exactly its quantity by the largest lots first or crafted from its own recipe when cheaper, a pin to keep
   one bought, the total, the item's price, profit and return, the shopping list against the bags, the prices missing or older
@@ -99,9 +100,10 @@ As of 2026-11-28, after D589 (the app's 1.2.1, holding D586 to D588, no format c
 - Smithmagic's lots and start (D596): the lot's size and price of a purchase measured on two captures; the purchases by the lot,
   the merged trip and the walk to a workshop tested on the fake game and seen in headless drawings only; one of the seven
   workshops entered on a capture, the six others assumed to offer the same six skills.
-- Crafting and farming's data (D597): the trip through several marketplaces tested on the fake game only, never in game; the
-  types of the consumables', creatures', souls' and cosmetics' marketplaces guessed, never opened, and skill 355 taken to open
-  every kind; the drops' `count` (63 for most) not understood; the fights' loot never recorded from a real fight.
+- Crafting and farming's data (D597, D599): the trip ran in game through Bonta's equipment's, consumables' and resources'
+  marketplaces, then stopped in Astrub for a cosmetic item (D599); the search one door away and the skipped stops tested on the
+  fake game only, never in game; the creatures', souls' and cosmetics' marketplaces never opened, their items left out; skill
+  355 measured on four kinds; the drops' `count` (63 for most) not understood; the fights' loot never recorded from a real fight.
 - The craft and farming pages (D598): seen in headless drawings only, on a fixture of the test's own, not the running app nor
   the client's data; the drop formula is the owner's model, never set against the client's own; the craft cost in the
   smithmagic workspace's header not drawn, the test pack holding no recipe.

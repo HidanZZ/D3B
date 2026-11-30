@@ -748,9 +748,12 @@ internal sealed partial class FarmingViewModel : ObservableObject
 
         try
         {
-            var recorded = await trips.FetchAsync(character.Key, [.. items], CancellationToken.None);
+            var fetched = await trips.FetchAsync(character.Key, [.. items], CancellationToken.None);
 
-            _toasts?.Show(new Toast(_localizer.Format("ProfitFetched", recorded, items.Count), Tone.Success));
+            _toasts?.Show(new Toast(_localizer.Format("ProfitFetched", fetched.Recorded, items.Count), fetched.Notes.Count > 0 ? Tone.Warning : Tone.Success));
+
+            foreach (var note in fetched.Notes)
+                _toasts?.Show(new Toast(note, Tone.Warning));
         }
         catch (InvalidOperationException exception)
         {

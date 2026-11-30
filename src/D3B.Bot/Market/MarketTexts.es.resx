@@ -86,4 +86,37 @@
   <data name="EndInterrupted" xml:space="preserve">
     <value>Un combate, el jugador o la conexión interrumpió el trayecto por el camino.</value>
   </data>
+  <data name="KindResources" xml:space="preserve">
+    <value>El mercadillo de recursos</value>
+  </data>
+  <data name="KindEquipment" xml:space="preserve">
+    <value>El mercadillo de equipamiento</value>
+  </data>
+  <data name="KindConsumables" xml:space="preserve">
+    <value>El mercadillo de consumibles</value>
+  </data>
+  <data name="KindRunes" xml:space="preserve">
+    <value>El mercadillo de runas</value>
+  </data>
+  <data name="KindCreatures" xml:space="preserve">
+    <value>El mercadillo de criaturas</value>
+  </data>
+  <data name="KindSouls" xml:space="preserve">
+    <value>El mercadillo de almas</value>
+  </data>
+  <data name="KindCosmetics" xml:space="preserve">
+    <value>El mercadillo de cosméticos</value>
+  </data>
+  <data name="SkippedNotFound" xml:space="preserve">
+    <value>{0} se omitió, precios sin leer: {1}. No está ni en el mapa de su indicación ni a una puerta de allí.</value>
+  </data>
+  <data name="SkippedNotOpened" xml:space="preserve">
+    <value>{0} se omitió, precios sin leer: {1}. No se abrió, o no como ese mercadillo.</value>
+  </data>
+  <data name="SkippedClosed" xml:space="preserve">
+    <value>{0} se omitió, precios sin leer: {1}. Se cerró mientras se leían los precios.</value>
+  </data>
+  <data name="Unsold" xml:space="preserve">
+    <value>Objetos dejados de lado, que ningún mercadillo visto abierto por D3B vende: {0}.</value>
+  </data>
 </root>
