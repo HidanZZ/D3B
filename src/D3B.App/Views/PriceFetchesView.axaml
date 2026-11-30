@@ -1,0 +1,73 @@
+<UserControl
+    x:Class="D3B.App.Views.PriceFetchesView"
+    x:ClassModifier="internal"
+    x:DataType="m:PriceFetchesViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:c="clr-namespace:D3B.App.Controls"
+    xmlns:l="clr-namespace:D3B.App.Localization"
+    xmlns:m="clr-namespace:D3B.App.ViewModels.Market"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--  The craft and farming pages' price trips: the sales histories alone, then the prices missing or old, its arrow offering
+         every item again (D601). A disabled button shows no tooltip of its own: its frame says why.  -->
+    <StackPanel Orientation="Horizontal" Spacing="6">
+        <Border
+            Background="{DynamicResource ClearColor}"
+            ToolTip.ShowOnDisabled="True"
+            ToolTip.Tip="{Binding Histories.Tip}">
+            <Button
+                AutomationProperties.Name="{l:Tr PriceFetchHistories}"
+                Classes="Outline"
+                Command="{Binding Histories.FetchCommand}"
+                Height="26"
+                Name="FetchHistories"
+                Padding="8,0">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <c:Icon Classes="Small" Drawing="{StaticResource General.History}" />
+                    <TextBlock FontSize="12" Text="{l:Tr PriceFetchHistories}" />
+                </StackPanel>
+            </Button>
+        </Border>
+        <StackPanel Orientation="Horizontal">
+            <Border
+                Background="{DynamicResource ClearColor}"
+                ToolTip.ShowOnDisabled="True"
+                ToolTip.Tip="{Binding Prices.Tip}">
+                <Button
+                    AutomationProperties.Name="{l:Tr ProfitFetch}"
+                    Classes="Outline SplitStart"
+                    Command="{Binding Prices.FetchCommand}"
+                    Height="26"
+                    Name="FetchPrices"
+                    Padding="8,0">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <c:Icon Classes="Small" Drawing="{StaticResource General.Refresh}" />
+                        <TextBlock FontSize="12" Text="{l:Tr ProfitFetch}" />
+                    </StackPanel>
+                </Button>
+            </Border>
+            <Button
+                AutomationProperties.Name="{l:Tr PriceFetchMore}"
+                Classes="Outline SplitEnd"
+                Height="26"
+                Name="FetchMore"
+                Padding="0"
+                ToolTip.Tip="{l:Tr PriceFetchMore}"
+                Width="26">
+                <c:Icon
+                    Drawing="{StaticResource General.ChevronDown}"
+                    Height="10"
+                    Width="10" />
+                <Button.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                        <MenuItem
+                            Command="{Binding Forced.FetchCommand}"
+                            Header="{l:Tr PriceFetchForced}"
+                            Name="FetchForced"
+                            ToolTip.ShowOnDisabled="True"
+                            ToolTip.Tip="{Binding Forced.Tip}" />
+                    </MenuFlyout>
+                </Button.Flyout>
+            </Button>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

@@ -6,6 +6,7 @@
     xmlns:c="clr-namespace:D3B.App.Controls"
     xmlns:l="clr-namespace:D3B.App.Localization"
     xmlns:m="clr-namespace:D3B.App.ViewModels.Market"
+    xmlns:v="clr-namespace:D3B.App.Views"
     xmlns:vm="clr-namespace:D3B.App.ViewModels.Crafting"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Styles>
@@ -73,25 +74,7 @@
                         VerticalAlignment="Center"
                         Width="72" />
                 </StackPanel>
-                <!--  A disabled button shows no tooltip of its own: its frame says why.  -->
-                <Border
-                    Background="{DynamicResource ClearColor}"
-                    Grid.Column="1"
-                    ToolTip.ShowOnDisabled="True"
-                    ToolTip.Tip="{Binding FetchTip}">
-                    <Button
-                        AutomationProperties.Name="{l:Tr ProfitFetch}"
-                        Classes="Outline"
-                        Command="{Binding FetchPricesCommand}"
-                        Height="26"
-                        Name="FetchPrices"
-                        Padding="8,0">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <c:Icon Classes="Small" Drawing="{StaticResource General.Refresh}" />
-                            <TextBlock FontSize="12" Text="{l:Tr ProfitFetch}" />
-                        </StackPanel>
-                    </Button>
-                </Border>
+                <v:PriceFetchesView DataContext="{Binding Fetches}" Grid.Column="1" />
             </Grid>
         </Border>
         <Panel>

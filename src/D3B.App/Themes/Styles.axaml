@@ -977,4 +977,12 @@
     <Style Selector="TextBlock.Stale">
         <Setter Property="Foreground" Value="{DynamicResource WarningTextColor}" />
     </Style>
+    <!--  A split button: its action, then the arrow opening its other actions, joined on one border (D601).  -->
+    <Style Selector="Button.SplitStart">
+        <Setter Property="CornerRadius" Value="6,0,0,6" />
+    </Style>
+    <Style Selector="Button.SplitEnd">
+        <Setter Property="CornerRadius" Value="0,6,6,0" />
+        <Setter Property="Margin" Value="-1,0,0,0" />
+    </Style>
 </Styles>

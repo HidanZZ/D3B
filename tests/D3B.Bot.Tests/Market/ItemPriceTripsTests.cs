@@ -82,7 +82,7 @@ public sealed class ItemPriceTripsTests
         Assert.True(trips.CanFetch(TestPlay.Key, out var whyNot));
         Assert.Null(whyNot);
 
-        var going = trips.FetchAsync(TestPlay.Key, [TestPlay.VitalityRuneId, TestPlay.Ash, TestPlay.ChanceRuneId], TestContext.Current.CancellationToken);
+        var going = trips.FetchAsync(TestPlay.Key, [TestPlay.VitalityRuneId, TestPlay.Ash, TestPlay.ChanceRuneId], ItemFetchMode.Prices, TestContext.Current.CancellationToken);
 
         // Both marketplaces are on the east map: one journey there.
         Assert.Equal(TestPlay.ActionCell, await TestWalks.WalkedAsync(play, connection, ++read, new MapCurrentEvent { MapId = TestPlay.EastMapId }));
@@ -145,7 +145,7 @@ public sealed class ItemPriceTripsTests
         Assert.False(trips.CanFetch(TestPlay.Key, out var whyNot));
         Assert.Equal("The character is not connected.", whyNot);
 
-        var refused = await Assert.ThrowsAsync<InvalidOperationException>(() => trips.FetchAsync(TestPlay.Key, [TestPlay.VitalityRuneId], TestContext.Current.CancellationToken));
+        var refused = await Assert.ThrowsAsync<InvalidOperationException>(() => trips.FetchAsync(TestPlay.Key, [TestPlay.VitalityRuneId], ItemFetchMode.Prices, TestContext.Current.CancellationToken));
 
         Assert.Equal("The character is not connected.", refused.Message);
     }
@@ -159,7 +159,7 @@ public sealed class ItemPriceTripsTests
         var trips = new ItemPriceTrips(play.Bots, play.Tables);
         var (connection, _) = await play.EnterAsync(TestPlay.TreeCell + 14);
 
-        var refused = await Assert.ThrowsAsync<InvalidOperationException>(() => trips.FetchAsync(TestPlay.Key, [TestPlay.QuestObject, TestPlay.CosmeticShield, 999_999], TestContext.Current.CancellationToken));
+        var refused = await Assert.ThrowsAsync<InvalidOperationException>(() => trips.FetchAsync(TestPlay.Key, [TestPlay.QuestObject, TestPlay.CosmeticShield, 999_999], ItemFetchMode.Histories, TestContext.Current.CancellationToken));
 
         Assert.Equal("No marketplace D3B knows sells these items.", refused.Message);
         Assert.Empty(connection.Sent);
@@ -175,7 +175,7 @@ public sealed class ItemPriceTripsTests
         var trips = new ItemPriceTrips(play.Bots, play.Tables);
         var (connection, bot) = await play.EnterAsync(TestPlay.TreeCell + 14);
         var server = new Server(play, connection, mapId => mapId is TestPlay.EastMapId ? Marketplaces(253) : TestPlay.Information(300, mapId));
-        var going = trips.FetchAsync(TestPlay.Key, [TestPlay.CosmeticShield, TestPlay.Ash], TestContext.Current.CancellationToken);
+        var going = trips.FetchAsync(TestPlay.Key, [TestPlay.CosmeticShield, TestPlay.Ash], ItemFetchMode.Prices, TestContext.Current.CancellationToken);
 
         Assert.Equal(TestPlay.StallElementId, Assert.IsType<InteractiveUseRequest>(await server.NextAsync()).ElementId);
         connection.Server(new InteractiveUsedEvent { ElementId = TestPlay.StallElementId, ActorId = TestPlay.CharacterId, SkillId = 355 });
@@ -212,7 +212,7 @@ public sealed class ItemPriceTripsTests
         histories.Remember(401, new ItemHistory(TestPlay.Chestnut, now.AddHours(-5), [], []));
         histories.Remember(402, new ItemHistory(TestPlay.Ash, now.AddMinutes(-5), [], []));
 
-        var going = trips.FetchAsync(TestPlay.Key, [TestPlay.Ash, TestPlay.Chestnut], TestContext.Current.CancellationToken);
+        var going = trips.FetchAsync(TestPlay.Key, [TestPlay.Ash, TestPlay.Chestnut], ItemFetchMode.Prices, TestContext.Current.CancellationToken);
 
         Assert.Equal(TestPlay.StallElementId, Assert.IsType<InteractiveUseRequest>(await server.NextAsync()).ElementId);
         connection.Server(new InteractiveUsedEvent { ElementId = TestPlay.StallElementId, ActorId = TestPlay.CharacterId, SkillId = 355 });
@@ -237,11 +237,57 @@ public sealed class ItemPriceTripsTests
         var fetched = await server.UntilDoneAsync(going);
         var ash = histories.Find(401, TestPlay.Ash);
 
-        Assert.Equal(2, fetched.Recorded);
+        Assert.Equal((2, 1), (fetched.Recorded, fetched.Histories));
         Assert.Single(connection.Sent, request => request is MarketItemHistoryRequest);
         Assert.NotNull(ash);
         Assert.Equal([(new DateTimeOffset(2026, 11, 29, 20, 44, 43, TimeSpan.Zero).AddTicks(708_719), 11L, 610)], ash.Hours.Select(sale => (sale.Time, sale.AveragePrice, sale.Quantity)));
         Assert.Equal(18_287, ash.Days.Single().Quantity);
+    }
+
+    [Theory]
+    [InlineData(ItemFetchMode.PricesForced)]
+    [InlineData(ItemFetchMode.Histories)]
+    public async Task AForcedOrHistoryOnlyTripAsksEveryHistoryHoweverFreshEachItemFollowedOnce(ItemFetchMode mode)
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
+
+        var prices = new ItemPrices();
+        var histories = new ItemHistories(prices);
+        await using var play = new TestPlay([new MarketObserver(prices, histories, TimeProvider.System)]);
+        var trips = new ItemPriceTrips(play.Bots, play.Tables, histories);
+        var (connection, _) = await play.EnterAsync(TestPlay.TreeCell + 14, TestPlay.MapId, _account);
+        var server = new Server(play, connection, mapId => mapId is TestPlay.EastMapId ? Marketplaces(253) : TestPlay.Information(300, mapId));
+        var now = play.Time.GetUtcNow();
+
+        // Both histories are minutes old on the bot's server: a trip for prices would ask neither.
+        histories.Remember(401, new ItemHistory(TestPlay.Ash, now.AddMinutes(-5), [], []));
+        histories.Remember(401, new ItemHistory(TestPlay.Chestnut, now.AddMinutes(-5), [], []));
+
+        var going = trips.FetchAsync(TestPlay.Key, [TestPlay.Ash, TestPlay.Chestnut], mode, TestContext.Current.CancellationToken);
+
+        Assert.Equal(TestPlay.StallElementId, Assert.IsType<InteractiveUseRequest>(await server.NextAsync()).ElementId);
+        connection.Server(new InteractiveUsedEvent { ElementId = TestPlay.StallElementId, ActorId = TestPlay.CharacterId, SkillId = 355 });
+        connection.Server(new MarketBuyerStartedEvent { Marketplace = new MarketDescriptor { LotSizes = { 1, 10, 100, 1000 }, ItemTypes = { ResourceTypeId } } });
+
+        foreach (var (item, price) in new[] { (TestPlay.Ash, 12L), (TestPlay.Chestnut, 30L) })
+        {
+            Assert.Equal(new MarketItemPricesRequest { ItemId = item, Follow = true }, await server.NextAsync());
+            connection.Server(Listed(item, ResourceTypeId, price, 0, 0, 0));
+            Assert.Equal(new MarketItemHistoryRequest { ItemId = item }, await server.NextAsync());
+            connection.Server(new MarketItemHistoryEvent { Days = { new MarketSales { ItemId = item, AveragePrice = price, Time = "2026-11-29T21:26:18.866391232Z", Quantity = 100 } } });
+            Assert.Equal(new MarketItemPricesRequest { ItemId = item }, await server.NextAsync());
+        }
+
+        Assert.Equal(new DialogLeaveRequest(), await server.NextAsync());
+        connection.Server(new ExchangeLeaveEvent());
+
+        var fetched = await server.UntilDoneAsync(going);
+
+        // The price that came with following each item is recorded; no other price was asked.
+        Assert.Equal((2, 2), (fetched.Recorded, fetched.Histories));
+        Assert.Equal(4, connection.Sent.Count(request => request is MarketItemPricesRequest));
+        Assert.Equal((12L, 30L), (prices.Find(401, TestPlay.Ash)?.UnitPrice ?? 0, prices.Find(401, TestPlay.Chestnut)?.UnitPrice ?? 0));
+        Assert.Equal(100, histories.Find(401, TestPlay.Chestnut)?.Days.Single().Quantity);
     }
 
     [Fact]
@@ -254,7 +300,7 @@ public sealed class ItemPriceTripsTests
         var trips = new ItemPriceTrips(play.Bots, play.Tables);
         var (connection, bot) = await play.EnterAsync(TestPlay.TreeCell + 14);
         var server = new Server(play, connection, mapId => mapId is TestPlay.EastMapId ? Marketplaces(253) : TestPlay.Information(300, mapId));
-        var going = trips.FetchAsync(TestPlay.Key, [TestPlay.AmuletId, TestPlay.Ash], TestContext.Current.CancellationToken);
+        var going = trips.FetchAsync(TestPlay.Key, [TestPlay.AmuletId, TestPlay.Ash], ItemFetchMode.Prices, TestContext.Current.CancellationToken);
 
         Assert.Equal(TestPlay.StallElementId, Assert.IsType<InteractiveUseRequest>(await server.NextAsync()).ElementId);
         connection.Server(new InteractiveUsedEvent { ElementId = TestPlay.StallElementId, ActorId = TestPlay.CharacterId, SkillId = 355 });
@@ -287,7 +333,7 @@ public sealed class ItemPriceTripsTests
         var trips = new ItemPriceTrips(play.Bots, play.Tables);
         var (connection, bot) = await play.EnterAsync(TestPlay.TreeCell + 14, TestPlay.MapId, _account);
         var server = new Server(play, connection, mapId => mapId is TestPlay.InsideMapId ? Inside(396) : TestPlay.Information(TestPlay.TreeCell + 14, mapId));
-        var going = trips.FetchAsync(TestPlay.Key, [TestPlay.Bread], TestContext.Current.CancellationToken);
+        var going = trips.FetchAsync(TestPlay.Key, [TestPlay.Bread], ItemFetchMode.Prices, TestContext.Current.CancellationToken);
 
         Assert.Equal(new InteractiveUseRequest { ElementId = TestPlay.ChestElementId, SkillInstanceId = ConsumablesInstanceId }, await server.NextAsync());
         Assert.Equal([TestPlay.InsideMapId], server.Entered);
@@ -316,7 +362,7 @@ public sealed class ItemPriceTripsTests
         var trips = new ItemPriceTrips(play.Bots, play.Tables);
         var (connection, bot) = await play.EnterAsync(TestPlay.TreeCell + 14);
         var server = new Server(play, connection, mapId => mapId is TestPlay.EastMapId ? Marketplaces(253) : TestPlay.Information(300, mapId));
-        var going = trips.FetchAsync(TestPlay.Key, [TestPlay.Ash, TestPlay.VitalityRuneId], TestContext.Current.CancellationToken);
+        var going = trips.FetchAsync(TestPlay.Key, [TestPlay.Ash, TestPlay.VitalityRuneId], ItemFetchMode.Prices, TestContext.Current.CancellationToken);
 
         // The resources' stall is used, then nothing opens: the bot's answer delay passes.
         Assert.Equal(TestPlay.StallElementId, Assert.IsType<InteractiveUseRequest>(await server.NextAsync()).ElementId);

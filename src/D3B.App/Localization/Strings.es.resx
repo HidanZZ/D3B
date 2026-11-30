@@ -4434,7 +4434,7 @@
     <value>Consultar precios</value>
   </data>
   <data name="ProfitFetchTip" xml:space="preserve">
-    <value>Envía al personaje a leer {0} precios en los mercadillos que los venden y lo trae de vuelta</value>
+    <value>Envía al personaje a los mercadillos a leer {0} objetos cuyo precio o historial de ventas falta o es antiguo (precio de más de 24 h, historial de más de 6 h) y lo trae de vuelta</value>
   </data>
   <data name="ProfitFetchUnavailable" xml:space="preserve">
     <value>D3B no puede consultar precios aquí: el anfitrión no tiene viajes de precios</value>
@@ -4450,6 +4450,36 @@
   </data>
   <data name="ProfitFetched" xml:space="preserve">
     <value>{0} precios leídos de {1}</value>
+  </data>
+  <data name="PriceFetchForced" xml:space="preserve">
+    <value>Consultar todo (ignorar la caché)</value>
+  </data>
+  <data name="PriceFetchForcedTip" xml:space="preserve">
+    <value>Envía al personaje a los mercadillos a volver a leer el precio y el historial de ventas de {0} objetos, aunque sean recientes, y lo trae de vuelta</value>
+  </data>
+  <data name="PriceFetchHistories" xml:space="preserve">
+    <value>Consultar historial</value>
+  </data>
+  <data name="PriceFetchHistoriesTip" xml:space="preserve">
+    <value>Envía al personaje a los mercadillos a leer solo el historial de ventas de {0} objetos, aunque sea reciente, y lo trae de vuelta; abrir cada objeto también lee su precio</value>
+  </data>
+  <data name="PriceFetchMore" xml:space="preserve">
+    <value>Otras consultas</value>
+  </data>
+  <data name="PriceFetchCapped" xml:space="preserve">
+    <value>{0} de {1} objetos por pulsación, primero los que no tienen precio y luego los más valiosos: pulsa de nuevo para el resto</value>
+  </data>
+  <data name="PriceFetchNoItems" xml:space="preserve">
+    <value>Ningún objeto mostrado que consultar</value>
+  </data>
+  <data name="PriceFetchingHistories" xml:space="preserve">
+    <value>Consultando {0} historiales de ventas…</value>
+  </data>
+  <data name="PriceFetchedHistories" xml:space="preserve">
+    <value>{0} historiales de ventas leídos de {1}</value>
+  </data>
+  <data name="CraftFetchNothing" xml:space="preserve">
+    <value>Todos los precios de la fabricación son conocidos y recientes</value>
   </data>
   <data name="CraftWaiting" xml:space="preserve">
     <value>El coste de fabricación se muestra cuando el anfitrión está en marcha.</value>

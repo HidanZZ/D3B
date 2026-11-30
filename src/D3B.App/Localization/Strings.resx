@@ -4434,7 +4434,7 @@
     <value>Fetch prices</value>
   </data>
   <data name="ProfitFetchTip" xml:space="preserve">
-    <value>Sends the character to the marketplaces that sell them to read {0} prices, then back</value>
+    <value>Sends the character to the marketplaces to read {0} items whose price or sales history is missing or old (a price older than 24 hours, a history older than 6 hours), then back</value>
   </data>
   <data name="ProfitFetchUnavailable" xml:space="preserve">
     <value>D3B cannot fetch prices here: the host has no price trips</value>
@@ -4450,6 +4450,36 @@
   </data>
   <data name="ProfitFetched" xml:space="preserve">
     <value>{0} prices read out of {1}</value>
+  </data>
+  <data name="PriceFetchForced" xml:space="preserve">
+    <value>Fetch all (ignore the cache)</value>
+  </data>
+  <data name="PriceFetchForcedTip" xml:space="preserve">
+    <value>Sends the character to the marketplaces to read the price and sales history of {0} items again, however recent, then back</value>
+  </data>
+  <data name="PriceFetchHistories" xml:space="preserve">
+    <value>Fetch sales histories</value>
+  </data>
+  <data name="PriceFetchHistoriesTip" xml:space="preserve">
+    <value>Sends the character to the marketplaces to read only the sales history of {0} items, however recent, then back; opening each item reads its price too</value>
+  </data>
+  <data name="PriceFetchMore" xml:space="preserve">
+    <value>More ways to fetch</value>
+  </data>
+  <data name="PriceFetchCapped" xml:space="preserve">
+    <value>{0} of {1} items a press, those without a price first, then the most valuable: press again for the rest</value>
+  </data>
+  <data name="PriceFetchNoItems" xml:space="preserve">
+    <value>No item shown to read</value>
+  </data>
+  <data name="PriceFetchingHistories" xml:space="preserve">
+    <value>Fetching {0} sales histories…</value>
+  </data>
+  <data name="PriceFetchedHistories" xml:space="preserve">
+    <value>{0} sales histories read out of {1}</value>
+  </data>
+  <data name="CraftFetchNothing" xml:space="preserve">
+    <value>Every price of the craft is known and recent</value>
   </data>
   <data name="CraftWaiting" xml:space="preserve">
     <value>The craft cost shows once the host runs.</value>

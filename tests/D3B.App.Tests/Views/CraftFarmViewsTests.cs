@@ -136,6 +136,8 @@ public sealed class CraftFarmViewsTests : IAsyncDisposable
         });
 
         Assert.Contains("Coiffe du Bouftou", french);
+        Assert.Contains("Relever les prix", french);
+        Assert.Contains("Relever l'historique", french);
         Assert.Contains("Fil de Laine", french);
         Assert.Contains("Crafter", french);
         Assert.Contains("Liste d'achats", french);
@@ -163,6 +165,8 @@ public sealed class CraftFarmViewsTests : IAsyncDisposable
         });
 
         Assert.Contains("Bouftou Noir", french);
+        Assert.Contains("Relever les prix", french);
+        Assert.Contains("Relever l'historique", french);
         Assert.Contains("Pour 1 000 combats", french.Select(text => text.Replace('\u202f', ' ').Replace('\u00a0', ' ')));
         Assert.Contains(french, text => text.StartsWith("Un combat dure", StringComparison.Ordinal));
         Assert.Contains("Meilleur monstre", resources);

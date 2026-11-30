@@ -45,9 +45,10 @@ internal sealed class MarketRefresh : IMarketRefresh
     /// <param name="recorded">Counts the prices recorded, kept when the behavior is interrupted.</param>
     /// <param name="asking">Told the index of each item as it is asked, if given.</param>
     /// <param name="history">Tells whether an item's history is wanted, if given: it is asked once the item's price is answered, while the item is still followed, as the player's client asks it.</param>
+    /// <param name="histories">Counts the histories answered, if given, kept when the behavior is interrupted.</param>
     /// <param name="cancellationToken">The behavior's token.</param>
     /// <returns>How many prices were recorded: the asking stops as the marketplace closes.</returns>
-    internal static async Task<int> AskAsync(BotContext context, IReadOnlyList<int> itemIds, StrongBox<int> recorded, Action<int>? asking, Func<int, bool>? history, CancellationToken cancellationToken)
+    internal static async Task<int> AskAsync(BotContext context, IReadOnlyList<int> itemIds, StrongBox<int> recorded, Action<int>? asking, Func<int, bool>? history, StrongBox<int>? histories, CancellationToken cancellationToken)
     {
         int? followed = null;
 
@@ -77,8 +78,8 @@ internal sealed class MarketRefresh : IMarketRefresh
 
             await Task.Delay(context.Delays.BetweenSteps, context.Time, cancellationToken).ConfigureAwait(false);
 
-            if (listed is not null && history?.Invoke(itemId) is true)
-                await AskHistoryAsync(context, itemId, cancellationToken).ConfigureAwait(false);
+            if (listed is not null && history?.Invoke(itemId) is true && await AskHistoryAsync(context, itemId, cancellationToken).ConfigureAwait(false) && histories is not null)
+                histories.Value++;
         }
 
         if (followed is { } last && context.State.Marketplace is { IsBuying: true })
@@ -88,16 +89,21 @@ internal sealed class MarketRefresh : IMarketRefresh
     }
 
     // The answer comes 60 ms later in the capture; MarketObserver records it. An item never sold is answered too, with no period.
-    private static async Task AskHistoryAsync(BotContext context, int itemId, CancellationToken cancellationToken)
+    // Whether it was answered.
+    private static async Task<bool> AskHistoryAsync(BotContext context, int itemId, CancellationToken cancellationToken)
     {
         if (context.State.Marketplace is not { IsBuying: true })
-            return;
+            return false;
 
         var answered = context.Expect((side, message, state) => side is RelayDirection.FromServer && (message is MarketItemHistoryEvent || state.Marketplace is not { IsBuying: true }));
 
         await context.SendAsync(new MarketItemHistoryRequest { ItemId = itemId }, cancellationToken).ConfigureAwait(false);
-        await answered.WaitAsync(context.Delays.Answer, cancellationToken).ConfigureAwait(false);
+
+        var history = await answered.WaitAsync(context.Delays.Answer, cancellationToken).ConfigureAwait(false);
+
         await Task.Delay(context.Delays.BetweenSteps, context.Time, cancellationToken).ConfigureAwait(false);
+
+        return history is MarketItemHistoryEvent;
     }
 
     public bool CanRefresh(CharacterKey character)
@@ -117,7 +123,7 @@ internal sealed class MarketRefresh : IMarketRefresh
 
         try
         {
-            return await bot.RunAsync((context, token) => AskAsync(context, items, recorded, null, null, token), cancellationToken).ConfigureAwait(false);
+            return await bot.RunAsync((context, token) => AskAsync(context, items, recorded, null, null, null, token), cancellationToken).ConfigureAwait(false);
         }
         catch (BotInterruptedException) when (!cancellationToken.IsCancellationRequested)
         {

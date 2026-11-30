@@ -207,6 +207,28 @@ public sealed class FarmingViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task EachFetchTakesTheShownDropsWithoutAPriceFirstThenTheMostValuable()
+    {
+        _data.SellTheResources(_now);
+
+        var (prices, forced, histories, tip) = await OnTheUIThreadAsync(() =>
+        {
+            var farming = new FarmingViewModel(_localizer);
+
+            farming.Use(_data.Sources(_time));
+
+            return (farming.Fetches.Prices.Items, farming.Fetches.Forced.Items, farming.Fetches.Histories.Items, farming.Fetches.Forced.Tip);
+        });
+
+        // The beak has no price, the feather no history; the rest is fresh. Worth over 1 000 fights, for the monster each is
+        // worth most to: 170 leathers 32 300, 800 wools of the royal gobball 18 400, the piwi's feathers under 10 000.
+        Assert.Equal([ProfitTestData.Beak, ProfitTestData.Feather], prices);
+        Assert.Equal([ProfitTestData.Beak, ProfitTestData.Leather, ProfitTestData.Wool, ProfitTestData.Feather], forced);
+        Assert.Equal(forced, histories);
+        Assert.Equal(_localizer["ProfitFetchNoCharacter"], tip);
+    }
+
+    [Fact]
     public async Task WithoutDropsInThePackThePageAsksToUpdateTheGameData()
     {
         var farming = await OnTheUIThreadAsync(() =>

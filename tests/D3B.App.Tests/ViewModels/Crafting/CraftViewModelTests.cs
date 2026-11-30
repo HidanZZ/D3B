@@ -190,7 +190,7 @@ public sealed class CraftViewModelTests : IDisposable
         _data.Trips.Skipped = [new MarketStopSkip(MarketplaceKind.Consumables, MarketStopEnd.NotFound, 2)];
         _data.Trips.Unsold = [ProfitTestData.Horn];
 
-        var shown = await await OnTheUIThreadAsync(async () =>
+        var (shown, histories) = await await OnTheUIThreadAsync(async () =>
         {
             CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
 
@@ -199,9 +199,13 @@ public sealed class CraftViewModelTests : IDisposable
             craft.Use(_data.Sources(_time) with { Accounts = accounts });
             craft.ChooseCharacter(TestPlay.Key);
             craft.Show(ProfitTestData.Headgear);
-            await craft.FetchPricesCommand.ExecuteAsync(null);
+            await craft.Fetches.Prices.FetchCommand.ExecuteAsync(null);
 
-            return toasts.Recent.Select(toast => (toast.Text, toast.Tone)).ToList();
+            var shown = toasts.Recent.Select(toast => (toast.Text, toast.Tone)).ToList();
+
+            await craft.Fetches.Histories.FetchCommand.ExecuteAsync(null);
+
+            return (shown, toasts.Recent.Select(toast => toast.Text).ToList());
         });
 
         Assert.Equal(
@@ -211,6 +215,35 @@ public sealed class CraftViewModelTests : IDisposable
             ],
             shown[^2..]);
         Assert.Equal(Tone.Warning, shown[^3].Tone);
-        Assert.Single(_data.Trips.Asked);
+
+        // Every price was missing, so that both read every item of the recipe; the histories' says how many histories it read.
+        var items = _data.Trips.Asked[0].Items;
+
+        Assert.Equal([ItemFetchMode.Prices, ItemFetchMode.Histories], _data.Trips.Asked.Select(asked => asked.Mode));
+        Assert.Equal(items, _data.Trips.Asked[1].Items);
+        Assert.Contains(_localizer.Format("PriceFetchedHistories", items.Count - 3, items.Count), histories);
+    }
+
+    [Fact]
+    public async Task EachFetchTakesTheRecipesItemsWithoutAPriceFirstThenTheMostValuable()
+    {
+        _data.PriceTheCraft(_now);
+
+        var (prices, forced, histories, tips) = await OnTheUIThreadAsync(() =>
+        {
+            var craft = Shown();
+            var fetches = craft.Fetches;
+
+            return (fetches.Prices.Items, fetches.Forced.Items, fetches.Histories.Items, new[] { fetches.Prices, fetches.Forced, fetches.Histories }.Select(fetch => (fetch.CanFetch, fetch.Tip)).ToList());
+        });
+
+        // Only the horn's price is old. Worth in the tree: the headgear 2 900, a horn 640, 3 threads 390, 2 leathers 380,
+        // 10 wools 230, 3 feathers 60.
+        Assert.Equal([ProfitTestData.Horn], prices);
+        Assert.Equal([ProfitTestData.Headgear, ProfitTestData.Horn, ProfitTestData.Thread, ProfitTestData.Leather, ProfitTestData.Wool, ProfitTestData.Feather], forced);
+        Assert.Equal(forced, histories);
+
+        // No character chosen: none may go, each saying why.
+        Assert.All(tips, tip => Assert.Equal((false, _localizer["ProfitFetchNoCharacter"]), tip));
     }
 }

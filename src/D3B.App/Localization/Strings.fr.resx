@@ -4434,7 +4434,7 @@
     <value>Relever les prix</value>
   </data>
   <data name="ProfitFetchTip" xml:space="preserve">
-    <value>Envoie le personnage lire {0} prix aux HDV qui les vendent, puis le ramène</value>
+    <value>Envoie le personnage aux HDV lire {0} objets dont le prix ou l'historique de ventes manque ou est ancien (prix de plus de 24 h, historique de plus de 6 h), puis le ramène</value>
   </data>
   <data name="ProfitFetchUnavailable" xml:space="preserve">
     <value>D3B ne peut pas relever les prix ici : l'hôte n'a pas de trajets de prix</value>
@@ -4450,6 +4450,36 @@
   </data>
   <data name="ProfitFetched" xml:space="preserve">
     <value>{0} prix relevés sur {1}</value>
+  </data>
+  <data name="PriceFetchForced" xml:space="preserve">
+    <value>Tout relever (ignorer le cache)</value>
+  </data>
+  <data name="PriceFetchForcedTip" xml:space="preserve">
+    <value>Envoie le personnage aux HDV relire le prix et l'historique de ventes de {0} objets, même récents, puis le ramène</value>
+  </data>
+  <data name="PriceFetchHistories" xml:space="preserve">
+    <value>Relever l'historique</value>
+  </data>
+  <data name="PriceFetchHistoriesTip" xml:space="preserve">
+    <value>Envoie le personnage aux HDV lire seulement l'historique de ventes de {0} objets, même récent, puis le ramène ; ouvrir chaque objet relève aussi son prix</value>
+  </data>
+  <data name="PriceFetchMore" xml:space="preserve">
+    <value>Autres relevés</value>
+  </data>
+  <data name="PriceFetchCapped" xml:space="preserve">
+    <value>{0} objets sur {1} par appui, ceux sans prix d'abord, puis les plus précieux : appuyez à nouveau pour la suite</value>
+  </data>
+  <data name="PriceFetchNoItems" xml:space="preserve">
+    <value>Aucun objet affiché à relever</value>
+  </data>
+  <data name="PriceFetchingHistories" xml:space="preserve">
+    <value>Relevé de {0} historiques de ventes…</value>
+  </data>
+  <data name="PriceFetchedHistories" xml:space="preserve">
+    <value>{0} historiques de ventes relevés sur {1}</value>
+  </data>
+  <data name="CraftFetchNothing" xml:space="preserve">
+    <value>Tous les prix du craft sont connus et récents</value>
   </data>
   <data name="CraftWaiting" xml:space="preserve">
     <value>Le coût de craft s'affiche une fois l'hôte démarré.</value>

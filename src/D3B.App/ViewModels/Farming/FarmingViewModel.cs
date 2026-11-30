@@ -2,7 +2,6 @@ using System.Collections.Frozen;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using D3B.App.Controls;
 using D3B.App.Localization;
 using D3B.App.ViewModels.Market;
 using D3B.Bot.Farming;
@@ -32,14 +31,12 @@ namespace D3B.App.ViewModels.Farming;
 internal sealed partial class FarmingViewModel : ObservableObject
 {
     private const int RowsShown = 150;
-    private const int FetchedAtMost = 100;
     private const int LevelCap = 200;
 
     /// <summary>How many days selling what the fights bring may take before the page flags the item as more than the marketplace takes (D600).</summary>
     public const double OversuppliedAfterDays = 7;
 
     private readonly Localizer _localizer;
-    private readonly Toasts? _toasts;
     private ProfitSources? _sources;
     private MonsterDropCatalog? _drops;
     private SubAreaMonsters? _subAreas;
@@ -53,9 +50,9 @@ internal sealed partial class FarmingViewModel : ObservableObject
     private int _lootVersion;
     private int _historyVersion;
     private CultureInfo? _culture;
-    private IReadOnlyList<int> _toFetch = [];
+    private IReadOnlyList<int> _needed = [];
+    private IReadOnlyList<int> _shownItems = [];
     private IReadOnlySet<int>? _zones;
-    private bool _fetching;
 
     /// <summary>Gets the app's texts.</summary>
     public Localizer Localizer => _localizer;
@@ -196,14 +193,8 @@ internal sealed partial class FarmingViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasIssues))]
     public partial string Issues { get; private set; } = "";
 
-    /// <summary>Gets whether the prices may be fetched now.</summary>
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(FetchPricesCommand))]
-    public partial bool CanFetch { get; private set; }
-
-    /// <summary>Gets why the prices may not be fetched, or how they would be.</summary>
-    [ObservableProperty]
-    public partial string FetchTip { get; private set; } = "";
+    /// <summary>Gets the price trips the page offers: what is missing or old, every drop shown again, every drop's sales history (D601).</summary>
+    public PriceFetchesViewModel Fetches { get; }
 
     /// <summary>Gets whether the pack holds the drops.</summary>
     [ObservableProperty]
@@ -274,7 +265,11 @@ internal sealed partial class FarmingViewModel : ObservableObject
     public FarmingViewModel(Localizer localizer, Toasts? toasts = null)
     {
         _localizer = localizer;
-        _toasts = toasts;
+        Fetches = new PriceFetchesViewModel(localizer, toasts, () =>
+        {
+            _signature = "";
+            Rank();
+        });
     }
 
     /// <summary>Reads the host again, the first time its sources.</summary>
@@ -613,10 +608,12 @@ internal sealed partial class FarmingViewModel : ObservableObject
         var search = Search.Trim();
         var signature = string.Join('|', inputs, least, most, search, OnlyProfileZones, HideGuardians, HideArchmonsters, Area?.Id, SubArea?.Id, Character?.Key, Sort, IsAscending, ResourceSort, AreResourcesAscending, culture.Name, _sources.Prices.Version, Volatile.Read(ref _historyVersion), Volatile.Read(ref _lootVersion), _sources.Prices.Now.Ticks / TimeSpan.TicksPerHour);
 
-        RefreshFetch();
-
         if (signature == _signature)
+        {
+            RefreshFetch();
+
             return;
+        }
 
         _signature = signature;
 
@@ -638,6 +635,7 @@ internal sealed partial class FarmingViewModel : ObservableObject
             : _localizer["FarmingNoFightSpeed"];
         RefreshCalibration(inputs);
         RefreshIssues(sorted.Take(RowsShown));
+        RefreshFetch();
     }
 
     private IEnumerable<MonsterForecast> Sorted(IReadOnlyList<MonsterForecast> ranked, TimeSpan fight)
@@ -815,61 +813,24 @@ internal sealed partial class FarmingViewModel : ObservableObject
     private void RefreshIssues(IEnumerable<MonsterForecast> shown)
     {
         var prices = _sources!.Prices;
-        var items = shown.SelectMany(forecast => forecast.Drops.Where(drop => drop.Chance > 0).Select(drop => drop.ItemId)).Distinct().ToList();
+        var drops = shown.SelectMany(forecast => forecast.Drops.Where(drop => drop.Chance > 0)).ToList();
+        var items = drops.Select(drop => drop.ItemId).Distinct().ToList();
         var missing = items.Where(item => prices.SeenAt(item) is null).ToList();
         var stale = items.Where(prices.IsStale).ToList();
         var unknownSales = _sources.History is { } history ? items.Where(item => history.Of(item) is null).ToList() : [];
 
+        // An item's value is what the fights' drops of it are worth for the monster it is worth most to, none without a price.
+        var values = drops.GroupBy(drop => drop.ItemId).ToDictionary(group => group.Key, group => group.Max(drop => drop.Value));
+
         // A trip reads each item's history right after its price (D600): an item lacking only its history is fetched too.
-        _toFetch = [.. missing.Concat(stale).Concat(unknownSales).Distinct().Take(FetchedAtMost)];
+        _needed = PriceFetchesViewModel.Ranked(missing.Concat(stale).Concat(unknownSales).Distinct().Select(item => (item, values[item])));
+        _shownItems = PriceFetchesViewModel.Ranked(items.Select(item => (item, values[item])));
         Issues = PriceIssues.Say(_localizer, missing.Count, stale.Count, unknownSales.Count);
     }
 
     private void RefreshFetch()
     {
-        string? why = null;
-        var can = !_fetching && _toFetch.Count > 0 && _sources!.Trips is { } trips && Character is { } character && trips.CanFetch(character.Key, out why);
-
-        CanFetch = can;
-        FetchTip = _sources!.Trips is null ? _localizer["ProfitFetchUnavailable"]
-            : Character is null ? _localizer["ProfitFetchNoCharacter"]
-            : _toFetch.Count == 0 ? _localizer["FarmingFetchNothing"]
-            : can ? _localizer.Format("ProfitFetchTip", _toFetch.Count)
-            : why ?? _localizer["ProfitFetchBlocked"];
-    }
-
-    [RelayCommand(CanExecute = nameof(CanFetch))]
-    private async Task FetchPricesAsync()
-    {
-        if (_sources?.Trips is not { } trips || Character is not { } character)
-            return;
-
-        var items = _toFetch;
-
-        _fetching = true;
-        CanFetch = false;
-        _toasts?.Show(new Toast(_localizer.Format("ProfitFetching", items.Count), Tone.Info));
-
-        try
-        {
-            var fetched = await trips.FetchAsync(character.Key, [.. items], CancellationToken.None);
-
-            _toasts?.Show(new Toast(_localizer.Format("ProfitFetched", fetched.Recorded, items.Count), fetched.Notes.Count > 0 ? Tone.Warning : Tone.Success));
-
-            foreach (var note in fetched.Notes)
-                _toasts?.Show(new Toast(note, Tone.Warning));
-        }
-        catch (InvalidOperationException exception)
-        {
-            _toasts?.Show(new Toast(exception.Message, Tone.Warning));
-        }
-        finally
-        {
-            _fetching = false;
-        }
-
-        _signature = "";
-        Rank();
+        Fetches.Update(_sources!.Trips, Character, _needed, _shownItems, _localizer["FarmingFetchNothing"]);
     }
 
     [RelayCommand]

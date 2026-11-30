@@ -621,7 +621,8 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   (`IItemHistory`), by server and the item last asked on the connection, the latest replacing the item's: the hours of the last
   day and the days of the last month (`ItemHistory`, `MarketSale`), with the sales over 24 hours, a day over 7 and 30 days, the
   average prices and the days to sell a count. `ItemPriceTrips` asks each item's history right after its price, the item still
-  followed, unless one younger than 6 hours is known on the bot's server (`HistoryFreshFor`).
+  followed, unless one younger than 6 hours is known on the bot's server (`HistoryFreshFor`); an `ItemFetchMode` (D601) asks
+  both whatever their age (`PricesForced`) or the history alone whatever its age (`Histories`), still following each item.
 - **The fights' loot** (D597), in `D3B.Bot.Fights`: at each fight's end a bot records into the host's `LootHistory`
   (`ILootHistory`, `Bots.Loot`) a `LootRecord`: the map, the enemy team's monsters but their summons, the items won, the
   fight's duration from its start, and the character's own prospecting.
@@ -1221,7 +1222,10 @@ bottom panel and the Details hidden until needed.
   they show, made again only when an input, a price, the loot or the language changed. They read the host through
   `ProfitSources` (`D3B.App.ViewModels.Market`): D597's recipes, drops and sub-areas' monsters, the prices (`PriceBook`, each
   lot's from `IItemLotPrices`, else the cheapest lot of `IItemPrices` flagged as an estimate, 24 h before stale), the trips
-  (`IItemPriceTrips`, « Fetch prices »), the characters online and known (`ProfitCharacters`) and their loot (`ILootHistory`).
+  (`IItemPriceTrips`, through `PriceFetchesViewModel` and `PriceFetchesView`, D601: « Fetch prices » for what is missing or old,
+  its arrow's « Fetch all (ignore the cache) » and « Fetch sales histories » for every item shown, 100 items a press, those
+  without a price first then the most valuable, the next press the rest), the characters online and known (`ProfitCharacters`)
+  and their loot (`ILootHistory`).
   The reckoning is `D3B.Bot`'s, pure: `ExactLots` splits a quantity into the lots on sale, largest first, never more;
   `CraftPlanner` chooses buy or craft down the tree and lists what to buy; `DropRates`, `FarmingForecasts` and `LootCalibration`
   give a drop's chance, the monsters' ranking, the resources' best monster and the fights against the forecast. The tables are

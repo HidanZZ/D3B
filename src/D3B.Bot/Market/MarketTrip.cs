@@ -38,6 +38,7 @@ internal sealed class MarketTrip
     private readonly Action<MarketTripStep?> _show;
     private readonly Func<int, bool>? _history;
     private readonly List<MarketStopSkip> _skipped = [];
+    private readonly StrongBox<int> _histories = new();
 
     /// <summary>Initializes a new instance of the <see cref="MarketTrip"/> class.</summary>
     /// <param name="context">The behavior's context.</param>
@@ -70,6 +71,9 @@ internal sealed class MarketTrip
 
     /// <summary>Gets the marketplaces a trip of several stops skipped, in the order it came to them.</summary>
     public IReadOnlyList<MarketStopSkip> Skipped => _skipped;
+
+    /// <summary>Gets how many sales histories the marketplaces answered (D600).</summary>
+    public int Histories => _histories.Value;
 
     /// <summary>Makes the trip to the nearest runes' marketplace.</summary>
     /// <param name="buy">The purchases, made first at the marketplace: the items they listed, or <see langword="null"/> when the marketplace closed on them.</param>
@@ -234,7 +238,7 @@ internal sealed class MarketTrip
 
         if (items.Count > 0)
         {
-            await MarketRefresh.AskAsync(context, items, recorded, index => Show(MarketTripPhase.Reading, items[index], index, items.Count), _history, cancellationToken).ConfigureAwait(false);
+            await MarketRefresh.AskAsync(context, items, recorded, index => Show(MarketTripPhase.Reading, items[index], index, items.Count), _history, _histories, cancellationToken).ConfigureAwait(false);
 
             if (context.State.Marketplace is not { IsBuying: true })
                 return MarketStopEnd.Closed;

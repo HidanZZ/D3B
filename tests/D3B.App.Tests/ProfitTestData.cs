@@ -280,7 +280,7 @@ internal sealed class ProfitTestData : IDisposable
 
     internal sealed class TestPriceTrips : IItemPriceTrips
     {
-        public List<IReadOnlyCollection<int>> Asked { get; } = [];
+        public List<(IReadOnlyCollection<int> Items, ItemFetchMode Mode)> Asked { get; } = [];
 
         public string? Block { get; set; }
 
@@ -295,11 +295,13 @@ internal sealed class ProfitTestData : IDisposable
             return Block is null;
         }
 
-        public Task<ItemPriceFetch> FetchAsync(CharacterKey character, IReadOnlyCollection<int> itemIds, CancellationToken cancellationToken)
+        public Task<ItemPriceFetch> FetchAsync(CharacterKey character, IReadOnlyCollection<int> itemIds, ItemFetchMode mode, CancellationToken cancellationToken)
         {
-            Asked.Add(itemIds);
+            var read = itemIds.Count - Unsold.Count - Skipped.Sum(skip => skip.Items);
 
-            return Task.FromResult(new ItemPriceFetch(itemIds.Count - Unsold.Count - Skipped.Sum(skip => skip.Items), Skipped, Unsold));
+            Asked.Add((itemIds, mode));
+
+            return Task.FromResult(new ItemPriceFetch(read, read, Skipped, Unsold));
         }
     }
 

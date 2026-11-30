@@ -2,8 +2,6 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using Avalonia;
 using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
-using D3B.App.Controls;
 using D3B.App.Localization;
 using D3B.App.ViewModels.Market;
 using D3B.Bot.Crafting;
@@ -32,7 +30,6 @@ internal sealed partial class CraftViewModel : ObservableObject
     private const int IndentStep = 20;
 
     private readonly Localizer _localizer;
-    private readonly Toasts? _toasts;
     private readonly HashSet<int> _alwaysBought = [];
     private readonly HashSet<string> _folded = [];
     private readonly HashSet<string> _unfolded = [];
@@ -43,8 +40,6 @@ internal sealed partial class CraftViewModel : ObservableObject
     private List<(int ItemId, string Name, string Detail)> _named = [];
     private CultureInfo? _namedCulture;
     private string _signature = "";
-    private bool _fetching;
-    private IReadOnlyList<int> _toFetch = [];
 
     /// <summary>Gets the app's texts.</summary>
     public Localizer Localizer => _localizer;
@@ -140,14 +135,8 @@ internal sealed partial class CraftViewModel : ObservableObject
     [ObservableProperty]
     public partial bool HasEstimates { get; private set; }
 
-    /// <summary>Gets whether the prices may be fetched now.</summary>
-    [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(FetchPricesCommand))]
-    public partial bool CanFetch { get; private set; }
-
-    /// <summary>Gets why the prices may not be fetched, or how they would be.</summary>
-    [ObservableProperty]
-    public partial string FetchTip { get; private set; } = "";
+    /// <summary>Gets the price trips the page offers: what is missing or old, every item of the recipe again, every item's sales history (D601).</summary>
+    public PriceFetchesViewModel Fetches { get; }
 
     /// <summary>Gets whether the pack holds the recipes, else why the page shows nothing.</summary>
     [ObservableProperty]
@@ -183,7 +172,11 @@ internal sealed partial class CraftViewModel : ObservableObject
     public CraftViewModel(Localizer localizer, Toasts? toasts = null)
     {
         _localizer = localizer;
-        _toasts = toasts;
+        Fetches = new PriceFetchesViewModel(localizer, toasts, () =>
+        {
+            _signature = "";
+            Plan();
+        });
     }
 
     /// <summary>Reads the host again, the first time its sources.</summary>
@@ -347,7 +340,7 @@ internal sealed partial class CraftViewModel : ObservableObject
         var signature = KeyOf(item.ItemId, quantity, _localizer.Culture, Character?.Key, string.Join(',', _alwaysBought.Order()), string.Join(',', _unfolded.Order()), string.Join(',', _folded.Order()),
             string.Join(',', items.Select(id => KeyOf(id, prices.SeenAt(id), prices.UnitOf(id), prices.AgeOf(_localizer, id), bags.GetValueOrDefault(id)))));
 
-        RefreshFetch(items);
+        RefreshFetch(plan, items);
 
         if (signature == _signature)
             return;
@@ -541,56 +534,26 @@ internal sealed partial class CraftViewModel : ObservableObject
         return bot.State.Inventory.Values.Where(stack => !stack.IsWorn).GroupBy(stack => stack.ItemId).ToDictionary(stack => stack.Key, stack => stack.Sum(each => each.Quantity));
     }
 
-    private void RefreshFetch(IReadOnlyList<int> items)
+    private void RefreshFetch(CraftNode plan, IReadOnlyList<int> items)
     {
         var prices = _sources!.Prices;
-        var needed = items.Where(id => prices.SeenAt(id) is null || prices.IsStale(id)).ToList();
+        var quantities = new Dictionary<int, long>();
 
-        // With every price known and fresh, the button reads them all again.
-        _toFetch = needed.Count > 0 ? needed : items;
-
-        string? why = null;
-        var can = !_fetching && _sources.Trips is { } trips && Character is { } character && trips.CanFetch(character.Key, out why);
-
-        CanFetch = can;
-        FetchTip = _sources.Trips is null ? _localizer["ProfitFetchUnavailable"]
-            : Character is null ? _localizer["ProfitFetchNoCharacter"]
-            : can ? _localizer.Format("ProfitFetchTip", _toFetch.Count)
-            : why ?? _localizer["ProfitFetchBlocked"];
-    }
-
-    [RelayCommand(CanExecute = nameof(CanFetch))]
-    private async Task FetchPricesAsync()
-    {
-        if (_sources?.Trips is not { } trips || Character is not { } character)
-            return;
-
-        var items = _toFetch;
-
-        _fetching = true;
-        CanFetch = false;
-        _toasts?.Show(new Toast(_localizer.Format("ProfitFetching", items.Count), Tone.Info));
-
-        try
+        void Count(CraftNode node)
         {
-            var fetched = await trips.FetchAsync(character.Key, [.. items], CancellationToken.None);
+            quantities[node.ItemId] = quantities.GetValueOrDefault(node.ItemId) + node.Quantity;
 
-            _toasts?.Show(new Toast(_localizer.Format("ProfitFetched", fetched.Recorded, items.Count), fetched.Notes.Count > 0 ? Tone.Warning : Tone.Success));
-
-            foreach (var note in fetched.Notes)
-                _toasts?.Show(new Toast(note, Tone.Warning));
-        }
-        catch (InvalidOperationException exception)
-        {
-            _toasts?.Show(new Toast(exception.Message, Tone.Warning));
-        }
-        finally
-        {
-            _fetching = false;
+            foreach (var ingredient in node.Ingredients)
+                Count(ingredient);
         }
 
-        _signature = "";
-        Plan();
+        Count(plan);
+
+        // An item's value is its price times how many of it the whole recipe tree holds, none without a price.
+        var ranked = PriceFetchesViewModel.Ranked(items.Select(id => (id, prices.UnitOf(id) is { } unit ? (double?)unit * quantities.GetValueOrDefault(id) : null)));
+        var needed = ranked.Where(id => prices.SeenAt(id) is null || prices.IsStale(id)).ToList();
+
+        Fetches.Update(_sources.Trips, Character, needed, ranked, _localizer["CraftFetchNothing"]);
     }
 
     private void Toggle(CraftRowViewModel row)

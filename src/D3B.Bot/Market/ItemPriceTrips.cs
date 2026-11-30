@@ -13,8 +13,10 @@ namespace D3B.Bot.Market;
 /// one <see cref="MarketTrip"/> of a stop a kind, a behavior of the character's bot, which buys nothing and skips a marketplace
 /// that fails, saying why: from a workshop with an item in it, the item comes back in the same workshop. It goes only when the
 /// bot is idle, as <see cref="PriceTrips"/> does: connected, not fighting, not taken over, running no activity nor behavior.
-/// Given the histories, it asks each item's sales history right after its price, unless the item's on the bot's server is
-/// younger than <see cref="HistoryFreshFor"/> (D600).
+/// Each item's sales history is asked right after its price, while the item is still followed: by <see cref="ItemFetchMode.Prices"/>
+/// unless the item's on the bot's server is younger than <see cref="HistoryFreshFor"/> (D600), given the histories; by
+/// <see cref="ItemFetchMode.PricesForced"/> and <see cref="ItemFetchMode.Histories"/> however recent it is, a history-only
+/// trip following each item as the client does, so that the price that answers is recorded as by any trip (D601).
 /// </remarks>
 internal sealed class ItemPriceTrips : IItemPriceTrips
 {
@@ -42,7 +44,7 @@ internal sealed class ItemPriceTrips : IItemPriceTrips
         return whyNot is null;
     }
 
-    public async Task<ItemPriceFetch> FetchAsync(CharacterKey character, IReadOnlyCollection<int> itemIds, CancellationToken cancellationToken)
+    public async Task<ItemPriceFetch> FetchAsync(CharacterKey character, IReadOnlyCollection<int> itemIds, ItemFetchMode mode, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(itemIds);
 
@@ -63,10 +65,11 @@ internal sealed class ItemPriceTrips : IItemPriceTrips
 
         MarketTripResult result;
         IReadOnlyList<MarketStopSkip> skipped = [];
+        var histories = 0;
 
         async Task<MarketTripResult> TripAsync(BotContext context, CancellationToken token)
         {
-            var trip = new MarketTrip(context, HistoryWish(context), static _ => { });
+            var trip = new MarketTrip(context, mode is ItemFetchMode.Prices ? HistoryWish(context) : static _ => true, static _ => { });
 
             try
             {
@@ -75,6 +78,7 @@ internal sealed class ItemPriceTrips : IItemPriceTrips
             finally
             {
                 skipped = [.. trip.Skipped];
+                histories = trip.Histories;
             }
         }
 
@@ -95,7 +99,7 @@ internal sealed class ItemPriceTrips : IItemPriceTrips
             _going.TryRemove(character, out _);
         }
 
-        return result.End is { } end ? throw new InvalidOperationException(MarketTexts.Text($"End{end}").ToString()) : new ItemPriceFetch(result.Recorded, skipped, unsold);
+        return result.End is { } end ? throw new InvalidOperationException(MarketTexts.Text($"End{end}").ToString()) : new ItemPriceFetch(result.Recorded, histories, skipped, unsold);
     }
 
     private string? BlockOf(CharacterKey character)

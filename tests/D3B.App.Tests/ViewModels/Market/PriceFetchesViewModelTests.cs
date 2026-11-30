@@ -1,0 +1,81 @@
+using D3B.App.Localization;
+using D3B.App.ViewModels;
+using D3B.App.ViewModels.Market;
+using D3B.Bot.Market;
+using D3B.Bot.Tests.Runtime;
+
+namespace D3B.App.Tests.ViewModels.Market;
+
+/// <summary>The three price trips of the craft and farming pages, a hundred items a press, the most valuable first (D601).</summary>
+public sealed class PriceFetchesViewModelTests
+{
+    private readonly Localizer _localizer = new(Localizer.English);
+    private readonly ProfitTestData.TestPriceTrips _trips = new();
+    private readonly ProfitCharacterViewModel _character = new(TestPlay.Key, "Character", "", 200, 100, true, static _ => { });
+
+    [Fact]
+    public void ItemsWithoutAPriceComeFirstInTheirOrderThenTheMostValuable()
+    {
+        Assert.Equal([2, 4, 3, 1, 5], PriceFetchesViewModel.Ranked([(1, 10), (2, null), (3, 300), (4, null), (5, 1)]));
+    }
+
+    [Fact]
+    public async Task APressTakesAHundredItemsAndTheNextTheRestUntilAllWereReadThenStartsAgain()
+    {
+        var fetches = new PriceFetchesViewModel(_localizer, new Toasts(), () => { });
+        IReadOnlyList<int> all = [.. Enumerable.Range(1, 250)];
+
+        fetches.Update(_trips, _character, [], all, "Nothing");
+
+        Assert.Equal(Enumerable.Range(1, 100), fetches.Forced.Items);
+        Assert.Equal(_localizer.Format("PriceFetchForcedTip", 100) + Environment.NewLine + _localizer.Format("PriceFetchCapped", 100, 250), fetches.Forced.Tip);
+
+        await fetches.Forced.FetchCommand.ExecuteAsync(null);
+        fetches.Update(_trips, _character, [], all, "Nothing");
+
+        // The histories' button keeps its own turn: it starts from the most valuable.
+        Assert.Equal(Enumerable.Range(101, 100), fetches.Forced.Items);
+        Assert.Equal(Enumerable.Range(1, 100), fetches.Histories.Items);
+
+        await fetches.Forced.FetchCommand.ExecuteAsync(null);
+        fetches.Update(_trips, _character, [], all, "Nothing");
+
+        Assert.Equal(Enumerable.Range(201, 50).Concat(Enumerable.Range(1, 50)), fetches.Forced.Items);
+
+        await fetches.Forced.FetchCommand.ExecuteAsync(null);
+        fetches.Update(_trips, _character, [], all, "Nothing");
+
+        Assert.Equal(Enumerable.Range(1, 100), fetches.Forced.Items);
+        Assert.Equal([ItemFetchMode.PricesForced, ItemFetchMode.PricesForced, ItemFetchMode.PricesForced], _trips.Asked.Select(asked => asked.Mode));
+        Assert.Equal(100, _trips.Asked[^1].Items.Count);
+    }
+
+    [Fact]
+    public void EachSaysWhyItMayNotGo()
+    {
+        var fetches = new PriceFetchesViewModel(_localizer, null, () => { });
+
+        (bool, string) Of(PriceFetchViewModel fetch)
+        {
+            return (fetch.CanFetch, fetch.Tip);
+        }
+
+        fetches.Update(null, _character, [1], [1], "Nothing");
+        Assert.Equal((false, _localizer["ProfitFetchUnavailable"]), Of(fetches.Prices));
+
+        fetches.Update(_trips, null, [1], [1], "Nothing");
+        Assert.Equal((false, _localizer["ProfitFetchNoCharacter"]), Of(fetches.Histories));
+
+        fetches.Update(_trips, _character, [], [1], "Nothing");
+        Assert.Equal((false, "Nothing"), Of(fetches.Prices));
+        Assert.Equal((true, _localizer.Format("PriceFetchForcedTip", 1)), Of(fetches.Forced));
+        Assert.Equal((true, _localizer.Format("PriceFetchHistoriesTip", 1)), Of(fetches.Histories));
+
+        fetches.Update(_trips, _character, [], [], "Nothing");
+        Assert.Equal((false, _localizer["PriceFetchNoItems"]), Of(fetches.Forced));
+
+        _trips.Block = "Busy";
+        fetches.Update(_trips, _character, [1], [1], "Nothing");
+        Assert.All([fetches.Prices, fetches.Forced, fetches.Histories], fetch => Assert.Equal((false, "Busy"), Of(fetch)));
+    }
+}
