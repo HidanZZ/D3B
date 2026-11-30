@@ -4673,6 +4673,9 @@
   <data name="FarmingHideGuardians" xml:space="preserve">
     <value>Ocultar los guardianes de mazmorra</value>
   </data>
+  <data name="FarmingHideArchmonsters" xml:space="preserve">
+    <value>Ocultar los archimonstruos</value>
+  </data>
   <data name="FarmingZonesTipOne" xml:space="preserve">
     <value>Su perfil caza en {0} subzona</value>
   </data>

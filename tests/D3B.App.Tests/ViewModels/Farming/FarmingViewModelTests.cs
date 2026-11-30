@@ -91,6 +91,13 @@ public sealed class FarmingViewModelTests : IDisposable
     }
 
     [Fact]
+    public async Task AnArchmonsterIsHiddenUntilTheBoxIsUnchecked()
+    {
+        Assert.DoesNotContain("Gobbalix", await RankedAsync());
+        Assert.Contains("Gobbalix", await RankedAsync(farming => farming.HideArchmonsters = false));
+    }
+
+    [Fact]
     public async Task AColumnPressedSortsByItAndPressedAgainTurnsTheOrder()
     {
         Assert.Equal(["Black Gobbly", "Blue Piwi", "Gobball", "Royal Gobball", "Tofu"], await RankedAsync(farming => farming.SortByCommand.Execute(FarmingSort.Name)));

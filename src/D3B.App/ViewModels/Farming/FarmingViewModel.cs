@@ -39,6 +39,7 @@ internal sealed partial class FarmingViewModel : ObservableObject
     private FrozenDictionary<int, (int Least, int Most)> _levels = FrozenDictionary<int, (int, int)>.Empty;
     private IReadOnlyList<int> _monsters = [];
     private FrozenSet<int> _guardians = FrozenSet<int>.Empty;
+    private FrozenSet<int> _archmonsters = FrozenSet<int>.Empty;
     private string _signature = "";
     private int _lootVersion;
     private CultureInfo? _culture;
@@ -93,6 +94,10 @@ internal sealed partial class FarmingViewModel : ObservableObject
     /// <summary>Gets or sets whether the dungeons' guardians, the bosses, are left out: a fighting profile does not meet them.</summary>
     [ObservableProperty]
     public partial bool HideGuardians { get; set; } = true;
+
+    /// <summary>Gets or sets whether the archmonsters are left out: they appear too rarely to farm.</summary>
+    [ObservableProperty]
+    public partial bool HideArchmonsters { get; set; } = true;
 
     /// <summary>Gets whether the character's profile names its sub-areas, so that the switch may be set.</summary>
     [ObservableProperty]
@@ -270,6 +275,7 @@ internal sealed partial class FarmingViewModel : ObservableObject
             _monsters = [.. _drops.All.Select(drop => drop.MonsterId).Distinct()];
             _levels = _monsters.ToFrozenDictionary(monster => monster, LevelsOf);
             _guardians = GuardiansOf(sources.Tables);
+            _archmonsters = sources.Tables.Monsters.Monsters.ToArray().Where(monster => monster.Properties.HasFlag(MonsterProperties.IsMiniBoss)).Select(monster => monster.Id).ToFrozenSet();
         }
 
         _culture = null;
@@ -530,6 +536,9 @@ internal sealed partial class FarmingViewModel : ObservableObject
         if (HideGuardians && _guardians.Contains(monster))
             return false;
 
+        if (HideArchmonsters && _archmonsters.Contains(monster))
+            return false;
+
         var places = _subAreas?.SubAreasOf(monster) ?? [];
 
         if (SubArea?.Id is { } subArea && !places.Contains(subArea))
@@ -566,7 +575,7 @@ internal sealed partial class FarmingViewModel : ObservableObject
         var least = Parse(MinLevelText, culture, 1, 0, 10_000);
         var most = Parse(MaxLevelText, culture, LevelCap, 0, 10_000);
         var search = Search.Trim();
-        var signature = string.Join('|', inputs, least, most, search, OnlyProfileZones, HideGuardians, Area?.Id, SubArea?.Id, Character?.Key, Sort, IsAscending, culture.Name, _sources.Prices.Version, Volatile.Read(ref _lootVersion), _sources.Prices.Now.Ticks / TimeSpan.TicksPerHour);
+        var signature = string.Join('|', inputs, least, most, search, OnlyProfileZones, HideGuardians, HideArchmonsters, Area?.Id, SubArea?.Id, Character?.Key, Sort, IsAscending, culture.Name, _sources.Prices.Version, Volatile.Read(ref _lootVersion), _sources.Prices.Now.Ticks / TimeSpan.TicksPerHour);
 
         RefreshFetch();
 
@@ -820,6 +829,11 @@ internal sealed partial class FarmingViewModel : ObservableObject
     }
 
     partial void OnHideGuardiansChanged(bool value)
+    {
+        Rank();
+    }
+
+    partial void OnHideArchmonstersChanged(bool value)
     {
         Rank();
     }

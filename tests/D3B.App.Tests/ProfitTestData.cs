@@ -39,6 +39,7 @@ internal sealed class ProfitTestData : IDisposable
     public const int Piwi = 2_003;
     public const int Tofu = 2_004;
     public const int BlackGobbly = 2_005;
+    public const int ArchGobball = 2_006;
     public const int Pastures = 441;
     public const int PiwiPlain = 442;
     public const int AstrubForest = 443;
@@ -64,6 +65,7 @@ internal sealed class ProfitTestData : IDisposable
         (403, "Piou Bleu", "Blue Piwi", "Pío Azul"),
         (404, "Tofu", "Tofu", "Tofu"),
         (405, "Bouftou Noir", "Black Gobbly", "Jalató Negro"),
+        (406, "Bouftonix", "Gobbalix", "Jalatónix"),
     ];
 
     private readonly TemporaryDirectory _directory = new();
@@ -98,11 +100,12 @@ internal sealed class ProfitTestData : IDisposable
         new MonsterDrop(Tofu, Beak, [25, 27, 29, 31, 33], 0, 0, false),
         new MonsterDrop(BlackGobbly, Wool, [45, 47, 49, 51, 53], 0, 0, false),
         new MonsterDrop(BlackGobbly, Leather, [15, 16, 17, 18, 19], 0, 0, false),
+        new MonsterDrop(ArchGobball, Wool, [90], 0, 0, false),
     ]);
 
     public SubAreaMonsters SubAreaMonsters { get; } = new(new Dictionary<int, IReadOnlyList<int>>
     {
-        [Pastures] = [Gobball, RoyalGobball, BlackGobbly],
+        [Pastures] = [Gobball, RoyalGobball, BlackGobbly, ArchGobball],
         [PiwiPlain] = [Piwi, Tofu],
         [AstrubForest] = [Gobball, Tofu],
     });
@@ -130,8 +133,9 @@ internal sealed class ProfitTestData : IDisposable
                     new Monster { Id = Piwi, NameId = 403, GfxId = 3, FirstGrade = 6, GradeCount = 5 },
                     new Monster { Id = Tofu, NameId = 404, GfxId = 4, FirstGrade = 11, GradeCount = 5 },
                     new Monster { Id = BlackGobbly, NameId = 405, GfxId = 5, FirstGrade = 16, GradeCount = 5 },
+                    new Monster { Id = ArchGobball, NameId = 406, GfxId = 1, FirstGrade = 21, GradeCount = 1, Properties = MonsterProperties.IsMiniBoss },
                 },
-                Grades(1, 5).Concat(Grades(50, 1)).Concat(Grades(1, 5)).Concat(Grades(4, 5)).Concat(Grades(30, 5)).ToArray(),
+                Grades(1, 5).Concat(Grades(50, 1)).Concat(Grades(1, 5)).Concat(Grades(4, 5)).Concat(Grades(30, 5)).Concat(Grades(20, 1)).ToArray(),
                 ReadOnlyMemory<MonsterSpell>.Empty,
                 ReadOnlyMemory<byte>.Empty,
                 ReadOnlyMemory<MonsterRatio>.Empty,

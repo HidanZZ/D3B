@@ -327,6 +327,12 @@
                                 Text="{l:Tr FarmingHideGuardians}"
                                 TextWrapping="Wrap" />
                         </CheckBox>
+                        <CheckBox IsChecked="{Binding HideArchmonsters}" Name="HideArchmonsters">
+                            <TextBlock
+                                FontSize="12"
+                                Text="{l:Tr FarmingHideArchmonsters}"
+                                TextWrapping="Wrap" />
+                        </CheckBox>
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
                             <c:Icon
                                 Classes="Small"

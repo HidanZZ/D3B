@@ -4673,6 +4673,9 @@
   <data name="FarmingHideGuardians" xml:space="preserve">
     <value>Masquer les gardiens de donjon</value>
   </data>
+  <data name="FarmingHideArchmonsters" xml:space="preserve">
+    <value>Masquer les archimonstres</value>
+  </data>
   <data name="FarmingZonesTipOne" xml:space="preserve">
     <value>Son profil chasse dans {0} sous-zone</value>
   </data>

@@ -4673,6 +4673,9 @@
   <data name="FarmingHideGuardians" xml:space="preserve">
     <value>Hide dungeon guardians</value>
   </data>
+  <data name="FarmingHideArchmonsters" xml:space="preserve">
+    <value>Hide archmonsters</value>
+  </data>
   <data name="FarmingZonesTipOne" xml:space="preserve">
     <value>Its profile hunts in {0} sub-area</value>
   </data>
