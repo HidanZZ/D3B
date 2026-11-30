@@ -39,6 +39,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     // A trip's steps as the player sees them: leaving and the journey there are one.
     private static readonly string[] _priceSteps = ["RestockStepGo", "TripStepRead", "RestockStepBack"];
     private static readonly string[] _restockSteps = ["RestockStepGo", "RestockStepBuy", "TripStepRead", "RestockStepBack"];
+    private static readonly string[] _walkSteps = ["WorkshopStepGo", "WorkshopStepPut"];
 
     private readonly Localizer _localizer;
     private readonly CharacterKey _key;
@@ -284,6 +285,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         _bot = bot.Bot;
         RefreshSetup(bot.Bot.State, says);
         RefreshSaved(says);
+        AllowStart(bot.Bot);
         RefreshRun(run, says, doing);
         RefreshPrices(bot.Bot, run);
     }
@@ -487,13 +489,61 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         var level = known ? _localizer.Format("ItemLevel", item.Level) : "";
         var lines = setup.Lines.Count(line => !line.Ignored);
 
-        return new SavedSetupViewModel(setup.ItemId, name, () => _setups!.Delete(setup.ItemId), copyable ? () => CopyHere(setup, name) : null)
+        return new SavedSetupViewModel(setup.ItemId, name, () => _setups!.Delete(setup.ItemId), () => StartSaved(setup, name), copyable ? () => CopyHere(setup, name) : null)
         {
             Icon = _icons?.Item(setup.ItemId),
             Detail = string.Join(" · ", new[] { level, _localizer["Run" + setup.Run], _localizer.Plural("SetupLines", lines) }.Where(part => part.Length > 0)),
             IsCurrent = here?.ItemId == setup.ItemId,
             CopyTip = here is null ? "" : _localizer.Format("SetupCopyTip", name, here.ItemName),
         };
+    }
+
+    // Whether a run of a saved setup may start: the character idle, connected, not fighting, not taken over, running nothing (D596).
+    private void AllowStart(BotActor bot)
+    {
+        var block = !bot.IsConnected ? "SetupStartOffline"
+            : bot.State.IsFighting ? "SetupStartFighting"
+            : bot.IsPaused ? "SetupStartTakenOver"
+            : bot.IsActing || bot.Activity is { IsOver: false } || _trips?.StepOf(_key) is not null ? "SetupStartBusy"
+            : null;
+
+        foreach (var saved in SavedSetups)
+            saved.Allow(block is null, block is null ? _localizer.Format("SetupStartTip", saved.Name) : _localizer[block]);
+    }
+
+    // Starts a run of a saved setup on the first of its item in the bags, or the one in the workshop, which the run takes to the nearest workshop for it (D596).
+    private void StartSaved(SmithmagicSetup setup, string name)
+    {
+        if (_bot is not { } bot || _tables is null || _setups is null)
+            return;
+
+        var state = bot.State;
+        var inWorkshop = state.Workshop?.Item is { } item && item.TemplateId == setup.ItemId ? item.InstanceId : (int?)null;
+        var copies = state.Inventory.Values.Where(stack => stack.ItemId == setup.ItemId && !stack.IsWorn).OrderBy(stack => stack.Uid).ToList();
+
+        if (inWorkshop is null && copies.Count is 0)
+        {
+            _toasts?.Show(new Toast(_localizer.Format("SetupStartNoItem", name), Tone.Danger));
+
+            return;
+        }
+
+        var uid = inWorkshop ?? copies[0].Uid;
+
+        try
+        {
+            bot.StartActivity(new SmithmagicActivity(_tables, _setups, _prices, new SmithmagicStart(setup.ItemId, uid)));
+        }
+        catch (Exception exception) when (exception is InvalidOperationException or ObjectDisposedException)
+        {
+            _toasts?.Show(new Toast(_localizer.Format("SetupStartFailed", exception.Message), Tone.Danger));
+
+            return;
+        }
+
+        _toasts?.Show(inWorkshop is null && copies.Count > 1
+            ? new Toast(_localizer.Format("SetupStartFirstOf", name, copies.Count, uid), Tone.Info)
+            : new Toast(_localizer.Format("SetupStarted", name), Tone.Success));
     }
 
     private void CopyHere(SmithmagicSetup setup, string name)
@@ -550,7 +600,10 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
             Purchases = [.. session.Purchases.Take(RecentShown).Select(purchase => PurchaseOf(purchase, says))];
         }
 
-        RefreshTrip(run is { IsOver: false } ? session.Trip : alone);
+        if (run is { IsOver: false } && session.Workshop is { } walking)
+            RefreshWalk(walking);
+        else
+            RefreshTrip(run is { IsOver: false } ? session.Trip : alone);
 
         IReadOnlyList<RecentRuneViewModel> recent = [.. session.Steps.Take(RecentShown).Select(step => RecentOf(step, says))];
 
@@ -568,6 +621,20 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
             _summaryKey = (over, session, culture);
             Summary = SummaryOf(over, session, says);
         }
+    }
+
+    // The walk of a run started from a saved setup to a workshop for its item, step by step (D596).
+    private void RefreshWalk(WorkshopPhase phase)
+    {
+        var at = (int)phase;
+        IReadOnlyList<RestockStepViewModel> steps = [.. _walkSteps.Select((key, index) => new RestockStepViewModel(_localizer[key], index == at, index < at))];
+
+        if (!steps.SequenceEqual(RestockSteps))
+            RestockSteps = steps;
+
+        RestockLots = "";
+        AwayTitle = _localizer["WorkshopAwayTitle"];
+        AwayText = _localizer["WorkshopAway"];
     }
 
     private void RefreshTrip(MarketTripStep? step)
@@ -596,7 +663,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
 
         RestockLots = step switch
         {
-            { Phase: MarketTripPhase.Buying, Total: > 0 } => _localizer.Format("RestockLots", Math.Max(0, step.Done - 1), step.Total),
+            { Phase: MarketTripPhase.Buying, Total: > 0 } => _localizer.Format("RestockLots", step.Done, step.Total),
             { Phase: MarketTripPhase.Reading, Total: > 0 } => _localizer.Format("TripReadCount", step.Done, step.Total),
             _ => "",
         };
@@ -671,6 +738,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
             SmithmagicEnd.Paused => (_localizer["SummaryPaused"], Tone.Danger),
             SmithmagicEnd.Restock => (_localizer["SummaryRestock"], outcome is ActivityOutcome.Failed ? Tone.Danger : Tone.Warning),
             SmithmagicEnd.Prices => (_localizer["SummaryPrices"], outcome is ActivityOutcome.Failed ? Tone.Danger : Tone.Warning),
+            SmithmagicEnd.Workshop => (_localizer["SummaryWorkshop"], Tone.Danger),
             _ => outcome is ActivityOutcome.Failed ? (_localizer["SummaryFailed"], Tone.Danger) : (_localizer["SummaryStopped"], Tone.Warning),
         };
         var culture = _localizer.Culture;
@@ -829,7 +897,12 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
 
     partial void OnSetupFilterChanged(string value)
     {
-        if (_setups is not null && _tables is not null)
-            RefreshSaved(new GameTextFormatter(_localizer, _world, _texts, _tables));
+        if (_setups is null || _tables is null)
+            return;
+
+        RefreshSaved(new GameTextFormatter(_localizer, _world, _texts, _tables));
+
+        if (_bot is { } bot)
+            AllowStart(bot);
     }
 }

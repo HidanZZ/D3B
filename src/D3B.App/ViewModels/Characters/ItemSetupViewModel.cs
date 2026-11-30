@@ -21,6 +21,7 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     private readonly Localizer _localizer;
     private readonly IReadOnlyList<RuneDefinition> _catalog;
     private ImmutableSortedDictionary<int, long> _caps = ImmutableSortedDictionary<int, long>.Empty;
+    private ImmutableSortedDictionary<int, int> _lots = ImmutableSortedDictionary<int, int>.Empty;
     private bool _reading;
 
     /// <summary>Gets the item, by its identifier in the client's table.</summary>
@@ -65,10 +66,6 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     /// <summary>Gets or sets whether the run buys the runes it lacks on the runes' marketplace.</summary>
     [ObservableProperty]
     public partial bool Restock { get; set; }
-
-    /// <summary>Gets or sets how many of each rune a restock brings the bags to.</summary>
-    [ObservableProperty]
-    public partial decimal? RestockQuantity { get; set; }
 
     /// <summary>Gets how a restock caps a rune's price, as segments, the one chosen marked.</summary>
     [ObservableProperty]
@@ -194,7 +191,7 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
         Restock = new RestockSetup
         {
             Enabled = Restock,
-            Quantity = RestockQuantity is { } quantity && quantity >= 1 ? (int)quantity : 1,
+            Lots = _lots,
             Price = RestockPrice,
             Margin = RestockMargin is { } margin && margin >= 0 ? (int)margin : 0,
             Caps = _caps,
@@ -224,7 +221,7 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
         Count();
     }
 
-    /// <summary>Lists the setup's runes for their caps, made again only when they changed.</summary>
+    /// <summary>Lists the setup's runes for their lots and caps, made again only when they changed.</summary>
     /// <param name="runes">Each rune, its picture, its name, and its name and price known said.</param>
     public void ShowRunes(IReadOnlyList<(int Rune, IImage? Icon, string Name, string Tip)> runes)
     {
@@ -233,7 +230,15 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
         if (runes.Select(rune => rune.Rune).SequenceEqual(RestockCaps.Select(row => row.Rune)))
             return;
 
-        RestockCaps = [.. runes.Select(rune => new RestockCapViewModel(rune.Rune, rune.Icon, rune.Name, rune.Tip, _caps.TryGetValue(rune.Rune, out var cap) ? cap : null, CapChanged))];
+        var restock = new RestockSetup { Lots = _lots };
+
+        RestockCaps =
+        [
+            .. runes.Select(rune => new RestockCapViewModel(rune.Rune, rune.Icon, rune.Name, rune.Tip, _localizer.Format("RestockLotTip", rune.Name), _caps.TryGetValue(rune.Rune, out var cap) ? cap : null, restock.LotOf(rune.Rune), CapChanged, LotChanged)
+            {
+                IsFixed = RestockPrice is RestockPrice.Fixed,
+            }),
+        ];
     }
 
     /// <summary>Shows another setup in place of this one, unsaved: a draft kept, a setup copied from another item, or one imported.</summary>
@@ -266,15 +271,20 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
         MaxRunes = setup.MaxRunes;
         MaxKamas = setup.MaxKamas;
         Restock = setup.Restock.Enabled;
-        RestockQuantity = setup.Restock.Quantity;
+        _lots = setup.Restock.Lots;
         RestockMargin = setup.Restock.Margin;
         RestockSpendLimit = setup.Restock.SpendLimit;
         _caps = setup.Restock.Caps;
         RefreshPrices = setup.RefreshPrices;
         PricesMaxHours = setup.PricesMaxHours;
 
+        var restock = new RestockSetup { Lots = _lots };
+
         foreach (var row in RestockCaps)
+        {
             row.Cap = _caps.TryGetValue(row.Rune, out var cap) ? cap : null;
+            row.Show(restock.LotOf(row.Rune));
+        }
 
         ChooseRun(setup.Run);
         ChoosePace(setup.Pace);
@@ -285,12 +295,23 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     {
         RestockPrice = price;
         RestockPrices = [.. Enum.GetValues<RestockPrice>().Select(value => new SegmentViewModel(new OptionViewModel(value, _localizer["RestockPrice" + value]), value == price, chosen => ChooseRestockPrice((RestockPrice)chosen.Value)))];
+
+        foreach (var row in RestockCaps)
+            row.IsFixed = price is RestockPrice.Fixed;
+
         Changed();
     }
 
     private void CapChanged(int rune, decimal? cap)
     {
         _caps = cap is { } kamas && kamas > 0 ? _caps.SetItem(rune, (long)kamas) : _caps.Remove(rune);
+        Changed();
+    }
+
+    // A rune bought by the default lot is not named, so that a setup saved before lots reads as it is shown.
+    private void LotChanged(int rune, int lot)
+    {
+        _lots = lot == RestockSetup.DefaultLot ? _lots.Remove(rune) : _lots.SetItem(rune, lot);
         Changed();
     }
 
@@ -353,11 +374,6 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     }
 
     partial void OnRestockChanged(bool value)
-    {
-        Changed();
-    }
-
-    partial void OnRestockQuantityChanged(decimal? value)
     {
         Changed();
     }

@@ -384,6 +384,10 @@ follower) on the same map, the capture of every connection on; a capture's conte
 - **Smithmagic's price trips** (D595): the runes' prices refreshed by a trip to the nearest runes' marketplace and back, from the
   button anywhere, before a run whose prices are too old, between two runes when asked, and at every restock; made in code and
   tests on the fake game. Left for later: a run of it in game.
+- **Smithmagic's restock by lots, and start from a saved setup** (D596): a restock only once a rune is out, one lot of its own
+  size (1, 10 or 100) of each rune of the setup that is out, bought in one trip with the prices; a saved setup started anywhere,
+  the item taken to the nearest workshop for it; made in code and tests on the fake game, the forgemagus skills and workshops
+  measured on the client and the captures. Left for later: a run of it in game.
 - The project's Claude Code setup: `.claude/`, its hooks tested in `tests/D3B.Hooks.Tests`, and `CLAUDE.md`'s rewrite, done on
   2026-11-09 (D398).
 - **Bug reports with the player's capture** (D409 to D411), designed on 2026-11-09 and to do, in five sessions of their own, before

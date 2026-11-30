@@ -174,3 +174,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [Smithmagic's workspace (D593)](d593-smithmagic-workspace.md): 1 decision, 5 KB.
 - [Smithmagic's restock (D594)](d594-smithmagic-restock.md): 1 decision, 6 KB.
 - [Smithmagic's price trips (D595)](d595-smithmagic-price-trips.md): 1 decision, 5 KB.
+- [Smithmagic's restock by lots, and runs started from a saved setup (D596)](d596-smithmagic-restock-lots-and-start.md): 1 decision, 7 KB.

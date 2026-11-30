@@ -27,4 +27,7 @@ public enum SmithmagicEnd
 
     /// <summary>The run went to read its runes' prices, and the trip ended it: <see cref="SmithmagicSession.PricesEnd"/> says why (D595).</summary>
     Prices,
+
+    /// <summary>The run, started from a saved setup, went to a workshop for its item, and the walk ended it: <see cref="SmithmagicSession.WorkshopEnd"/> says why (D596).</summary>
+    Workshop,
 }

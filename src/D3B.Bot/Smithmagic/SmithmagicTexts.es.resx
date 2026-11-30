@@ -131,11 +131,41 @@
   <data name="RestockTravelling" xml:space="preserve">
     <value>Reabastecimiento: yendo al mercadillo de runas</value>
   </data>
-  <data name="RestockListing" xml:space="preserve">
-    <value>Reabastecimiento: leyendo el precio de {0}</value>
-  </data>
   <data name="RestockBuying" xml:space="preserve">
-    <value>Reabastecimiento: comprando {0}, lote {1} de {2}</value>
+    <value>Reabastecimiento: comprando un lote de {1} {0}, runa {2} de {3}</value>
+  </data>
+  <data name="WorkshopTravelling" xml:space="preserve">
+    <value>Llevando {0} al taller de forjamagia más cercano</value>
+  </data>
+  <data name="WorkshopPuttingIn" xml:space="preserve">
+    <value>Abriendo el taller y poniendo {0} dentro</value>
+  </data>
+  <data name="EndedWorkshopNoTable" xml:space="preserve">
+    <value>No iniciado: los datos del juego son anteriores a los talleres de forjamagia; actualízalos para iniciar {0} desde cualquier lugar</value>
+  </data>
+  <data name="EndedWorkshopNoSkill" xml:space="preserve">
+    <value>No iniciado: ningún taller de forjamagia trabaja {0}</value>
+  </data>
+  <data name="EndedWorkshopNoItem" xml:space="preserve">
+    <value>No iniciado: {0} ya no está en el inventario</value>
+  </data>
+  <data name="EndedWorkshopNoWorkshop" xml:space="preserve">
+    <value>No iniciado: no se puede llegar desde aquí a ningún taller de forjamagia para {0}</value>
+  </data>
+  <data name="EndedWorkshopNotLeft" xml:space="preserve">
+    <value>No iniciado: el personaje no salió de su diálogo para llevar {0} a un taller</value>
+  </data>
+  <data name="EndedWorkshopTravel" xml:space="preserve">
+    <value>No iniciado: el trayecto al taller falló; {0} está en el inventario</value>
+  </data>
+  <data name="EndedWorkshopNoElement" xml:space="preserve">
+    <value>No iniciado: el taller alcanzado no tiene mesa para {0}</value>
+  </data>
+  <data name="EndedWorkshopNotOpened" xml:space="preserve">
+    <value>No iniciado: el taller no se abrió; {0} está en el inventario</value>
+  </data>
+  <data name="EndedWorkshopNotPut" xml:space="preserve">
+    <value>No iniciado: el taller no aceptó {0}</value>
   </data>
   <data name="RestockReturning" xml:space="preserve">
     <value>Reabastecimiento: volviendo al taller</value>
@@ -162,10 +192,10 @@
     <value>Detenido tras {0} runas y {2} kamas de compras: no se pudo volver a poner el objeto en el taller</value>
   </data>
   <data name="EndedRestockNoPrice" xml:space="preserve">
-    <value>Detenido tras {0} runas: {1} no tiene precio conocido para limitarlo</value>
+    <value>Detenido tras {0} runas: {1} no tiene límite fijado</value>
   </data>
   <data name="EndedRestockNoOffer" xml:space="preserve">
-    <value>Detenido tras {0} runas: nadie vende {1}</value>
+    <value>Detenido tras {0} runas: nadie vende {1} por su lote</value>
   </data>
   <data name="EndedRestockTooExpensive" xml:space="preserve">
     <value>Detenido tras {0} runas: {1} cuesta más que su límite</value>

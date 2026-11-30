@@ -5,16 +5,19 @@ using D3B.Data;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>A restock's trip: out of the workshop, to the nearest runes' marketplace, the runes bought and every price of the setup read, back, the item in again (D594, D595).</summary>
+/// <summary>A restock's trip: out of the workshop, to the nearest runes' marketplace, a lot of each rune out bought and every price of the setup read, back once, the item in again (D594, D595, D596).</summary>
 /// <remarks>
 /// <para>
-/// The trip is a <see cref="MarketTrip"/>, which remembers the workshop, does not leave when it could not come back or reach a
-/// marketplace, and comes back to the same workshop with the same item. At the marketplace, each rune is listed once to
-/// choose its lot (<see cref="RestockLots"/>), then each lot is listed again and bought only at that price
-/// (<see cref="MarketBuying"/>), within the rune's cap and what the spending limit and the kamas budget leave. A rune
-/// refused, too dear or unpriced, is left for the next; the spending limit, the budget, the purse or the pods stop the
-/// purchases. Then the setup's other runes have their prices read, so that its costs stay fresh. The marketplace closing,
-/// or a journey or the workshop failing, ends the trip where it stands.
+/// The trip is one <see cref="MarketTrip"/>, which remembers the workshop, does not leave when it could not come back or reach
+/// a marketplace, and comes back once to the same workshop with the same item. Which runes it buys is settled before it
+/// leaves: the one the run lacks, then each other rune of the setup none of which is left. At the marketplace each is bought
+/// once, one lot of its own size (<see cref="RestockSetup.LotOf"/>), never split into smaller lots nor bought twice, and only
+/// at the price listed just before (<see cref="MarketBuying"/>), within the rune's cap and what the spending limit and the
+/// kamas budget leave. An automatic cap reads the price known before the trip; a rune of no price ever known is listed first,
+/// and capped by the price of its lot just listed. A rune refused, too dear or unpriced, is left for the next; the spending
+/// limit, the budget, the purse or the pods stop the purchases. Then the setup's other runes have their prices read, so that
+/// its costs stay fresh, before the one way back. The marketplace closing, or a journey or the workshop failing, ends the
+/// trip where it stands.
 /// </para>
 /// </remarks>
 internal sealed class RestockTrip
@@ -46,21 +49,32 @@ internal sealed class RestockTrip
         _session = session;
     }
 
+    /// <summary>Gets the runes a trip buys: the one lacking first, then each of the setup's none of which the bags hold now.</summary>
+    /// <param name="state">The character now.</param>
+    /// <param name="missing">The rune the run lacks.</param>
+    /// <param name="runes">The setup's runes.</param>
+    /// <returns>The runes, each once.</returns>
+    public static IReadOnlyList<int> Out(CharacterState state, int missing, IEnumerable<int> runes)
+    {
+        return [.. runes.Prepend(missing).Distinct().Where(rune => rune == missing || Held(state, rune) is 0)];
+    }
+
     /// <summary>Makes the trip.</summary>
     /// <param name="missing">The rune the run lacks, bought first.</param>
-    /// <param name="others">The run's other runes, each bought when the bags hold fewer than the reorder point.</param>
-    /// <param name="prices">The setup's runes, whose prices are read once the purchases are over, those listed by them aside.</param>
+    /// <param name="runes">The setup's runes, each bought when the bags hold none of it as the trip starts.</param>
+    /// <param name="prices">The setup's runes whose prices are read once the purchases are over, those listed by them aside.</param>
     /// <param name="cancellationToken">The run's token.</param>
     /// <returns>Why the trip ended the run, if it did, and whether it ended away from the workshop.</returns>
-    public async Task<RestockResult> RunAsync(int missing, IEnumerable<int> others, IReadOnlyCollection<int> prices, CancellationToken cancellationToken)
+    public async Task<RestockResult> RunAsync(int missing, IEnumerable<int> runes, IReadOnlyCollection<int> prices, CancellationToken cancellationToken)
     {
-        if (_context.State is not { Workshop.Item: not null })
+        if (_context.State is not { Workshop.Item: not null } state)
             return new RestockResult(RestockEnd.NoWorkshop, missing, false);
 
-        // A rune lacking that may not be bought is not worth the trip.
-        if (_setup.Restock.MaxUnitPrice(missing, _known.TryGetValue(missing, out var known) ? known : null) is null)
+        // A rune lacking with no cap set by hand is not worth the trip; an automatic cap may read the price listed there.
+        if (_setup.Restock.Price is RestockPrice.Fixed && _setup.Restock.MaxUnitPrice(missing, null) is null)
             return new RestockResult(RestockEnd.NoPrice, missing, false);
 
+        var buying = Out(state, missing, runes);
         RestockEnd? stop = null;
         RestockEnd? refused = null;
 
@@ -68,7 +82,7 @@ internal sealed class RestockTrip
         {
             var listed = new HashSet<int>();
 
-            (stop, refused) = await BuyAllAsync(missing, others, listed, token).ConfigureAwait(false);
+            (stop, refused) = await BuyAllAsync(missing, buying, listed, token).ConfigureAwait(false);
 
             return stop is RestockEnd.Closed ? null : listed;
         }
@@ -120,25 +134,20 @@ internal sealed class RestockTrip
     }
 
     // Buys each rune in turn, the one lacking first: what stopped every purchase, if anything did, and why the one lacking was not bought.
-    private async Task<(RestockEnd? Stop, RestockEnd? Refused)> BuyAllAsync(int missing, IEnumerable<int> others, HashSet<int> listed, CancellationToken cancellationToken)
+    private async Task<(RestockEnd? Stop, RestockEnd? Refused)> BuyAllAsync(int missing, IReadOnlyList<int> runes, HashSet<int> listed, CancellationToken cancellationToken)
     {
-        var restock = _setup.Restock;
         RestockEnd? refused = null;
-        var first = true;
 
-        foreach (var rune in others.Prepend(missing).Distinct())
+        for (var index = 0; index < runes.Count; index++)
         {
-            var held = Held(_context.State, rune);
+            var rune = runes[index];
 
-            if (rune != missing && held >= restock.ReorderPoint)
-                continue;
+            _show(new MarketTripStep(MarketTripPhase.Buying, true, rune, index + 1, runes.Count, _setup.Restock.LotOf(rune)));
 
-            if (!first)
+            if (index > 0)
                 await Task.Delay(_context.Delays.BetweenSteps, _context.Time, cancellationToken).ConfigureAwait(false);
 
-            first = false;
-
-            var (stop, end) = await BuyRuneAsync(rune, restock.Quantity - held, listed, cancellationToken).ConfigureAwait(false);
+            var (stop, end) = await BuyRuneAsync(rune, listed, cancellationToken).ConfigureAwait(false);
 
             if (rune == missing)
                 refused = end;
@@ -150,62 +159,61 @@ internal sealed class RestockTrip
         return (null, refused);
     }
 
-    // Buys a rune up to the restock's quantity: what stopped every purchase, if anything did, and why it was not bought whole.
-    private async Task<(RestockEnd? Stop, RestockEnd? End)> BuyRuneAsync(int rune, int needed, HashSet<int> listed, CancellationToken cancellationToken)
+    // Buys one lot of a rune, of its own size: what stopped every purchase, if anything did, and why it was not bought.
+    private async Task<(RestockEnd? Stop, RestockEnd? End)> BuyRuneAsync(int rune, HashSet<int> listed, CancellationToken cancellationToken)
     {
         var context = _context;
         var restock = _setup.Restock;
+        var size = restock.LotOf(rune);
+        var cap = restock.MaxUnitPrice(rune, _known.TryGetValue(rune, out var known) ? known : null);
 
-        if (restock.MaxUnitPrice(rune, _known.TryGetValue(rune, out var known) ? known : null) is not { } cap)
-            return (null, RestockEnd.NoPrice);
-
-        _show(new MarketTripStep(MarketTripPhase.Buying, true, rune));
-
-        if (await context.ListAsync(rune, cancellationToken).ConfigureAwait(false) is not { } lots)
-            return (RestockEnd.Closed, RestockEnd.Closed);
-
-        // Listed, its price recorded: it is not asked again with the setup's others.
-        listed.Add(rune);
-
-        if (RestockLots.Choose(lots, needed, cap) is not { } choice)
-            return (null, lots.Count is 0 ? RestockEnd.NoOffer : RestockEnd.TooExpensive);
-
-        var weight = _tables.Items.TryGetItem(rune, out var item) ? item.Weight : 0;
-        var target = Held(context.State, rune) + needed;
-
-        for (var lot = 1; lot <= choice.Count && Held(context.State, rune) < target; lot++)
+        // No price ever known: the automatic cap reads the price of its lot listed now.
+        if (cap is null && restock.Price is RestockPrice.Auto)
         {
-            var session = _session();
-            var leftToSpend = restock.SpendLimit - session.KamasBought;
-            var leftInBudget = _setup.MaxKamas is { } most ? most - session.KamasSpent - session.KamasBought : long.MaxValue;
-            var limit = Math.Min(leftToSpend, leftInBudget);
-            var limitEnd = leftInBudget < leftToSpend ? RestockEnd.KamasBudget : RestockEnd.SpendLimit;
+            if (await context.ListAsync(rune, cancellationToken).ConfigureAwait(false) is not { } lots)
+                return (RestockEnd.Closed, RestockEnd.Closed);
 
-            if (limit <= 0)
-                return (limitEnd, limitEnd);
+            listed.Add(rune);
 
-            _show(new MarketTripStep(MarketTripPhase.Buying, true, rune, lot, choice.Count));
+            if (lots.FirstOrDefault(lot => lot.Size == size) is not { } listing)
+                return (null, RestockEnd.NoOffer);
 
+            cap = restock.MaxUnitPrice(rune, listing.UnitPrice);
             await Task.Delay(context.Delays.BetweenSteps, context.Time, cancellationToken).ConfigureAwait(false);
-
-            var purchase = await context.BuyAsync(rune, choice.Lot.Size, cap, limit, weight, cancellationToken).ConfigureAwait(false);
-
-            switch (purchase.Outcome)
-            {
-                case PurchaseOutcome.Bought:
-                    _bought(new SmithmagicPurchase(rune, purchase.Quantity, purchase.Paid, context.Time.GetUtcNow()));
-                    break;
-                case PurchaseOutcome.OverBudget:
-                    return (limitEnd, limitEnd);
-                case PurchaseOutcome.NotEnoughKamas or PurchaseOutcome.PodsFull:
-                    return (EndOf(purchase.Outcome), EndOf(purchase.Outcome));
-                case PurchaseOutcome.NoOffer or PurchaseOutcome.TooExpensive or PurchaseOutcome.Refused:
-                    return (null, EndOf(purchase.Outcome));
-                default:
-                    return (RestockEnd.Closed, RestockEnd.Closed);
-            }
         }
 
-        return (null, null);
+        if (cap is not { } most)
+            return (null, RestockEnd.NoPrice);
+
+        var session = _session();
+        var leftToSpend = restock.SpendLimit - session.KamasBought;
+        var leftInBudget = _setup.MaxKamas is { } kamas ? kamas - session.KamasSpent - session.KamasBought : long.MaxValue;
+        var limit = Math.Min(leftToSpend, leftInBudget);
+        var limitEnd = leftInBudget < leftToSpend ? RestockEnd.KamasBudget : RestockEnd.SpendLimit;
+
+        if (limit <= 0)
+            return (limitEnd, limitEnd);
+
+        var weight = _tables.Items.TryGetItem(rune, out var item) ? item.Weight : 0;
+        var purchase = await context.BuyAsync(rune, size, most, limit, weight, cancellationToken).ConfigureAwait(false);
+
+        // Listed to be bought, its price recorded: it is not asked again with the setup's others.
+        if (purchase.Outcome is not (PurchaseOutcome.NotOpen or PurchaseOutcome.Closed or PurchaseOutcome.NoAnswer))
+            listed.Add(rune);
+
+        switch (purchase.Outcome)
+        {
+            case PurchaseOutcome.Bought:
+                _bought(new SmithmagicPurchase(rune, purchase.Quantity, purchase.Paid, context.Time.GetUtcNow()));
+                return (null, null);
+            case PurchaseOutcome.OverBudget:
+                return (limitEnd, limitEnd);
+            case PurchaseOutcome.NotEnoughKamas or PurchaseOutcome.PodsFull:
+                return (EndOf(purchase.Outcome), EndOf(purchase.Outcome));
+            case PurchaseOutcome.NoOffer or PurchaseOutcome.TooExpensive or PurchaseOutcome.Refused:
+                return (null, EndOf(purchase.Outcome));
+            default:
+                return (RestockEnd.Closed, RestockEnd.Closed);
+        }
     }
 }

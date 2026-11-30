@@ -4167,13 +4167,10 @@
     <value>Buy the runes lacking</value>
   </data>
   <data name="RestockTip" xml:space="preserve">
-    <value>When the run chooses a rune the bags lack, it leaves the workshop, buys it and the run's other runes running low at the nearest runes' marketplace, comes back, puts the item in again and goes on. Any failure ends the run with the reason.</value>
+    <value>When the run needs a rune none of which is left, it leaves the workshop once: at the nearest runes' marketplace it buys one lot of each rune of the setup that is out, each by its own lot, reads the setup's prices, comes back, puts the item in again and goes on. Any failure ends the run with the reason.</value>
   </data>
-  <data name="RestockQuantity" xml:space="preserve">
-    <value>Up to</value>
-  </data>
-  <data name="RestockQuantityTip" xml:space="preserve">
-    <value>How many of each rune a restock brings the bags to; a rune of the run is restocked too once fewer than a fifth of it are left.</value>
+  <data name="RestockLotTip" xml:space="preserve">
+    <value>{0}: the lot bought once none is left, one lot a trip</value>
   </data>
   <data name="RestockPrice" xml:space="preserve">
     <value>Price</value>
@@ -4197,7 +4194,7 @@
     <value>The most kamas the run's purchases may cost; the kamas budget, if set, counts them too.</value>
   </data>
   <data name="RestockCaps" xml:space="preserve">
-    <value>Most one rune may cost</value>
+    <value>Each rune: its lot, and with a fixed price, the most one may cost</value>
   </data>
   <data name="RestockNoCap" xml:space="preserve">
     <value>Not bought</value>
@@ -4218,7 +4215,7 @@
     <value>Back</value>
   </data>
   <data name="RestockLots" xml:space="preserve">
-    <value>{0}/{1} lots</value>
+    <value>Rune {0}/{1}</value>
   </data>
   <data name="PurchaseTip" xml:space="preserve">
     <value>{0} × {1} bought for {2}, at {3:T}</value>
@@ -4349,11 +4346,59 @@
   <data name="SummaryPrices" xml:space="preserve">
     <value>Stopped: price trip</value>
   </data>
+  <data name="SummaryWorkshop" xml:space="preserve">
+    <value>Not started: the walk to the workshop</value>
+  </data>
+  <data name="SetupStart" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="SetupStartTip" xml:space="preserve">
+    <value>Start a run of {0} from here: the character takes it from its bags to the nearest smithmagic workshop for it, puts it in and forges it</value>
+  </data>
+  <data name="SetupStartOffline" xml:space="preserve">
+    <value>The character is not connected</value>
+  </data>
+  <data name="SetupStartFighting" xml:space="preserve">
+    <value>The character is fighting</value>
+  </data>
+  <data name="SetupStartTakenOver" xml:space="preserve">
+    <value>The player has taken the character over</value>
+  </data>
+  <data name="SetupStartBusy" xml:space="preserve">
+    <value>The character is busy with another activity or a trip</value>
+  </data>
+  <data name="SetupStartNoItem" xml:space="preserve">
+    <value>{0} is not in the bags: put one there first, it is not taken from the bank</value>
+  </data>
+  <data name="SetupStartFailed" xml:space="preserve">
+    <value>The run could not start: {0}</value>
+  </data>
+  <data name="SetupStartFirstOf" xml:space="preserve">
+    <value>{0}: {1} in the bags, the first one taken (id {2})</value>
+  </data>
+  <data name="SetupStarted" xml:space="preserve">
+    <value>{0}: the run starts</value>
+  </data>
+  <data name="WorkshopStepGo" xml:space="preserve">
+    <value>To the workshop</value>
+  </data>
+  <data name="WorkshopStepPut" xml:space="preserve">
+    <value>Putting the item in</value>
+  </data>
+  <data name="WorkshopAwayTitle" xml:space="preserve">
+    <value>On the way to the workshop</value>
+  </data>
+  <data name="WorkshopAway" xml:space="preserve">
+    <value>The run takes the item to the nearest smithmagic workshop for it, puts it in, then passes its first rune.</value>
+  </data>
   <data name="ToastSmithmagicRestock" xml:space="preserve">
     <value>{0}: smithmagic stopped by its restock</value>
   </data>
   <data name="ToastSmithmagicPrices" xml:space="preserve">
     <value>{0}: smithmagic stopped by its price trip</value>
+  </data>
+  <data name="ToastSmithmagicWorkshop" xml:space="preserve">
+    <value>{0}: smithmagic did not start, the walk to the workshop failed</value>
   </data>
   <data name="SetupPricesTitle" xml:space="preserve">
     <value>Prices</value>

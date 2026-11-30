@@ -137,6 +137,7 @@ internal static class ExtractCommand
         var effects = EffectsExtractor.Read(client);
         var (items, weapons, itemEffects) = ItemsExtractor.Read(client, effects);
         var jobs = JobsExtractor.Read(client, items);
+        var forgemagus = JobsExtractor.ReadForgemagus(client, items);
         var characteristics = CharacteristicsExtractor.Read(client, TextsExtractor.Held(client));
         var spells = SpellsExtractor.Read(client, effects);
         var states = StatesExtractor.Read(client, spells);
@@ -186,6 +187,7 @@ internal static class ExtractCommand
             writer.Add(WeaponCatalog.EntryName, weapons);
             writer.Add(ItemEffectCatalog.EntryName, itemEffects);
             writer.Add(JobCatalog.EntryName, jobs);
+            writer.Add(ForgemagusCatalog.EntryName, forgemagus);
             writer.Add(InteractiveCatalog.EntryName, interactives);
             writer.Add(BankCatalog.EntryName, banks);
             writer.Add(NpcCatalog.EntryName, npcs);

@@ -55,8 +55,9 @@ namespace D3B.Bot.Tests.Runtime;
 /// which a lumberjack gathers from level 20. The pack's fight data holds one spell, <see cref="BlowSpellId"/>, an earth blow
 /// of 10 to 12 on an enemy for 3 AP at a range of 1 to 4, spell 0's punch, a sword, <see cref="SwordItemId"/>, striking
 /// earth 20 to 25 for 3 AP once a turn, the universal capture net's taming spell, <see cref="TamingSpellId"/>, 1 AP at a range
-/// of 1 to 7 once a fight, and the two effects of the tactics' tests; no breed or state. The pack's one hint places a runes'
-/// marketplace on <see cref="EastMapId"/>, whose bush a test may list as it (D594).
+/// of 1 to 7 once a fight, and the two effects of the tactics' tests; no breed or state. The pack's hints place a runes'
+/// marketplace on <see cref="EastMapId"/>, whose bush a test may list as it (D594), and a smithmagic workshop there, whose
+/// bush a test may list as offering the amulets' smithmagic skill (D596).
 /// </remarks>
 internal sealed class TestPlay : IAsyncDisposable
 {
@@ -184,6 +185,9 @@ internal sealed class TestPlay : IAsyncDisposable
     // A ring of ten lines, as the Anneau du Meulou rolls them in client 3.7.14.18, each line's normal rune with it (D590).
     public const int RingId = 9_000;
     public const int RingType = 9;
+
+    // The smithmagic skill of amulets and rings, as client 3.7.14.18 has it (D596).
+    public const int JewelmagusSkillId = 168;
 
     // Another ring, of the same lines, which a ring's setup is copied to.
     public const int RingTwinId = 9_001;
@@ -538,7 +542,7 @@ internal sealed class TestPlay : IAsyncDisposable
             writer.Add(DungeonCatalog.EntryName, Dungeons());
             // The kinds the server names the tests' elements by: the tree, a smithmagic workshop, the door and the runes' marketplace.
             writer.Add(InteractiveCatalog.EntryName, new InteractiveCatalog(new Interactive[] { new(34, 90_034), new(120, 90_120), new(316, 90_316), new(318, 90_318) }));
-            writer.Add(HintCatalog.EntryName, new HintCatalog(new[] { new Hint(2_926, 2, 220, 3_414, EastMapId, 1, 1, 0, 0) }, new[] { new HintCategory(2, 1) }, new IconTable(IconSize, Array.Empty<int>(), Array.Empty<byte>())));
+            writer.Add(HintCatalog.EntryName, new HintCatalog(new[] { new Hint(2_926, 2, 220, 3_414, EastMapId, 1, 1, 0, 0), new Hint(2_927, 3, 308, 3_415, EastMapId, 1, 1, 0, 0) }, new[] { new HintCategory(2, 1), new HintCategory(3, 2) }, new IconTable(IconSize, Array.Empty<int>(), Array.Empty<byte>())));
             writer.Add(WeaponCatalog.EntryName, new WeaponCatalog(
                 new[] { new Weapon { ItemId = SwordItemId, TypeId = 6, ApCost = 3, MinRange = 1, Range = 1, CriticalHitProbability = 0, MaxCastPerTurn = 1, Properties = SpellLevelProperties.CastTestLos, FirstEffect = 0, EffectCount = 1 } },
                 new[] { new WeaponEffect { EffectId = 97, DiceNum = 20, DiceSide = 25 } },
@@ -567,6 +571,7 @@ internal sealed class TestPlay : IAsyncDisposable
             writer.Add(JobCatalog.EntryName, new JobCatalog(
                 new[] { new Job(Job.Base, 0, Job.NoIcon), new Job(Lumberjack, 202, LumberjackIconId) },
                 new[] { new Skill(ChestnutSkillId, 0, Lumberjack, Chestnut, 20, 1, false), new Skill(TreeSkillId, 0, Lumberjack, Ash, 1, 1, false), new Skill(WorldPathfinder.DoorSkillId, 0, Job.Base, Skill.NoItem, 0, 1, false) }));
+            writer.Add(ForgemagusCatalog.EntryName, new ForgemagusCatalog(new[] { new ForgemagusType(AmuletType, JewelmagusSkillId), new ForgemagusType(RingType, JewelmagusSkillId) }));
             writer.Complete();
         }
 

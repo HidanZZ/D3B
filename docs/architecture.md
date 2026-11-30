@@ -608,15 +608,22 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   price as `IMarketRefresh` does, and comes back, the same item put in the same workshop; it tells its step (`MarketTripStep`)
   and ends at the first failure (`MarketTripEnd`). `IPriceTrips` (`PriceTrips`) sends an idle bot on it for a list of items and
   says why one cannot go (`PriceTripBlock`: disconnected, fighting, taken over, busy, no marketplace in the pack).
-- **Smithmagic's restock** (D594): a setup may restock (`RestockSetup`, off by default). A rune DofusFM chooses and no stack
-  holds (`StrategyPause.MissingRune`) then sends the run on a `MarketTrip` that buys (`RestockTrip`): the rune lacking and the
-  run's runes below a fifth of the quantity bought lot by lot (`RestockLots`), then every other rune of the setup read (D595);
-  the session keeps the purchases apart (`SmithmagicSession.Purchases`, `KamasBought`) and the trip's step (`Trip`), and a
-  failure ends the run with its reason (`RestockEnd`).
+- **Smithmagic's restock** (D594, D596): a setup may restock (`RestockSetup`, off by default). A rune DofusFM chooses and no stack
+  holds (`StrategyPause.MissingRune`) then sends the run on one `MarketTrip` that buys (`RestockTrip`): the rune lacking and each
+  rune of the setup none of which is left, one lot each of its own size (`RestockSetup.Lots`, 1, 10 or 100, 10 by default), then
+  every other rune of the setup read (D595), then back once; the session keeps the purchases apart
+  (`SmithmagicSession.Purchases`, `KamasBought`) and the trip's step (`Trip`), and a failure ends the run with its reason
+  (`RestockEnd`).
 - **Smithmagic's price trips** (D595): a setup refreshes its prices before a run (`RefreshPrices`, on by default, older than
   `PricesMaxHours`, 12): the first step on an item makes a `MarketTrip` that buys nothing when a rune of the setup
-  (`SmithmagicSetup.RunesOf`) has no price or an older one, once an item. `SmithmagicActivity.RefreshPrices` asks the run for one
-  between two runes, made at its next step. A failure ends the run (`SmithmagicEnd.Prices`, `SmithmagicSession.PricesEnd`).
+  (`SmithmagicSetup.RunesOf`) has no price or an older one, once an item, unless a restock is due then, whose trip reads them
+  (D596). `SmithmagicActivity.RefreshPrices` asks the run for one between two runes, made at its next step. A failure ends the
+  run (`SmithmagicEnd.Prices`, `SmithmagicSession.PricesEnd`).
+- **Smithmagic started from a saved setup** (D596): `SmithmagicWorkshops` gives an item's smithmagic skill from the pack's
+  `jobs/forgemagus` entry (`ForgemagusCatalog`, by item type) and the workshops' maps, the insides behind the hints of picture
+  308. A run given a `SmithmagicStart` first walks its item there (`WorkshopJourney`): the nearest workshop offering the skill,
+  its element used and the item put in (`WorkshopEntry`, which `MarketTrip`'s return shares); a failure ends the run
+  (`SmithmagicEnd.Workshop`, `SmithmagicSession.WorkshopEnd`). The workspace's saved setups start it.
 
 ## Network and protocol
 

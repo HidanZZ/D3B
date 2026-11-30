@@ -633,14 +633,15 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
 
         RestockSetup? saved = null;
         var caps = 0;
+        var lots = new List<int>();
 
-        // The restock turned on, twenty of each rune, a margin of 25 %, then caps by hand, one set; saved. The movement line has its rune too.
+        // The restock turned on, the Pa Vi bought by a hundred, a margin of 25 %, then caps by hand, one set; saved. The movement line has its rune too.
         var section = await DrawAsync(runner, bot, "smithmagic-restock", (tab, window, both) =>
         {
             var setup = tab.Workshop.Setup!;
 
             setup.Restock = true;
-            setup.RestockQuantity = 20;
+            setup.RestockCaps.Single(rune => rune.Rune == TestPlay.PaVitalityRuneId).Lots.Single(lot => (int)lot.Option.Value == 100).ChooseCommand.Execute(null);
             setup.RestockMargin = 25;
             setup.RestockSpendLimit = 50_000;
             ScrollTo(window, "RestockPanel");
@@ -648,6 +649,7 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
 
             // Drawn in each language, the setup shown was made again in the last, its edits kept.
             setup = tab.Workshop.Setup!;
+            lots = [.. setup.RestockCaps.Select(rune => rune.Lot)];
             setup.RestockPrices.Single(segment => (RestockPrice)segment.Option.Value is RestockPrice.Fixed).ChooseCommand.Execute(null);
             setup.RestockCaps.Single(cap => cap.Rune == TestPlay.PaVitalityRuneId).Cap = 1_250;
             caps = setup.RestockCaps.Count;
@@ -660,9 +662,20 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         Assert.Contains("Réapprovisionnement", section);
         Assert.Contains("Acheter les runes manquantes", section);
         Assert.Equal(7, caps);
-        Assert.Equal(new RestockSetup { Enabled = true, Quantity = 20, Price = RestockPrice.Fixed, Margin = 25, SpendLimit = 50_000, Caps = System.Collections.Immutable.ImmutableSortedDictionary<int, long>.Empty.Add(TestPlay.PaVitalityRuneId, 1_250) }, saved);
+        Assert.Equal([10, 100, 10, 10, 10, 10, 10], lots);
+        Assert.Equal(
+            new RestockSetup
+            {
+                Enabled = true,
+                Lots = System.Collections.Immutable.ImmutableSortedDictionary<int, int>.Empty.Add(TestPlay.PaVitalityRuneId, 100),
+                Price = RestockPrice.Fixed,
+                Margin = 25,
+                SpendLimit = 50_000,
+                Caps = System.Collections.Immutable.ImmutableSortedDictionary<int, long>.Empty.Add(TestPlay.PaVitalityRuneId, 1_250),
+            },
+            saved);
 
-        // The run lacks the Pa Vi: out of the workshop, to the marketplace, a first lot of ten bought, the second asked.
+        // The run lacks the Pa Vi: out of the workshop, to the marketplace, its one lot of a hundred bought; the movement rune, out too, has no cap.
         var activity = new SmithmagicActivity(_play.Tables, setups, _prices);
         var run = bot.StartActivity(activity, "Forgemagie");
         var read = 0;
@@ -693,30 +706,85 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         connection.Server(new InteractiveUsedEvent { ElementId = TestPlay.BushElementId, ActorId = TestPlay.CharacterId, SkillId = 355 });
         connection.Server(new MarketBuyerStartedEvent { Marketplace = new MarketDescriptor { LotSizes = { 1, 10, 100, 1000 }, ItemTypes = { TestPlay.RuneType } } });
 
-        var listed = new MarketItemPricesEvent { ItemId = TestPlay.PaVitalityRuneId, ItemType = TestPlay.RuneType, Offers = { new MarketOffer { ItemId = TestPlay.PaVitalityRuneId, Prices = { 1_100, 10_500, 0, 0 }, Uid = 5_269 } } };
+        var listed = new MarketItemPricesEvent { ItemId = TestPlay.PaVitalityRuneId, ItemType = TestPlay.RuneType, Offers = { new MarketOffer { ItemId = TestPlay.PaVitalityRuneId, Prices = { 1_100, 10_500, 45_000, 0 }, Uid = 5_269 } } };
 
         Assert.IsType<MarketItemPricesRequest>(await NextAsync());
         connection.Server(listed);
-        Assert.IsType<MarketItemPricesRequest>(await NextAsync());
-        Assert.IsType<MarketItemPricesRequest>(await NextAsync());
-        connection.Server(listed);
-        Assert.IsType<MarketBuyRequest>(await NextAsync());
-        connection.Server(new KamasUpdateEvent { Kamas = 89_500 });
-        connection.Server(new ObjectAddedEvent { Object = new InventoryObject { Item = new ObjectItem { Uid = 600, ItemId = TestPlay.PaVitalityRuneId, Quantity = 10 }, Position = InventoryItem.NotWorn } });
-        connection.Server(new MarketBuyResultEvent { Uid = 5_269, Success = true });
-        Assert.IsType<MarketItemPricesRequest>(await NextAsync());
-        Assert.IsType<MarketItemPricesRequest>(await NextAsync());
 
+        var buy = Assert.IsType<MarketBuyRequest>(await NextAsync());
         var restocking = await DrawAsync(runner, bot, "smithmagic-restocking");
 
-        Assert.Contains("Réapprovisionnement : achat de Rune Pa Vi, lot 2 sur 2", restocking);
+        Assert.Equal((100, 45_000L), (buy.Quantity, buy.Price));
+        Assert.Contains("Réapprovisionnement : achat d'un lot de 100 Rune Pa Vi, rune 1 sur 2", restocking);
         Assert.Contains("Réapprovisionnement en cours", restocking);
         Assert.Contains("Achats", restocking);
-        Assert.Contains("1/2 lots", restocking);
-        Assert.Contains("×10", restocking);
+        Assert.Contains("Rune 1/2", restocking);
+
+        connection.Server(new KamasUpdateEvent { Kamas = 55_000 });
+        connection.Server(new ObjectAddedEvent { Object = new InventoryObject { Item = new ObjectItem { Uid = 600, ItemId = TestPlay.PaVitalityRuneId, Quantity = 100 }, Position = InventoryItem.NotWorn } });
+        connection.Server(new MarketBuyResultEvent { Uid = 5_269, Success = true });
+        Assert.IsType<MarketItemPricesRequest>(await NextAsync());
+        await Polling.UntilAsync(() => activity.Session.Purchases.Length > 0);
+        Assert.Equal((100, 45_000L), (activity.Session.Purchases.Single().Quantity, activity.Session.KamasBought));
 
         run.Stop();
         Assert.Equal(ActivityOutcome.Stopped, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
+    }
+
+    [Fact]
+    public async Task ASavedSetupStartsOnTheFirstOfItsItemInTheBagsIsRefusedWithoutOneAndWaitsWhileTheCharacterIsBusy()
+    {
+        using var host = await HostAsync();
+        var setups = host.Services.GetRequiredService<SmithmagicSetups>();
+        var runner = await TestHosts.RunningAsync(host);
+        var (connection, bot) = await TestRuneTrip.InTheWorkshopAsync(_play, bought: 10);
+
+        // Two rings in the bags, no sword: the amulet is in the workshop.
+        foreach (var uid in new[] { 952, 951 })
+            connection.Server(new ObjectAddedEvent { Object = new InventoryObject { Item = new ObjectItem { Uid = uid, ItemId = TestPlay.RingId, Quantity = 1 }, Position = InventoryItem.NotWorn } });
+
+        await bot.ProcessedAsync();
+        setups.Save(new SmithmagicSetup { ItemId = TestPlay.AmuletId, Lines = [new() { Characteristic = 11, Floor = 20 }, new() { Characteristic = 13, Floor = 20 }], RefreshPrices = false });
+        setups.Save(new SmithmagicSetup { ItemId = TestPlay.RingId, RefreshPrices = false });
+        setups.Save(new SmithmagicSetup { ItemId = TestPlay.SwordItemId, RefreshPrices = false });
+
+        var (idle, refused, started, busy) = (new List<(bool, string)>(), "", "", new List<(bool, string)>());
+
+        await DrawAsync(runner, bot, "smithmagic-saved", (tab, window, both) =>
+        {
+            var main = (MainViewModel)window.DataContext!;
+
+            ScrollTo(window, "SavedPanel");
+            both("smithmagic-saved-start");
+
+            // Drawn in French then English: the rows were made again in English.
+            var rows = tab.Workshop.SavedSetups;
+
+            idle = [.. rows.Select(row => (row.CanStart, row.StartTip))];
+            rows.Single(row => row.ItemId == TestPlay.SwordItemId).StartCommand.Execute(null);
+            refused = main.Toasts.Recent[^1].Text;
+            rows.Single(row => row.ItemId == TestPlay.RingId).StartCommand.Execute(null);
+            started = main.Toasts.Recent[^1].Text;
+            main.Refresh();
+            Dispatcher.UIThread.RunJobs();
+            busy = [.. tab.Workshop.SavedSetups.Select(row => (row.CanStart, row.StartTip))];
+        });
+
+        Assert.Equal(3, idle.Count);
+        Assert.All(idle, row => Assert.True(row.Item1));
+        Assert.Contains(idle, row => row.Item2.StartsWith("Start a run of Moss Amulet from here", StringComparison.Ordinal));
+        Assert.EndsWith(" is not in the bags: put one there first, it is not taken from the bank", refused, StringComparison.Ordinal);
+        Assert.EndsWith(": 2 in the bags, the first one taken (id 951)", started, StringComparison.Ordinal);
+        Assert.All(busy, row => Assert.Equal((false, "The character is busy with another activity or a trip"), row));
+
+        // The ring's run takes it out of the amulet's workshop first.
+        var run = Assert.IsType<SmithmagicActivity>(bot.Activity?.Activity);
+
+        Assert.IsType<DialogLeaveRequest>(await TestWalks.SentAsync(_play, connection, 1));
+        bot.Activity!.Stop();
+        connection.Server(new ExchangeLeaveEvent());
+        await TestWalks.AdvanceUntilDoneAsync(_play.Time, bot.Activity.Completion);
+        Assert.Equal(0, run.Runes);
     }
 
     [Fact]

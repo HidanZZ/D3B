@@ -4167,13 +4167,10 @@
     <value>Comprar las runas que faltan</value>
   </data>
   <data name="RestockTip" xml:space="preserve">
-    <value>Cuando la ejecución elige una runa que falta en el inventario, sale del taller, la compra junto con las demás runas de la ejecución casi agotadas en el mercadillo de runas más cercano, vuelve, coloca de nuevo el objeto y continúa. Cualquier fallo detiene la ejecución con el motivo.</value>
+    <value>Cuando la ejecución necesita una runa agotada, sale del taller una sola vez: en el mercadillo de runas más cercano compra un lote de cada runa del ajuste agotada, cada una por su propio lote, lee los precios del ajuste, vuelve, coloca de nuevo el objeto y continúa. Cualquier fallo detiene la ejecución con el motivo.</value>
   </data>
-  <data name="RestockQuantity" xml:space="preserve">
-    <value>Hasta</value>
-  </data>
-  <data name="RestockQuantityTip" xml:space="preserve">
-    <value>Cuántas runas de cada tipo lleva un reabastecimiento al inventario; una runa de la ejecución también se repone cuando queda menos de una quinta parte.</value>
+  <data name="RestockLotTip" xml:space="preserve">
+    <value>{0}: el lote que se compra cuando no queda ninguna, un lote por trayecto</value>
   </data>
   <data name="RestockPrice" xml:space="preserve">
     <value>Precio</value>
@@ -4197,7 +4194,7 @@
     <value>El máximo de kamas que pueden costar las compras de la ejecución; el presupuesto de kamas, si está fijado, también las cuenta.</value>
   </data>
   <data name="RestockCaps" xml:space="preserve">
-    <value>Precio unitario máximo</value>
+    <value>Cada runa: su lote y, con precio fijo, su precio unitario máximo</value>
   </data>
   <data name="RestockNoCap" xml:space="preserve">
     <value>No se compra</value>
@@ -4218,7 +4215,7 @@
     <value>Vuelta</value>
   </data>
   <data name="RestockLots" xml:space="preserve">
-    <value>{0}/{1} lotes</value>
+    <value>Runa {0}/{1}</value>
   </data>
   <data name="PurchaseTip" xml:space="preserve">
     <value>{0} × {1} compradas por {2}, a las {3:T}</value>
@@ -4349,11 +4346,59 @@
   <data name="SummaryPrices" xml:space="preserve">
     <value>Detenido: lectura de precios</value>
   </data>
+  <data name="SummaryWorkshop" xml:space="preserve">
+    <value>No iniciado: el trayecto al taller</value>
+  </data>
+  <data name="SetupStart" xml:space="preserve">
+    <value>Iniciar</value>
+  </data>
+  <data name="SetupStartTip" xml:space="preserve">
+    <value>Iniciar una ejecución de {0} desde aquí: el personaje lo lleva de su inventario al taller de forjamagia más cercano para él, lo coloca y lo forjamagia</value>
+  </data>
+  <data name="SetupStartOffline" xml:space="preserve">
+    <value>El personaje no está conectado</value>
+  </data>
+  <data name="SetupStartFighting" xml:space="preserve">
+    <value>El personaje está en combate</value>
+  </data>
+  <data name="SetupStartTakenOver" xml:space="preserve">
+    <value>El jugador ha tomado el control del personaje</value>
+  </data>
+  <data name="SetupStartBusy" xml:space="preserve">
+    <value>El personaje está ocupado con otra actividad o un trayecto</value>
+  </data>
+  <data name="SetupStartNoItem" xml:space="preserve">
+    <value>{0} no está en el inventario: pon uno primero, no se toma del banco</value>
+  </data>
+  <data name="SetupStartFailed" xml:space="preserve">
+    <value>La ejecución no pudo iniciarse: {0}</value>
+  </data>
+  <data name="SetupStartFirstOf" xml:space="preserve">
+    <value>{0}: {1} en el inventario, se toma el primero (id {2})</value>
+  </data>
+  <data name="SetupStarted" xml:space="preserve">
+    <value>{0}: la ejecución empieza</value>
+  </data>
+  <data name="WorkshopStepGo" xml:space="preserve">
+    <value>Al taller</value>
+  </data>
+  <data name="WorkshopStepPut" xml:space="preserve">
+    <value>Colocando el objeto</value>
+  </data>
+  <data name="WorkshopAwayTitle" xml:space="preserve">
+    <value>Camino del taller</value>
+  </data>
+  <data name="WorkshopAway" xml:space="preserve">
+    <value>La ejecución lleva el objeto al taller de forjamagia más cercano para él, lo coloca y luego pasa su primera runa.</value>
+  </data>
   <data name="ToastSmithmagicRestock" xml:space="preserve">
     <value>{0}: forjamagia detenida por su reabastecimiento</value>
   </data>
   <data name="ToastSmithmagicPrices" xml:space="preserve">
     <value>{0}: forjamagia detenida por su lectura de precios</value>
+  </data>
+  <data name="ToastSmithmagicWorkshop" xml:space="preserve">
+    <value>{0}: forjamagia no iniciada, el trayecto al taller falló</value>
   </data>
   <data name="SetupPricesTitle" xml:space="preserve">
     <value>Precios</value>

@@ -201,9 +201,31 @@
     </UserControl.Styles>
     <DockPanel>
         <Grid ColumnDefinitions="320,*">
-            <Panel Grid.Column="1" IsVisible="{Binding ShowsWorkshop}">
+            <!--  The workspace under a slim bar holding the switch to the map, so that the switch never covers its content.  -->
+            <DockPanel Grid.Column="1" IsVisible="{Binding ShowsWorkshop}">
+                <Border
+                    BorderBrush="{DynamicResource BorderColor}"
+                    BorderThickness="0,0,0,1"
+                    DockPanel.Dock="Top"
+                    Name="WorkshopBar"
+                    Padding="16,4">
+                    <Border Classes="Segmented" HorizontalAlignment="Right">
+                        <StackPanel Orientation="Horizontal" Spacing="2">
+                            <Button
+                                Classes="Segment Small"
+                                Classes.Selected="{Binding ShowsWorkshop}"
+                                Command="{Binding ShowWorkshopCommand}"
+                                Content="{l:Tr Workshop}" />
+                            <Button
+                                Classes="Segment Small"
+                                Classes.Selected="{Binding PrefersMap}"
+                                Command="{Binding ShowMapCommand}"
+                                Content="{l:Tr Map}" />
+                        </StackPanel>
+                    </Border>
+                </Border>
                 <v:SmithmagicWorkspaceView DataContext="{Binding Workshop}" />
-            </Panel>
+            </DockPanel>
             <Panel
                 ClipToBounds="True"
                 Grid.Column="1"
@@ -435,12 +457,12 @@
                     </StackPanel>
                 </Border>
             </Panel>
-            <!--  While the character is in a workshop, its workspace takes the map's place, the map a click away.  -->
+            <!--  The map shown in place of the workspace: the way back floats over the map alone.  -->
             <Border
                 Classes="Glass"
                 Grid.Column="1"
                 HorizontalAlignment="Center"
-                IsVisible="{Binding InWorkshop}"
+                IsVisible="{Binding PrefersMap}"
                 Margin="12"
                 Name="WorkshopSwitch"
                 VerticalAlignment="Bottom">

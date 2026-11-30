@@ -27,7 +27,7 @@ internal static partial class SmithmagicLog
     [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: smithmagic stopped after {Runes} runes and {Kamas} kamas, its budget reached: {Budget}")]
     public static partial void Budget(ILogger logger, long character, int runes, long kamas, SmithmagicEnd budget);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: smithmagic lacks rune {Rune}, restocks it and {Others} other runes of the run")]
+    [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: smithmagic lacks rune {Rune}, buys one lot of it and of {Others} other runes of its setup none of which is left")]
     public static partial void Restocking(ILogger logger, long character, int rune, int others);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Bot {Character}: smithmagic's restock ended the run after {Runes} runes and {Kamas} kamas of purchases: {End}")]
@@ -41,6 +41,12 @@ internal static partial class SmithmagicLog
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Bot {Character}: smithmagic's price trip ended the run after {Runes} runes: {End}")]
     public static partial void PriceTripEnded(ILogger logger, long character, int runes, MarketTripEnd end);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: smithmagic takes item {Item}, uid {Uid}, to the nearest workshop for it")]
+    public static partial void ToWorkshop(ILogger logger, long character, int item, int uid);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Bot {Character}: smithmagic's walk to a workshop ended the run: {End}")]
+    public static partial void WorkshopEnded(ILogger logger, long character, WorkshopEnd end);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Bot {Character}: smithmagic paused after {Runes} runes: {Reason}")]
     public static partial void Paused(ILogger logger, long character, int runes, string reason);

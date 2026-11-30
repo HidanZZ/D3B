@@ -21,6 +21,9 @@ internal sealed class TestRuneTrip
     public const int BoughtUid = 600;
     public const long Carried = 100_000;
 
+    // The lots the marketplace sells by, in the order an offer lists their prices.
+    private static readonly int[] _lotSizes = [1, 10, 100, 1000];
+
     private readonly TestPlay _play;
     private readonly TestConnection _connection;
     private int _read;
@@ -159,19 +162,58 @@ internal sealed class TestRuneTrip
         _connection.Server(new MarketBuyerStartedEvent { Marketplace = new MarketDescriptor { LotSizes = { 1, 10, 100, 1000 }, ItemTypes = { TestPlay.RuneType } } });
     }
 
-    /// <summary>A lot listed again, then bought: the server's answers in the capture's order.</summary>
-    public async Task BuyAsync(MarketItemPricesEvent listed, IMessage stack, long kamas)
+    /// <summary>A lot listed again, then bought: the server's answers in the capture's order, the request naming the lot's size and its price.</summary>
+    public async Task BuyAsync(MarketItemPricesEvent listed, IMessage stack, long kamas, int lot = 10)
     {
         Assert.Equal(new MarketItemPricesRequest { ItemId = listed.ItemId, Follow = true }, await NextAsync());
         _connection.Server(listed);
 
         var buy = Assert.IsType<MarketBuyRequest>(await NextAsync());
 
-        Assert.Equal((10, OfferUid, listed.Offers[0].Prices[1]), (buy.Quantity, buy.Uid, buy.Price));
+        Assert.Equal((lot, OfferUid, listed.Offers[0].Prices[Array.IndexOf(_lotSizes, lot)]), (buy.Quantity, buy.Uid, buy.Price));
         _connection.Server(new KamasUpdateEvent { Kamas = kamas });
         _connection.Server(stack);
         _connection.Server(new MarketBuyResultEvent { Uid = OfferUid, Success = true });
         Assert.Equal(new MarketItemPricesRequest { ItemId = listed.ItemId }, await NextAsync());
+    }
+
+    /// <summary>A new stack in the bags, as a purchase brings it.</summary>
+    public static ObjectAddedEvent Added(int uid, int itemId, int quantity)
+    {
+        return new ObjectAddedEvent { Object = new InventoryObject { Item = new ObjectItem { Uid = uid, ItemId = itemId, Quantity = quantity }, Position = InventoryItem.NotWorn } };
+    }
+
+    /// <summary>What is on the east map as a smithmagic workshop: its bush offering the amulets' skill.</summary>
+    public static MapInformationEvent EastWorkshop(int cell)
+    {
+        var information = TestPlay.Information(cell, TestPlay.EastMapId);
+
+        information.InteractiveElements.Add(new InteractiveElement
+        {
+            ElementId = TestPlay.BushElementId,
+            InteractiveId = 120,
+            OnCurrentMap = true,
+            EnabledSkills = { new InteractiveSkill { SkillId = WorkshopSkill, InstanceId = WorkshopInstance } },
+        });
+
+        return information;
+    }
+
+    /// <summary>To the east map, by the map action, its workshop opened and the amulet put in.</summary>
+    public async Task ToTheEastWorkshopAsync(int bought)
+    {
+        Assert.Equal(TestPlay.ActionCell, await TestWalks.WalkedAsync(_play, _connection, ++_read, new MapCurrentEvent { MapId = TestPlay.EastMapId }));
+        _connection.Server(EastWorkshop(253));
+
+        var use = Assert.IsType<InteractiveUseRequest>(await NextAsync());
+
+        Assert.Equal((TestPlay.BushElementId, WorkshopInstance), (use.ElementId, use.SkillInstanceId));
+        _connection.Server(new InteractiveUsedEvent { ElementId = TestPlay.BushElementId, ActorId = TestPlay.CharacterId, SkillId = WorkshopSkill });
+        _connection.Server(Bags(withAmulet: true, bought));
+        _connection.Server(new WorkshopStartedEvent { SkillId = WorkshopSkill });
+
+        Assert.Equal(new ExchangeObjectMoveRequest { Uid = AmuletUid, Quantity = 1 }, await NextAsync());
+        _connection.Server(ItemIn());
     }
 
     /// <summary>Each rune's price asked in turn, as the client moves from one to the next, those priced answered at a price of one, the others left unanswered.</summary>

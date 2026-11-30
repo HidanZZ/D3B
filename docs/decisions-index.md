@@ -1188,3 +1188,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## Smithmagic's price trips (D595)
 
 - [D595](decisions/d595-smithmagic-price-trips.md#d595-the-runes-prices-are-refreshed-by-a-trip-to-the-nearest-runes-marketplace-and-back-from-the-button-anywhere-before-a-run-whose-setups-prices-are-missing-or-too-old-between-two-runes-when-asked-and-at-every-restock) The runes' prices are refreshed by a trip to the nearest runes' marketplace and back, from the button anywhere, before a run whose setup's prices are missing or too old, between two runes when asked, and at every restock (2026-11-30)
+
+## Smithmagic's restock by lots, and runs started from a saved setup (D596)
+
+- [D596](decisions/d596-smithmagic-restock-lots-and-start.md#d596-a-restock-goes-once-a-rune-is-out-buys-one-lot-of-its-own-size-of-each-rune-of-the-setup-that-is-out-in-one-trip-with-the-prices-and-a-saved-setup-starts-a-run-anywhere-the-item-taken-to-the-nearest-workshop-for-it) A restock goes once a rune is out, buys one lot of its own size of each rune of the setup that is out in one trip with the prices, and a saved setup starts a run anywhere, the item taken to the nearest workshop for it (2026-11-30)

@@ -24,6 +24,7 @@ public sealed class GameTables
     private readonly Lazy<WeaponCatalog> _weapons;
     private readonly Lazy<ItemEffectCatalog> _itemEffects;
     private readonly Lazy<JobCatalog> _jobs;
+    private readonly Lazy<ForgemagusCatalog> _forgemagus;
     private readonly Lazy<InteractiveCatalog> _interactives;
     private readonly Lazy<BankCatalog> _banks;
     private readonly Lazy<NpcCatalog> _npcs;
@@ -59,6 +60,11 @@ public sealed class GameTables
     /// <exception cref="KeyNotFoundException">The pack holds no jobs.</exception>
     /// <exception cref="PackFormatException">Their entry is damaged.</exception>
     public JobCatalog Jobs => _jobs.Value;
+
+    /// <summary>Gets which smithmagic skill works on each item type (D596).</summary>
+    /// <exception cref="KeyNotFoundException">The pack holds none: it was written before them.</exception>
+    /// <exception cref="PackFormatException">Their entry is damaged.</exception>
+    public ForgemagusCatalog Forgemagus => _forgemagus.Value;
 
     /// <summary>Gets the kinds of interactive elements.</summary>
     /// <exception cref="KeyNotFoundException">The pack holds no interactives.</exception>
@@ -146,6 +152,7 @@ public sealed class GameTables
         _weapons = new Lazy<WeaponCatalog>(() => pack.Read<WeaponCatalog>(WeaponCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _itemEffects = new Lazy<ItemEffectCatalog>(() => pack.Read<ItemEffectCatalog>(ItemEffectCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _jobs = new Lazy<JobCatalog>(() => pack.Read<JobCatalog>(JobCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
+        _forgemagus = new Lazy<ForgemagusCatalog>(() => pack.Read<ForgemagusCatalog>(ForgemagusCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _interactives = new Lazy<InteractiveCatalog>(() => pack.Read<InteractiveCatalog>(InteractiveCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _banks = new Lazy<BankCatalog>(() => pack.Read<BankCatalog>(BankCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _npcs = new Lazy<NpcCatalog>(() => pack.Read<NpcCatalog>(NpcCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);

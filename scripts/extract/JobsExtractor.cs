@@ -56,6 +56,38 @@ internal static class JobsExtractor
         }
     }
 
+    /// <summary>Reads which smithmagic skill works on each item type: the skills whose <c>isForgemagus</c> is set, by the types of their <c>modifiableItemTypeIds</c> (D596).</summary>
+    /// <remarks>A run finds its workshop by the skill of its item's type: a type of two skills, or one the client lacks, fails the extraction.</remarks>
+    public static ForgemagusCatalog ReadForgemagus(ClientInstall client, ItemCatalog items)
+    {
+        try
+        {
+            var types = new SortedDictionary<int, int>();
+
+            foreach (var record in UnityDataTable.ReadById(client, "skills").Where(record => record.Boolean("isForgemagus")))
+            {
+                var skill = record.Int32("id");
+
+                foreach (var type in record.Int32Array("modifiableItemTypeIds"))
+                {
+                    if (!items.TryGetType(type, out _))
+                        throw new InvalidDataException($"Smithmagic skill {skill} works on item type {type}, which the client does not hold.");
+
+                    if (!types.TryAdd(type, skill))
+                        throw new InvalidDataException($"Item type {type} has two smithmagic skills, {types[type]} and {skill}.");
+                }
+            }
+
+            Console.WriteLine($"Smithmagic: {types.Values.Distinct().Count():N0} skills, on {types.Count:N0} item types");
+
+            return new ForgemagusCatalog(types.Select(type => new ForgemagusType(type.Key, type.Value)).ToArray());
+        }
+        catch (Exception exception) when (exception is ArgumentException or OverflowException)
+        {
+            throw new InvalidDataException($"The smithmagic skills do not fit what the extractor measured: {exception.Message}", exception);
+        }
+    }
+
     private static int GatheredItem(int skill, int job, int item, ItemCatalog items, ref int unnamed)
     {
         // Both mean nothing in client 3.7.12.12: -1 on 240 skills, 0 on 8 of no profession.

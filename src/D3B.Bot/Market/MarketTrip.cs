@@ -1,11 +1,7 @@
 using System.Runtime.CompilerServices;
-using D3B.Bot.Characters;
-using D3B.Bot.Interactives;
 using D3B.Bot.Movement;
 using D3B.Bot.Runtime;
-using D3B.Engine.Maps;
-using D3B.Network.Relay;
-using D3B.Protocol.Game;
+using D3B.Bot.Smithmagic;
 
 namespace D3B.Bot.Market;
 
@@ -61,21 +57,6 @@ internal sealed class MarketTrip
         }
     }
 
-    // The element of the map offering the workshop's skill, the nearest to the character, which stands beside the one it used.
-    private static int? WorkshopOf(BotContext context, CharacterState state, int skillId)
-    {
-        if (state.MapId is not { } mapId || !context.Maps.TryGet(mapId, out var map))
-            return null;
-
-        var cell = state.Cell ?? 0;
-        var offering = state.Elements.Values
-            .Where(element => element.TryGetEnabled(skillId, out _) && ElementUse.TryGetCell(map, element.ElementId, out _))
-            .OrderBy(element => ElementUse.TryGetCell(map, element.ElementId, out var at) ? MapGeometry.Distance(cell, at) : int.MaxValue)
-            .FirstOrDefault();
-
-        return offering?.ElementId;
-    }
-
     private async Task<MarketTripResult> TripAsync(Func<CancellationToken, Task<IReadOnlySet<int>?>>? buy, IReadOnlyCollection<int> prices, CancellationToken cancellationToken)
     {
         var context = _context;
@@ -85,7 +66,7 @@ internal sealed class MarketTrip
 
         if (state.Workshop is { Item: { } item } workshop)
         {
-            if (state.MapId is not { } workshopMap || WorkshopOf(context, state, workshop.SkillId) is not { } element)
+            if (state.MapId is not { } workshopMap || WorkshopEntry.ElementOf(context, workshop.SkillId) is not { } element)
                 return new MarketTripResult(MarketTripEnd.NoWorkshop, false, 0, asked);
 
             origin = new Origin(workshopMap, new WorkshopPlace(element, workshop.SkillId, item.InstanceId));
@@ -186,21 +167,7 @@ internal sealed class MarketTrip
         if (origin.Workshop is not { } workshop)
             return true;
 
-        var opened = context.Expect((side, message, _) => side is RelayDirection.FromServer && message is WorkshopStartedEvent);
-
-        if (await context.UseAsync(workshop.ElementId, workshop.SkillId, cancellationToken).ConfigureAwait(false) is not UseOutcome.Used
-            || (context.State.Workshop is null && await opened.WaitAsync(context.Delays.Answer, cancellationToken).ConfigureAwait(false) is null))
-            return false;
-
-        // The client shows the workshop before the item goes in, as the player puts it.
-        await Task.Delay(context.Delays.Display, context.Time, cancellationToken).ConfigureAwait(false);
-
-        if (!context.State.Inventory.ContainsKey(workshop.ItemUid))
-            return false;
-
-        await context.SendAsync(new ExchangeObjectMoveRequest { Uid = workshop.ItemUid, Quantity = 1 }, cancellationToken).ConfigureAwait(false);
-
-        return await context.WaitUntilAsync(now => now.Workshop?.Item?.InstanceId == workshop.ItemUid, context.Delays.Answer, cancellationToken).ConfigureAwait(false);
+        return await WorkshopEntry.PutInAsync(context, workshop.ElementId, workshop.SkillId, workshop.ItemUid, cancellationToken).ConfigureAwait(false) is null;
     }
 
     // Where the trip started: the map, and the workshop it took the item out of, if it did.

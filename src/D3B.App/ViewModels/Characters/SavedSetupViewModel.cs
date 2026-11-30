@@ -1,13 +1,15 @@
 using Avalonia.Media;
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
 namespace D3B.App.ViewModels.Characters;
 
-/// <summary>An item whose smithmagic setup is saved, as the workspace lists them: its picture, its name, what the setup does, and what may be done of it (D590, D593).</summary>
-internal sealed partial class SavedSetupViewModel
+/// <summary>An item whose smithmagic setup is saved, as the workspace lists them: its picture, its name, what the setup does, and what may be done of it: started from anywhere, copied, deleted (D590, D593, D596).</summary>
+internal sealed partial class SavedSetupViewModel : ObservableObject
 {
     private readonly Action _delete;
     private readonly Action? _copyHere;
+    private readonly Action _start;
 
     /// <summary>Gets the item, by its identifier in the client's table.</summary>
     public int ItemId { get; }
@@ -30,17 +32,37 @@ internal sealed partial class SavedSetupViewModel
     /// <summary>Gets the copy's tooltip.</summary>
     public string CopyTip { get; init; } = "";
 
+    /// <summary>Gets whether a run of the setup may start now: the character idle, wherever it stands.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(StartCommand))]
+    public partial bool CanStart { get; private set; }
+
+    /// <summary>Gets what starting does, or why it cannot now.</summary>
+    [ObservableProperty]
+    public partial string StartTip { get; private set; } = "";
+
     /// <summary>Initializes a new instance of the <see cref="SavedSetupViewModel"/> class.</summary>
     /// <param name="itemId">The item.</param>
     /// <param name="name">The item's name.</param>
     /// <param name="delete">Deletes the item's setup.</param>
+    /// <param name="start">Starts a run of the setup, the item taken to the nearest workshop for it.</param>
     /// <param name="copyHere">Copies it to the item in the workshop, if it may be.</param>
-    public SavedSetupViewModel(int itemId, string name, Action delete, Action? copyHere = null)
+    public SavedSetupViewModel(int itemId, string name, Action delete, Action start, Action? copyHere = null)
     {
         ItemId = itemId;
         Name = name;
         _delete = delete;
+        _start = start;
         _copyHere = copyHere;
+    }
+
+    /// <summary>Says whether a run may start now, and what starting does or why not.</summary>
+    /// <param name="can">Whether it may.</param>
+    /// <param name="tip">What it does, or why not.</param>
+    public void Allow(bool can, string tip)
+    {
+        CanStart = can;
+        StartTip = tip;
     }
 
     [RelayCommand]
@@ -53,5 +75,11 @@ internal sealed partial class SavedSetupViewModel
     private void CopyHere()
     {
         _copyHere?.Invoke();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanStart))]
+    private void Start()
+    {
+        _start();
     }
 }

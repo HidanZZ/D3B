@@ -65,8 +65,10 @@ As of 2026-11-28, after D589 (the app's 1.2.1, holding D586 to D588, no format c
   rune may restock it on the nearest runes' marketplace, off by default, within caps and a spending limit, and come back to the
   same workshop (D594); the runes' prices refreshed by a trip to the nearest runes' marketplace and back, from « Refresh rune
   prices » anywhere, before a run whose prices are missing or older than its setup allows (12 h by default), between two runes
-  when asked, and at every restock (D595). Needs pack format 16 and mapping format 30, which the release `client-3.7.14.18` does
-  not hold yet.
+  when asked, and at every restock (D595); a restock once a rune is out, one lot of its own size (1, 10 or 100) of each rune of
+  the setup that is out, in one trip with the prices, and a saved setup started anywhere, the item taken to the nearest workshop
+  for it (D596). Needs pack format 16 with its `jobs/forgemagus` entry (D596) and mapping format 30, which the release
+  `client-3.7.14.18` does not hold yet.
 - **The marketplaces' prices** (D592): every item's price a marketplace lists through D3B, the player's browsing included, kept by
   game server and item in D3B's database; the bot asks a character's open marketplace for a list of items, one at a time as the
   client does, stopping as it closes. Its messages measured on the owner's capture of 2026-11-29 and pinned, mapping format 29.
@@ -83,6 +85,9 @@ As of 2026-11-28, after D589 (the app's 1.2.1, holding D586 to D588, no format c
   runes' marketplaces are placed by the client's hints, which one capture matched on one map of five.
 - Smithmagic's price trips (D595): never run in game; the trip from any map and back, the workshop's item put back, the
   refresh before a run and between two runes tested on the fake game and seen in headless drawings only.
+- Smithmagic's lots and start (D596): the lot's size and price of a purchase measured on two captures; the purchases by the lot,
+  the merged trip and the walk to a workshop tested on the fake game and seen in headless drawings only; one of the seven
+  workshops entered on a capture, the six others assumed to offer the same six skills.
 
 - Spanish (D554): the 1,853 texts of the studio and the modules translated by the lead, from the English and the owner's
   French, with a glossary of the game's Spanish names as the lead knows them (merkasako, jalató, PA, PM); no Spanish speaker

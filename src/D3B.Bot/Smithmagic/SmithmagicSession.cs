@@ -74,6 +74,12 @@ public sealed record SmithmagicSession
     /// <summary>Gets why a price trip ended the run, when it did (D595).</summary>
     public MarketTripEnd? PricesEnd { get; init; }
 
+    /// <summary>Gets where the walk to a workshop stands, if one goes on, before a run started from a saved setup (D596).</summary>
+    public WorkshopPhase? Workshop { get; init; }
+
+    /// <summary>Gets why the walk to a workshop ended the run, when it did.</summary>
+    public WorkshopEnd? WorkshopEnd { get; init; }
+
     /// <summary>Gets how many runes were passed.</summary>
     public int Runes => Criticals + Neutrals + Failures;
 

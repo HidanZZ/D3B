@@ -622,7 +622,7 @@
                         </StackPanel>
                     </WrapPanel>
                 </Border>
-                <!--  The restock: off unless turned on, its quantity, its price rule and its spending limit (D594).  -->
+                <!--  The restock: off unless turned on, its price rule, its spending limit, and each rune's lot and cap (D594, D596).  -->
                 <Border
                     Classes="Panel"
                     DataContext="{Binding Setup}"
@@ -641,22 +641,6 @@
                                     Content="{l:Tr RestockEnabled}"
                                     IsChecked="{Binding Restock}"
                                     Name="RestockToggle" />
-                            </StackPanel>
-                            <StackPanel
-                                IsEnabled="{Binding Restock}"
-                                Orientation="Horizontal"
-                                Spacing="8"
-                                ToolTip.Tip="{l:Tr RestockQuantityTip}">
-                                <TextBlock Classes="Caption Muted" Text="{l:Tr RestockQuantity}" VerticalAlignment="Center" />
-                                <NumericUpDown
-                                    AutomationProperties.Name="{l:Tr RestockQuantity}"
-                                    Classes="Target"
-                                    FormatString="0"
-                                    Increment="10"
-                                    Maximum="100000"
-                                    Minimum="1"
-                                    Value="{Binding RestockQuantity}"
-                                    Width="84" />
                             </StackPanel>
                             <StackPanel
                                 IsEnabled="{Binding Restock}"
@@ -716,25 +700,23 @@
                         </WrapPanel>
                         <StackPanel
                             IsEnabled="{Binding Restock}"
-                            IsVisible="{Binding !IsRestockAuto}"
+                            Name="RestockRunes"
                             Spacing="6">
                             <TextBlock Classes="Caption Muted" Text="{l:Tr RestockCaps}" />
                             <ItemsControl ItemsSource="{Binding RestockCaps}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
-                                        <WrapPanel ItemSpacing="12" LineSpacing="6" />
+                                        <WrapPanel ItemSpacing="16" LineSpacing="6" />
                                     </ItemsPanelTemplate>
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="ch:RestockCapViewModel">
-                                        <StackPanel
-                                            Orientation="Horizontal"
-                                            Spacing="6"
-                                            ToolTip.Tip="{Binding Tip}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
                                             <Image
                                                 Height="18"
                                                 RenderOptions.BitmapInterpolationMode="HighQuality"
                                                 Source="{Binding Icon}"
+                                                ToolTip.Tip="{Binding Tip}"
                                                 VerticalAlignment="Center"
                                                 Width="18" />
                                             <TextBlock
@@ -742,13 +724,34 @@
                                                 MaxWidth="96"
                                                 Text="{Binding Name}"
                                                 TextTrimming="CharacterEllipsis"
+                                                ToolTip.Tip="{Binding Tip}"
                                                 VerticalAlignment="Center"
                                                 Width="96" />
+                                            <Border Classes="Segmented" ToolTip.Tip="{Binding LotTip}">
+                                                <ItemsControl ItemsSource="{Binding Lots}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <StackPanel Orientation="Horizontal" Spacing="2" />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="s:SegmentViewModel">
+                                                            <Button
+                                                                AutomationProperties.Name="{Binding Option.Name}"
+                                                                Classes="Segment Small"
+                                                                Classes.Selected="{Binding IsSelected}"
+                                                                Command="{Binding ChooseCommand}"
+                                                                Content="{Binding Option.Name}" />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </Border>
                                             <NumericUpDown
                                                 AutomationProperties.Name="{Binding Tip}"
                                                 Classes="Target"
                                                 FormatString="N0"
                                                 Increment="100"
+                                                IsVisible="{Binding IsFixed}"
                                                 Minimum="0"
                                                 PlaceholderText="{l:Tr RestockNoCap}"
                                                 Value="{Binding Cap}"
@@ -1328,7 +1331,7 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="ch:SavedSetupViewModel">
                                     <Border Classes="SavedRow" Classes.Current="{Binding IsCurrent}">
-                                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="8">
+                                        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
                                             <Image
                                                 Height="24"
                                                 RenderOptions.BitmapInterpolationMode="HighQuality"
@@ -1348,10 +1351,20 @@
                                                     TextTrimming="CharacterEllipsis" />
                                             </StackPanel>
                                             <Button
+                                                AutomationProperties.Name="{l:Tr SetupStart}"
+                                                Classes="Tool Small"
+                                                Command="{Binding StartCommand}"
+                                                Grid.Column="2"
+                                                Name="SetupStartButton"
+                                                ToolTip.ShowOnDisabled="True"
+                                                ToolTip.Tip="{Binding StartTip}">
+                                                <c:Icon Drawing="{StaticResource Run.Run}" />
+                                            </Button>
+                                            <Button
                                                 AutomationProperties.Name="{Binding CopyTip}"
                                                 Classes="Tool Small"
                                                 Command="{Binding CopyHereCommand}"
-                                                Grid.Column="2"
+                                                Grid.Column="3"
                                                 IsVisible="{Binding CanCopyHere}"
                                                 ToolTip.Tip="{Binding CopyTip}">
                                                 <c:Icon Drawing="{StaticResource General.Copy}" />
@@ -1360,7 +1373,7 @@
                                                 AutomationProperties.Name="{l:Tr ItemSetupDelete}"
                                                 Classes="Tool Small"
                                                 Command="{Binding DeleteCommand}"
-                                                Grid.Column="3"
+                                                Grid.Column="4"
                                                 ToolTip.Tip="{l:Tr ItemSetupDelete}">
                                                 <c:Icon Drawing="{StaticResource General.Delete}" />
                                             </Button>

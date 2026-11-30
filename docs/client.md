@@ -340,6 +340,13 @@ and 2, 40 and 63 once each; `useRangeInClient` is set on 29 skills, none of the 
 is not measured.
 `elementActionId` is 1 on every harvest. `craftableItemIds` is set on 99 skills, the crafts of step 11.
 
+**Smithmagic** (measured on 3.7.14.18 for D596): six skills have `isForgemagus` set, each listing the item types it works on in
+`modifiableItemTypeIds`: 113 (daggers, swords, hammers, shovels, axes, scythes, lances: types 5, 6, 7, 8, 19, 22, 271), 118
+(bows, wands, staffs: 2, 3, 4), 164 (belts, boots: 10, 11), 166 (hats, cloaks: 16, 17), 168 (amulets, rings: 1, 9) and 351
+(shields: 82); no type has two. The pack keeps them as `jobs/forgemagus`. The hints draw the smithmagic workshops with picture
+308, on seven maps, each with one inside behind a door at its coordinates; the one entered on the captures, 217056262, holds
+four elements of interactive 117, offering 113, 118 and 351 on one, 166, 164 and 168 on the others.
+
 **What links them.** `SkillData` has no interactive identifier in this build, and a map's interactive element names only
 its graphic (Interactive elements, above): which interactive an element is, and which skills it offers, the server
 tells for each element of the map a character enters. The client's data links a profession's skill to its resource,

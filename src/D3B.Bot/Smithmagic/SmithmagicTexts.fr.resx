@@ -131,11 +131,41 @@
   <data name="RestockTravelling" xml:space="preserve">
     <value>Réapprovisionnement : en route vers l'hôtel de vente des runes</value>
   </data>
-  <data name="RestockListing" xml:space="preserve">
-    <value>Réapprovisionnement : lecture du prix de {0}</value>
-  </data>
   <data name="RestockBuying" xml:space="preserve">
-    <value>Réapprovisionnement : achat de {0}, lot {1} sur {2}</value>
+    <value>Réapprovisionnement : achat d'un lot de {1} {0}, rune {2} sur {3}</value>
+  </data>
+  <data name="WorkshopTravelling" xml:space="preserve">
+    <value>En route avec {0} vers l'atelier de forgemagie le plus proche</value>
+  </data>
+  <data name="WorkshopPuttingIn" xml:space="preserve">
+    <value>Ouverture de l'atelier et dépôt de {0}</value>
+  </data>
+  <data name="EndedWorkshopNoTable" xml:space="preserve">
+    <value>Non lancé : les données du jeu précèdent les ateliers de forgemagie ; mettez-les à jour pour lancer {0} de n'importe où</value>
+  </data>
+  <data name="EndedWorkshopNoSkill" xml:space="preserve">
+    <value>Non lancé : aucun atelier de forgemagie ne travaille {0}</value>
+  </data>
+  <data name="EndedWorkshopNoItem" xml:space="preserve">
+    <value>Non lancé : {0} n'est plus dans l'inventaire</value>
+  </data>
+  <data name="EndedWorkshopNoWorkshop" xml:space="preserve">
+    <value>Non lancé : aucun atelier de forgemagie pour {0} n'est accessible d'ici</value>
+  </data>
+  <data name="EndedWorkshopNotLeft" xml:space="preserve">
+    <value>Non lancé : le personnage n'a pas quitté son dialogue pour emmener {0} à un atelier</value>
+  </data>
+  <data name="EndedWorkshopTravel" xml:space="preserve">
+    <value>Non lancé : le trajet vers l'atelier a échoué ; {0} est dans l'inventaire</value>
+  </data>
+  <data name="EndedWorkshopNoElement" xml:space="preserve">
+    <value>Non lancé : l'atelier atteint n'a pas d'établi pour {0}</value>
+  </data>
+  <data name="EndedWorkshopNotOpened" xml:space="preserve">
+    <value>Non lancé : l'atelier ne s'est pas ouvert ; {0} est dans l'inventaire</value>
+  </data>
+  <data name="EndedWorkshopNotPut" xml:space="preserve">
+    <value>Non lancé : l'atelier n'a pas pris {0}</value>
   </data>
   <data name="RestockReturning" xml:space="preserve">
     <value>Réapprovisionnement : retour à l'atelier</value>
@@ -162,10 +192,10 @@
     <value>Arrêté après {0} runes et {2} kamas d'achats : l'objet n'a pas pu être remis dans l'atelier</value>
   </data>
   <data name="EndedRestockNoPrice" xml:space="preserve">
-    <value>Arrêté après {0} runes : {1} n'a pas de prix connu pour le plafonner</value>
+    <value>Arrêté après {0} runes : {1} n'a pas de plafond fixé</value>
   </data>
   <data name="EndedRestockNoOffer" xml:space="preserve">
-    <value>Arrêté après {0} runes : personne ne vend {1}</value>
+    <value>Arrêté après {0} runes : personne ne vend {1} par son lot</value>
   </data>
   <data name="EndedRestockTooExpensive" xml:space="preserve">
     <value>Arrêté après {0} runes : {1} coûte plus que son plafond</value>

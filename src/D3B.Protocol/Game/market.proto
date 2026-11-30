@@ -74,7 +74,7 @@ message MarketOffer {
 // offer as it now is (MarketOfferUpdatedEvent), the kamas left (KamasUpdateEvent), the stack bought added to
 // (ObjectQuantityEvent), the weight, a text, then the purchase's result (MarketBuyResultEvent).
 message MarketBuyRequest {
-  // The lot's size, as the marketplace lists its lots: 1 and 10 in the capture.
+  // The lot's size, as the marketplace lists its lots: 1 and 10 in the player's capture, 100 in the bot's of 2026-11-30.
   int32 quantity = 1;
 
   // No capture sets it, nor the fourth and sixth fields.

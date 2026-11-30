@@ -4167,13 +4167,10 @@
     <value>Acheter les runes manquantes</value>
   </data>
   <data name="RestockTip" xml:space="preserve">
-    <value>Quand l'exécution choisit une rune absente de l'inventaire, elle quitte l'atelier, l'achète avec les autres runes de l'exécution presque épuisées à l'hôtel de vente des runes le plus proche, revient, remet l'objet et continue. Tout échec arrête l'exécution avec la raison.</value>
+    <value>Quand l'exécution a besoin d'une rune épuisée, elle quitte l'atelier une seule fois : à l'hôtel de vente des runes le plus proche, elle achète un lot de chaque rune du réglage épuisée, chacune par son propre lot, relève les prix du réglage, revient, remet l'objet et continue. Tout échec arrête l'exécution avec la raison.</value>
   </data>
-  <data name="RestockQuantity" xml:space="preserve">
-    <value>Jusqu'à</value>
-  </data>
-  <data name="RestockQuantityTip" xml:space="preserve">
-    <value>Combien de chaque rune un réapprovisionnement amène dans l'inventaire ; une rune de l'exécution est aussi réapprovisionnée quand il en reste moins d'un cinquième.</value>
+  <data name="RestockLotTip" xml:space="preserve">
+    <value>{0} : le lot acheté quand il n'en reste plus, un lot par trajet</value>
   </data>
   <data name="RestockPrice" xml:space="preserve">
     <value>Prix</value>
@@ -4197,7 +4194,7 @@
     <value>Le plus de kamas que les achats de l'exécution peuvent coûter ; le budget de kamas, s'il est fixé, les compte aussi.</value>
   </data>
   <data name="RestockCaps" xml:space="preserve">
-    <value>Prix unitaire maximum</value>
+    <value>Chaque rune : son lot et, à prix fixe, son prix unitaire maximum</value>
   </data>
   <data name="RestockNoCap" xml:space="preserve">
     <value>Non achetée</value>
@@ -4218,7 +4215,7 @@
     <value>Retour</value>
   </data>
   <data name="RestockLots" xml:space="preserve">
-    <value>{0}/{1} lots</value>
+    <value>Rune {0}/{1}</value>
   </data>
   <data name="PurchaseTip" xml:space="preserve">
     <value>{0} × {1} achetées pour {2}, à {3:T}</value>
@@ -4349,11 +4346,59 @@
   <data name="SummaryPrices" xml:space="preserve">
     <value>Arrêté : relevé des prix</value>
   </data>
+  <data name="SummaryWorkshop" xml:space="preserve">
+    <value>Non lancé : le trajet vers l'atelier</value>
+  </data>
+  <data name="SetupStart" xml:space="preserve">
+    <value>Lancer</value>
+  </data>
+  <data name="SetupStartTip" xml:space="preserve">
+    <value>Lancer une exécution de {0} d'ici : le personnage l'emmène de son inventaire à l'atelier de forgemagie le plus proche pour cet objet, l'y dépose et le forgemage</value>
+  </data>
+  <data name="SetupStartOffline" xml:space="preserve">
+    <value>Le personnage n'est pas connecté</value>
+  </data>
+  <data name="SetupStartFighting" xml:space="preserve">
+    <value>Le personnage est en combat</value>
+  </data>
+  <data name="SetupStartTakenOver" xml:space="preserve">
+    <value>Le joueur a repris la main sur le personnage</value>
+  </data>
+  <data name="SetupStartBusy" xml:space="preserve">
+    <value>Le personnage est occupé par une autre activité ou un trajet</value>
+  </data>
+  <data name="SetupStartNoItem" xml:space="preserve">
+    <value>{0} n'est pas dans l'inventaire : mettez-en un d'abord, il n'est pas pris en banque</value>
+  </data>
+  <data name="SetupStartFailed" xml:space="preserve">
+    <value>L'exécution n'a pas pu démarrer : {0}</value>
+  </data>
+  <data name="SetupStartFirstOf" xml:space="preserve">
+    <value>{0} : {1} dans l'inventaire, le premier est pris (id {2})</value>
+  </data>
+  <data name="SetupStarted" xml:space="preserve">
+    <value>{0} : l'exécution démarre</value>
+  </data>
+  <data name="WorkshopStepGo" xml:space="preserve">
+    <value>Vers l'atelier</value>
+  </data>
+  <data name="WorkshopStepPut" xml:space="preserve">
+    <value>Dépôt de l'objet</value>
+  </data>
+  <data name="WorkshopAwayTitle" xml:space="preserve">
+    <value>En route vers l'atelier</value>
+  </data>
+  <data name="WorkshopAway" xml:space="preserve">
+    <value>L'exécution emmène l'objet à l'atelier de forgemagie le plus proche pour lui, l'y dépose, puis passe sa première rune.</value>
+  </data>
   <data name="ToastSmithmagicRestock" xml:space="preserve">
     <value>{0} : forgemagie arrêtée par son réapprovisionnement</value>
   </data>
   <data name="ToastSmithmagicPrices" xml:space="preserve">
     <value>{0} : forgemagie arrêtée par son relevé des prix</value>
+  </data>
+  <data name="ToastSmithmagicWorkshop" xml:space="preserve">
+    <value>{0} : forgemagie non lancée, le trajet vers l'atelier a échoué</value>
   </data>
   <data name="SetupPricesTitle" xml:space="preserve">
     <value>Prix</value>

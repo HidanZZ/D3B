@@ -131,11 +131,41 @@
   <data name="RestockTravelling" xml:space="preserve">
     <value>Restocking: going to the runes' marketplace</value>
   </data>
-  <data name="RestockListing" xml:space="preserve">
-    <value>Restocking: reading the price of {0}</value>
-  </data>
   <data name="RestockBuying" xml:space="preserve">
-    <value>Restocking: buying {0}, lot {1} of {2}</value>
+    <value>Restocking: buying a lot of {1} {0}, rune {2} of {3}</value>
+  </data>
+  <data name="WorkshopTravelling" xml:space="preserve">
+    <value>Taking {0} to the nearest smithmagic workshop</value>
+  </data>
+  <data name="WorkshopPuttingIn" xml:space="preserve">
+    <value>Opening the workshop and putting {0} in</value>
+  </data>
+  <data name="EndedWorkshopNoTable" xml:space="preserve">
+    <value>Not started: the game data predates the smithmagic workshops; update it to start {0} from anywhere</value>
+  </data>
+  <data name="EndedWorkshopNoSkill" xml:space="preserve">
+    <value>Not started: no smithmagic workshop works on {0}</value>
+  </data>
+  <data name="EndedWorkshopNoItem" xml:space="preserve">
+    <value>Not started: {0} is no longer in the bags</value>
+  </data>
+  <data name="EndedWorkshopNoWorkshop" xml:space="preserve">
+    <value>Not started: no smithmagic workshop for {0} can be reached from here</value>
+  </data>
+  <data name="EndedWorkshopNotLeft" xml:space="preserve">
+    <value>Not started: the character did not leave the dialog it was in to take {0} to a workshop</value>
+  </data>
+  <data name="EndedWorkshopTravel" xml:space="preserve">
+    <value>Not started: the journey to the workshop failed; {0} is in the bags</value>
+  </data>
+  <data name="EndedWorkshopNoElement" xml:space="preserve">
+    <value>Not started: the workshop reached shows no table for {0}</value>
+  </data>
+  <data name="EndedWorkshopNotOpened" xml:space="preserve">
+    <value>Not started: the workshop did not open; {0} is in the bags</value>
+  </data>
+  <data name="EndedWorkshopNotPut" xml:space="preserve">
+    <value>Not started: the workshop did not take {0}</value>
   </data>
   <data name="RestockReturning" xml:space="preserve">
     <value>Restocking: coming back to the workshop</value>
@@ -162,10 +192,10 @@
     <value>Stopped after {0} runes and {2} kamas of purchases: the item could not be put back in the workshop</value>
   </data>
   <data name="EndedRestockNoPrice" xml:space="preserve">
-    <value>Stopped after {0} runes: {1} has no known price to cap it</value>
+    <value>Stopped after {0} runes: {1} has no cap set</value>
   </data>
   <data name="EndedRestockNoOffer" xml:space="preserve">
-    <value>Stopped after {0} runes: nobody sells {1}</value>
+    <value>Stopped after {0} runes: nobody sells {1} by its lot</value>
   </data>
   <data name="EndedRestockTooExpensive" xml:space="preserve">
     <value>Stopped after {0} runes: {1} costs more than its cap</value>
