@@ -48,6 +48,9 @@ public sealed record BotDelays
     /// <summary>The configuration's key for <see cref="FightAction"/>.</summary>
     public const string FightActionKey = "Delays:FightAction";
 
+    /// <summary>The setting naming how fast a price trip asks the marketplaces: <c>Normal</c>, <c>Fast</c> or <c>Fastest</c> (D604).</summary>
+    public const string MarketPaceKey = "Delays:MarketPace";
+
     /// <summary>Gets the delays measured, D3B's own, which are each the least.</summary>
     public static BotDelays Measured { get; } = new();
 
@@ -66,6 +69,10 @@ public sealed record BotDelays
         BetweenSteps = TimeSpan.FromSeconds(3),
         FightAction = TimeSpan.FromSeconds(10),
     };
+
+    /// <summary>Gets the least time a price trip lets pass between two of its requests to a marketplace, whatever its pace (D604).</summary>
+    /// <remarks>The server answered a price in 60 ms in the captures: a pace that waits less than twice that answer would ask as fast as the server answers, which no player clicking does.</remarks>
+    public static TimeSpan LeastBetweenMarketRequests { get; } = TimeSpan.FromMilliseconds(120);
 
     /// <summary>Gets the client's display time: how long it takes to draw a map once the server placed the character on it, and to show a window once the server opened it (D77, D132).</summary>
     /// <remarks>Measured: half a second, the walks then sent 533 to 549 ms after each map's information all confirmed, the bank's windows all closed.</remarks>
@@ -111,10 +118,30 @@ public sealed record BotDelays
     /// </remarks>
     public TimeSpan FightAction { get; init; } = TimeSpan.FromMilliseconds(300);
 
+    /// <summary>Gets how fast a price trip asks the marketplaces, the user's choice: <see cref="BetweenMarketRequests"/> follows it (D604).</summary>
+    public MarketPace MarketPace { get; init; } = MarketPace.Normal;
+
+    /// <summary>Gets how long a price trip lets pass between two of its requests to a marketplace, once each is answered: <see cref="BetweenSteps"/> at the normal pace, two fifths of it fast, a fifth of it fastest, never under <see cref="LeastBetweenMarketRequests"/> (D604).</summary>
+    /// <remarks>Only the price trips of the craft and farming pages read it: every other behavior, the runes' trips and the refresh of an open marketplace included, waits <see cref="BetweenSteps"/>.</remarks>
+    public TimeSpan BetweenMarketRequests
+    {
+        get
+        {
+            var paced = MarketPace switch
+            {
+                MarketPace.Fast => BetweenSteps * 2 / 5,
+                MarketPace.Fastest => BetweenSteps / 5,
+                _ => BetweenSteps,
+            };
+
+            return paced < LeastBetweenMarketRequests ? LeastBetweenMarketRequests : paced;
+        }
+    }
+
     /// <summary>Reads the delays from a configuration, in seconds, the measured ones for what it does not set.</summary>
     /// <param name="configuration">The configuration.</param>
     /// <returns>The delays.</returns>
-    /// <exception cref="InvalidOperationException">A delay is not a number of seconds from its measured value to its most.</exception>
+    /// <exception cref="InvalidOperationException">A delay is not a number of seconds from its measured value to its most, or the pace is none of the three.</exception>
     public static BotDelays Read(IConfiguration configuration)
     {
         ArgumentNullException.ThrowIfNull(configuration);
@@ -131,6 +158,7 @@ public sealed record BotDelays
             Recovery = ReadDelay(configuration, RecoveryKey, Measured.Recovery, Most.Recovery),
             BetweenSteps = ReadDelay(configuration, BetweenStepsKey, Measured.BetweenSteps, Most.BetweenSteps),
             FightAction = ReadDelay(configuration, FightActionKey, Measured.FightAction, Most.FightAction),
+            MarketPace = ReadPace(configuration),
         };
     }
 
@@ -150,6 +178,7 @@ public sealed record BotDelays
             [RecoveryKey] = Seconds(Recovery, Measured.Recovery),
             [BetweenStepsKey] = Seconds(BetweenSteps, Measured.BetweenSteps),
             [FightActionKey] = Seconds(FightAction, Measured.FightAction),
+            [MarketPaceKey] = MarketPace is MarketPace.Normal ? null : MarketPace.ToString(),
         };
     }
 
@@ -171,6 +200,18 @@ public sealed record BotDelays
             throw new InvalidOperationException(string.Create(CultureInfo.InvariantCulture, $"{key} is '{value}', which is not a number of seconds from {least.TotalSeconds} to {most.TotalSeconds}."));
 
         return TimeSpan.FromSeconds(seconds);
+    }
+
+    private static MarketPace ReadPace(IConfiguration configuration)
+    {
+        if (configuration[MarketPaceKey] is not { Length: > 0 } value)
+            return MarketPace.Normal;
+
+        // Enum.TryParse alone would take a number for any value: only the three names are read.
+        if (!Enum.GetNames<MarketPace>().Contains(value, StringComparer.OrdinalIgnoreCase))
+            throw new InvalidOperationException(string.Create(CultureInfo.InvariantCulture, $"{MarketPaceKey} is '{value}', which is none of Normal, Fast and Fastest."));
+
+        return Enum.Parse<MarketPace>(value, true);
     }
 
     private static string? Seconds(TimeSpan delay, TimeSpan measured)

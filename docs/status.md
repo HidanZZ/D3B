@@ -89,12 +89,15 @@ As of 2026-11-28, after D589 (the app's 1.2.1, holding D586 to D588, no format c
   page's drops and resources say what sells a day over 30 days, the last 24 hours and the week in a tooltip with the month's
   line, and the days selling the fights' count takes, flagged past 7 days; the resources sort by both.
 - **The price trips' three ways** (D601): the craft and farming pages fetch what is missing or old, every item again ignoring
-  what is known, or every item's sales history alone, 100 items a press, those without a price first then the most valuable.
+  what is known, or every item's sales history alone, every item on one trip (D604), those without a price first then the most valuable.
 - **The craft page's batch** (D602): every craft the filters keep (types, levels, profession, name, a known sale price) with
   its cost, sale price, profit, margin and sales over 24 hours, 7 and 30 days, sortable by any column, the rows lacking a cost
   or a price last; a row opens its craft; the filters kept. The profit a day removed (D603).
 - **Price trips without freezing** (D603): the craft and farming pages show what a trip reads at most once every 3 seconds and
   all of it once it is over, draw only the rows in sight, and say how many of the trip's items were read.
+- **The price trips' pace** (D604): a press reads its whole list on one trip, its tooltip saying about how long; the settings'
+  « Marketplace reading speed », normal, fast or very fast (600 items in about 11, 5 and 4 minutes), never under 120 ms between
+  two requests; « Stop » ends a trip's reading, the character coming back with what it read.
 
 ## Not measured in game
 - Smithmagic (D590): measured on one capture of the client's own runes, tested on the fake game; the bot's runes never sent in game.
@@ -126,6 +129,8 @@ As of 2026-11-28, after D589 (the app's 1.2.1, holding D586 to D588, no format c
   3.7.14.18's catalog with random prices and histories, not real ones; the types and profession menus not drawn.
 - Price trips without freezing (D603): the cause read in the owner's capture, the fix timed headless on the owner's pack and
   prices at the trip's measured pace; not seen in the running app on a trip in game.
+- The price trips' pace (D604): tested on the fake game and headless; the fast and very fast paces never sent in game, so whether
+  the server or Ankama's detection minds them is not known; the durations are reckoned from the capture's 60 ms answers.
 
 - Spanish (D554): the 1,853 texts of the studio and the modules translated by the lead, from the English and the owner's
   French, with a glossary of the game's Spanish names as the lead knows them (merkasako, jalató, PA, PM); no Spanish speaker

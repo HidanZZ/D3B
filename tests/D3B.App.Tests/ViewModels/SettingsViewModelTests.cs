@@ -110,6 +110,36 @@ public sealed class SettingsViewModelTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task ThePriceTripsPaceIsGivenToTheBotsSavedAndReadBackAndItsArrowGivesTheNormalPaceBack()
+    {
+        var settings = (await RunningAsync(AppPreferences.Load(PreferencesPath))).Settings;
+
+        Assert.Equal(["Normal", "Fast", "Very fast"], settings.MarketPaces.Select(pace => pace.Option.Name));
+        Assert.Equal("Normal", Assert.Single(settings.MarketPaces, pace => pace.IsSelected).Option.Name);
+        Assert.Contains("raise the risk of detection", settings.MarketPaceRow.Detail, StringComparison.Ordinal);
+        Assert.False(settings.ResetMarketPaceCommand.CanExecute(null));
+
+        settings.MarketPaces[2].ChooseCommand.Execute(null);
+
+        // The other delays stay as they were: only the price trips read the pace.
+        Assert.Equal(BotDelays.Measured with { MarketPace = MarketPace.Fastest }, _play.Bots.Delays);
+        Assert.Equal(new Dictionary<string, string?> { [BotDelays.MarketPaceKey] = "Fastest" }, AppPreferences.Load(PreferencesPath).Host);
+        Assert.True(settings.Bots.HasChanges);
+        Assert.False(settings.HasRaisedDelays);
+
+        var reopened = new SettingsViewModel(_localizer, AppPreferences.Load(PreferencesPath), _ => { }, new Toasts());
+
+        Assert.Equal("Very fast", Assert.Single(reopened.MarketPaces, pace => pace.IsSelected).Option.Name);
+        Assert.True(reopened.ResetMarketPaceCommand.CanExecute(null));
+
+        settings.ResetMarketPaceCommand.Execute(null);
+
+        Assert.Equal(BotDelays.Measured, _play.Bots.Delays);
+        Assert.Empty(AppPreferences.Load(PreferencesPath).Host);
+        Assert.False(settings.Bots.HasChanges);
+    }
+
+    [Fact]
     public async Task ThePageShowsTheDelaysTheBotsWaitOnceTheHostRuns()
     {
         var preferences = AppPreferences.Load(PreferencesPath);

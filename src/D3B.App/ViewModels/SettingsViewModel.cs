@@ -5,6 +5,7 @@ using D3B.App.Controls;
 using D3B.App.Hosting;
 using D3B.App.Localization;
 using D3B.App.ViewModels.AppSettings;
+using D3B.App.ViewModels.Settings;
 using D3B.Bot.Banks;
 using D3B.Bot.Data;
 using D3B.Bot.Runtime;
@@ -23,7 +24,8 @@ namespace D3B.App.ViewModels;
 /// <para>
 /// The settings are the machine's, not a profile's, kept in the app's own file (<see cref="AppPreferences"/>) as the
 /// host's configuration names them, which the app gives the host as it starts. The bots' delays apply at once, to every
-/// bot's next wait; the relay's and the captures from the host's next start, the relay being built once.
+/// bot's next wait, and the price trips' pace to the next trip (D604); the relay's and the captures from the host's next
+/// start, the relay being built once.
 /// </para>
 /// <para>
 /// The tab shows the delays the bots wait once the host runs, which the host's command line may have raised; changed
@@ -84,6 +86,9 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
     /// <summary>Gets the relay's timeouts, which apply from the host's next start.</summary>
     public IReadOnlyList<DelayViewModel> RelayWaits { get; }
+
+    /// <summary>Gets the row of how fast the price trips ask the marketplaces (D604).</summary>
+    public SettingsRowViewModel MarketPaceRow { get; }
 
     /// <summary>Gets the row of the share of pods at which the bots bank (D405).</summary>
     public SettingsRowViewModel BankFullAtRow { get; }
@@ -239,6 +244,15 @@ internal sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsSpanish { get; private set; }
 
+    /// <summary>Gets the price trips' paces, as segments, the one chosen selected (D604).</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<SegmentViewModel> MarketPaces { get; private set; } = [];
+
+    /// <summary>Gets whether the price trips ask faster than the normal pace, which is not the default.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ResetMarketPaceCommand))]
+    public partial bool IsMarketPaceChanged { get; private set; }
+
     /// <summary>Gets whether a delay was raised above its default, which the tab restores.</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(RestoreDelaysCommand))]
@@ -332,6 +346,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
         Sections = [.. Enum.GetValues<SettingsSection>().Select(section => new SettingsSectionViewModel(localizer, section))];
         Selected = Sections[0];
         Selected.IsSelected = true;
+        MarketPaceRow = new SettingsRowViewModel(localizer, "SettingMarketPace");
         BankFullAtRow = new SettingsRowViewModel(localizer, "SettingBankFullAtRow");
         BankZaapsRow = new SettingsRowViewModel(localizer, "SettingBankZaapsRow");
         Captures = new SettingsRowViewModel(localizer, "SettingCapturesRow");
@@ -369,6 +384,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
             RelayDelay("DelaySelection", timeouts => timeouts.Selection, (timeouts, delay) => timeouts with { Selection = delay }),
         ];
         HasRaisedDelays = AnyRaised();
+        ShowMarketPace();
         _labelled = localizer.Culture;
         _remembers = true;
         MarkChanges();
@@ -394,6 +410,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
                 section.Relabel();
 
             ClientLine = _localizer.Format("AboutClientLine", Updates.ClientVersion);
+            ShowMarketPace();
             _labelled = _localizer.Culture;
             Search();
         }
@@ -496,7 +513,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
     private IEnumerable<SettingsRowViewModel> Rows()
     {
-        return [BankFullAtRow, BankZaapsRow, Captures, CaptureDaysRow, CaptureMegabytesRow, CapturesFolder, Language, Layout, AdvancedToolsRow, Project, Database, ClientFolder, ClientData, Preferences, Version, Licences];
+        return [MarketPaceRow, BankFullAtRow, BankZaapsRow, Captures, CaptureDaysRow, CaptureMegabytesRow, CapturesFolder, Language, Layout, AdvancedToolsRow, Project, Database, ClientFolder, ClientData, Preferences, Version, Licences];
     }
 
     private void Select(SettingsSectionViewModel section)
@@ -519,7 +536,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
         OnPropertyChanged(nameof(IsBankingShown));
         OnPropertyChanged(nameof(IsCapturesShown));
-        Bots.IsShown = Delays().Any(delay => delay.IsShown) || IsBankingShown;
+        Bots.IsShown = Delays().Any(delay => delay.IsShown) || IsBankingShown || MarketPaceRow.IsShown;
         Advanced.IsShown = IsCapturesShown || AdvancedToolsRow.IsShown;
         General.IsShown = Language.IsShown || Layout.IsShown;
         Files.IsShown = Project.IsShown || Database.IsShown || ClientFolder.IsShown || ClientData.IsShown || Preferences.IsShown;
@@ -533,7 +550,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
     private void MarkChanges()
     {
-        Bots.HasChanges = Display.IsRaised || HasRaisedDelays || IsBankFullAtChanged || !BankUseZaaps;
+        Bots.HasChanges = Display.IsRaised || HasRaisedDelays || IsBankFullAtChanged || !BankUseZaaps || IsMarketPaceChanged;
         Advanced.HasChanges = IsCapturesOff || IsCaptureDaysChanged || IsCaptureMegabytesChanged;
         Files.HasChanges = IsClientFolderChosen;
     }
@@ -560,6 +577,25 @@ internal sealed partial class SettingsViewModel : ObservableObject
             delay.Reread();
 
         HasRaisedDelays = AnyRaised();
+        ShowMarketPace();
+        MarkChanges();
+    }
+
+    private void ShowMarketPace()
+    {
+        var chosen = _delays.MarketPace;
+
+        IsMarketPaceChanged = chosen is not MarketPace.Normal;
+        MarketPaces = [.. Enum.GetValues<MarketPace>().Select(pace => new SegmentViewModel(new OptionViewModel(pace, _localizer["MarketPace" + pace]), pace == chosen, option => ChooseMarketPace((MarketPace)option.Value)))];
+    }
+
+    private void ChooseMarketPace(MarketPace pace)
+    {
+        if (pace == _delays.MarketPace)
+            return;
+
+        UseDelays(_delays with { MarketPace = pace });
+        ShowMarketPace();
         MarkChanges();
     }
 
@@ -716,7 +752,8 @@ internal sealed partial class SettingsViewModel : ObservableObject
     [RelayCommand(CanExecute = nameof(HasRaisedDelays))]
     private void RestoreDelays()
     {
-        UseDelays(BotDelays.Measured with { Display = _delays.Display });
+        // The pace is no delay the bots need raised: restoring them keeps it, as it keeps the display time.
+        UseDelays(BotDelays.Measured with { Display = _delays.Display, MarketPace = _delays.MarketPace });
         UseTimeouts(RelayTimeouts.Default);
 
         foreach (var delay in BotWaits.Concat(RelayWaits))
@@ -725,6 +762,12 @@ internal sealed partial class SettingsViewModel : ObservableObject
         HasRaisedDelays = AnyRaised();
         MarkChanges();
         _toasts.Show(new Toast(_localizer["DelaysRestored"], Tone.Success));
+    }
+
+    [RelayCommand(CanExecute = nameof(IsMarketPaceChanged))]
+    private void ResetMarketPace()
+    {
+        ChooseMarketPace(MarketPace.Normal);
     }
 
     [RelayCommand(CanExecute = nameof(IsBankFullAtChanged))]

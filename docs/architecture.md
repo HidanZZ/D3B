@@ -623,6 +623,10 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   average prices and the days to sell a count. `ItemPriceTrips` asks each item's history right after its price, the item still
   followed, unless one younger than 6 hours is known on the bot's server (`HistoryFreshFor`); an `ItemFetchMode` (D601) asks
   both whatever their age (`PricesForced`) or the history alone whatever its age (`Histories`), still following each item.
+  Its trip waits between two requests `BotDelays.BetweenMarketRequests` (D604), read as it leaves: `BetweenSteps` at the
+  normal pace of `Delays:MarketPace`, two fifths of it fast, a fifth of it very fast, never under 120 ms; every other
+  behavior keeps `BetweenSteps`. `DurationOf` says about how long some items take at that pace; the token `FetchAsync` takes
+  ends the reading, the character leaving the marketplace and coming back with what it read.
 - **The fights' loot** (D597), in `D3B.Bot.Fights`: at each fight's end a bot records into the host's `LootHistory`
   (`ILootHistory`, `Bots.Loot`) a `LootRecord`: the map, the enemy team's monsters but their summons, the items won, the
   fight's duration from its start, and the character's own prospecting.
@@ -1223,8 +1227,9 @@ bottom panel and the Details hidden until needed.
   `ProfitSources` (`D3B.App.ViewModels.Market`): D597's recipes, drops and sub-areas' monsters, the prices (`PriceBook`, each
   lot's from `IItemLotPrices`, else the cheapest lot of `IItemPrices` flagged as an estimate, 24 h before stale), the trips
   (`IItemPriceTrips`, through `PriceFetchesViewModel` and `PriceFetchesView`, D601: « Fetch prices » for what is missing or old,
-  its arrow's « Fetch all (ignore the cache) » and « Fetch sales histories » for every item shown, 100 items a press, those
-  without a price first then the most valuable, the next press the rest), the characters online and known (`ProfitCharacters`)
+  its arrow's « Fetch all (ignore the cache) » and « Fetch sales histories » for every item shown, every item on one trip, those
+  without a price first then the most valuable, each tooltip saying about how long they take, and « Stop » while one goes,
+  D604), the characters online and known (`ProfitCharacters`)
   and their loot (`ILootHistory`).
   The reckoning is `D3B.Bot`'s, pure: `ExactLots` splits a quantity into the lots on sale, largest first, never more;
   `CraftPlanner` chooses buy or craft down the tree and lists what to buy; `DropRates`, `FarmingForecasts` and `LootCalibration`

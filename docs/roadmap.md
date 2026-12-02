@@ -395,11 +395,14 @@ follower) on the same map, the capture of every connection on; a capture's conte
   page's sales a day and days to sell, flagged past a week; made in code, tests on the fake game and headless drawings. Left
   for later: a trip asking histories in game.
 - **The price trips' three ways** (D601): « Fetch prices », « Fetch all (ignore the cache) » and « Fetch sales histories » on the
-  craft and farming pages, 100 items a press, the most valuable first; made in code, tests on the fake game and headless
+  craft and farming pages, the most valuable first, every item on one trip since D604; made in code, tests on the fake game and headless
   drawings. Left for later: a forced and a history-only trip in game.
 - **The craft page's batch** (D602): every craft the filters keep, its cost, sale price, profit, margin and sales,
   sortable by any column; made in code, tests on the test's fixture and headless drawings, timed on the client's catalog. Left
   for later: the tab in the running app on real prices and histories.
+- **The price trips' pace** (D604): no cap a press, a pace chosen in the settings (normal, fast, very fast, 120 ms the least)
+  and a stop that brings the character back; made in code, tests on the fake game and headless. Left for later: the faster
+  paces in game.
 - The project's Claude Code setup: `.claude/`, its hooks tested in `tests/D3B.Hooks.Tests`, and `CLAUDE.md`'s rewrite, done on
   2026-11-09 (D398).
 - **Bug reports with the player's capture** (D409 to D411), designed on 2026-11-09 and to do, in five sessions of their own, before

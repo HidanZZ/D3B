@@ -4466,8 +4466,47 @@
   <data name="PriceFetchMore" xml:space="preserve">
     <value>More ways to fetch</value>
   </data>
-  <data name="PriceFetchCapped" xml:space="preserve">
-    <value>{0} of {1} items a press, those without a price first, then the most valuable: press again for the rest</value>
+  <data name="PriceFetchEstimate" xml:space="preserve">
+    <value>{0}, about {1}</value>
+  </data>
+  <data name="PriceFetchItemsOne" xml:space="preserve">
+    <value>{0} item</value>
+  </data>
+  <data name="PriceFetchItemsOther" xml:space="preserve">
+    <value>{0} items</value>
+  </data>
+  <data name="PriceFetchSeconds" xml:space="preserve">
+    <value>{0} s</value>
+  </data>
+  <data name="PriceFetchMinutes" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="PriceFetchStop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="PriceFetchStopTip" xml:space="preserve">
+    <value>Ends the reading: the character leaves the marketplace and comes back, what it read kept</value>
+  </data>
+  <data name="PriceFetchStopping" xml:space="preserve">
+    <value>Stopping: the character comes back with what it read</value>
+  </data>
+  <data name="GroupMarketTrips" xml:space="preserve">
+    <value>Marketplace price reading</value>
+  </data>
+  <data name="SettingMarketPace" xml:space="preserve">
+    <value>Marketplace reading speed</value>
+  </data>
+  <data name="SettingMarketPaceDetail" xml:space="preserve">
+    <value>How fast the price trips of the craft and farming pages ask the marketplace, from the next trip. Normal is a player's pace. Fast is about twice as fast, very fast about three times. Faster requests look less human and raise the risk of detection.</value>
+  </data>
+  <data name="MarketPaceNormal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="MarketPaceFast" xml:space="preserve">
+    <value>Fast</value>
+  </data>
+  <data name="MarketPaceFastest" xml:space="preserve">
+    <value>Very fast</value>
   </data>
   <data name="PriceFetchProgress" xml:space="preserve">
     <value>{0} / {1} read</value>

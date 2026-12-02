@@ -351,6 +351,12 @@ internal sealed class ProfitTestData : IDisposable
         // The trip goes until the test lets it come back, if it holds it.
         public Task? Back { get; set; }
 
+        // How long an item takes at the bots' pace: the normal pace's, two requests of 60 ms and 0.5 s each (D604).
+        public TimeSpan PerItem { get; set; } = TimeSpan.FromSeconds(1.12);
+
+        // The token of the last trip asked, which ends its reading.
+        public CancellationToken Stop { get; private set; }
+
         public bool CanFetch(CharacterKey character, out string? whyNot)
         {
             whyNot = Block;
@@ -358,11 +364,17 @@ internal sealed class ProfitTestData : IDisposable
             return Block is null;
         }
 
+        public TimeSpan DurationOf(int itemCount)
+        {
+            return itemCount * PerItem;
+        }
+
         public async Task<ItemPriceFetch> FetchAsync(CharacterKey character, IReadOnlyCollection<int> itemIds, ItemFetchMode mode, CancellationToken cancellationToken)
         {
             var read = itemIds.Count - Unsold.Count - Skipped.Sum(skip => skip.Items);
 
             Asked.Add((itemIds, mode));
+            Stop = cancellationToken;
 
             if (Back is { } back)
                 await back;

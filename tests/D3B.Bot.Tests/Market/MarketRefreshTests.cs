@@ -108,7 +108,8 @@ public sealed class MarketRefreshTests
         var changes = 0;
 
         refresh.CanRefreshChanged += (_, _) => Interlocked.Increment(ref changes);
-        play.Bots.Delays = BotDelays.Measured with { BetweenSteps = _between };
+        // The price trips' fastest pace is not the refresh's: it waits the time between two steps (D604).
+        play.Bots.Delays = BotDelays.Measured with { BetweenSteps = _between, MarketPace = MarketPace.Fastest };
 
         var (connection, bot) = await play.EnterAsync(300, TestPlay.MapId, _account);
 

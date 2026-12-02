@@ -4466,8 +4466,47 @@
   <data name="PriceFetchMore" xml:space="preserve">
     <value>Otras consultas</value>
   </data>
-  <data name="PriceFetchCapped" xml:space="preserve">
-    <value>{0} de {1} objetos por pulsación, primero los que no tienen precio y luego los más valiosos: pulsa de nuevo para el resto</value>
+  <data name="PriceFetchEstimate" xml:space="preserve">
+    <value>{0}, unos {1}</value>
+  </data>
+  <data name="PriceFetchItemsOne" xml:space="preserve">
+    <value>{0} objeto</value>
+  </data>
+  <data name="PriceFetchItemsOther" xml:space="preserve">
+    <value>{0} objetos</value>
+  </data>
+  <data name="PriceFetchSeconds" xml:space="preserve">
+    <value>{0} s</value>
+  </data>
+  <data name="PriceFetchMinutes" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="PriceFetchStop" xml:space="preserve">
+    <value>Detener</value>
+  </data>
+  <data name="PriceFetchStopTip" xml:space="preserve">
+    <value>Detiene la lectura: el personaje sale del mercadillo y vuelve, lo leído se conserva</value>
+  </data>
+  <data name="PriceFetchStopping" xml:space="preserve">
+    <value>Deteniendo: el personaje vuelve con lo que leyó</value>
+  </data>
+  <data name="GroupMarketTrips" xml:space="preserve">
+    <value>Lecturas del mercadillo</value>
+  </data>
+  <data name="SettingMarketPace" xml:space="preserve">
+    <value>Velocidad de lectura del mercadillo</value>
+  </data>
+  <data name="SettingMarketPaceDetail" xml:space="preserve">
+    <value>La velocidad a la que las lecturas de precios de las páginas de crafteo y farmeo consultan el mercadillo, desde la próxima lectura. Normal sigue el ritmo de un jugador. Rápido va unas dos veces más rápido, muy rápido unas tres veces. Las consultas más rápidas parecen menos humanas y aumentan el riesgo de detección.</value>
+  </data>
+  <data name="MarketPaceNormal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="MarketPaceFast" xml:space="preserve">
+    <value>Rápido</value>
+  </data>
+  <data name="MarketPaceFastest" xml:space="preserve">
+    <value>Muy rápido</value>
   </data>
   <data name="PriceFetchProgress" xml:space="preserve">
     <value>{0} / {1} leídos</value>

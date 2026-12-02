@@ -46,13 +46,15 @@ internal sealed class MarketRefresh : IMarketRefresh
     /// <param name="asking">Told the index of each item as it is asked, if given.</param>
     /// <param name="history">Tells whether an item's history is wanted, if given: it is asked once the item's price is answered, while the item is still followed, as the player's client asks it.</param>
     /// <param name="histories">Counts the histories answered, if given, kept when the behavior is interrupted.</param>
+    /// <param name="between">How long to let pass after each answer: a price trip's pace, read as it left (<see cref="BotDelays.BetweenMarketRequests"/>, D604), or <see langword="null"/> for the bot's <see cref="BotDelays.BetweenSteps"/> at each wait.</param>
+    /// <param name="stop">Stops the asking before the next item, the item shown no longer followed, the marketplace left open.</param>
     /// <param name="cancellationToken">The behavior's token.</param>
     /// <returns>How many prices were recorded: the asking stops as the marketplace closes.</returns>
-    internal static async Task<int> AskAsync(BotContext context, IReadOnlyList<int> itemIds, StrongBox<int> recorded, Action<int>? asking, Func<int, bool>? history, StrongBox<int>? histories, CancellationToken cancellationToken)
+    internal static async Task<int> AskAsync(BotContext context, IReadOnlyList<int> itemIds, StrongBox<int> recorded, Action<int>? asking, Func<int, bool>? history, StrongBox<int>? histories, TimeSpan? between, CancellationToken stop, CancellationToken cancellationToken)
     {
         int? followed = null;
 
-        for (var index = 0; index < itemIds.Count; index++)
+        for (var index = 0; index < itemIds.Count && !stop.IsCancellationRequested; index++)
         {
             var itemId = itemIds[index];
 
@@ -76,9 +78,9 @@ internal sealed class MarketRefresh : IMarketRefresh
             if (listed is { Offers.Count: > 0 })
                 recorded.Value++;
 
-            await Task.Delay(context.Delays.BetweenSteps, context.Time, cancellationToken).ConfigureAwait(false);
+            await Task.Delay(between ?? context.Delays.BetweenSteps, context.Time, cancellationToken).ConfigureAwait(false);
 
-            if (listed is not null && history?.Invoke(itemId) is true && await AskHistoryAsync(context, itemId, cancellationToken).ConfigureAwait(false) && histories is not null)
+            if (listed is not null && history?.Invoke(itemId) is true && await AskHistoryAsync(context, itemId, between, cancellationToken).ConfigureAwait(false) && histories is not null)
                 histories.Value++;
         }
 
@@ -90,7 +92,7 @@ internal sealed class MarketRefresh : IMarketRefresh
 
     // The answer comes 60 ms later in the capture; MarketObserver records it. An item never sold is answered too, with no period.
     // Whether it was answered.
-    private static async Task<bool> AskHistoryAsync(BotContext context, int itemId, CancellationToken cancellationToken)
+    private static async Task<bool> AskHistoryAsync(BotContext context, int itemId, TimeSpan? between, CancellationToken cancellationToken)
     {
         if (context.State.Marketplace is not { IsBuying: true })
             return false;
@@ -101,7 +103,7 @@ internal sealed class MarketRefresh : IMarketRefresh
 
         var history = await answered.WaitAsync(context.Delays.Answer, cancellationToken).ConfigureAwait(false);
 
-        await Task.Delay(context.Delays.BetweenSteps, context.Time, cancellationToken).ConfigureAwait(false);
+        await Task.Delay(between ?? context.Delays.BetweenSteps, context.Time, cancellationToken).ConfigureAwait(false);
 
         return history is MarketItemHistoryEvent;
     }
@@ -123,7 +125,7 @@ internal sealed class MarketRefresh : IMarketRefresh
 
         try
         {
-            return await bot.RunAsync((context, token) => AskAsync(context, items, recorded, null, null, null, token), cancellationToken).ConfigureAwait(false);
+            return await bot.RunAsync((context, token) => AskAsync(context, items, recorded, null, null, null, null, CancellationToken.None, token), cancellationToken).ConfigureAwait(false);
         }
         catch (BotInterruptedException) when (!cancellationToken.IsCancellationRequested)
         {

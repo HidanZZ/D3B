@@ -8,7 +8,7 @@ using Microsoft.Extensions.Time.Testing;
 
 namespace D3B.App.Tests.ViewModels.Market;
 
-/// <summary>The three price trips of the craft and farming pages, a hundred items a press, the most valuable first (D601).</summary>
+/// <summary>The three price trips of the craft and farming pages, every item of a list on one trip, the most valuable first, which a press can stop (D601, D604).</summary>
 public sealed class PriceFetchesViewModelTests
 {
     private readonly Localizer _localizer = new(Localizer.English);
@@ -22,34 +22,77 @@ public sealed class PriceFetchesViewModelTests
     }
 
     [Fact]
-    public async Task APressTakesAHundredItemsAndTheNextTheRestUntilAllWereReadThenStartsAgain()
+    public async Task AWholeListOf250ItemsIsFetchedOnOneTripAndTheNextPressTakesItWholeAgain()
     {
         var fetches = new PriceFetchesViewModel(_localizer, new Toasts(), () => { });
         IReadOnlyList<int> all = [.. Enumerable.Range(1, 250)];
 
         fetches.Update(_trips, _character, [], all, "Nothing", all);
 
-        Assert.Equal(Enumerable.Range(1, 100), fetches.Forced.Items);
-        Assert.Equal(_localizer.Format("PriceFetchForcedTip", 100) + Environment.NewLine + _localizer.Format("PriceFetchCapped", 100, 250), fetches.Forced.Tip);
+        Assert.Equal(all, fetches.Forced.Items);
 
         await fetches.Forced.FetchCommand.ExecuteAsync(null);
         fetches.Update(_trips, _character, [], all, "Nothing", all);
 
-        // The histories' button keeps its own turn: it starts from the most valuable.
-        Assert.Equal(Enumerable.Range(101, 100), fetches.Forced.Items);
-        Assert.Equal(Enumerable.Range(1, 100), fetches.Histories.Items);
+        // No turn to take: the list read whole is offered whole, in its order, the histories' too.
+        Assert.Equal(all, fetches.Forced.Items);
+        Assert.Equal(all, fetches.Histories.Items);
+        Assert.Equal(all, Assert.Single(_trips.Asked).Items);
+        Assert.Equal(ItemFetchMode.PricesForced, _trips.Asked[0].Mode);
+    }
 
-        await fetches.Forced.FetchCommand.ExecuteAsync(null);
-        fetches.Update(_trips, _character, [], all, "Nothing", all);
+    [Fact]
+    public void EachTipSaysHowManyItemsAndAboutHowLongTheyTakeAtThePaceChosen()
+    {
+        var fetches = new PriceFetchesViewModel(_localizer, null, () => { });
+        IReadOnlyList<int> all = [.. Enumerable.Range(1, 600)];
+        IReadOnlyList<int> few = [.. Enumerable.Range(1, 30)];
 
-        Assert.Equal(Enumerable.Range(201, 50).Concat(Enumerable.Range(1, 50)), fetches.Forced.Items);
+        // The normal pace: 1.12 s an item, 672 s for 600.
+        fetches.Update(_trips, _character, few, all, "Nothing", all);
 
-        await fetches.Forced.FetchCommand.ExecuteAsync(null);
-        fetches.Update(_trips, _character, [], all, "Nothing", all);
+        Assert.Equal(_localizer.Format("PriceFetchForcedTip", 600) + Environment.NewLine + "600 items, about 11 min", fetches.Forced.Tip);
+        Assert.Equal(_localizer.Format("ProfitFetchTip", 30) + Environment.NewLine + "30 items, about 34 s", fetches.Prices.Tip);
 
-        Assert.Equal(Enumerable.Range(1, 100), fetches.Forced.Items);
-        Assert.Equal([ItemFetchMode.PricesForced, ItemFetchMode.PricesForced, ItemFetchMode.PricesForced], _trips.Asked.Select(asked => asked.Mode));
-        Assert.Equal(100, _trips.Asked[^1].Items.Count);
+        // The fastest pace: 0.36 s an item, 216 s for 600.
+        _trips.PerItem = TimeSpan.FromSeconds(0.36);
+        fetches.Update(_trips, _character, [7], all, "Nothing", all);
+
+        Assert.Equal(_localizer.Format("PriceFetchHistoriesTip", 600) + Environment.NewLine + "600 items, about 4 min", fetches.Histories.Tip);
+        Assert.Equal(_localizer.Format("ProfitFetchTip", 1) + Environment.NewLine + "1 item, about 1 s", fetches.Prices.Tip);
+    }
+
+    [Fact]
+    public async Task StoppingATripEndsItsReadingOnceAndItsItemsStayReadable()
+    {
+        var back = new TaskCompletionSource();
+        var fetches = new PriceFetchesViewModel(_localizer, null, () => { });
+        IReadOnlyList<int> items = [1, 2, 3];
+
+        Assert.False(fetches.StopCommand.CanExecute(null));
+
+        _trips.Back = back.Task;
+        fetches.Update(_trips, _character, items, items, "Nothing", items);
+
+        var going = fetches.Prices.FetchCommand.ExecuteAsync(null);
+
+        Assert.True(fetches.StopCommand.CanExecute(null));
+        Assert.False(_trips.Stop.IsCancellationRequested);
+
+        fetches.StopCommand.Execute(null);
+
+        // The trip is told once; it comes back on its own, with what it read.
+        Assert.True(_trips.Stop.IsCancellationRequested);
+        Assert.False(fetches.StopCommand.CanExecute(null));
+        Assert.True(fetches.IsFetching);
+
+        back.SetResult();
+        await going;
+        fetches.Update(_trips, _character, items, items, "Nothing", items);
+
+        Assert.False(fetches.IsFetching);
+        Assert.False(fetches.StopCommand.CanExecute(null));
+        Assert.Equal((true, items), (fetches.Prices.CanFetch, fetches.Prices.Items));
     }
 
     [Fact]
@@ -103,8 +146,8 @@ public sealed class PriceFetchesViewModelTests
 
         fetches.Update(_trips, _character, [], [1], "Nothing", [1]);
         Assert.Equal((false, "Nothing"), Of(fetches.Prices));
-        Assert.Equal((true, _localizer.Format("PriceFetchForcedTip", 1)), Of(fetches.Forced));
-        Assert.Equal((true, _localizer.Format("PriceFetchHistoriesTip", 1)), Of(fetches.Histories));
+        Assert.Equal((true, _localizer.Format("PriceFetchForcedTip", 1) + Environment.NewLine + "1 item, about 1 s"), Of(fetches.Forced));
+        Assert.Equal((true, _localizer.Format("PriceFetchHistoriesTip", 1) + Environment.NewLine + "1 item, about 1 s"), Of(fetches.Histories));
 
         fetches.Update(_trips, _character, [], [], "Nothing", []);
         Assert.Equal((false, _localizer["PriceFetchNoItems"]), Of(fetches.Forced));

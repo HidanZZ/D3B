@@ -4466,8 +4466,47 @@
   <data name="PriceFetchMore" xml:space="preserve">
     <value>Autres relevés</value>
   </data>
-  <data name="PriceFetchCapped" xml:space="preserve">
-    <value>{0} objets sur {1} par appui, ceux sans prix d'abord, puis les plus précieux : appuyez à nouveau pour la suite</value>
+  <data name="PriceFetchEstimate" xml:space="preserve">
+    <value>{0}, environ {1}</value>
+  </data>
+  <data name="PriceFetchItemsOne" xml:space="preserve">
+    <value>{0} objet</value>
+  </data>
+  <data name="PriceFetchItemsOther" xml:space="preserve">
+    <value>{0} objets</value>
+  </data>
+  <data name="PriceFetchSeconds" xml:space="preserve">
+    <value>{0} s</value>
+  </data>
+  <data name="PriceFetchMinutes" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="PriceFetchStop" xml:space="preserve">
+    <value>Arrêter</value>
+  </data>
+  <data name="PriceFetchStopTip" xml:space="preserve">
+    <value>Arrête le relevé : le personnage quitte l'HDV et revient, ce qu'il a lu est gardé</value>
+  </data>
+  <data name="PriceFetchStopping" xml:space="preserve">
+    <value>Arrêt du relevé : le personnage revient avec ce qu'il a lu</value>
+  </data>
+  <data name="GroupMarketTrips" xml:space="preserve">
+    <value>Relevés HDV</value>
+  </data>
+  <data name="SettingMarketPace" xml:space="preserve">
+    <value>Vitesse de relevé HDV</value>
+  </data>
+  <data name="SettingMarketPaceDetail" xml:space="preserve">
+    <value>La vitesse à laquelle les relevés de prix des pages craft et farm interrogent l'HDV, dès le prochain relevé. Normal suit le rythme d'un joueur. Rapide va environ deux fois plus vite, très rapide environ trois fois. Des demandes plus rapides ressemblent moins à un humain et augmentent le risque de détection.</value>
+  </data>
+  <data name="MarketPaceNormal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="MarketPaceFast" xml:space="preserve">
+    <value>Rapide</value>
+  </data>
+  <data name="MarketPaceFastest" xml:space="preserve">
+    <value>Très rapide</value>
   </data>
   <data name="PriceFetchProgress" xml:space="preserve">
     <value>{0} / {1} relevés</value>

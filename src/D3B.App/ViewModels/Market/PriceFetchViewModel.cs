@@ -21,7 +21,7 @@ internal sealed partial class PriceFetchViewModel : ObservableObject
     /// <summary>Gets what the trip reads of each item.</summary>
     public ItemFetchMode Mode { get; }
 
-    /// <summary>Gets the items the next press fetches, at most <see cref="PriceFetchesViewModel.AtMost"/>.</summary>
+    /// <summary>Gets the items the next press fetches, every one on one trip (D604).</summary>
     public IReadOnlyList<int> Items { get; internal set; } = [];
 
     /// <summary>Gets whether the character may go now.</summary>
@@ -32,9 +32,6 @@ internal sealed partial class PriceFetchViewModel : ObservableObject
     /// <summary>Gets what a press does, or why it may not.</summary>
     [ObservableProperty]
     public partial string Tip { get; internal set; } = "";
-
-    // The items a press of this way read since the page's whole list was last covered: they come after the others.
-    internal HashSet<int> Done { get; } = [];
 
     [RelayCommand(CanExecute = nameof(CanFetch))]
     private Task FetchAsync()

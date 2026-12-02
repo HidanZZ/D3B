@@ -16,12 +16,17 @@ namespace D3B.Bot.Market;
 /// Each item's sales history is asked right after its price, while the item is still followed: by <see cref="ItemFetchMode.Prices"/>
 /// unless the item's on the bot's server is younger than <see cref="HistoryFreshFor"/> (D600), given the histories; by
 /// <see cref="ItemFetchMode.PricesForced"/> and <see cref="ItemFetchMode.Histories"/> however recent it is, a history-only
-/// trip following each item as the client does, so that the price that answers is recorded as by any trip (D601).
+/// trip following each item as the client does, so that the price that answers is recorded as by any trip (D601). The trip
+/// asks at the pace the bots have as it leaves (<see cref="BotDelays.BetweenMarketRequests"/>), and its caller may end its
+/// reading, the character then coming back with what it read (D604).
 /// </remarks>
 internal sealed class ItemPriceTrips : IItemPriceTrips
 {
     /// <summary>How long a sales history is fresh enough that a trip does not ask it again (D600).</summary>
     public static readonly TimeSpan HistoryFreshFor = TimeSpan.FromHours(6);
+
+    /// <summary>How long the server takes to answer a price or a history, measured in the captures (D592, D600): what <see cref="DurationOf"/> counts for each request.</summary>
+    public static readonly TimeSpan AnswerTakes = TimeSpan.FromMilliseconds(60);
 
     private readonly Bots _bots;
     private readonly GameTables _tables;
@@ -42,6 +47,12 @@ internal sealed class ItemPriceTrips : IItemPriceTrips
         whyNot = BlockOf(character) is { } key ? MarketTexts.Text(key).ToString() : null;
 
         return whyNot is null;
+    }
+
+    public TimeSpan DurationOf(int itemCount)
+    {
+        // Each item is asked its price, then its history: two requests, each answered, then the pace's wait.
+        return itemCount * 2 * (AnswerTakes + _bots.Delays.BetweenMarketRequests);
     }
 
     public async Task<ItemPriceFetch> FetchAsync(CharacterKey character, IReadOnlyCollection<int> itemIds, ItemFetchMode mode, CancellationToken cancellationToken)
@@ -73,7 +84,7 @@ internal sealed class ItemPriceTrips : IItemPriceTrips
 
             try
             {
-                return await trip.RunAsync(stops, token).ConfigureAwait(false);
+                return await trip.RunAsync(stops, cancellationToken, token).ConfigureAwait(false);
             }
             finally
             {
@@ -84,13 +95,14 @@ internal sealed class ItemPriceTrips : IItemPriceTrips
 
         try
         {
-            result = await bot.RunAsync(TripAsync, cancellationToken).ConfigureAwait(false);
+            // The caller's token ends the reading, not the behavior: the trip still leaves the marketplace and comes back.
+            result = await bot.RunAsync(TripAsync, CancellationToken.None).ConfigureAwait(false);
         }
         catch (InvalidOperationException)
         {
             result = new MarketTripResult(MarketTripEnd.Busy, false, 0, itemIds.Count);
         }
-        catch (BotInterruptedException) when (!cancellationToken.IsCancellationRequested)
+        catch (BotInterruptedException)
         {
             result = new MarketTripResult(MarketTripEnd.Interrupted, true, 0, itemIds.Count);
         }

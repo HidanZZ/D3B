@@ -50,6 +50,37 @@ public sealed class BotDelaysTests
     }
 
     [Theory]
+    [InlineData(MarketPace.Normal, 0.5, 500)]
+    [InlineData(MarketPace.Fast, 0.5, 200)]
+    [InlineData(MarketPace.Fastest, 0.5, 120)]
+    [InlineData(MarketPace.Normal, 1, 1_000)]
+    [InlineData(MarketPace.Fast, 1, 400)]
+    [InlineData(MarketPace.Fastest, 1, 200)]
+    public void APriceTripsPaceWaitsItsShareOfTheTimeBetweenStepsNeverUnderTheLeastAndChangesNoOtherDelay(MarketPace pace, double betweenSteps, int expected)
+    {
+        var raised = BotDelays.Measured with { BetweenSteps = TimeSpan.FromSeconds(betweenSteps) };
+        var paced = raised with { MarketPace = pace };
+
+        // A fifth of the measured half second, 100 ms, would ask almost as fast as the server answers: 120 ms is the least.
+        Assert.Equal(TimeSpan.FromMilliseconds(expected), paced.BetweenMarketRequests);
+        Assert.True(paced.BetweenMarketRequests >= TimeSpan.FromMilliseconds(120));
+        Assert.Equal(raised, paced with { MarketPace = MarketPace.Normal });
+        Assert.Equal(TimeSpan.FromSeconds(betweenSteps), paced.BetweenSteps);
+    }
+
+    [Fact]
+    public void APaceIsReadByItsNameAndReadBackOnlyWhenNotNormal()
+    {
+        var delays = BotDelays.Read(Configuration((BotDelays.MarketPaceKey, "fastest")));
+
+        Assert.Equal(BotDelays.Measured with { MarketPace = MarketPace.Fastest }, delays);
+        Assert.Equal("Fastest", delays.ToConfiguration()[BotDelays.MarketPaceKey]);
+        Assert.Equal(delays, BotDelays.Read(new ConfigurationBuilder().AddInMemoryCollection(delays.ToConfiguration()).Build()));
+        Assert.Null(BotDelays.Measured.ToConfiguration()[BotDelays.MarketPaceKey]);
+        Assert.Equal(MarketPace.Normal, BotDelays.Read(Configuration((BotDelays.MarketPaceKey, ""))).MarketPace);
+    }
+
+    [Theory]
     [InlineData(BotDelays.DisplayKey, "0.4")]
     [InlineData(BotDelays.DisplayKey, "3.5")]
     [InlineData(BotDelays.AnswerKey, "2")]
@@ -57,6 +88,8 @@ public sealed class BotDelaysTests
     [InlineData(BotDelays.RecoveryKey, "NaN")]
     [InlineData(BotDelays.WalkStepKey, "1e400")]
     [InlineData(BotDelays.FightActionKey, "0.2")]
+    [InlineData(BotDelays.MarketPaceKey, "2")]
+    [InlineData(BotDelays.MarketPaceKey, "Turbo")]
     public void ADelayBelowItsMeasuredValueOrAboveItsMostIsRefused(string key, string value)
     {
         var exception = Assert.Throws<InvalidOperationException>(() => BotDelays.Read(Configuration((key, value))));

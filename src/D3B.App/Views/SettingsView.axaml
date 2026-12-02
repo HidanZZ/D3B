@@ -7,6 +7,7 @@
     xmlns:l="clr-namespace:D3B.App.Localization"
     xmlns:s="clr-namespace:D3B.App.ViewModels.AppSettings"
     xmlns:vm="clr-namespace:D3B.App.ViewModels"
+    xmlns:st="clr-namespace:D3B.App.ViewModels.Settings"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Styles>
         <Style Selector="Border.Nav">
@@ -547,6 +548,59 @@
                                     </Panel>
                                 </Border>
                             </StackPanel>
+                        </StackPanel>
+                        <!--  How fast the price trips ask the marketplaces, for the next trip (D604).  -->
+                        <StackPanel Classes="Group" IsVisible="{Binding MarketPaceRow.IsShown}">
+                            <Grid Classes="GroupTitle">
+                                <TextBlock Classes="GroupTitle" Text="{l:Tr GroupMarketTrips}" />
+                            </Grid>
+                            <Border Classes="SRow" Name="MarketPaceRow">
+                                <Panel>
+                                    <Border Classes="Bar" IsVisible="{Binding IsMarketPaceChanged}" />
+                                    <Grid Classes="RowBody" ColumnDefinitions="*,Auto">
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Classes="RowTitle" Text="{Binding MarketPaceRow.Label}" />
+                                            <TextBlock Classes="RowLine" Text="{Binding MarketPaceRow.Detail}" />
+                                        </StackPanel>
+                                        <StackPanel
+                                            Grid.Column="1"
+                                            Orientation="Horizontal"
+                                            Spacing="8"
+                                            VerticalAlignment="Center">
+                                            <Border Classes="Segmented">
+                                                <ItemsControl AutomationProperties.Name="{Binding MarketPaceRow.Label}" ItemsSource="{Binding MarketPaces}">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <StackPanel Orientation="Horizontal" Spacing="2" />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="st:SegmentViewModel">
+                                                            <Button
+                                                                Classes="Segment"
+                                                                Classes.Selected="{Binding IsSelected}"
+                                                                Command="{Binding ChooseCommand}"
+                                                                Content="{Binding Option.Name}" />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </Border>
+                                            <Button
+                                                AutomationProperties.Name="{l:Tr ResetDefault}"
+                                                Classes="Reset"
+                                                Classes.Shown="{Binding IsMarketPaceChanged}"
+                                                Command="{Binding ResetMarketPaceCommand}"
+                                                ToolTip.Tip="{l:Tr ResetDefault}">
+                                                <c:Icon
+                                                    Drawing="{StaticResource General.Reset}"
+                                                    Height="13"
+                                                    Tint="{DynamicResource WarningColor}"
+                                                    Width="13" />
+                                            </Button>
+                                        </StackPanel>
+                                    </Grid>
+                                </Panel>
+                            </Border>
                         </StackPanel>
                         <StackPanel Classes="Group">
                             <Grid Classes="GroupTitle" ColumnDefinitions="*,Auto">

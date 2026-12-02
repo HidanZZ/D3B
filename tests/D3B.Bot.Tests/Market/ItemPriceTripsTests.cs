@@ -1,6 +1,7 @@
 using System.Globalization;
 using D3B.Bot.Market;
 using D3B.Bot.Network;
+using D3B.Bot.Runtime;
 using D3B.Bot.Tests.Movement;
 using D3B.Bot.Tests.Runtime;
 using D3B.Bot.Tests.Smithmagic;
@@ -427,6 +428,100 @@ public sealed class ItemPriceTripsTests
 
         Assert.Equal((2, 1, 0), (fetched.Recorded, fetched.Histories, fetched.Skipped.Count));
         Assert.Null(prices.Find(401, TestPlay.Ash));
+        Assert.Equal(TestPlay.MapId, bot.State.MapId);
+        Assert.True(trips.CanFetch(TestPlay.Key, out _));
+    }
+
+    [Theory]
+    [InlineData(MarketPace.Normal, 672)]
+    [InlineData(MarketPace.Fast, 312)]
+    [InlineData(MarketPace.Fastest, 216)]
+    public async Task SixHundredItemsTakeAboutElevenMinutesAtTheNormalPaceFiveFastAndFourFastest(MarketPace pace, int seconds)
+    {
+        await using var play = new TestPlay();
+        var trips = new ItemPriceTrips(play.Bots, play.Tables);
+
+        // Each item's price and history, each answered in 60 ms, then 500, 200 or 120 ms.
+        play.Bots.Delays = BotDelays.Measured with { MarketPace = pace };
+
+        Assert.Equal(TimeSpan.FromSeconds(seconds), trips.DurationOf(600));
+    }
+
+    [Theory]
+    [InlineData(MarketPace.Normal, 1_000)]
+    [InlineData(MarketPace.Fast, 400)]
+    [InlineData(MarketPace.Fastest, 200)]
+    public async Task ATripWaitsBetweenItsRequestsAtThePaceTheBotsHadAsItLeft(MarketPace pace, int between)
+    {
+        var prices = new ItemPrices();
+        var histories = new ItemHistories(prices);
+        await using var play = new TestPlay([new MarketObserver(prices, histories, TimeProvider.System)]);
+        var trips = new ItemPriceTrips(play.Bots, play.Tables, histories);
+        var (connection, bot) = await play.EnterAsync(TestPlay.TreeCell + 14, TestPlay.MapId, _account);
+        var server = new Server(play, connection, mapId => mapId is TestPlay.EastMapId ? Marketplaces(253) : TestPlay.Information(300, mapId));
+
+        play.Bots.Delays = BotDelays.Measured with { BetweenSteps = TimeSpan.FromSeconds(1), MarketPace = pace };
+
+        var going = trips.FetchAsync(TestPlay.Key, [TestPlay.Ash], ItemFetchMode.PricesForced, TestContext.Current.CancellationToken);
+
+        Assert.Equal(TestPlay.StallElementId, Assert.IsType<InteractiveUseRequest>(await server.NextAsync()).ElementId);
+        connection.Server(new InteractiveUsedEvent { ElementId = TestPlay.StallElementId, ActorId = TestPlay.CharacterId, SkillId = 355 });
+        connection.Server(new MarketBuyerStartedEvent { Marketplace = new MarketDescriptor { LotSizes = { 1, 10, 100, 1000 }, ItemTypes = { ResourceTypeId } } });
+        Assert.Equal(new MarketItemPricesRequest { ItemId = TestPlay.Ash, Follow = true }, await server.NextAsync());
+
+        // A pace chosen once the trip left is the next trip's.
+        play.Bots.Delays = BotDelays.Measured with { BetweenSteps = TimeSpan.FromSeconds(1), MarketPace = pace is MarketPace.Fastest ? MarketPace.Normal : MarketPace.Fastest };
+        connection.Server(Listed(TestPlay.Ash, ResourceTypeId, 12, 0, 0, 0));
+
+        var answered = play.Time.GetUtcNow();
+
+        // One request at a time: the history is asked once the price was answered and the pace's wait passed.
+        Assert.Equal(new MarketItemHistoryRequest { ItemId = TestPlay.Ash }, await server.NextAsync());
+        Assert.InRange(play.Time.GetUtcNow() - answered, TimeSpan.FromMilliseconds(between), TimeSpan.FromMilliseconds(between + 300));
+        connection.Server(new MarketItemHistoryEvent { Days = { new MarketSales { ItemId = TestPlay.Ash, AveragePrice = 12, Time = "2026-11-29T21:26:18.866391232Z", Quantity = 100 } } });
+        Assert.Equal(new MarketItemPricesRequest { ItemId = TestPlay.Ash }, await server.NextAsync());
+        Assert.Equal(new DialogLeaveRequest(), await server.NextAsync());
+        connection.Server(new ExchangeLeaveEvent());
+
+        var fetched = await server.UntilDoneAsync(going);
+
+        Assert.Equal((1, 1), (fetched.Recorded, fetched.Histories));
+        Assert.Equal(TestPlay.MapId, bot.State.MapId);
+    }
+
+    [Fact]
+    public async Task AStoppedTripKeepsWhatItReadLeavesTheMarketplaceSkipsTheRestAndComesBack()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
+
+        var prices = new ItemPrices();
+        await using var play = new TestPlay([new MarketObserver(prices, new ItemHistories(prices), TimeProvider.System)]);
+        var trips = new ItemPriceTrips(play.Bots, play.Tables);
+        var (connection, bot) = await play.EnterAsync(TestPlay.TreeCell + 14, TestPlay.MapId, _account);
+        var server = new Server(play, connection, mapId => mapId is TestPlay.EastMapId ? Marketplaces(253) : TestPlay.Information(300, mapId));
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        var going = trips.FetchAsync(TestPlay.Key, [TestPlay.Ash, TestPlay.Chestnut, TestPlay.VitalityRuneId], ItemFetchMode.Prices, stop.Token);
+
+        Assert.Equal(TestPlay.StallElementId, Assert.IsType<InteractiveUseRequest>(await server.NextAsync()).ElementId);
+        connection.Server(new InteractiveUsedEvent { ElementId = TestPlay.StallElementId, ActorId = TestPlay.CharacterId, SkillId = 355 });
+        connection.Server(new MarketBuyerStartedEvent { Marketplace = new MarketDescriptor { LotSizes = { 1, 10, 100, 1000 }, ItemTypes = { ResourceTypeId } } });
+        Assert.Equal(new MarketItemPricesRequest { ItemId = TestPlay.Ash, Follow = true }, await server.NextAsync());
+        connection.Server(Listed(TestPlay.Ash, ResourceTypeId, 12, 100, 900, 0));
+
+        // Stopped while the ash's answer is read: the ash is no longer followed, the marketplace left, the runes' never opened.
+        await stop.CancelAsync();
+
+        Assert.Equal(new MarketItemPricesRequest { ItemId = TestPlay.Ash }, await server.NextAsync());
+        Assert.Equal(new DialogLeaveRequest(), await server.NextAsync());
+        connection.Server(new ExchangeLeaveEvent());
+
+        var fetched = await server.UntilDoneAsync(going);
+
+        Assert.Equal((1, 0), (fetched.Recorded, fetched.Skipped.Count));
+        Assert.Equal(9L, prices.Find(401, TestPlay.Ash)?.UnitPrice);
+        Assert.DoesNotContain(connection.Sent, request => request is MarketItemPricesRequest asked && asked.ItemId != TestPlay.Ash);
+        Assert.Single(connection.Sent, request => request is InteractiveUseRequest);
+        Assert.Equal([TestPlay.EastMapId, TestPlay.MapId], server.Entered);
         Assert.Equal(TestPlay.MapId, bot.State.MapId);
         Assert.True(trips.CanFetch(TestPlay.Key, out _));
     }

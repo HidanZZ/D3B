@@ -181,4 +181,53 @@ public sealed class SettingsViewTests : IAsyncDisposable
         Assert.Equal("3,0", boxes[1][1]);
         Assert.Equal("3,0", boxes[2][1]);
     }
+
+    [Fact]
+    public async Task ThePriceTripsPaceShowsItsThreePacesTheOneChosenAndItsWarningInFrench()
+    {
+        using var host = TestHost();
+        var runner = await TestHosts.RunningAsync(host);
+        var preferences = AppPreferences.Load(_directory.Combine("app.json"));
+
+        var (texts, segments, raised) = await HeadlessUnitTestSession.GetOrStartForAssembly(typeof(SettingsViewTests).Assembly).Dispatch(
+            () =>
+            {
+                var localizer = Localizer.Instance;
+
+                localizer.Use(Localizer.French);
+
+                var main = new MainViewModel(runner, localizer, preferences);
+                var window = new MainWindow { DataContext = main, Width = 1568, Height = 846 };
+
+                main.Refresh();
+                main.ShowSettingsCommand.Execute(null);
+                main.Settings.ChooseCommand.Execute(SettingsSection.Bots);
+                main.Settings.MarketPaces[2].ChooseCommand.Execute(null);
+                window.Show();
+                Dispatcher.UIThread.RunJobs();
+
+                var row = window.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "MarketPaceRow");
+
+                row.BringIntoView();
+                Dispatcher.UIThread.RunJobs();
+                Drawings.Draw(window, "settings-market-pace-fr");
+
+                var segments = row.GetVisualDescendants().OfType<Button>().Where(button => button.Classes.Contains("Segment"))
+                    .Select(button => ((string?)button.Content, button.Classes.Contains("Selected"))).ToList();
+                var raised = row.GetVisualDescendants().OfType<Border>().Any(bar => bar.Classes.Contains("Bar") && bar.IsEffectivelyVisible);
+                var texts = Texts(row);
+
+                localizer.Use(Localizer.English);
+                window.Close();
+
+                return (texts, segments, raised);
+            },
+            TestContext.Current.CancellationToken);
+
+        Assert.Contains("Vitesse de relevé HDV", texts);
+        Assert.Contains(texts, text => text.Contains("augmentent le risque de détection", StringComparison.Ordinal));
+        Assert.Equal([("Normal", false), ("Rapide", false), ("Très rapide", true)], segments);
+        Assert.True(raised);
+        Assert.Equal(MarketPace.Fastest, _play.Bots.Delays.MarketPace);
+    }
 }
