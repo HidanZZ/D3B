@@ -82,10 +82,10 @@ public sealed class SmithmagicSetupsTests : IDisposable
     }
 
     [Fact]
-    public void ASetupExportedIsImportedWholeWithItsBudgetsAndPace()
+    public void ASetupExportedIsImportedWholeWithItsBudgetsPaceAndExoReckoning()
     {
         var file = _directory.Combine("moss.json");
-        var setup = new SmithmagicSetup { ItemId = 8_253, Lines = [new() { Characteristic = 11, Floor = 19 }, new() { Characteristic = 13, Ignored = true }], StopOnDrop = DropStop.MovementPoints, MaxRunes = 300, MaxKamas = 2_000_000, Pace = SmithmagicPace.X1 };
+        var setup = new SmithmagicSetup { ItemId = 8_253, Lines = [new() { Characteristic = 11, Floor = 19 }, new() { Characteristic = 13, Ignored = true }], StopOnDrop = DropStop.MovementPoints, MaxRunes = 300, MaxKamas = 2_000_000, Pace = SmithmagicPace.X1, ExoChance = 1.5m, ExoMinimumRoll = 90 };
 
         SmithmagicSetups.Export(setup, file);
 
@@ -93,6 +93,7 @@ public sealed class SmithmagicSetupsTests : IDisposable
 
         Assert.Equal(setup.Lines, read.Lines);
         Assert.Equal((8_253, DropStop.MovementPoints, (int?)300, (long?)2_000_000, SmithmagicPace.X1), (read.ItemId, read.StopOnDrop, read.MaxRunes, read.MaxKamas, read.Pace));
+        Assert.Equal((1.5m, (int?)90), (read.ExoChance, read.ExoMinimumRoll));
     }
 
     [Fact]
@@ -118,6 +119,7 @@ public sealed class SmithmagicSetupsTests : IDisposable
         Assert.NotNull(read);
         Assert.Equal(((int?)null, (long?)null, SmithmagicPace.X3), (read.MaxRunes, read.MaxKamas, read.Pace));
         Assert.Equal((true, 12), (read.RefreshPrices, read.PricesMaxHours));
+        Assert.Equal(((decimal?)null, (int?)null), (read.ExoChance, read.ExoMinimumRoll));
     }
 
     [Fact]

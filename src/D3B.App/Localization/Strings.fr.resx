@@ -5049,4 +5049,196 @@ Historique des ventes lu {5}</value>
   <data name="CraftBatchSortedLastTip" xml:space="preserve">
     <value>Une ligne dont le coût manque d'un prix, ou dont l'objet n'a pas de prix, passe en dernier.</value>
   </data>
+  <data name="CraftTabExo" xml:space="preserve">
+    <value>Exos</value>
+  </data>
+  <data name="ExoStatExo" xml:space="preserve">
+    <value>Exo {0}</value>
+  </data>
+  <data name="ExoStatOver" xml:space="preserve">
+    <value>Over {0}</value>
+  </data>
+  <data name="ExoTipListed" xml:space="preserve">
+    <value>Le moins cher avec {0} : {1}, jet {2}</value>
+  </data>
+  <data name="ExoTipNoneListed" xml:space="preserve">
+    <value>Aucun objet en vente avec {0}</value>
+  </data>
+  <data name="ExoTipBase" xml:space="preserve">
+    <value>Base la moins chère, sans exo, jet ≥ {0} : {1}, jet {2}</value>
+  </data>
+  <data name="ExoTipNoBase" xml:space="preserve">
+    <value>Aucune base sans exo de jet ≥ {0} en vente</value>
+  </data>
+  <data name="ExoTipRune" xml:space="preserve">
+    <value>{0} : {1} l'unité</value>
+  </data>
+  <data name="ExoTipNoRunePrice" xml:space="preserve">
+    <value>{0} : prix inconnu</value>
+  </data>
+  <data name="ExoTipNoRune" xml:space="preserve">
+    <value>Aucune rune ne l'ajoute</value>
+  </data>
+  <data name="ExoTipRestore" xml:space="preserve">
+    <value>Poids rendu par essai : {0}, au prix par poids de {1}</value>
+  </data>
+  <data name="ExoTipNoWeight" xml:space="preserve">
+    <value>Poids rendu par essai : aucun, l'objet n'a pas de ligne à remonter</value>
+  </data>
+  <data name="ExoTipNoRestore" xml:space="preserve">
+    <value>Poids rendu par essai : inconnu, aucun prix des runes de ses lignes</value>
+  </data>
+  <data name="ExoTipChanceDefault" xml:space="preserve">
+    <value>Chance par essai : {0}, supposée tant qu'aucun essai n'est enregistré</value>
+  </data>
+  <data name="ExoTipChanceRuns" xml:space="preserve">
+    <value>Chance par essai : {0}, basé sur {1} en {2}, {3} réussi(s)</value>
+  </data>
+  <data name="ExoTriesOne" xml:space="preserve">
+    <value>{0} essai</value>
+  </data>
+  <data name="ExoTriesOther" xml:space="preserve">
+    <value>{0} essais</value>
+  </data>
+  <data name="ExoRunsOne" xml:space="preserve">
+    <value>{0} session</value>
+  </data>
+  <data name="ExoRunsOther" xml:space="preserve">
+    <value>{0} sessions</value>
+  </data>
+  <data name="ExoTipCost" xml:space="preserve">
+    <value>Coût : base + {0} essais × (rune + poids rendu) = {1}</value>
+  </data>
+  <data name="ExoTipMargin" xml:space="preserve">
+    <value>Marge : {0} ({1} du coût)</value>
+  </data>
+  <data name="ExoTipTax" xml:space="preserve">
+    <value>La taxe de l'HDV n'est pas comptée.</value>
+  </data>
+  <data name="ExoTipSeen" xml:space="preserve">
+    <value>Relevé {0}</value>
+  </data>
+  <data name="ExoTipNeverSeen" xml:space="preserve">
+    <value>L'objet n'a jamais été relevé à l'HDV</value>
+  </data>
+  <data name="ExoFetchNothing" xml:space="preserve">
+    <value>Chaque objet et rune des lignes est relevé</value>
+  </data>
+  <data name="ExoEveryStat" xml:space="preserve">
+    <value>Toutes</value>
+  </data>
+  <data name="ExoOvermages" xml:space="preserve">
+    <value>Overmage</value>
+  </data>
+  <data name="ExoSummaryOne" xml:space="preserve">
+    <value>{0} exo</value>
+  </data>
+  <data name="ExoSummaryOther" xml:space="preserve">
+    <value>{0} exos</value>
+  </data>
+  <data name="ExoSummaryMore" xml:space="preserve">
+    <value>Les {0} premiers des {1} exos</value>
+  </data>
+  <data name="ExoUnlistedOne" xml:space="preserve">
+    <value>{0} objet jamais relevé</value>
+  </data>
+  <data name="ExoUnlistedOther" xml:space="preserve">
+    <value>{0} objets jamais relevés</value>
+  </data>
+  <data name="ExoListingsOldOne" xml:space="preserve">
+    <value>{0} relevé ancien</value>
+  </data>
+  <data name="ExoListingsOldOther" xml:space="preserve">
+    <value>{0} relevés anciens</value>
+  </data>
+  <data name="ExoChipNeverSeen" xml:space="preserve">
+    <value>{0} : jamais relevé à l'HDV</value>
+  </data>
+  <data name="ExoChipListed" xml:space="preserve">
+    <value>{0} : HDV {1}</value>
+  </data>
+  <data name="ExoChipCost" xml:space="preserve">
+    <value>coût {0}</value>
+  </data>
+  <data name="ExoChipMargin" xml:space="preserve">
+    <value>marge {0} ({1})</value>
+  </data>
+  <data name="ExoChipBase" xml:space="preserve">
+    <value>base ≥ {0}</value>
+  </data>
+  <data name="ExoChipRuns" xml:space="preserve">
+    <value>basé sur {0}</value>
+  </data>
+  <data name="ExoStats" xml:space="preserve">
+    <value>Stats</value>
+  </data>
+  <data name="ExoMinimumRoll" xml:space="preserve">
+    <value>Jet de base ≥ %</value>
+  </data>
+  <data name="ExoMinimumRollTip" xml:space="preserve">
+    <value>Le jet minimum d'une base : la moyenne de ses lignes entre leur min et leur max. Le réglage d'un objet peut fixer le sien.</value>
+  </data>
+  <data name="ExoChance" xml:space="preserve">
+    <value>Chance d'exo %</value>
+  </data>
+  <data name="ExoChanceTip" xml:space="preserve">
+    <value>La chance qu'une rune d'exo passe, tant qu'aucun essai de l'objet et de la stat n'est enregistré. Le réglage d'un objet peut fixer la sienne.</value>
+  </data>
+  <data name="ExoTaxNote" xml:space="preserve">
+    <value>Coût = base + essais × (rune + poids rendu), essais = 1 / chance. La taxe de l'HDV n'est pas comptée.</value>
+  </data>
+  <data name="ExoColumnItem" xml:space="preserve">
+    <value>Objet</value>
+  </data>
+  <data name="ExoColumnLevel" xml:space="preserve">
+    <value>Niv.</value>
+  </data>
+  <data name="ExoColumnType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="ExoColumnStat" xml:space="preserve">
+    <value>Stat</value>
+  </data>
+  <data name="ExoColumnListed" xml:space="preserve">
+    <value>HDV</value>
+  </data>
+  <data name="ExoColumnBase" xml:space="preserve">
+    <value>Base</value>
+  </data>
+  <data name="ExoColumnCost" xml:space="preserve">
+    <value>Votre coût</value>
+  </data>
+  <data name="ExoColumnMargin" xml:space="preserve">
+    <value>Marge</value>
+  </data>
+  <data name="ExoColumnMarginRate" xml:space="preserve">
+    <value>%</value>
+  </data>
+  <data name="ExoColumnSoldMonth" xml:space="preserve">
+    <value>Vendus 30 j</value>
+  </data>
+  <data name="ExoListedTip" xml:space="preserve">
+    <value>L'objet le moins cher en vente avec la stat, à l'unité</value>
+  </data>
+  <data name="ExoBaseTip" xml:space="preserve">
+    <value>L'objet sans exo le moins cher dont le jet atteint le minimum fixé</value>
+  </data>
+  <data name="ExoCostTip" xml:space="preserve">
+    <value>Base + essais × (rune + poids rendu), essais = 1 / chance</value>
+  </data>
+  <data name="ExoMarginTip" xml:space="preserve">
+    <value>Le moins cher avec la stat moins votre coût ; la taxe de l'HDV n'est pas comptée.</value>
+  </data>
+  <data name="ExoSoldTip" xml:space="preserve">
+    <value>Combien de l'objet l'HDV a vendu sur 30 jours</value>
+  </data>
+  <data name="ExoEmpty" xml:space="preserve">
+    <value>Aucun exo ne passe les filtres</value>
+  </data>
+  <data name="ItemSetupExoChanceTip" xml:space="preserve">
+    <value>La chance qu'une rune d'exo passe sur cet objet, en pourcentage. Vide, celle de la page d'artisanat s'applique, jusqu'aux premiers essais enregistrés.</value>
+  </data>
+  <data name="ItemSetupExoMinimumRollTip" xml:space="preserve">
+    <value>Le jet minimum d'une base, en pourcentage. Vide, celui de la page d'artisanat s'applique.</value>
+  </data>
 </root>

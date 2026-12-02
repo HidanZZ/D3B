@@ -1,0 +1,387 @@
+<UserControl
+    x:Class="D3B.App.Views.ExoRankingView"
+    x:ClassModifier="internal"
+    x:DataType="vm:ExoRankingViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:c="clr-namespace:D3B.App.Controls"
+    xmlns:l="clr-namespace:D3B.App.Localization"
+    xmlns:vm="clr-namespace:D3B.App.ViewModels.Crafting"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Styles>
+        <StyleInclude Source="avares://D3B.App/Themes/Panels.axaml" />
+    </UserControl.Styles>
+    <!--  Every exo and overmage of the equipment the filters keep, a row each, sorted by any column (D605).  -->
+    <Grid ColumnDefinitions="240,*" ColumnSpacing="12">
+        <Border Classes="Tile" VerticalAlignment="Top">
+            <StackPanel Spacing="10">
+                <TextBlock Classes="SectionTitle" Text="{l:Tr CraftBatchFilters}" />
+                <TextBox
+                    AutomationProperties.Name="{l:Tr CraftBatchSearch}"
+                    Classes="Search"
+                    Name="ExoSearch"
+                    PlaceholderText="{l:Tr CraftBatchSearch}"
+                    Text="{Binding Search}">
+                    <TextBox.InnerLeftContent>
+                        <c:Icon
+                            Drawing="{StaticResource General.Search}"
+                            Height="14"
+                            Margin="8,0,0,0"
+                            Width="14" />
+                    </TextBox.InnerLeftContent>
+                </TextBox>
+                <StackPanel Spacing="4">
+                    <TextBlock Classes="Caption Muted" Text="{l:Tr CraftBatchTypes}" />
+                    <ItemsControl ItemsSource="{Binding Chips}" Name="ExoTypeChips">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CraftChoiceViewModel">
+                                <Button
+                                    Classes="Tool Small"
+                                    Classes.On="{Binding IsSelected}"
+                                    Command="{Binding SelectCommand}"
+                                    Content="{Binding Name}"
+                                    FontSize="11"
+                                    Margin="0,0,2,2"
+                                    Padding="6,0" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+                <StackPanel Spacing="4">
+                    <TextBlock Classes="Caption Muted" Text="{l:Tr ExoStats}" />
+                    <ItemsControl ItemsSource="{Binding StatChips}" Name="ExoStatChips">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:CraftChoiceViewModel">
+                                <Button
+                                    Classes="Tool Small"
+                                    Classes.On="{Binding IsSelected}"
+                                    Command="{Binding SelectCommand}"
+                                    Content="{Binding Name}"
+                                    FontSize="11"
+                                    Margin="0,0,2,2"
+                                    Padding="6,0" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+                <Grid
+                    ColumnDefinitions="*,124"
+                    RowDefinitions="Auto,Auto,Auto"
+                    RowSpacing="8">
+                    <TextBlock
+                        Classes="Caption Muted"
+                        Text="{l:Tr FarmingLevelRange}"
+                        VerticalAlignment="Center" />
+                    <Grid
+                        ColumnDefinitions="*,Auto,*"
+                        ColumnSpacing="4"
+                        Grid.Column="1">
+                        <TextBox
+                            AutomationProperties.Name="{l:Tr FarmingLevelMin}"
+                            Classes="Field"
+                            Name="ExoMinLevel"
+                            Text="{Binding MinLevelText}" />
+                        <TextBlock
+                            Classes="Dim"
+                            Grid.Column="1"
+                            Text="–"
+                            VerticalAlignment="Center" />
+                        <TextBox
+                            AutomationProperties.Name="{l:Tr FarmingLevelMax}"
+                            Classes="Field"
+                            Grid.Column="2"
+                            Name="ExoMaxLevel"
+                            Text="{Binding MaxLevelText}" />
+                    </Grid>
+                    <TextBlock
+                        Classes="Caption Muted"
+                        Grid.Row="1"
+                        Text="{l:Tr ExoMinimumRoll}"
+                        ToolTip.Tip="{l:Tr ExoMinimumRollTip}"
+                        VerticalAlignment="Center" />
+                    <TextBox
+                        AutomationProperties.Name="{l:Tr ExoMinimumRoll}"
+                        Classes="Field"
+                        Grid.Column="1"
+                        Grid.Row="1"
+                        Name="ExoMinimumRoll"
+                        Text="{Binding MinimumRollText}"
+                        ToolTip.Tip="{l:Tr ExoMinimumRollTip}" />
+                    <TextBlock
+                        Classes="Caption Muted"
+                        Grid.Row="2"
+                        Text="{l:Tr ExoChance}"
+                        ToolTip.Tip="{l:Tr ExoChanceTip}"
+                        VerticalAlignment="Center" />
+                    <TextBox
+                        AutomationProperties.Name="{l:Tr ExoChance}"
+                        Classes="Field"
+                        Grid.Column="1"
+                        Grid.Row="2"
+                        Name="ExoChance"
+                        Text="{Binding ChanceText}"
+                        ToolTip.Tip="{l:Tr ExoChanceTip}" />
+                </Grid>
+                <TextBlock
+                    Classes="Caption Muted"
+                    Text="{l:Tr ExoTaxNote}"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </Border>
+        <DockPanel Grid.Column="1">
+            <Grid
+                ColumnDefinitions="*,Auto"
+                DockPanel.Dock="Top"
+                Margin="4,0,4,8">
+                <TextBlock
+                    Classes="Muted"
+                    Name="ExoSummary"
+                    Text="{Binding Summary}"
+                    VerticalAlignment="Center" />
+                <StackPanel
+                    Grid.Column="1"
+                    IsVisible="{Binding HasIssues}"
+                    Orientation="Horizontal"
+                    Spacing="6">
+                    <c:Icon
+                        Classes="Small"
+                        Drawing="{StaticResource Status.Warning}"
+                        Tone="Warning"
+                        VerticalAlignment="Center" />
+                    <TextBlock
+                        Classes="Stale"
+                        FontSize="12"
+                        Name="ExoIssues"
+                        Text="{Binding Issues}"
+                        VerticalAlignment="Center" />
+                </StackPanel>
+            </Grid>
+            <Border Classes="Tile">
+                <DockPanel>
+                    <Grid ColumnDefinitions="*,48,84,112,92,92,92,96,60,64" DockPanel.Dock="Top">
+                            <Button
+                                Classes="ColumnHead"
+                                Classes.On="{Binding SortsByName}"
+                                Command="{Binding SortByCommand}"
+                                CommandParameter="{x:Static vm:ExoSort.Name}"
+                                Name="SortByName">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="{l:Tr ExoColumnItem}" />
+                                    <TextBlock IsVisible="{Binding SortsByName}" Text="{Binding SortArrow}" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                Classes="ColumnHead Right"
+                                Classes.On="{Binding SortsByLevel}"
+                                Command="{Binding SortByCommand}"
+                                CommandParameter="{x:Static vm:ExoSort.Level}"
+                                Grid.Column="1"
+                                Name="SortByLevel">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="{l:Tr ExoColumnLevel}" />
+                                    <TextBlock IsVisible="{Binding SortsByLevel}" Text="{Binding SortArrow}" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                Classes="ColumnHead"
+                                Classes.On="{Binding SortsByType}"
+                                Command="{Binding SortByCommand}"
+                                CommandParameter="{x:Static vm:ExoSort.Type}"
+                                Grid.Column="2"
+                                Name="SortByType">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="{l:Tr ExoColumnType}" />
+                                    <TextBlock IsVisible="{Binding SortsByType}" Text="{Binding SortArrow}" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                Classes="ColumnHead"
+                                Classes.On="{Binding SortsByStat}"
+                                Command="{Binding SortByCommand}"
+                                CommandParameter="{x:Static vm:ExoSort.Stat}"
+                                Grid.Column="3"
+                                Name="SortByStat">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="{l:Tr ExoColumnStat}" />
+                                    <TextBlock IsVisible="{Binding SortsByStat}" Text="{Binding SortArrow}" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                Classes="ColumnHead Right"
+                                Classes.On="{Binding SortsByListed}"
+                                Command="{Binding SortByCommand}"
+                                CommandParameter="{x:Static vm:ExoSort.Listed}"
+                                Grid.Column="4"
+                                Name="SortByListed"
+                                ToolTip.Tip="{l:Tr ExoListedTip}">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="{l:Tr ExoColumnListed}" />
+                                    <TextBlock IsVisible="{Binding SortsByListed}" Text="{Binding SortArrow}" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                Classes="ColumnHead Right"
+                                Classes.On="{Binding SortsByBase}"
+                                Command="{Binding SortByCommand}"
+                                CommandParameter="{x:Static vm:ExoSort.Base}"
+                                Grid.Column="5"
+                                Name="SortByBase"
+                                ToolTip.Tip="{l:Tr ExoBaseTip}">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="{l:Tr ExoColumnBase}" />
+                                    <TextBlock IsVisible="{Binding SortsByBase}" Text="{Binding SortArrow}" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                Classes="ColumnHead Right"
+                                Classes.On="{Binding SortsByCost}"
+                                Command="{Binding SortByCommand}"
+                                CommandParameter="{x:Static vm:ExoSort.Cost}"
+                                Grid.Column="6"
+                                Name="SortByCost"
+                                ToolTip.Tip="{l:Tr ExoCostTip}">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="{l:Tr ExoColumnCost}" />
+                                    <TextBlock IsVisible="{Binding SortsByCost}" Text="{Binding SortArrow}" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                Classes="ColumnHead Right"
+                                Classes.On="{Binding SortsByMargin}"
+                                Command="{Binding SortByCommand}"
+                                CommandParameter="{x:Static vm:ExoSort.Margin}"
+                                Grid.Column="7"
+                                Name="SortByMargin"
+                                ToolTip.Tip="{l:Tr ExoMarginTip}">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="{l:Tr ExoColumnMargin}" />
+                                    <TextBlock IsVisible="{Binding SortsByMargin}" Text="{Binding SortArrow}" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                Classes="ColumnHead Right"
+                                Classes.On="{Binding SortsByMarginRate}"
+                                Command="{Binding SortByCommand}"
+                                CommandParameter="{x:Static vm:ExoSort.MarginRate}"
+                                Grid.Column="8"
+                                Name="SortByMarginRate"
+                                ToolTip.Tip="{l:Tr ExoMarginTip}">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="{l:Tr ExoColumnMarginRate}" />
+                                    <TextBlock IsVisible="{Binding SortsByMarginRate}" Text="{Binding SortArrow}" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                Classes="ColumnHead Right"
+                                Classes.On="{Binding SortsBySoldMonth}"
+                                Command="{Binding SortByCommand}"
+                                CommandParameter="{x:Static vm:ExoSort.SoldMonth}"
+                                Grid.Column="9"
+                                Name="SortBySoldMonth"
+                                ToolTip.Tip="{l:Tr ExoSoldTip}">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="{l:Tr ExoColumnSoldMonth}" />
+                                    <TextBlock IsVisible="{Binding SortsBySoldMonth}" Text="{Binding SortArrow}" />
+                                </StackPanel>
+                            </Button>
+                    </Grid>
+                    <Panel>
+                        <StackPanel Classes="EmptyState" IsVisible="{Binding IsEmpty}">
+                            <TextBlock Text="{l:Tr ExoEmpty}" />
+                        </StackPanel>
+                        <ScrollViewer>
+                            <!--  Only the rows in sight are drawn, as the batch's (D603).  -->
+                            <ItemsControl ItemsSource="{Binding Rows}" Name="ExoRows">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <VirtualizingStackPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ExoRowViewModel">
+                                        <!--  A row opens the item's craft on the first tab, when it has a recipe.  -->
+                                        <Button
+                                            Classes="ColumnHead"
+                                            Command="{Binding OpenCommand}"
+                                            FontSize="12.5"
+                                            FontWeight="Normal"
+                                            Foreground="{DynamicResource ForegroundColor}"
+                                            Height="40"
+                                            HorizontalContentAlignment="Stretch"
+                                            Padding="0"
+                                            ToolTip.Tip="{Binding Tip}">
+                                            <Grid ColumnDefinitions="*,48,84,112,92,92,92,96,60,64">
+                                                <DockPanel>
+                                                    <Border Classes="Thumb" Margin="4,0,4,0">
+                                                        <Image
+                                                            Margin="1"
+                                                            RenderOptions.BitmapInterpolationMode="HighQuality"
+                                                            Source="{Binding Icon}" />
+                                                    </Border>
+                                                    <TextBlock Classes="Cell Strong" Text="{Binding Name}" />
+                                                </DockPanel>
+                                                <TextBlock
+                                                    Classes="Cell Num"
+                                                    Grid.Column="1"
+                                                    Text="{Binding Level}" />
+                                                <TextBlock
+                                                    Classes="Cell Dim"
+                                                    Grid.Column="2"
+                                                    Text="{Binding Type}" />
+                                                <TextBlock
+                                                    Classes="Cell"
+                                                    Classes.Dim="{Binding IsOvermage}"
+                                                    Grid.Column="3"
+                                                    Text="{Binding Stat}" />
+                                                <TextBlock
+                                                    Classes="Cell Num"
+                                                    Classes.Dim="{Binding IsUnlisted}"
+                                                    Grid.Column="4"
+                                                    Text="{Binding Listed}" />
+                                                <TextBlock
+                                                    Classes="Cell Num"
+                                                    Grid.Column="5"
+                                                    Text="{Binding Base}" />
+                                                <TextBlock
+                                                    Classes="Cell Num"
+                                                    Classes.Stale="{Binding IsIncomplete}"
+                                                    Grid.Column="6"
+                                                    Text="{Binding Cost}" />
+                                                <TextBlock
+                                                    Classes="Cell Num Strong"
+                                                    Classes.Gain="{Binding IsProfitable}"
+                                                    Classes.Loss="{Binding IsLoss}"
+                                                    Grid.Column="7"
+                                                    Text="{Binding Margin}" />
+                                                <TextBlock
+                                                    Classes="Cell Num"
+                                                    Classes.Gain="{Binding IsProfitable}"
+                                                    Classes.Loss="{Binding IsLoss}"
+                                                    Grid.Column="8"
+                                                    Text="{Binding MarginRate}" />
+                                                <TextBlock
+                                                    Classes="Cell Num"
+                                                    Classes.Dim="{Binding IsUnknownSales}"
+                                                    Grid.Column="9"
+                                                    Text="{Binding SoldMonth}" />
+                                            </Grid>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Panel>
+                </DockPanel>
+            </Border>
+        </DockPanel>
+    </Grid>
+</UserControl>

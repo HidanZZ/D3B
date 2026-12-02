@@ -235,6 +235,26 @@ namespace D3B.Storage.Migrations
                     b.ToTable("Histories", (string)null);
                 });
 
+            modelBuilder.Entity("D3B.Storage.Market.LearnedListing", b =>
+                {
+                    b.Property<int>("ServerId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Objects")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("SeenAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("ServerId", "ItemId");
+
+                    b.ToTable("Listings", (string)null);
+                });
+
             modelBuilder.Entity("D3B.Storage.Market.LearnedPrice", b =>
                 {
                     b.Property<int>("ServerId")
@@ -423,6 +443,39 @@ namespace D3B.Storage.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Runs", (string)null);
+                });
+
+            modelBuilder.Entity("D3B.Storage.Smithmagic.KeptExoRun", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Attempts")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Characteristic")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("EndedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("Kamas")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Success")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ItemId", "Characteristic");
+
+                    b.ToTable("ExoRuns", (string)null);
                 });
 
             modelBuilder.Entity("D3B.Storage.Variables.KeptVariable", b =>

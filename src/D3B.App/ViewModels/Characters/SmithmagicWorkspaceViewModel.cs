@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using D3B.App.Controls;
 using D3B.App.Localization;
+using D3B.App.ViewModels.Crafting;
 using D3B.App.ViewModels.Market;
 using D3B.Bot.Activities;
 using D3B.Bot.Characters;
@@ -47,6 +48,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     private readonly Localizer _localizer;
     private readonly CharacterKey _key;
     private readonly Toasts? _toasts;
+    private readonly ExoDefaults _exoDefaults;
     private readonly Dictionary<int, SmithmagicSetup> _drafts = [];
     private SmithmagicSetups? _setups;
     private GameTables? _tables;
@@ -54,6 +56,9 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     private GameWorld? _world;
     private GameIcons? _icons;
     private IItemPrices? _prices;
+    private IItemListings? _listings;
+    private ExoRuns? _exoRuns;
+    private (ItemListing Listing, ExoListing Read)? _exoRead;
     private IMarketRefresh? _market;
     private IPriceTrips? _trips;
     private BotActor? _bot;
@@ -246,11 +251,13 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     /// <param name="localizer">The app's texts.</param>
     /// <param name="key">The character.</param>
     /// <param name="toasts">What the app says briefly, if it says.</param>
-    public SmithmagicWorkspaceViewModel(Localizer localizer, CharacterKey key, Toasts? toasts)
+    /// <param name="exoDefaults">The chance and roll an exo's profit is reckoned with, the craft page's (D605), or <see langword="null"/> for the defaults.</param>
+    public SmithmagicWorkspaceViewModel(Localizer localizer, CharacterKey key, Toasts? toasts, ExoDefaults? exoDefaults = null)
     {
         _localizer = localizer;
         _key = key;
         _toasts = toasts;
+        _exoDefaults = exoDefaults ?? new ExoDefaults();
     }
 
     /// <summary>Reads the character's workshop and its run again.</summary>
@@ -273,6 +280,8 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
             _texts = services.GetService<GameTexts>();
             _world = services.GetService<GameWorld>();
             _prices = services.GetService<IItemPrices>();
+            _listings = services.GetService<IItemListings>();
+            _exoRuns = services.GetService<ExoRuns>();
             _market = services.GetService<IMarketRefresh>();
             _trips = _tables is null ? null : services.GetService<IPriceTrips>();
             _book = new PriceBook(_prices, services.GetService<IItemLotPrices>(), services.GetService<TimeProvider>() ?? TimeProvider.System);
@@ -540,7 +549,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
 
         try
         {
-            bot.StartActivity(new SmithmagicActivity(_tables, _setups, _prices, new SmithmagicStart(setup.ItemId, uid)));
+            bot.StartActivity(new SmithmagicActivity(_tables, _setups, _prices, new SmithmagicStart(setup.ItemId, uid), _exoRuns));
         }
         catch (Exception exception) when (exception is InvalidOperationException or ObjectDisposedException)
         {
@@ -844,6 +853,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
 
         PriceHint = string.Join(" · ", parts);
         RefreshCraftCost();
+        RefreshExoProfit();
         PriceAge = known.MinBy(price => price.SeenAt) is { } oldest ? _localizer.Format("PricesOldest", Ago.Of(_localizer, "PriceSeen", oldest.SeenAt, now)) : "";
     }
 
@@ -867,6 +877,77 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
             ? _localizer.Format("WorkshopCraftCost", Kamas(plan.KnownCost), Kamas(plan.KnownCost + _spentKamas))
             : _localizer.Format("WorkshopCraftCostPartial", Kamas(plan.KnownCost));
         setup.CraftCostTip = _localizer["WorkshopCraftCostTip"];
+    }
+
+    // The exo aimed at against the marketplace, beside the craft (D605): the cheapest object with it, what making it costs,
+    // the margin, the base's roll and how old the listing is.
+    private void RefreshExoProfit()
+    {
+        if (Setup is not { } setup)
+            return;
+
+        setup.ExoChanceDefault = (_exoDefaults.Chance / 100).ToString("0.##%", _localizer.Culture);
+        setup.ExoMinimumRollDefault = (_exoDefaults.MinimumRoll / 100d).ToString("P0", _localizer.Culture);
+
+        var shown = setup.Setup;
+        var ranges = SmithmagicTables.RangesOf(_tables!, setup.ItemId);
+        var stat = new ExoStat((int)shown.Exo, true);
+
+        // A host that keeps no listing says nothing of the marketplace: a standard run has no exo to price.
+        if (!setup.IsExo || _listings is null || _book is null || _smithmagic is null || !ExoListing.CanExo(ranges, stat.Characteristic))
+        {
+            setup.ExoProfit = "";
+            setup.ExoProfitTip = "";
+            setup.IsExoProfitable = false;
+            setup.IsExoLoss = false;
+
+            return;
+        }
+
+        var listing = _listings.Find(setup.ItemId);
+        ExoListing? read = null;
+
+        if (listing is not null)
+        {
+            if (_exoRead is not { } known || !ReferenceEquals(known.Listing, listing))
+                _exoRead = (listing, ExoListing.Read(listing, ranges, _smithmagic.SignedEffects));
+
+            read = _exoRead.Value.Read;
+        }
+
+        var says = new GameTextFormatter(_localizer, _world, _texts, _tables);
+        var quote = ExoProfit.Quote(setup.ItemId, read, stat, ranges, _smithmagic.Catalog, _book.UnitOf, _exoDefaults, shown, _exoRuns);
+        var name = ExoProfit.NameOf(_localizer, says, stat);
+        var now = _time.GetUtcNow();
+        var none = "—";
+
+        setup.ExoProfitTip = ExoProfit.TipOf(_localizer, says, quote, name, read?.SeenAt, now);
+        setup.IsExoProfitable = quote.Margin > 0;
+        setup.IsExoLoss = quote.Margin < 0;
+
+        if (read is null)
+        {
+            setup.ExoProfit = _localizer.Format("ExoChipNeverSeen", name);
+
+            return;
+        }
+
+        var parts = new List<string>
+        {
+            _localizer.Format("ExoChipListed", name, quote.Listed is { } listed ? Kamas(listed.Price) : none),
+            _localizer.Format("ExoChipCost", quote.Cost is { } cost ? Kamas(cost) : none),
+        };
+
+        if (quote.Margin is { } margin)
+            parts.Add(_localizer.Format("ExoChipMargin", ExoProfit.MarginOf(_localizer, margin), quote.MarginRate?.ToString("P0", _localizer.Culture) ?? none));
+
+        parts.Add(_localizer.Format("ExoChipBase", quote.MinimumRoll.ToString("P0", _localizer.Culture)));
+
+        if (quote.Rate is { } rate)
+            parts.Add(_localizer.Format("ExoChipRuns", _localizer.Plural("ExoTries", rate.Attempts)));
+
+        parts.Add(Ago.Of(_localizer, "PriceSeen", read.SeenAt, now));
+        setup.ExoProfit = string.Join(" · ", parts);
     }
 
     // Whether the character has the runes' marketplace open to buy from, which is asked in place.

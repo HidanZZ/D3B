@@ -77,6 +77,13 @@
                                 CommandParameter="{x:Static vm:CraftTab.Batch}"
                                 Content="{l:Tr CraftTabBatch}"
                                 Name="TabBatch" />
+                            <Button
+                                Classes="Seg"
+                                Classes.On="{Binding ShowsExos}"
+                                Command="{Binding ShowTabCommand}"
+                                CommandParameter="{x:Static vm:CraftTab.Exo}"
+                                Content="{l:Tr CraftTabExo}"
+                                Name="TabExo" />
                         </StackPanel>
                     </Border>
                     <TextBlock
@@ -97,6 +104,7 @@
                 <Panel Grid.Column="1">
                     <v:PriceFetchesView DataContext="{Binding Fetches}" IsVisible="{Binding $parent[UserControl].((vm:CraftViewModel)DataContext).ShowsItem}" />
                     <v:PriceFetchesView DataContext="{Binding Batch.Fetches}" IsVisible="{Binding $parent[UserControl].((vm:CraftViewModel)DataContext).ShowsBatch}" />
+                    <v:PriceFetchesView DataContext="{Binding Exos.Fetches}" IsVisible="{Binding $parent[UserControl].((vm:CraftViewModel)DataContext).ShowsExos}" />
                 </Panel>
             </Grid>
         </Border>
@@ -978,6 +986,11 @@
                         </Border>
                     </DockPanel>
                 </Grid>
+                <v:ExoRankingView
+                    DataContext="{Binding Exos}"
+                    IsVisible="{Binding $parent[UserControl].((vm:CraftViewModel)DataContext).ShowsExos}"
+                    Margin="12"
+                    Name="ExoTab" />
             </Panel>
         </Panel>
     </DockPanel>

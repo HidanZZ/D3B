@@ -50,12 +50,18 @@ namespace D3B.Bot.Smithmagic;
 /// already, the run first takes it to the nearest workshop for it and puts it in (<see cref="WorkshopJourney"/>), or ends
 /// saying why.
 /// </para>
+/// <para>
+/// An exo run is recorded in <see cref="ExoRuns"/> as it goes (D605), once its first exo rune is passed: its exo runes on one
+/// object, the kamas its runes cost so far, and whether the exo took. A run stopped, cut or crashed is kept as it was, its
+/// exo not taken.
+/// </para>
 /// </remarks>
 public sealed class SmithmagicActivity : BotActivity
 {
     private readonly GameTables _tables;
     private readonly SmithmagicSetups _setups;
     private readonly IItemPrices? _prices;
+    private readonly ExoRuns? _exoRuns;
     private SmithmagicTables? _smithmagic;
     private (int TemplateId, int InstanceId)? _target;
     private int _runes;
@@ -69,12 +75,16 @@ public sealed class SmithmagicActivity : BotActivity
     private IReadOnlyCollection<int>? _pricesAsked;
     private SmithmagicStart? _start;
 
+    // The exo run of the object in the workshop, recorded as it goes (D605): its object, and the kamas spent before its first rune.
+    private (ExoRun Run, int InstanceId, long KamasBefore)? _exoRun;
+
     /// <summary>Initializes a new instance of the <see cref="SmithmagicActivity"/> class.</summary>
     /// <param name="tables">The pack's tables.</param>
     /// <param name="setups">The items' saved setups.</param>
     /// <param name="prices">The marketplace's prices the bots saw, which a run's kamas are counted at, if the host keeps them.</param>
     /// <param name="start">The item a run started from a saved setup takes to the nearest workshop for it first, if any (D596).</param>
-    public SmithmagicActivity(GameTables tables, SmithmagicSetups setups, IItemPrices? prices = null, SmithmagicStart? start = null)
+    /// <param name="exoRuns">The exo runs, which an exo run is recorded in as it goes, if the host keeps them (D605).</param>
+    public SmithmagicActivity(GameTables tables, SmithmagicSetups setups, IItemPrices? prices = null, SmithmagicStart? start = null, ExoRuns? exoRuns = null)
     {
         ArgumentNullException.ThrowIfNull(tables);
         ArgumentNullException.ThrowIfNull(setups);
@@ -83,6 +93,7 @@ public sealed class SmithmagicActivity : BotActivity
         _setups = setups;
         _prices = prices;
         _start = start;
+        _exoRuns = exoRuns;
     }
 
     /// <inheritdoc/>
@@ -307,6 +318,9 @@ public sealed class SmithmagicActivity : BotActivity
         }
 
         Count(outcome);
+
+        var spentBefore = Session.KamasSpent;
+
         Volatile.Write(ref _session, Session.With(item.TemplateId, new SmithmagicStep(action.RuneTemplateId, action.CharacteristicId, action.CurrentValue, after.Snapshot!.ValueOf(action.CharacteristicId), outcome, after.Snapshot.ReliquatUnits, price, context.Time.GetUtcNow())));
         SmithmagicLog.Applied(context.Log, now.Key.CharacterId, action.RuneTemplateId, action.CharacteristicId, outcome, after.Snapshot!.ReliquatUnits);
 
@@ -315,6 +329,9 @@ public sealed class SmithmagicActivity : BotActivity
 
         // The last ten runes, newest first, as the workspace lists them.
         _recent = [new ActivityRecent(change, GameText.Of(SmithmagicTexts.Text("Outcome" + outcome)), outcome is not ForgeOutcome.EC), .. _recent.Take(9)];
+
+        if (exo is { } exoLine)
+            RecordExo(item, exoLine, action.IsExo, action.IsExo && after.Snapshot.ValueOf(exoLine) > 0, spentBefore, context.Time.GetUtcNow());
 
         if (action.IsExo && exo is { } line && after.Snapshot.ValueOf(line) > 0)
         {
@@ -488,6 +505,32 @@ public sealed class SmithmagicActivity : BotActivity
         };
 
         Show(shown, doing, null);
+    }
+
+    // Each rune of an exo run counts toward its record, written again as it goes, so that a run that stops anyhow is kept.
+    private void RecordExo(ForgeItem item, int characteristic, bool isExo, bool found, long spentBefore, DateTimeOffset now)
+    {
+        if (_exoRuns is null)
+            return;
+
+        if (_exoRun is not { } current || current.InstanceId != item.InstanceId || current.Run.Characteristic != characteristic || current.Run.Success)
+        {
+            current = (new ExoRun { Id = Guid.NewGuid(), ItemId = item.TemplateId, Characteristic = characteristic, Attempts = 0, Kamas = 0, Success = false, StartedAt = now, EndedAt = now }, item.InstanceId, spentBefore);
+        }
+
+        var run = current.Run with
+        {
+            Attempts = current.Run.Attempts + (isExo ? 1 : 0),
+            Kamas = Session.KamasSpent - current.KamasBefore,
+            Success = found,
+            EndedAt = now,
+        };
+
+        _exoRun = (run, current.InstanceId, current.KamasBefore);
+
+        // The lines' runes before the first exo rune are its run's too, but no record is written until an exo rune is passed.
+        if (run.Attempts > 0)
+            _exoRuns.Record(run);
     }
 
     private void Ends(SmithmagicEnd end, int? characteristic)

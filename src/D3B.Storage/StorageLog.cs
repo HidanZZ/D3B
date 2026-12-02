@@ -6,8 +6,8 @@ namespace D3B.Storage;
 /// <summary>The storage's log messages.</summary>
 internal static partial class StorageLog
 {
-    [LoggerMessage(Level = LogLevel.Information, Message = "Opened the database {Path}: {Accounts} accounts, {Characters} characters, {Graphics} graphics learned, {Regrowths} resources' growing back, {Sightings} maps' resources, {Placements} fights' placements, {Npcs} NPCs, {Questions} NPC questions, {Outcomes} NPC outcomes, {Prices} marketplace prices, {Histories} sales histories, {Loots} fights' loot, {Runs} runs, {Variables} variables")]
-    public static partial void Opened(ILogger logger, string path, int accounts, int characters, int graphics, int regrowths, int sightings, int placements, int npcs, int questions, int outcomes, int prices, int histories, int loots, int runs, int variables);
+    [LoggerMessage(Level = LogLevel.Information, Message = "Opened the database {Path}: {Accounts} accounts, {Characters} characters, {Graphics} graphics learned, {Regrowths} resources' growing back, {Sightings} maps' resources, {Placements} fights' placements, {Npcs} NPCs, {Questions} NPC questions, {Outcomes} NPC outcomes, {Prices} marketplace prices, {Histories} sales histories, {Listings} equipment listings, {ExoRuns} exo runs, {Loots} fights' loot, {Runs} runs, {Variables} variables")]
+    public static partial void Opened(ILogger logger, string path, int accounts, int characters, int graphics, int regrowths, int sightings, int placements, int npcs, int questions, int outcomes, int prices, int histories, int listings, int exoRuns, int loots, int runs, int variables);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Copied the database {Path} to {Copy} before it drops its profiles, presets and runs (D304)")]
     public static partial void CopiedBeforeStudio(ILogger logger, string path, string copy);
@@ -41,6 +41,12 @@ internal static partial class StorageLog
 
     [LoggerMessage(Level = LogLevel.Error, Message = "The items' sales histories the bots read could not be recorded")]
     public static partial void HistoriesFailed(ILogger logger, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "The equipment items' objects the bots saw listed could not be recorded")]
+    public static partial void ListingsFailed(ILogger logger, Exception exception);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "The smithmagic activity's exo runs could not be recorded")]
+    public static partial void ExoRunsFailed(ILogger logger, Exception exception);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "The fights' loot the bots saw could not be recorded")]
     public static partial void LootFailed(ILogger logger, Exception exception);

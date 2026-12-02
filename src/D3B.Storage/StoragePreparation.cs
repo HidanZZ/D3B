@@ -6,6 +6,7 @@ using D3B.Storage.Harvests;
 using D3B.Storage.Market;
 using D3B.Storage.Npcs;
 using D3B.Storage.Runs;
+using D3B.Storage.Smithmagic;
 using D3B.Storage.Variables;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -13,7 +14,7 @@ using Microsoft.Extensions.Logging;
 
 namespace D3B.Storage;
 
-/// <summary>Opens the database before the host starts: creates it, applies its migrations, and reads the accounts, the graphics learned, the resources' growing back, the fights' placement cells, the NPCs learned, the marketplaces' prices, the fights' loot, the runs and the characters' variables (D100, D138, D145, D146, D275, D298, D383, D592, D597).</summary>
+/// <summary>Opens the database before the host starts: creates it, applies its migrations, and reads the accounts, the graphics learned, the resources' growing back, the fights' placement cells, the NPCs learned, the marketplaces' prices, the equipment listings, the exo runs, the fights' loot, the runs and the characters' variables (D100, D138, D145, D146, D275, D298, D383, D592, D597, D605).</summary>
 /// <remarks>
 /// The migration that drops the profiles, presets and runs (D304) is preceded once by a copy of the database beside it,
 /// <c>d3b.before-studio.db</c>, the owner's choice: nothing it drops is lost for good.
@@ -36,12 +37,14 @@ internal sealed class StoragePreparation : IHostPreparation
     private readonly NpcRecorder _npcs;
     private readonly PriceRecorder _prices;
     private readonly HistoryRecorder _histories;
+    private readonly ListingRecorder _listings;
+    private readonly ExoRunRecorder _exoRuns;
     private readonly LootRecorder _loots;
     private readonly RunBook _runs;
     private readonly VariableRecorder _variables;
     private readonly ILogger<StoragePreparation> _log;
 
-    public StoragePreparation(StorageSettings settings, IDbContextFactory<StorageContext> contexts, AccountBook accounts, GraphicRecorder graphics, RegrowthRecorder regrowths, SightingRecorder sightings, PlacementRecorder placements, NpcRecorder npcs, PriceRecorder prices, HistoryRecorder histories, LootRecorder loots, RunBook runs, VariableRecorder variables, ILogger<StoragePreparation> log)
+    public StoragePreparation(StorageSettings settings, IDbContextFactory<StorageContext> contexts, AccountBook accounts, GraphicRecorder graphics, RegrowthRecorder regrowths, SightingRecorder sightings, PlacementRecorder placements, NpcRecorder npcs, PriceRecorder prices, HistoryRecorder histories, ListingRecorder listings, ExoRunRecorder exoRuns, LootRecorder loots, RunBook runs, VariableRecorder variables, ILogger<StoragePreparation> log)
     {
         _settings = settings;
         _contexts = contexts;
@@ -53,6 +56,8 @@ internal sealed class StoragePreparation : IHostPreparation
         _npcs = npcs;
         _prices = prices;
         _histories = histories;
+        _listings = listings;
+        _exoRuns = exoRuns;
         _loots = loots;
         _runs = runs;
         _variables = variables;
@@ -86,12 +91,14 @@ internal sealed class StoragePreparation : IHostPreparation
             var (npcs, questions, outcomes) = await _npcs.LoadAsync(cancellationToken).ConfigureAwait(false);
             var prices = await _prices.LoadAsync(cancellationToken).ConfigureAwait(false);
             var histories = await _histories.LoadAsync(cancellationToken).ConfigureAwait(false);
+            var listings = await _listings.LoadAsync(cancellationToken).ConfigureAwait(false);
+            var exoRuns = await _exoRuns.LoadAsync(cancellationToken).ConfigureAwait(false);
             var loots = await _loots.LoadAsync(cancellationToken).ConfigureAwait(false);
 
             var variables = await _variables.LoadAsync(cancellationToken).ConfigureAwait(false);
 
             await _runs.LoadAsync(cancellationToken).ConfigureAwait(false);
-            StorageLog.Opened(_log, _settings.Path, _accounts.Accounts.Count, _accounts.Characters.Count, graphics, regrowths, sightings, placements, npcs, questions, outcomes, prices, histories, loots, _runs.Runs.Count, variables);
+            StorageLog.Opened(_log, _settings.Path, _accounts.Accounts.Count, _accounts.Characters.Count, graphics, regrowths, sightings, placements, npcs, questions, outcomes, prices, histories, listings, exoRuns, loots, _runs.Runs.Count, variables);
 
             return null;
         }

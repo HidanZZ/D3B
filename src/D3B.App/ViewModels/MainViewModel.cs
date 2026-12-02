@@ -58,6 +58,9 @@ internal sealed partial class MainViewModel : ObservableObject
     private readonly AppPreferences? _preferences;
     private readonly Action _close;
     private readonly Dictionary<CharacterKey, CharacterTabViewModel> _characterTabs = [];
+
+    // The craft page's exos tab sets them, each character's smithmagic workspace reckons with them (D605).
+    private readonly ExoDefaults _exoDefaults = new();
     private readonly CharacterAccounts _characterAccounts;
     private bool _pagesRead;
     private IUndoable? _followed;
@@ -280,7 +283,7 @@ internal sealed partial class MainViewModel : ObservableObject
         };
         Properties.Asset.Rename = Assets.RenameAssetAsync;
         Statistics = new StatisticsViewModel(localizer);
-        Craft = new CraftViewModel(localizer, Toasts, preferences?.CraftBatch, filter => _preferences?.RememberCraftBatch(filter));
+        Craft = new CraftViewModel(localizer, Toasts, preferences?.CraftBatch, filter => _preferences?.RememberCraftBatch(filter), _exoDefaults, preferences?.ExoRanking, filter => _preferences?.RememberExoRanking(filter));
         Farming = new FarmingViewModel(localizer, Toasts);
         Bottom = new BottomPanelViewModel(Layout, () => _host.Services, new LogsViewModel(localizer, choice, Toasts), new InspectorViewModel(localizer, choice), localizer);
         Bottom.HostFailure = () => IsFailed ? HostFailure : null;
@@ -1099,7 +1102,7 @@ internal sealed partial class MainViewModel : ObservableObject
     private CharacterTabViewModel TabOf(CharacterKey key)
     {
         if (!_characterTabs.TryGetValue(key, out var tab))
-            _characterTabs[key] = tab = new CharacterTabViewModel(_localizer, key, Bots, OpenProfile, Bottom.ShowTrace, Toasts)
+            _characterTabs[key] = tab = new CharacterTabViewModel(_localizer, key, Bots, OpenProfile, Bottom.ShowTrace, Toasts, _exoDefaults)
             {
                 Character = new CharacterPropertiesViewModel(_localizer, _characterAccounts, BotOf, Characters.LineOf, OpenProfile, OpenCharacter),
                 Run = RunBlock,

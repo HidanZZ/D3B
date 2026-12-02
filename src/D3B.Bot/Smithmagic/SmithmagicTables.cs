@@ -22,6 +22,9 @@ public sealed class SmithmagicTables
     /// <summary>Gets the characteristic each effect the client knows changes, 0 for one that changes none.</summary>
     public FrozenDictionary<int, int> EffectCharacteristics { get; }
 
+    /// <summary>Gets the characteristic each effect that adds to one or takes from it changes, and which way, as a listed object's lines are read (D605).</summary>
+    public FrozenDictionary<int, SignedCharacteristic> SignedEffects { get; }
+
     /// <summary>Gets the runes' items, every rune the client has, ordinary or not.</summary>
     public FrozenSet<int> Runes { get; }
 
@@ -62,11 +65,18 @@ public sealed class SmithmagicTables
         Runes = runes.ToFrozenSet();
 
         var characteristics = new Dictionary<int, int>();
+        var signed = new Dictionary<int, SignedCharacteristic>();
 
         foreach (var effect in effects.Effects.Span)
+        {
             characteristics[effect.Id] = effect.Characteristic;
 
+            if (effect.Characteristic > 0 && effect.Operator is '+' or '-')
+                signed[effect.Id] = new SignedCharacteristic(effect.Characteristic, effect.Operator is '-' ? -1 : 1);
+        }
+
         EffectCharacteristics = characteristics.ToFrozenDictionary();
+        SignedEffects = signed.ToFrozenDictionary();
     }
 
     /// <summary>Gets each line's value in an item, read from its runes' own effect, as the snapshot reads it: another effect of the characteristic, such as a weapon's, is not the line.</summary>

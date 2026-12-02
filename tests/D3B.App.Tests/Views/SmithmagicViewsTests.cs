@@ -71,7 +71,7 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         _directory.Dispose();
     }
 
-    private async Task<IHost> HostAsync()
+    private async Task<IHost> HostAsync(bool listings = false)
     {
         var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { DisableDefaults = true });
 
@@ -87,6 +87,11 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         builder.Services.AddSingleton<IItemPrices>(_prices);
         builder.Services.AddSingleton<IMarketRefresh>(_market);
         builder.Services.AddSingleton<IPriceTrips>(new PriceTrips(_play.Bots, _play.Tables));
+
+        // The equipment's listings the marketplace's observer keeps (D605), which the workspace prices an exo against.
+        if (listings)
+            builder.Services.AddSingleton<IItemListings>(services => services.GetRequiredService<ItemListings>());
+
         SmithmagicModule.Register(builder.Services);
         builder.Services.AddSingleton(services => new ActivityCatalog(services.GetServices<ActivityDefinition>()));
         builder.Services.AddSingleton(new PageCatalog([]));
@@ -729,6 +734,47 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
 
         run.Stop();
         Assert.Equal(ActivityOutcome.Stopped, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
+    }
+
+    [Fact]
+    public async Task AnExoSetupSaysBesideTheCraftWhatItsExoEarnsAgainstTheMarketplaceAndItsOwnChanceReckonsItAgain()
+    {
+        using var host = await HostAsync(listings: true);
+        var setups = host.Services.GetRequiredService<SmithmagicSetups>();
+        var listings = host.Services.GetRequiredService<ItemListings>();
+        var runner = await TestHosts.RunningAsync(host);
+        var (_, bot) = await InTheWorkshopAsync();
+        var now = _play.Time.GetUtcNow();
+
+        // An amulet with the action exo at 5,500,000, a base rolled 92 % at 500,000; the action rune at 30,000, vitality at 50.
+        _prices.Set(TestPlay.ActionRuneId, 30_000, now);
+        _prices.Set(TestPlay.VitalityRuneId, 50, now);
+        listings.Remember(0, new ItemListing(TestPlay.AmuletId, now, [
+            new ListedObject(1, 5_500_000, [new(TestPlay.VitalityEffect, 20), new(TestPlay.ChanceEffect, 20), new(TestPlay.ActionEffect, 1)]),
+            new ListedObject(2, 500_000, [new(TestPlay.VitalityEffect, 20), new(TestPlay.ChanceEffect, 19), new(TestPlay.MovementEffect, 1)]),
+        ]));
+        setups.Save(new SmithmagicSetup { ItemId = TestPlay.AmuletId, Lines = [new() { Characteristic = 11, Floor = 20 }, new() { Characteristic = 13, Floor = 20 }], Run = SmithmagicRun.Exo, Exo = ExoTarget.ActionPoints, RefreshPrices = false });
+
+        var (chip, tip, own) = ("", "", "");
+        var french = await DrawAsync(runner, bot, "smithmagic-exo", (tab, window, _) =>
+        {
+            var setup = tab.Workshop.Setup!;
+
+            (chip, tip) = (setup.ExoProfit, setup.ExoProfitTip);
+
+            // Twice the page's chance on this item: 50 tries.
+            setup.ExoChance = 2;
+            ((MainViewModel)window.DataContext!).Refresh();
+            Dispatcher.UIThread.RunJobs();
+            own = tab.Workshop.Setup!.ExoProfit;
+        });
+
+        // 100 tries of the rune and of the 5,000 of vitality runes its weight takes back: 4,000,000 with the base.
+        Assert.StartsWith("Exo AP: market 5,500,000 K · cost 4,000,000 K · margin +1,500,000 K (38%) · base ≥ 80%", chip, StringComparison.Ordinal);
+        Assert.Contains("The marketplace's tax is not counted.", tip, StringComparison.Ordinal);
+        Assert.Contains("Chance a try takes: 1%, assumed until tries are recorded", tip, StringComparison.Ordinal);
+        Assert.StartsWith("Exo AP: market 5,500,000 K · cost 2,250,000 K · margin +3,250,000 K", own, StringComparison.Ordinal);
+        Assert.Contains(french, text => text.StartsWith("Exo PA : HDV ", StringComparison.Ordinal));
     }
 
     [Fact]

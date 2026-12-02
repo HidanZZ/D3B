@@ -1,6 +1,6 @@
 namespace D3B.App.ViewModels.Crafting;
 
-/// <summary>What the craft page shows: one item's craft, or every craft the filters keep, ranked (D598, D602).</summary>
+/// <summary>What the craft page shows: one item's craft, every craft the filters keep, ranked, or every exo and overmage of the equipment, ranked (D598, D602, D605).</summary>
 internal enum CraftTab
 {
     /// <summary>One item's recipe as a tree.</summary>
@@ -8,4 +8,7 @@ internal enum CraftTab
 
     /// <summary>Every item with a recipe the filters keep, a row each.</summary>
     Batch,
+
+    /// <summary>Every exo and overmage of the equipment the filters keep, a row each.</summary>
+    Exo,
 }

@@ -179,6 +179,39 @@ public sealed class CraftFarmViewsTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task TheCraftPagesExosRankTheRingsAndAmuletsOfTheHighLevelsByMargin()
+    {
+        var (runner, bot) = await ReadyAsync();
+        var now = _play.Time.GetUtcNow();
+
+        _data.PriceTheRunes(now);
+        _data.ListTheExos(now);
+        _data.SellTheBatch(now);
+
+        var french = await DrawAsync(runner, bot, "craft-exos", main =>
+        {
+            main.ShowCraft();
+            main.Craft.ShowTabCommand.Execute(CraftTab.Exo);
+
+            var exos = main.Craft.Exos;
+
+            exos.Chips.Single(chip => chip.Ids.SequenceEqual([ProfitTestData.Ring])).SelectCommand.Execute(null);
+            exos.Chips.Single(chip => chip.Ids.SequenceEqual([ProfitTestData.Amulet])).SelectCommand.Execute(null);
+            exos.MinLevelText = "190";
+            exos.MaxLevelText = "200";
+        });
+
+        Assert.Contains("Exos", french);
+        Assert.Contains("Amulette du Craqueleur", french);
+        Assert.Contains("Exo PA", french);
+        Assert.Contains("Over Vitalité", french);
+        Assert.Contains("Votre coût", french);
+        Assert.Contains("Vendus 30 j", french);
+        Assert.DoesNotContain("Amulette du Bouftou", french);
+        Assert.DoesNotContain("Ceinture du Bouftou", french);
+    }
+
+    [Fact]
     public async Task TheFarmingPageRanksTheMonstersShowsTheResourcesAndSetsTheFightsAgainstTheForecast()
     {
         var (runner, bot) = await ReadyAsync();

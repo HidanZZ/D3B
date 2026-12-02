@@ -2,6 +2,7 @@ using D3B.Bot.Activities;
 using D3B.Bot.Runtime;
 using D3B.Core.Modules;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace D3B.Bot.Smithmagic;
 
@@ -9,7 +10,8 @@ namespace D3B.Bot.Smithmagic;
 /// <remarks>
 /// Registers <see cref="SmithmagicActivity"/> as <c>smithmagic</c>, a profile with no setting: what it does of an item is the
 /// item's setup, saved once for every item of its kind (<see cref="SmithmagicSetups"/>), which the studio's module registers in
-/// the project's folder. Requires the bots module.
+/// the project's folder, and <see cref="ExoRuns"/>, which its exo runs are recorded in and D3B's database keeps (D605).
+/// Requires the bots module.
 /// </remarks>
 public sealed class SmithmagicModule : IModule
 {
@@ -22,6 +24,7 @@ public sealed class SmithmagicModule : IModule
     {
         ArgumentNullException.ThrowIfNull(services);
 
+        services.TryAddSingleton<ExoRuns>();
         services.AddActivity<SmithmagicActivity>(ActivityId, SmithmagicTexts.Text("Name"), playsInOpenDialog: true);
     }
 

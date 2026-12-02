@@ -627,6 +627,9 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   normal pace of `Delays:MarketPace`, two fifths of it fast, a fifth of it very fast, never under 120 ms; every other
   behavior keeps `BetweenSteps`. `DurationOf` says about how long some items take at that pace; the token `FetchAsync` takes
   ends the reading, the character leaving the marketplace and coming back with what it read.
+  The same observer records the objects of an equipment's listing (D605, `MarketPrices.Listing`) into `ItemListings`
+  (`IItemListings`), by server and item, the latest replacing the item's: each object's uid, cheapest price of one and its
+  effects of a number (`ItemListing`, `ListedObject`, `ListedEffect`), for the equipment's marketplaces only.
 - **The fights' loot** (D597), in `D3B.Bot.Fights`: at each fight's end a bot records into the host's `LootHistory`
   (`ILootHistory`, `Bots.Loot`) a `LootRecord`: the map, the enemy team's monsters but their summons, the items won, the
   fight's duration from its start, and the character's own prospecting.
@@ -646,6 +649,12 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   308. A run given a `SmithmagicStart` first walks its item there (`WorkshopJourney`): the nearest workshop offering the skill,
   its element used and the item put in (`WorkshopEntry`, which `MarketTrip`'s return shares); a failure ends the run
   (`SmithmagicEnd.Workshop`, `SmithmagicSession.WorkshopEnd`). The workspace's saved setups start it.
+- **The exo profit** (D605): `ExoListing` reads an item's listing against its lines (`SmithmagicTables.RangesOf`,
+  `SignedEffects`): each object's roll, exos and overmages, the cheapest object with a stat and the cheapest base of no exo
+  rolled at least as asked. `ExoQuote` prices one: cost = base + 1/p × (the stat's rune + the weight it takes back at the
+  lines' cheapest price per weight), margin = the cheapest with it less the cost, the marketplace's tax not counted.
+  `SmithmagicActivity` records each exo run (`ExoRun`) into `ExoRuns`, whose `ExoRate` stands over the 1 % default, p =
+  min(default, 1/(tries + 1)) while none took. A setup may set its own chance and base roll (`ExoChance`, `ExoMinimumRoll`).
 
 ## Network and protocol
 
@@ -794,7 +803,8 @@ Built in session 3b (D35 to D38): the relay of the connection phase, in `D3B.Net
   `MarketItemHistoryEvent` and `MarketSales`, which no step reads yet, measured on the owner's capture of 2026-11-29 and pinned
   for 3.7.14.18, mapping format 29. The connection phase's selection names the server a game connection plays on
   (`GameAccount.ServerId`). A purchase (D594): `MarketBuyRequest`, `MarketOfferUpdatedEvent`, `MarketBuyResultEvent` and the
-  offer's id (`MarketOffer.uid`), measured on the same capture and pinned, mapping format 30.
+  offer's id (`MarketOffer.uid`), measured on the same capture and pinned, mapping format 30. An equipment's offer also gives
+  its type and its objects' effects (`MarketOffer.item_type`, `effects`, the inventory's `ObjectEffect`, D605), mapping format 31.
 
 ## Game data
 
@@ -1245,6 +1255,11 @@ bottom panel and the Details hidden until needed.
   `PriceFetchesViewModel` takes the crafts and their ingredients, the histories the crafts alone. Its filters are kept in
   `app.json` (`AppPreferences.CraftBatch`). `PriceBook.Version` moves at most once every 3 seconds and folds the histories'
   changes in; the trip's end shows all at once (`PriceBook.Settle`, D603).
+  The craft page's « Exos » tab (`ExoRankingViewModel`, D605) ranks each item a smith forges and each exo it can take and
+  overmage its listing shows (`ExoRowViewModel`), priced by `ExoProfit` from `ProfitSources.Listings`, `ExoRuns` and
+  `Setups`, sorted by any column, the rows lacking a figure last; the items never listed counted and fetched first. Its filters,
+  chance and base roll are kept in `app.json` (`AppPreferences.ExoRanking`) and given to every workspace (`ExoDefaults`),
+  whose header says the exo setup's margin with the same `ExoProfit`.
 
 ## Storage
 
@@ -1297,6 +1312,10 @@ cells in session 9f3 (D275); the NPCs and their dialogs in session 7d3b (D383).
 - **The items' sales histories** (`HistoryRecorder`, D600): `Histories`, by game server and item, when the history was read
   and its hours and days, each series as `time:price:quantity` triples, the time in Unix milliseconds, the latest each, read back
   into `ItemHistories` before the host starts and written as the bots read them. Migration `SalesHistories`.
+- **The equipment's listings** (`ListingRecorder`, D605): `Listings`, by game server and item, when it was listed and its
+  objects as `uid:price:effect=value,…` separated by `;`, the latest each, read back into `ItemListings`. **The exo runs**
+  (`ExoRunRecorder`, D605): `ExoRuns`, one row a run, its item, stat, exo runes, kamas, success and times, read back into
+  `ExoRuns`. Migration `ExoListings`.
 - **The fights' loot** (`LootRecorder`, D597): `Loots`, one row a fight of a character, its end, map, monsters, items,
   duration and prospecting, read back into `LootHistory` before the host starts and written as the bots record them.
   Migration `CraftAndFarming`.

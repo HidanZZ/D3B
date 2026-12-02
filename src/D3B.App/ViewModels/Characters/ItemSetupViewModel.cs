@@ -49,6 +49,42 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     /// <summary>Gets whether the item's craft cost is said.</summary>
     public bool HasCraftCost => CraftCost.Length > 0;
 
+    /// <summary>Gets what the exo aimed at earns against the marketplace, said, or an empty text for a standard run (D605).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasExoProfit))]
+    public partial string ExoProfit { get; set; } = "";
+
+    /// <summary>Gets what its figures are made of, said.</summary>
+    [ObservableProperty]
+    public partial string ExoProfitTip { get; set; } = "";
+
+    /// <summary>Gets or sets whether the exo makes kamas.</summary>
+    [ObservableProperty]
+    public partial bool IsExoProfitable { get; set; }
+
+    /// <summary>Gets or sets whether the exo loses kamas.</summary>
+    [ObservableProperty]
+    public partial bool IsExoLoss { get; set; }
+
+    /// <summary>Gets whether what the exo earns is said.</summary>
+    public bool HasExoProfit => ExoProfit.Length > 0;
+
+    /// <summary>Gets or sets the chance an exo rune takes on the item, in percent, or <see langword="null"/> for the app's (D605).</summary>
+    [ObservableProperty]
+    public partial decimal? ExoChance { get; set; }
+
+    /// <summary>Gets or sets the least roll of a base, in percent, or <see langword="null"/> for the app's (D605).</summary>
+    [ObservableProperty]
+    public partial decimal? ExoMinimumRoll { get; set; }
+
+    /// <summary>Gets or sets the app's chance, said, which an empty chance stands for.</summary>
+    [ObservableProperty]
+    public partial string ExoChanceDefault { get; set; } = "";
+
+    /// <summary>Gets or sets the app's least roll, said, which an empty roll stands for.</summary>
+    [ObservableProperty]
+    public partial string ExoMinimumRollDefault { get; set; } = "";
+
     /// <summary>Gets the paces, as segments, the one chosen marked.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<SegmentViewModel> Paces { get; private set; } = [];
@@ -199,6 +235,8 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
         StopOnDrop = Drop is { } drop ? (DropStop)drop.Value : DropStop.Never,
         MaxRunes = MaxRunes is { } runes && runes > 0 ? (int)runes : null,
         MaxKamas = MaxKamas is { } kamas && kamas > 0 ? (long)kamas : null,
+        ExoChance = ExoChance is { } chance && chance > 0 ? Math.Min(chance, 100) : null,
+        ExoMinimumRoll = ExoMinimumRoll is { } roll && roll >= 0 ? (int)Math.Min(roll, 100) : null,
         Pace = Pace,
         Restock = new RestockSetup
         {
@@ -218,7 +256,7 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     {
         return saved.Run == read.Run && saved.Exo == read.Exo && saved.StopOnDrop == read.StopOnDrop && saved.MaxRunes == read.MaxRunes
             && saved.MaxKamas == read.MaxKamas && saved.Pace == read.Pace && saved.Restock == read.Restock && saved.RefreshPrices == read.RefreshPrices
-            && saved.PricesMaxHours == read.PricesMaxHours && saved.Lines.SequenceEqual(read.Lines);
+            && saved.PricesMaxHours == read.PricesMaxHours && saved.ExoChance == read.ExoChance && saved.ExoMinimumRoll == read.ExoMinimumRoll && saved.Lines.SequenceEqual(read.Lines);
     }
 
     /// <summary>Shows the item's lines as they are in the workshop now.</summary>
@@ -282,6 +320,8 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
         Drop = Drops.First(option => (DropStop)option.Value == setup.StopOnDrop);
         MaxRunes = setup.MaxRunes;
         MaxKamas = setup.MaxKamas;
+        ExoChance = setup.ExoChance;
+        ExoMinimumRoll = setup.ExoMinimumRoll;
         Restock = setup.Restock.Enabled;
         _lots = setup.Restock.Lots;
         RestockMargin = setup.Restock.Margin;
@@ -381,6 +421,16 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     }
 
     partial void OnMaxKamasChanged(decimal? value)
+    {
+        Changed();
+    }
+
+    partial void OnExoChanceChanged(decimal? value)
+    {
+        Changed();
+    }
+
+    partial void OnExoMinimumRollChanged(decimal? value)
     {
         Changed();
     }

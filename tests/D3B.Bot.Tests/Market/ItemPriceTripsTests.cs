@@ -62,7 +62,7 @@ public sealed class ItemPriceTripsTests
         CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
 
         var prices = new ItemPrices();
-        await using var play = new TestPlay([new MarketObserver(prices, new ItemHistories(prices), TimeProvider.System)]);
+        await using var play = new TestPlay([new MarketObserver(prices, new ItemHistories(prices), new ItemListings(prices), TimeProvider.System)]);
         var trips = new ItemPriceTrips(play.Bots, play.Tables);
         var (connection, bot) = await play.EnterAsync(TestPlay.TreeCell + 14, TestPlay.MapId, _account);
         var read = 0;
@@ -203,7 +203,7 @@ public sealed class ItemPriceTripsTests
 
         var prices = new ItemPrices();
         var histories = new ItemHistories(prices);
-        await using var play = new TestPlay([new MarketObserver(prices, histories, TimeProvider.System)]);
+        await using var play = new TestPlay([new MarketObserver(prices, histories, new ItemListings(prices), TimeProvider.System)]);
         var trips = new ItemPriceTrips(play.Bots, play.Tables, histories);
         var (connection, _) = await play.EnterAsync(TestPlay.TreeCell + 14, TestPlay.MapId, _account);
         var server = new Server(play, connection, mapId => mapId is TestPlay.EastMapId ? Marketplaces(253) : TestPlay.Information(300, mapId));
@@ -254,7 +254,7 @@ public sealed class ItemPriceTripsTests
 
         var prices = new ItemPrices();
         var histories = new ItemHistories(prices);
-        await using var play = new TestPlay([new MarketObserver(prices, histories, TimeProvider.System)]);
+        await using var play = new TestPlay([new MarketObserver(prices, histories, new ItemListings(prices), TimeProvider.System)]);
         var trips = new ItemPriceTrips(play.Bots, play.Tables, histories);
         var (connection, _) = await play.EnterAsync(TestPlay.TreeCell + 14, TestPlay.MapId, _account);
         var server = new Server(play, connection, mapId => mapId is TestPlay.EastMapId ? Marketplaces(253) : TestPlay.Information(300, mapId));
@@ -330,7 +330,7 @@ public sealed class ItemPriceTripsTests
 
         // The consumables' hint stands on the first map, in front of the door; the marketplace is in the inside, as Astrub's cosmetics' is.
         var prices = new ItemPrices();
-        await using var play = TestPlay.WithAnInsideLeft([new MarketObserver(prices, new ItemHistories(prices), TimeProvider.System)]);
+        await using var play = TestPlay.WithAnInsideLeft([new MarketObserver(prices, new ItemHistories(prices), new ItemListings(prices), TimeProvider.System)]);
         var trips = new ItemPriceTrips(play.Bots, play.Tables);
         var (connection, bot) = await play.EnterAsync(TestPlay.TreeCell + 14, TestPlay.MapId, _account);
         var server = new Server(play, connection, mapId => mapId is TestPlay.InsideMapId ? Inside(396) : TestPlay.Information(TestPlay.TreeCell + 14, mapId));
@@ -393,7 +393,7 @@ public sealed class ItemPriceTripsTests
 
         var prices = new ItemPrices();
         var histories = new ItemHistories(prices);
-        await using var play = new TestPlay([new MarketObserver(prices, histories, TimeProvider.System)]);
+        await using var play = new TestPlay([new MarketObserver(prices, histories, new ItemListings(prices), TimeProvider.System)]);
         var trips = new ItemPriceTrips(play.Bots, play.Tables, histories);
         var (connection, bot) = await play.EnterAsync(TestPlay.TreeCell + 14, TestPlay.MapId, _account);
         var server = new Server(play, connection, mapId => mapId is TestPlay.EastMapId ? Marketplaces(253) : TestPlay.Information(300, mapId));
@@ -455,7 +455,7 @@ public sealed class ItemPriceTripsTests
     {
         var prices = new ItemPrices();
         var histories = new ItemHistories(prices);
-        await using var play = new TestPlay([new MarketObserver(prices, histories, TimeProvider.System)]);
+        await using var play = new TestPlay([new MarketObserver(prices, histories, new ItemListings(prices), TimeProvider.System)]);
         var trips = new ItemPriceTrips(play.Bots, play.Tables, histories);
         var (connection, bot) = await play.EnterAsync(TestPlay.TreeCell + 14, TestPlay.MapId, _account);
         var server = new Server(play, connection, mapId => mapId is TestPlay.EastMapId ? Marketplaces(253) : TestPlay.Information(300, mapId));
@@ -495,7 +495,7 @@ public sealed class ItemPriceTripsTests
         CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
 
         var prices = new ItemPrices();
-        await using var play = new TestPlay([new MarketObserver(prices, new ItemHistories(prices), TimeProvider.System)]);
+        await using var play = new TestPlay([new MarketObserver(prices, new ItemHistories(prices), new ItemListings(prices), TimeProvider.System)]);
         var trips = new ItemPriceTrips(play.Bots, play.Tables);
         var (connection, bot) = await play.EnterAsync(TestPlay.TreeCell + 14, TestPlay.MapId, _account);
         var server = new Server(play, connection, mapId => mapId is TestPlay.EastMapId ? Marketplaces(253) : TestPlay.Information(300, mapId));

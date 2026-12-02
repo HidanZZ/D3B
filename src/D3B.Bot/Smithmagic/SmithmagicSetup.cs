@@ -21,6 +21,12 @@ public sealed record SmithmagicSetup
     /// <summary>Gets the characteristic an exo run adds.</summary>
     public ExoTarget Exo { get; init; } = ExoTarget.ActionPoints;
 
+    /// <summary>Gets the chance an exo rune takes on the item, in percent, which its exo's profit is reckoned at before any run is recorded, or <see langword="null"/> for the app's (D605).</summary>
+    public decimal? ExoChance { get; init; }
+
+    /// <summary>Gets the least roll of a base its exo's profit is reckoned on, in percent, or <see langword="null"/> for the app's (D605).</summary>
+    public int? ExoMinimumRoll { get; init; }
+
     /// <summary>Gets which line going down stops a standard run.</summary>
     public DropStop StopOnDrop { get; init; }
 

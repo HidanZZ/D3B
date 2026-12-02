@@ -11,7 +11,7 @@ using D3B.Data.Recipes;
 
 namespace D3B.App.ViewModels.Crafting;
 
-/// <summary>The craft page, a tab of the editor: an item's recipe as a tree, the cheaper of buying and crafting each ingredient, what the craft costs and earns, and what to buy (D598); or every craft the filters keep, ranked (D602).</summary>
+/// <summary>The craft page, a tab of the editor: an item's recipe as a tree, the cheaper of buying and crafting each ingredient, what the craft costs and earns, and what to buy (D598); or every craft the filters keep, ranked (D602); or every exo and overmage of the equipment, ranked by margin (D605).</summary>
 /// <remarks>
 /// <para>
 /// Each ingredient is bought in whole lots of exactly its quantity, the largest lots first (<see cref="ExactLots"/>), or
@@ -142,9 +142,12 @@ internal sealed partial class CraftViewModel : ObservableObject
     /// <summary>Gets every craft the filters keep, the page's other tab (D602).</summary>
     public CraftBatchViewModel Batch { get; }
 
-    /// <summary>Gets the tab shown: one item's craft, or the batch.</summary>
+    /// <summary>Gets every exo and overmage of the equipment the filters keep, the page's third tab (D605).</summary>
+    public ExoRankingViewModel Exos { get; }
+
+    /// <summary>Gets the tab shown: one item's craft, the batch, or the exos.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsItem), nameof(ShowsBatch))]
+    [NotifyPropertyChangedFor(nameof(ShowsItem), nameof(ShowsBatch), nameof(ShowsExos))]
     public partial CraftTab Tab { get; private set; }
 
     /// <summary>Gets whether the pack holds the recipes, else why the page shows nothing.</summary>
@@ -166,6 +169,9 @@ internal sealed partial class CraftViewModel : ObservableObject
     /// <summary>Gets whether it shows the batch.</summary>
     public bool ShowsBatch => Tab is CraftTab.Batch;
 
+    /// <summary>Gets whether it shows the exos.</summary>
+    public bool ShowsExos => Tab is CraftTab.Exo;
+
     /// <summary>Gets whether an item is chosen.</summary>
     public bool HasItem => Item is not null;
 
@@ -186,7 +192,10 @@ internal sealed partial class CraftViewModel : ObservableObject
     /// <param name="toasts">What the app says briefly, if it says.</param>
     /// <param name="batchFilter">The batch's filters and sort remembered, or <see langword="null"/> for the defaults.</param>
     /// <param name="batchFilterChanged">Remembers them each time they change, if the app remembers them.</param>
-    public CraftViewModel(Localizer localizer, Toasts? toasts = null, CraftBatchFilter? batchFilter = null, Action<CraftBatchFilter>? batchFilterChanged = null)
+    /// <param name="exoDefaults">The chance and roll an exo's profit is reckoned with, which the smithmagic workspace reads too, or <see langword="null"/> for the page's own.</param>
+    /// <param name="exoFilter">The exos' filters and sort remembered, or <see langword="null"/> for the defaults.</param>
+    /// <param name="exoFilterChanged">Remembers them each time they change, if the app remembers them.</param>
+    public CraftViewModel(Localizer localizer, Toasts? toasts = null, CraftBatchFilter? batchFilter = null, Action<CraftBatchFilter>? batchFilterChanged = null, ExoDefaults? exoDefaults = null, ExoFilter? exoFilter = null, Action<ExoFilter>? exoFilterChanged = null)
     {
         _localizer = localizer;
         Fetches = new PriceFetchesViewModel(localizer, toasts, () =>
@@ -195,6 +204,7 @@ internal sealed partial class CraftViewModel : ObservableObject
             Plan();
         });
         Batch = new CraftBatchViewModel(localizer, toasts, Open, batchFilter, batchFilterChanged);
+        Exos = new ExoRankingViewModel(localizer, toasts, OpenCraft, exoDefaults ?? new ExoDefaults(), exoFilter, exoFilterChanged);
     }
 
     /// <summary>Reads the host again, the first time its sources.</summary>
@@ -220,6 +230,7 @@ internal sealed partial class CraftViewModel : ObservableObject
         _signature = "";
         _namedCulture = null;
         Batch.Use(sources);
+        Exos.Use(sources);
         Update();
     }
 
@@ -279,9 +290,11 @@ internal sealed partial class CraftViewModel : ObservableObject
                 Show(shown.ItemId);
         }
 
-        // The tab hidden waits: the batch costs every craft its filters keep.
+        // The tabs hidden wait: the batch costs every craft its filters keep, the exos every exo of theirs.
         if (Tab is CraftTab.Batch)
             Batch.Refresh(Character);
+        else if (Tab is CraftTab.Exo)
+            Exos.Refresh(Character);
         else
             Plan();
     }
@@ -583,6 +596,13 @@ internal sealed partial class CraftViewModel : ObservableObject
     {
         Show(itemId);
         Tab = CraftTab.Item;
+    }
+
+    // An exo's item opens its craft only when it has a recipe.
+    private void OpenCraft(int itemId)
+    {
+        if (_recipes?.Find(itemId) is not null)
+            Open(itemId);
     }
 
     [RelayCommand]

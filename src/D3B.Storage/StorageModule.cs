@@ -6,6 +6,7 @@ using D3B.Bot.Market;
 using D3B.Bot.Network;
 using D3B.Bot.Npcs;
 using D3B.Bot.Runtime;
+using D3B.Bot.Smithmagic;
 using D3B.Core.Modules;
 using D3B.Storage.Accounts;
 using D3B.Storage.Fights;
@@ -15,6 +16,7 @@ using D3B.Storage.Market;
 using D3B.Storage.Npcs;
 using D3B.Storage.Profiles;
 using D3B.Storage.Runs;
+using D3B.Storage.Smithmagic;
 using D3B.Storage.Variables;
 using D3B.Studio.Behaviors;
 using Microsoft.EntityFrameworkCore;
@@ -43,6 +45,8 @@ namespace D3B.Storage;
 /// <see cref="NpcRecorder"/> the NPCs of the maps and what the bots learned of their dialogs, as <see cref="KnownNpcs"/> (D383), the
 /// <see cref="PriceRecorder"/> the marketplaces' prices, by server and item, with each lot's, as <see cref="ItemPrices"/> (D592, D597), the
 /// <see cref="HistoryRecorder"/> the items' sales histories, by server and item, as <see cref="ItemHistories"/> (D600), the
+/// <see cref="ListingRecorder"/> the equipment items' objects listed, by server and item, as <see cref="ItemListings"/>, the
+/// <see cref="ExoRunRecorder"/> the smithmagic activity's exo runs, as <see cref="ExoRuns"/> (D605), the
 /// <see cref="LootRecorder"/> every fight's loot of the characters, as <see cref="LootHistory"/> (D597), and the
 /// <see cref="RunRecorder"/> each run of the bots' activities, which the <see cref="RunBook"/> gives the statistics (D146).
 /// </para>
@@ -78,6 +82,12 @@ public sealed class StorageModule : IModule
         services.TryAddSingleton<ItemHistories>();
         services.AddSingleton<HistoryRecorder>();
         services.AddHostedService(provider => provider.GetRequiredService<HistoryRecorder>());
+        services.TryAddSingleton<ItemListings>();
+        services.AddSingleton<ListingRecorder>();
+        services.AddHostedService(provider => provider.GetRequiredService<ListingRecorder>());
+        services.TryAddSingleton<ExoRuns>();
+        services.AddSingleton<ExoRunRecorder>();
+        services.AddHostedService(provider => provider.GetRequiredService<ExoRunRecorder>());
         services.TryAddSingleton<LootHistory>();
         services.AddSingleton<LootRecorder>();
         services.AddHostedService(provider => provider.GetRequiredService<LootRecorder>());

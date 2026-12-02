@@ -3,6 +3,7 @@ using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using D3B.App.Localization;
+using D3B.App.ViewModels.Crafting;
 using D3B.App.ViewModels.Logs;
 using D3B.App.ViewModels.Maps;
 using D3B.App.ViewModels.Properties;
@@ -245,7 +246,8 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
     /// <param name="openProfile">Opens a profile, by its id.</param>
     /// <param name="showTrace">Shows a character's trace in the bottom panel (D327).</param>
     /// <param name="toasts">What the app says briefly, which the workspace says its imports and copies with.</param>
-    public CharacterTabViewModel(Localizer localizer, CharacterKey key, BotsViewModel bots, Action<string> openProfile, Action<CharacterKey> showTrace, Toasts? toasts = null)
+    /// <param name="exoDefaults">The chance and roll the workspace reckons an exo's profit with, the craft page's (D605), or <see langword="null"/> for its own.</param>
+    public CharacterTabViewModel(Localizer localizer, CharacterKey key, BotsViewModel bots, Action<string> openProfile, Action<CharacterKey> showTrace, Toasts? toasts = null, ExoDefaults? exoDefaults = null)
     {
         _localizer = localizer;
         _bots = bots;
@@ -253,7 +255,7 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
         _showTrace = showTrace;
         Key = key;
         Map = new MapViewModel(localizer, key);
-        Workshop = new SmithmagicWorkspaceViewModel(localizer, key, toasts);
+        Workshop = new SmithmagicWorkspaceViewModel(localizer, key, toasts, exoDefaults);
     }
 
     /// <summary>Reads the character again, in the language chosen.</summary>

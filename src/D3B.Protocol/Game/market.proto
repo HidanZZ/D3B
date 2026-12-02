@@ -5,6 +5,7 @@ syntax = "proto3";
 
 package d3b.game;
 
+import "Game/inventory.proto";
 import "Readable/options.proto";
 
 option csharp_namespace = "D3B.Protocol.Game";
@@ -58,14 +59,18 @@ message MarketItemPricesEvent {
   int32 item_id = 3;
 }
 
-// An offer of the item: its price for each of the marketplace's lots, 0 for a lot nobody sells, and its own id, which a
-// purchase names. A rune's or a resource's one offer lists the cheapest of each lot; its type and its effects are not read.
+// An offer of the item: its price for each of the marketplace's lots, 0 for a lot nobody sells, its own id, which a
+// purchase names, the item's type and the object's effects (D605). Measured on the owner's capture of 2026-12-02, client
+// 3.7.14.18: 3,502 offers of 161 equipment items, each one object at the lot of 1, its lines as an inventory lists them;
+// a rune's or a resource's one offer lists the cheapest of each lot, of no effect.
 message MarketOffer {
   option (d3b.readable.partial) = true;
 
   int32 item_id = 1;
   repeated int64 prices = 2;
   int32 uid = 3;
+  int32 item_type = 4;
+  repeated ObjectEffect effects = 5;
 }
 
 // Buys a lot of an offer of the open marketplace, as the player clicking a lot's price does (D594). Measured on the owner's

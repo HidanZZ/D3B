@@ -44,7 +44,7 @@ public sealed class MarketRefreshTests
     public async Task EveryPriceTheMarketplaceListsAsThePlayerBrowsesIsRecordedForTheServerPlayedOn()
     {
         var prices = new ItemPrices();
-        await using var play = new TestPlay([new MarketObserver(prices, new ItemHistories(prices), TimeProvider.System)]);
+        await using var play = new TestPlay([new MarketObserver(prices, new ItemHistories(prices), new ItemListings(prices), TimeProvider.System)]);
         var (connection, bot) = await play.EnterAsync(300, TestPlay.MapId, _account);
 
         connection.Server(Runes());
@@ -66,7 +66,7 @@ public sealed class MarketRefreshTests
         var prices = new ItemPrices();
         var histories = new ItemHistories(prices);
         var changed = new List<int>();
-        await using var play = new TestPlay([new MarketObserver(prices, histories, TimeProvider.System)]);
+        await using var play = new TestPlay([new MarketObserver(prices, histories, new ItemListings(prices), TimeProvider.System)]);
         var (connection, bot) = await play.EnterAsync(300, TestPlay.MapId, _account);
 
         prices.PlayOn(401);
@@ -103,7 +103,7 @@ public sealed class MarketRefreshTests
     public async Task TheRefreshAsksOneItemAtATimeAndStopsAsTheMarketplaceCloses()
     {
         var prices = new ItemPrices();
-        await using var play = new TestPlay([new MarketObserver(prices, new ItemHistories(prices), TimeProvider.System)]);
+        await using var play = new TestPlay([new MarketObserver(prices, new ItemHistories(prices), new ItemListings(prices), TimeProvider.System)]);
         var refresh = new MarketRefresh(play.Bots);
         var changes = 0;
 

@@ -352,6 +352,35 @@ public sealed class SmithmagicActivityTests : IDisposable
     }
 
     [Fact]
+    public async Task AnExoRunIsRecordedWithItsTriesKamasAndSuccessAndGivesTheItemsRate()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await InTheWorkshopAsync(play, Amulet(20, 20));
+        var prices = new TestItemPrices();
+        var runs = new ExoRuns();
+        ExoRun? last = null;
+
+        runs.Recorded += recorded => last = recorded;
+        prices.Set(TestPlay.ActionRuneId, 40_000);
+
+        var run = bot.StartActivity(new SmithmagicActivity(play.Tables, Setups(Setup(SmithmagicRun.Exo, ExoTarget.ActionPoints)), prices, exoRuns: runs));
+
+        Assert.Equal(Use(508), await TestWalks.SentAsync(play, connection, 1));
+        connection.Server(Result(SmithmagicResult.Failure, Amulet(20, 20)));
+        Assert.Equal(Use(508), await TestWalks.SentAsync(play, connection, 2));
+        connection.Server(Result(SmithmagicResult.Success, Amulet(20, 14, action: 1)));
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+
+        // One run of the item, its two exo runes and their price, once: the record of the first rune was replaced.
+        var rate = runs.RateOf(TestPlay.AmuletId, ActionLine);
+
+        Assert.Equal(1, runs.Count);
+        Assert.Equal((TestPlay.AmuletId, ActionLine, 2, 80_000L, true), (last!.ItemId, last.Characteristic, last.Attempts, last.Kamas, last.Success));
+        Assert.Equal(new ExoRate(1, 2, 1), rate);
+        Assert.Equal(0.5, rate!.Value.ChanceOf(ExoRate.DefaultChance));
+    }
+
+    [Fact]
     public async Task AnExoOfALineTheItemHasNaturallyIsRefused()
     {
         await using var play = new TestPlay();

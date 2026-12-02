@@ -1221,3 +1221,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The price trips' pace (D604)
 
 - [D604](decisions/d604-price-trip-pace.md#d604-a-price-trip-reads-every-item-of-its-press-in-one-trip-at-a-pace-the-settings-choose-normal-fast-or-very-fast-never-under-120-ms-between-two-requests-and-a-press-stops-it-the-character-coming-back-with-what-it-read) A price trip reads every item of its press in one trip, at a pace the settings choose, normal, fast or very fast, never under 120 ms between two requests, and a press stops it, the character coming back with what it read (2026-12-02)
+
+## The exo profit (D605)
+
+- [D605](decisions/d605-exo-profit.md#d605-the-marketplaces-equipment-listings-are-read-object-by-object-and-the-craft-pages--exos--tab-and-the-smithmagic-workspace-say-for-each-item-and-exo-or-overmage-the-cheapest-object-with-it-what-making-it-costs-and-the-margin-the-chance-an-exo-rune-takes-1--until-the-players-runs-measure-it) The marketplace's equipment listings are read object by object, and the craft page's « Exos » tab and the smithmagic workspace say for each item and exo or overmage the cheapest object with it, what making it costs and the margin, the chance an exo rune takes 1 % until the player's runs measure it (2026-12-02)

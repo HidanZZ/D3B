@@ -45,7 +45,7 @@ public sealed class SmithmagicPriceTripTests : IDisposable
     public async Task AnIdleCharacterGoesToTheRunesMarketplaceReadsEachPriceOnceAndComesBackToItsMap()
     {
         var prices = new ItemPrices();
-        await using var play = new TestPlay([new MarketObserver(prices, new ItemHistories(prices), TimeProvider.System)]);
+        await using var play = new TestPlay([new MarketObserver(prices, new ItemHistories(prices), new ItemListings(prices), TimeProvider.System)]);
         var trips = new PriceTrips(play.Bots, play.Tables);
         var (connection, bot) = await play.EnterAsync(TestPlay.TreeCell + 14, TestPlay.MapId, _account);
         var trip = new TestRuneTrip(play, connection);

@@ -5049,4 +5049,196 @@ Historial de ventas leído {5}</value>
   <data name="CraftBatchSortedLastTip" xml:space="preserve">
     <value>Una fila cuyo coste carece de un precio, o cuyo objeto no tiene precio, va al final.</value>
   </data>
+  <data name="CraftTabExo" xml:space="preserve">
+    <value>Exos</value>
+  </data>
+  <data name="ExoStatExo" xml:space="preserve">
+    <value>Exo {0}</value>
+  </data>
+  <data name="ExoStatOver" xml:space="preserve">
+    <value>Over {0}</value>
+  </data>
+  <data name="ExoTipListed" xml:space="preserve">
+    <value>El más barato con {0}: {1}, tirada {2}</value>
+  </data>
+  <data name="ExoTipNoneListed" xml:space="preserve">
+    <value>Ningún objeto en venta con {0}</value>
+  </data>
+  <data name="ExoTipBase" xml:space="preserve">
+    <value>Base más barata, sin exo, tirada ≥ {0}: {1}, tirada {2}</value>
+  </data>
+  <data name="ExoTipNoBase" xml:space="preserve">
+    <value>Ninguna base sin exo de tirada ≥ {0} en venta</value>
+  </data>
+  <data name="ExoTipRune" xml:space="preserve">
+    <value>{0}: {1} la unidad</value>
+  </data>
+  <data name="ExoTipNoRunePrice" xml:space="preserve">
+    <value>{0}: precio desconocido</value>
+  </data>
+  <data name="ExoTipNoRune" xml:space="preserve">
+    <value>Ninguna runa lo añade</value>
+  </data>
+  <data name="ExoTipRestore" xml:space="preserve">
+    <value>Peso repuesto por intento: {0}, al precio por peso de {1}</value>
+  </data>
+  <data name="ExoTipNoWeight" xml:space="preserve">
+    <value>Peso repuesto por intento: ninguno, el objeto no tiene línea que reponer</value>
+  </data>
+  <data name="ExoTipNoRestore" xml:space="preserve">
+    <value>Peso repuesto por intento: desconocido, ningún precio de las runas de sus líneas</value>
+  </data>
+  <data name="ExoTipChanceDefault" xml:space="preserve">
+    <value>Probabilidad por intento: {0}, supuesta mientras no haya intentos registrados</value>
+  </data>
+  <data name="ExoTipChanceRuns" xml:space="preserve">
+    <value>Probabilidad por intento: {0}, basado en {1} en {2}, {3} lograda(s)</value>
+  </data>
+  <data name="ExoTriesOne" xml:space="preserve">
+    <value>{0} intento</value>
+  </data>
+  <data name="ExoTriesOther" xml:space="preserve">
+    <value>{0} intentos</value>
+  </data>
+  <data name="ExoRunsOne" xml:space="preserve">
+    <value>{0} sesión</value>
+  </data>
+  <data name="ExoRunsOther" xml:space="preserve">
+    <value>{0} sesiones</value>
+  </data>
+  <data name="ExoTipCost" xml:space="preserve">
+    <value>Coste: base + {0} intentos × (runa + peso repuesto) = {1}</value>
+  </data>
+  <data name="ExoTipMargin" xml:space="preserve">
+    <value>Margen: {0} ({1} del coste)</value>
+  </data>
+  <data name="ExoTipTax" xml:space="preserve">
+    <value>La tasa del mercadillo no se cuenta.</value>
+  </data>
+  <data name="ExoTipSeen" xml:space="preserve">
+    <value>Leído {0}</value>
+  </data>
+  <data name="ExoTipNeverSeen" xml:space="preserve">
+    <value>El objeto nunca se leyó en el mercadillo</value>
+  </data>
+  <data name="ExoFetchNothing" xml:space="preserve">
+    <value>Cada objeto y runa de las filas está leído</value>
+  </data>
+  <data name="ExoEveryStat" xml:space="preserve">
+    <value>Todas</value>
+  </data>
+  <data name="ExoOvermages" xml:space="preserve">
+    <value>Overmage</value>
+  </data>
+  <data name="ExoSummaryOne" xml:space="preserve">
+    <value>{0} exo</value>
+  </data>
+  <data name="ExoSummaryOther" xml:space="preserve">
+    <value>{0} exos</value>
+  </data>
+  <data name="ExoSummaryMore" xml:space="preserve">
+    <value>Los {0} primeros de {1} exos</value>
+  </data>
+  <data name="ExoUnlistedOne" xml:space="preserve">
+    <value>{0} objeto nunca leído</value>
+  </data>
+  <data name="ExoUnlistedOther" xml:space="preserve">
+    <value>{0} objetos nunca leídos</value>
+  </data>
+  <data name="ExoListingsOldOne" xml:space="preserve">
+    <value>{0} lectura antigua</value>
+  </data>
+  <data name="ExoListingsOldOther" xml:space="preserve">
+    <value>{0} lecturas antiguas</value>
+  </data>
+  <data name="ExoChipNeverSeen" xml:space="preserve">
+    <value>{0}: nunca leído en el mercadillo</value>
+  </data>
+  <data name="ExoChipListed" xml:space="preserve">
+    <value>{0}: mercadillo {1}</value>
+  </data>
+  <data name="ExoChipCost" xml:space="preserve">
+    <value>coste {0}</value>
+  </data>
+  <data name="ExoChipMargin" xml:space="preserve">
+    <value>margen {0} ({1})</value>
+  </data>
+  <data name="ExoChipBase" xml:space="preserve">
+    <value>base ≥ {0}</value>
+  </data>
+  <data name="ExoChipRuns" xml:space="preserve">
+    <value>basado en {0}</value>
+  </data>
+  <data name="ExoStats" xml:space="preserve">
+    <value>Stats</value>
+  </data>
+  <data name="ExoMinimumRoll" xml:space="preserve">
+    <value>Tirada base ≥ %</value>
+  </data>
+  <data name="ExoMinimumRollTip" xml:space="preserve">
+    <value>La tirada mínima de una base: la media de sus líneas entre su mín. y su máx. El ajuste de un objeto puede fijar la suya.</value>
+  </data>
+  <data name="ExoChance" xml:space="preserve">
+    <value>Prob. de exo %</value>
+  </data>
+  <data name="ExoChanceTip" xml:space="preserve">
+    <value>La probabilidad de que una runa de exo pase, mientras no haya intentos registrados del objeto y la stat. El ajuste de un objeto puede fijar la suya.</value>
+  </data>
+  <data name="ExoTaxNote" xml:space="preserve">
+    <value>Coste = base + intentos × (runa + peso repuesto), intentos = 1 / probabilidad. La tasa del mercadillo no se cuenta.</value>
+  </data>
+  <data name="ExoColumnItem" xml:space="preserve">
+    <value>Objeto</value>
+  </data>
+  <data name="ExoColumnLevel" xml:space="preserve">
+    <value>Niv.</value>
+  </data>
+  <data name="ExoColumnType" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="ExoColumnStat" xml:space="preserve">
+    <value>Stat</value>
+  </data>
+  <data name="ExoColumnListed" xml:space="preserve">
+    <value>Mercadillo</value>
+  </data>
+  <data name="ExoColumnBase" xml:space="preserve">
+    <value>Base</value>
+  </data>
+  <data name="ExoColumnCost" xml:space="preserve">
+    <value>Su coste</value>
+  </data>
+  <data name="ExoColumnMargin" xml:space="preserve">
+    <value>Margen</value>
+  </data>
+  <data name="ExoColumnMarginRate" xml:space="preserve">
+    <value>%</value>
+  </data>
+  <data name="ExoColumnSoldMonth" xml:space="preserve">
+    <value>Vend. 30 d</value>
+  </data>
+  <data name="ExoListedTip" xml:space="preserve">
+    <value>El objeto más barato en venta con la stat, por unidad</value>
+  </data>
+  <data name="ExoBaseTip" xml:space="preserve">
+    <value>El objeto sin exo más barato cuya tirada alcanza el mínimo fijado</value>
+  </data>
+  <data name="ExoCostTip" xml:space="preserve">
+    <value>Base + intentos × (runa + peso repuesto), intentos = 1 / probabilidad</value>
+  </data>
+  <data name="ExoMarginTip" xml:space="preserve">
+    <value>El más barato con la stat menos su coste; la tasa del mercadillo no se cuenta.</value>
+  </data>
+  <data name="ExoSoldTip" xml:space="preserve">
+    <value>Cuántos del objeto vendió el mercadillo en 30 días</value>
+  </data>
+  <data name="ExoEmpty" xml:space="preserve">
+    <value>Ningún exo pasa los filtros</value>
+  </data>
+  <data name="ItemSetupExoChanceTip" xml:space="preserve">
+    <value>La probabilidad de que una runa de exo pase en este objeto, en porcentaje. Vacía, se aplica la de la página de artesanía, hasta los primeros intentos registrados.</value>
+  </data>
+  <data name="ItemSetupExoMinimumRollTip" xml:space="preserve">
+    <value>La tirada mínima de una base, en porcentaje. Vacía, se aplica la de la página de artesanía.</value>
+  </data>
 </root>

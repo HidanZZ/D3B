@@ -5049,4 +5049,196 @@ Sales history read {5}</value>
   <data name="CraftBatchSortedLastTip" xml:space="preserve">
     <value>A row whose cost lacks a price, or whose item has no price, comes last.</value>
   </data>
+  <data name="CraftTabExo" xml:space="preserve">
+    <value>Exos</value>
+  </data>
+  <data name="ExoStatExo" xml:space="preserve">
+    <value>Exo {0}</value>
+  </data>
+  <data name="ExoStatOver" xml:space="preserve">
+    <value>Over {0}</value>
+  </data>
+  <data name="ExoTipListed" xml:space="preserve">
+    <value>Cheapest with {0}: {1}, roll {2}</value>
+  </data>
+  <data name="ExoTipNoneListed" xml:space="preserve">
+    <value>No object listed with {0}</value>
+  </data>
+  <data name="ExoTipBase" xml:space="preserve">
+    <value>Cheapest base, no exo, roll ≥ {0}: {1}, roll {2}</value>
+  </data>
+  <data name="ExoTipNoBase" xml:space="preserve">
+    <value>No base without exo at roll ≥ {0} listed</value>
+  </data>
+  <data name="ExoTipRune" xml:space="preserve">
+    <value>{0}: {1} each</value>
+  </data>
+  <data name="ExoTipNoRunePrice" xml:space="preserve">
+    <value>{0}: price unknown</value>
+  </data>
+  <data name="ExoTipNoRune" xml:space="preserve">
+    <value>No rune adds it</value>
+  </data>
+  <data name="ExoTipRestore" xml:space="preserve">
+    <value>Weight restored per try: {0}, at {1}'s price per weight</value>
+  </data>
+  <data name="ExoTipNoWeight" xml:space="preserve">
+    <value>Weight restored per try: none, the item has no line to restore</value>
+  </data>
+  <data name="ExoTipNoRestore" xml:space="preserve">
+    <value>Weight restored per try: unknown, no price of its lines' runes</value>
+  </data>
+  <data name="ExoTipChanceDefault" xml:space="preserve">
+    <value>Chance a try takes: {0}, assumed until tries are recorded</value>
+  </data>
+  <data name="ExoTipChanceRuns" xml:space="preserve">
+    <value>Chance a try takes: {0}, based on {1} over {2}, {3} took</value>
+  </data>
+  <data name="ExoTriesOne" xml:space="preserve">
+    <value>{0} try</value>
+  </data>
+  <data name="ExoTriesOther" xml:space="preserve">
+    <value>{0} tries</value>
+  </data>
+  <data name="ExoRunsOne" xml:space="preserve">
+    <value>{0} run</value>
+  </data>
+  <data name="ExoRunsOther" xml:space="preserve">
+    <value>{0} runs</value>
+  </data>
+  <data name="ExoTipCost" xml:space="preserve">
+    <value>Cost: base + {0} tries × (rune + weight restored) = {1}</value>
+  </data>
+  <data name="ExoTipMargin" xml:space="preserve">
+    <value>Margin: {0} ({1} of the cost)</value>
+  </data>
+  <data name="ExoTipTax" xml:space="preserve">
+    <value>The marketplace's tax is not counted.</value>
+  </data>
+  <data name="ExoTipSeen" xml:space="preserve">
+    <value>Listing read {0}</value>
+  </data>
+  <data name="ExoTipNeverSeen" xml:space="preserve">
+    <value>The item was never read at the marketplace</value>
+  </data>
+  <data name="ExoFetchNothing" xml:space="preserve">
+    <value>Every item and rune the rows need is read</value>
+  </data>
+  <data name="ExoEveryStat" xml:space="preserve">
+    <value>Every stat</value>
+  </data>
+  <data name="ExoOvermages" xml:space="preserve">
+    <value>Overmage</value>
+  </data>
+  <data name="ExoSummaryOne" xml:space="preserve">
+    <value>{0} exo</value>
+  </data>
+  <data name="ExoSummaryOther" xml:space="preserve">
+    <value>{0} exos</value>
+  </data>
+  <data name="ExoSummaryMore" xml:space="preserve">
+    <value>The first {0} of {1} exos</value>
+  </data>
+  <data name="ExoUnlistedOne" xml:space="preserve">
+    <value>{0} item never read</value>
+  </data>
+  <data name="ExoUnlistedOther" xml:space="preserve">
+    <value>{0} items never read</value>
+  </data>
+  <data name="ExoListingsOldOne" xml:space="preserve">
+    <value>{0} listing old</value>
+  </data>
+  <data name="ExoListingsOldOther" xml:space="preserve">
+    <value>{0} listings old</value>
+  </data>
+  <data name="ExoChipNeverSeen" xml:space="preserve">
+    <value>{0}: never read at the marketplace</value>
+  </data>
+  <data name="ExoChipListed" xml:space="preserve">
+    <value>{0}: market {1}</value>
+  </data>
+  <data name="ExoChipCost" xml:space="preserve">
+    <value>cost {0}</value>
+  </data>
+  <data name="ExoChipMargin" xml:space="preserve">
+    <value>margin {0} ({1})</value>
+  </data>
+  <data name="ExoChipBase" xml:space="preserve">
+    <value>base ≥ {0}</value>
+  </data>
+  <data name="ExoChipRuns" xml:space="preserve">
+    <value>based on {0}</value>
+  </data>
+  <data name="ExoStats" xml:space="preserve">
+    <value>Stats</value>
+  </data>
+  <data name="ExoMinimumRoll" xml:space="preserve">
+    <value>Base roll ≥ %</value>
+  </data>
+  <data name="ExoMinimumRollTip" xml:space="preserve">
+    <value>The least roll of a base: the mean of its lines between their min and max. An item's setup may set its own.</value>
+  </data>
+  <data name="ExoChance" xml:space="preserve">
+    <value>Exo chance %</value>
+  </data>
+  <data name="ExoChanceTip" xml:space="preserve">
+    <value>The chance an exo rune takes, until tries of the item and stat are recorded. An item's setup may set its own.</value>
+  </data>
+  <data name="ExoTaxNote" xml:space="preserve">
+    <value>Cost = base + tries × (rune + weight restored), tries = 1 / chance. The marketplace's tax is not counted.</value>
+  </data>
+  <data name="ExoColumnItem" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="ExoColumnLevel" xml:space="preserve">
+    <value>Lvl</value>
+  </data>
+  <data name="ExoColumnType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="ExoColumnStat" xml:space="preserve">
+    <value>Stat</value>
+  </data>
+  <data name="ExoColumnListed" xml:space="preserve">
+    <value>Market</value>
+  </data>
+  <data name="ExoColumnBase" xml:space="preserve">
+    <value>Base</value>
+  </data>
+  <data name="ExoColumnCost" xml:space="preserve">
+    <value>Your cost</value>
+  </data>
+  <data name="ExoColumnMargin" xml:space="preserve">
+    <value>Margin</value>
+  </data>
+  <data name="ExoColumnMarginRate" xml:space="preserve">
+    <value>%</value>
+  </data>
+  <data name="ExoColumnSoldMonth" xml:space="preserve">
+    <value>Sold 30 d</value>
+  </data>
+  <data name="ExoListedTip" xml:space="preserve">
+    <value>The cheapest object listed with the stat, for one</value>
+  </data>
+  <data name="ExoBaseTip" xml:space="preserve">
+    <value>The cheapest object without exo whose roll reaches the least set</value>
+  </data>
+  <data name="ExoCostTip" xml:space="preserve">
+    <value>Base + tries × (rune + weight restored), tries = 1 / chance</value>
+  </data>
+  <data name="ExoMarginTip" xml:space="preserve">
+    <value>The cheapest with the stat less your cost; the marketplace's tax is not counted.</value>
+  </data>
+  <data name="ExoSoldTip" xml:space="preserve">
+    <value>How many of the item the marketplace sold over 30 days</value>
+  </data>
+  <data name="ExoEmpty" xml:space="preserve">
+    <value>No exo passes the filters</value>
+  </data>
+  <data name="ItemSetupExoChanceTip" xml:space="preserve">
+    <value>The chance an exo rune takes on this item, in percent. Empty, the craft page's stands, until tries are recorded.</value>
+  </data>
+  <data name="ItemSetupExoMinimumRollTip" xml:space="preserve">
+    <value>The least roll of a base, in percent. Empty, the craft page's stands.</value>
+  </data>
 </root>

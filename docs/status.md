@@ -98,6 +98,10 @@ As of 2026-11-28, after D589 (the app's 1.2.1, holding D586 to D588, no format c
 - **The price trips' pace** (D604): a press reads its whole list on one trip, its tooltip saying about how long; the settings'
   « Marketplace reading speed », normal, fast or very fast (600 items in about 11, 5 and 4 minutes), never under 120 ms between
   two requests; « Stop » ends a trip's reading, the character coming back with what it read.
+- **The exo profit** (D605): the equipment's listings read object by object and kept; the craft page's « Exos » tab ranks
+  each item and exo or overmage by the cheapest object with it, the base, the cost of making it (base + 1/p × (rune + weight
+  taken back)), the margin and the month's sales, filtered by type, level, stat, base roll and chance; the smithmagic
+  workspace says an exo setup's margin; the chance 1 % until the player's runs measure it.
 
 ## Not measured in game
 - Smithmagic (D590): measured on one capture of the client's own runes, tested on the fake game; the bot's runes never sent in game.
@@ -131,6 +135,9 @@ As of 2026-11-28, after D589 (the app's 1.2.1, holding D586 to D588, no format c
   prices at the trip's measured pace; not seen in the running app on a trip in game.
 - The price trips' pace (D604): tested on the fake game and headless; the fast and very fast paces never sent in game, so whether
   the server or Ankama's detection minds them is not known; the durations are reckoned from the capture's 60 ms answers.
+- The exo profit (D605): the listings' effects decoded from the owner's captures, the tab and chip tested on the test's fixture
+  and seen in headless drawings only; the true exo chance, the marketplace's tax and the weight a failed rune loses not
+  measured; an equipment's `MarketOfferUpdatedEvent` effects not checked.
 
 - Spanish (D554): the 1,853 texts of the studio and the modules translated by the lead, from the English and the owner's
   French, with a glossary of the game's Spanish names as the lead knows them (merkasako, jalató, PA, PM); no Spanish speaker

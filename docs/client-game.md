@@ -1767,6 +1767,11 @@ opened was on map 212601859, listed by the map's information as interactive 318 
 marketplace (category 2, picture 220) on that map and four others. `MarketOfferUpdatedEvent` also came once with no purchase, for the
 item followed then. The client sends `itq` after the marketplace opens, as after a workshop opens, which D3B does not send.
 
+An equipment's listing gives each object apart (D605), read again from the owner's 15 captures of 3.7.14.18 with a decoder
+never committed printing counts and ids only: 3,502 equipment offers of 161 items, 1,459 with an exo. Each `MarketOffer` gives
+its item type (field 4) and its effects (field 5), the inventory's `ObjectEffect`; most are a number, some another field of
+the oneof (a date, a weapon's damage), which D3B leaves out.
+
 The item types each marketplace opens with were read again for D597 from the owner's captures of 2026-11-29 and 2026-11-30, with a
 decoder never committed printing ids only: the runes' 8 (26, 78, 189, 211, 233, 258, 335, 336), the resources' 68 and the
 equipment's 31, the same at every opening of each. The client's hints draw seven kinds of marketplace, each its own picture, and

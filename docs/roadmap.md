@@ -403,6 +403,9 @@ follower) on the same map, the capture of every connection on; a capture's conte
 - **The price trips' pace** (D604): no cap a press, a pace chosen in the settings (normal, fast, very fast, 120 ms the least)
   and a stop that brings the character back; made in code, tests on the fake game and headless. Left for later: the faster
   paces in game.
+- **The exo profit** (D605): the equipment's listings read and kept, the « Exos » tab of the craft page and the workspace's
+  margin of an exo setup, the chance measured by the player's runs; made in code, tests on the fake game and headless drawings.
+  Left for later: the tab in the running app on real listings, the exo chance and the tax measured.
 - The project's Claude Code setup: `.claude/`, its hooks tested in `tests/D3B.Hooks.Tests`, and `CLAUDE.md`'s rewrite, done on
   2026-11-09 (D398).
 - **Bug reports with the player's capture** (D409 to D411), designed on 2026-11-09 and to do, in five sessions of their own, before

@@ -325,6 +325,26 @@
                                 </Button>
                             </StackPanel>
                         </Grid>
+                        <!--  The exo aimed at against the marketplace: the cheapest object with it, the cost, the margin (D605).  -->
+                        <DockPanel
+                            IsVisible="{Binding HasExoProfit}"
+                            Name="ExoProfit"
+                            ToolTip.Tip="{Binding ExoProfitTip}">
+                            <c:Icon
+                                Classes="Small"
+                                Drawing="{StaticResource Toolwindows.Craft}"
+                                Margin="0,0,4,0"
+                                Opacity="0.7"
+                                VerticalAlignment="Center" />
+                            <TextBlock
+                                Classes="Muted Figures"
+                                Classes.Gain="{Binding IsExoProfitable}"
+                                Classes.Loss="{Binding IsExoLoss}"
+                                FontSize="11"
+                                Text="{Binding ExoProfit}"
+                                TextWrapping="Wrap"
+                                VerticalAlignment="Center" />
+                        </DockPanel>
                         <Border Classes="Notice" IsVisible="{Binding !IsSaved}">
                             <TextBlock Text="{l:Tr WorkshopWaiting}" />
                         </Border>
@@ -551,23 +571,62 @@
                                 </ItemsControl>
                             </Border>
                         </StackPanel>
-                        <StackPanel
+                        <WrapPanel
                             IsVisible="{Binding IsExo}"
-                            Orientation="Horizontal"
-                            Spacing="10">
-                            <TextBlock Classes="Muted" Text="{l:Tr ItemSetupExo}" VerticalAlignment="Center" />
-                            <ComboBox
-                                AutomationProperties.Name="{l:Tr ItemSetupExo}"
-                                ItemsSource="{Binding Exos}"
-                                SelectedItem="{Binding Exo}"
-                                Width="170">
-                                <ComboBox.ItemTemplate>
-                                    <DataTemplate x:DataType="s:OptionViewModel">
-                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                                    </DataTemplate>
-                                </ComboBox.ItemTemplate>
-                            </ComboBox>
-                        </StackPanel>
+                            ItemSpacing="16"
+                            LineSpacing="8">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock Classes="Muted" Text="{l:Tr ItemSetupExo}" VerticalAlignment="Center" />
+                                <ComboBox
+                                    AutomationProperties.Name="{l:Tr ItemSetupExo}"
+                                    ItemsSource="{Binding Exos}"
+                                    SelectedItem="{Binding Exo}"
+                                    Width="170">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="s:OptionViewModel">
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                            <!--  Empty, the craft page's chance and roll stand (D605).  -->
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <TextBlock
+                                    Classes="Caption Muted"
+                                    Text="{l:Tr ExoChance}"
+                                    ToolTip.Tip="{l:Tr ItemSetupExoChanceTip}"
+                                    VerticalAlignment="Center" />
+                                <NumericUpDown
+                                    AutomationProperties.Name="{l:Tr ExoChance}"
+                                    Classes="Target"
+                                    FormatString="0.##"
+                                    Increment="0.5"
+                                    Maximum="100"
+                                    Minimum="0"
+                                    Name="ExoChance"
+                                    PlaceholderText="{Binding ExoChanceDefault}"
+                                    ToolTip.Tip="{l:Tr ItemSetupExoChanceTip}"
+                                    Value="{Binding ExoChance}"
+                                    Width="80" />
+                                <TextBlock
+                                    Classes="Caption Muted"
+                                    Text="{l:Tr ExoMinimumRoll}"
+                                    ToolTip.Tip="{l:Tr ItemSetupExoMinimumRollTip}"
+                                    VerticalAlignment="Center" />
+                                <NumericUpDown
+                                    AutomationProperties.Name="{l:Tr ExoMinimumRoll}"
+                                    Classes="Target"
+                                    FormatString="0"
+                                    Increment="5"
+                                    Maximum="100"
+                                    Minimum="0"
+                                    Name="ExoMinimumRoll"
+                                    PlaceholderText="{Binding ExoMinimumRollDefault}"
+                                    ToolTip.Tip="{l:Tr ItemSetupExoMinimumRollTip}"
+                                    Value="{Binding ExoMinimumRoll}"
+                                    Width="80" />
+                            </StackPanel>
+                        </WrapPanel>
                         <StackPanel
                             IsVisible="{Binding IsStandard}"
                             Orientation="Horizontal"

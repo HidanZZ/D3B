@@ -5,12 +5,13 @@ using D3B.Storage.Harvests;
 using D3B.Storage.Market;
 using D3B.Storage.Npcs;
 using D3B.Storage.Runs;
+using D3B.Storage.Smithmagic;
 using D3B.Storage.Variables;
 using Microsoft.EntityFrameworkCore;
 
 namespace D3B.Storage;
 
-/// <summary>D3B's database: the accounts and characters it saw, what the bots learned of the maps' graphics and resources, the NPCs, the fights' placement cells and the marketplaces' prices, the runs, and the variables the characters keep (D100, D138, D275, D298, D592).</summary>
+/// <summary>D3B's database: the accounts and characters it saw, what the bots learned of the maps' graphics and resources, the NPCs, the fights' placement cells and the marketplaces' prices, the equipment listings and exo runs, the runs, and the variables the characters keep (D100, D138, D275, D298, D592, D605).</summary>
 /// <remarks>The profiles left it for the project's files at session 7b (D296, D304).</remarks>
 public sealed class StorageContext : DbContext
 {
@@ -52,6 +53,12 @@ public sealed class StorageContext : DbContext
 
     /// <summary>Gets the items' sales histories the bots read, by server and item (D600).</summary>
     public DbSet<LearnedHistory> Histories => Set<LearnedHistory>();
+
+    /// <summary>Gets the equipment items' objects the bots saw listed, by server and item (D605).</summary>
+    public DbSet<LearnedListing> Listings => Set<LearnedListing>();
+
+    /// <summary>Gets the smithmagic activity's exo runs (D605).</summary>
+    public DbSet<KeptExoRun> ExoRuns => Set<KeptExoRun>();
 
     /// <summary>Gets every fight's loot the characters recorded (D597).</summary>
     public DbSet<KeptLoot> Loots => Set<KeptLoot>();
@@ -156,6 +163,20 @@ public sealed class StorageContext : DbContext
         {
             history.ToTable("Histories");
             history.HasKey(learned => new { learned.ServerId, learned.ItemId });
+        });
+
+        modelBuilder.Entity<LearnedListing>(listing =>
+        {
+            listing.ToTable("Listings");
+            listing.HasKey(learned => new { learned.ServerId, learned.ItemId });
+        });
+
+        modelBuilder.Entity<KeptExoRun>(run =>
+        {
+            run.ToTable("ExoRuns");
+            run.HasKey(kept => kept.Id);
+            run.Property(kept => kept.Id).ValueGeneratedNever();
+            run.HasIndex(kept => new { kept.ItemId, kept.Characteristic });
         });
 
         modelBuilder.Entity<KeptLoot>(loot =>

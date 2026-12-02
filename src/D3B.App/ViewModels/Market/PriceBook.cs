@@ -37,7 +37,8 @@ internal sealed class PriceBook
     /// <param name="lots">The lots' prices, if the host keeps them.</param>
     /// <param name="time">The clock the ages are read on.</param>
     /// <param name="history">The items' sales histories, if the host keeps them (D600).</param>
-    public PriceBook(IItemPrices? prices, IItemLotPrices? lots, TimeProvider time, IItemHistory? history = null)
+    /// <param name="listings">The equipment items' objects listed, if the host keeps them (D605).</param>
+    public PriceBook(IItemPrices? prices, IItemLotPrices? lots, TimeProvider time, IItemHistory? history = null, IItemListings? listings = null)
     {
         _prices = prices;
         _lots = lots;
@@ -50,9 +51,12 @@ internal sealed class PriceBook
 
         if (history is not null)
             history.Changed += (_, _) => Interlocked.Increment(ref _recorded);
+
+        if (listings is not null)
+            listings.Changed += (_, _) => Interlocked.Increment(ref _recorded);
     }
 
-    /// <summary>Gets a number that moves when a price or a sales history was recorded, at most once every <see cref="ShownEvery"/>, so that a page makes its figures again only then.</summary>
+    /// <summary>Gets a number that moves when a price, a sales history or a listing was recorded, at most once every <see cref="ShownEvery"/>, so that a page makes its figures again only then.</summary>
     /// <remarks>Read on the page's thread only: reading it is what moves it.</remarks>
     public int Version
     {
