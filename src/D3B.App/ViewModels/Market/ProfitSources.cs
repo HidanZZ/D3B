@@ -69,6 +69,7 @@ internal sealed record ProfitSources
             return null;
 
         var time = services.GetService<TimeProvider>() ?? TimeProvider.System;
+        var history = services.GetService<IItemHistory>();
 
         return new ProfitSources
         {
@@ -76,8 +77,8 @@ internal sealed record ProfitSources
             Recipes = Optional(() => tables.Recipes),
             Drops = Optional(() => tables.MonsterDrops),
             SubAreaMonsters = Optional(() => tables.SubAreaMonsters),
-            Prices = new PriceBook(services.GetService<IItemPrices>(), services.GetService<IItemLotPrices>(), time),
-            History = services.GetService<IItemHistory>(),
+            Prices = new PriceBook(services.GetService<IItemPrices>(), services.GetService<IItemLotPrices>(), time, history),
+            History = history,
             Texts = services.GetService<GameTexts>(),
             World = services.GetService<GameWorld>(),
             Trips = services.GetService<IItemPriceTrips>(),

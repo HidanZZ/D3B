@@ -385,6 +385,52 @@ public sealed class ItemPriceTripsTests
         Assert.Equal([TestPlay.EastMapId, TestPlay.MapId], server.Entered);
     }
 
+    [Fact]
+    public async Task APriceOrAHistoryTheMarketplaceNeverGivesIsPassedOnceTheDelayIsOverAndTheTripGoesOnThenComesBack()
+    {
+        CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
+
+        var prices = new ItemPrices();
+        var histories = new ItemHistories(prices);
+        await using var play = new TestPlay([new MarketObserver(prices, histories, TimeProvider.System)]);
+        var trips = new ItemPriceTrips(play.Bots, play.Tables, histories);
+        var (connection, bot) = await play.EnterAsync(TestPlay.TreeCell + 14, TestPlay.MapId, _account);
+        var server = new Server(play, connection, mapId => mapId is TestPlay.EastMapId ? Marketplaces(253) : TestPlay.Information(300, mapId));
+        var going = trips.FetchAsync(TestPlay.Key, [TestPlay.Ash, TestPlay.Chestnut, TestPlay.VitalityRuneId], ItemFetchMode.PricesForced, TestContext.Current.CancellationToken);
+
+        // The resources' marketplace never answers the ash's price, then answers the chestnut's but never its history.
+        Assert.Equal(TestPlay.StallElementId, Assert.IsType<InteractiveUseRequest>(await server.NextAsync()).ElementId);
+        connection.Server(new InteractiveUsedEvent { ElementId = TestPlay.StallElementId, ActorId = TestPlay.CharacterId, SkillId = 355 });
+        connection.Server(new MarketBuyerStartedEvent { Marketplace = new MarketDescriptor { LotSizes = { 1, 10, 100, 1000 }, ItemTypes = { ResourceTypeId } } });
+        Assert.Equal(new MarketItemPricesRequest { ItemId = TestPlay.Ash, Follow = true }, await server.NextAsync());
+        Assert.Equal(new MarketItemPricesRequest { ItemId = TestPlay.Ash }, await server.NextAsync());
+        Assert.Equal(new MarketItemPricesRequest { ItemId = TestPlay.Chestnut, Follow = true }, await server.NextAsync());
+        connection.Server(Listed(TestPlay.Chestnut, ResourceTypeId, 30, 0, 0, 0));
+        Assert.Equal(new MarketItemHistoryRequest { ItemId = TestPlay.Chestnut }, await server.NextAsync());
+        Assert.Equal(new MarketItemPricesRequest { ItemId = TestPlay.Chestnut }, await server.NextAsync());
+        Assert.Equal(new DialogLeaveRequest(), await server.NextAsync());
+        connection.Server(new ExchangeLeaveEvent());
+
+        // The runes' marketplace, next, answers both.
+        Assert.Equal(TestPlay.BushElementId, Assert.IsType<InteractiveUseRequest>(await server.NextAsync()).ElementId);
+        connection.Server(new InteractiveUsedEvent { ElementId = TestPlay.BushElementId, ActorId = TestPlay.CharacterId, SkillId = 355 });
+        connection.Server(new MarketBuyerStartedEvent { Marketplace = new MarketDescriptor { LotSizes = { 1, 10, 100, 1000 }, ItemTypes = { TestPlay.RuneType } } });
+        Assert.Equal(new MarketItemPricesRequest { ItemId = TestPlay.VitalityRuneId, Follow = true }, await server.NextAsync());
+        connection.Server(Listed(TestPlay.VitalityRuneId, TestPlay.RuneType, 150, 1_400, 0, 0));
+        Assert.Equal(new MarketItemHistoryRequest { ItemId = TestPlay.VitalityRuneId }, await server.NextAsync());
+        connection.Server(new MarketItemHistoryEvent { Days = { new MarketSales { ItemId = TestPlay.VitalityRuneId, AveragePrice = 150, Time = "2026-11-29T21:26:18.866391232Z", Quantity = 40 } } });
+        Assert.Equal(new MarketItemPricesRequest { ItemId = TestPlay.VitalityRuneId }, await server.NextAsync());
+        Assert.Equal(new DialogLeaveRequest(), await server.NextAsync());
+        connection.Server(new ExchangeLeaveEvent());
+
+        var fetched = await server.UntilDoneAsync(going);
+
+        Assert.Equal((2, 1, 0), (fetched.Recorded, fetched.Histories, fetched.Skipped.Count));
+        Assert.Null(prices.Find(401, TestPlay.Ash));
+        Assert.Equal(TestPlay.MapId, bot.State.MapId);
+        Assert.True(trips.CanFetch(TestPlay.Key, out _));
+    }
+
     // The server's side of a trip's journeys: each walk walked, each map entered by a map action, a scroll or the first map's
     // door answered with the map's information, so that a test reads only the marketplaces' requests, whatever way it goes.
     private sealed class Server

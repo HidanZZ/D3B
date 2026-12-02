@@ -4469,6 +4469,9 @@
   <data name="PriceFetchCapped" xml:space="preserve">
     <value>{0} of {1} items a press, those without a price first, then the most valuable: press again for the rest</value>
   </data>
+  <data name="PriceFetchProgress" xml:space="preserve">
+    <value>{0} / {1} read</value>
+  </data>
   <data name="PriceFetchNoItems" xml:space="preserve">
     <value>No item shown to read</value>
   </data>
@@ -4989,9 +4992,6 @@ Sales history read {5}</value>
   <data name="CraftBatchColumnSoldMonth" xml:space="preserve">
     <value>30 d</value>
   </data>
-  <data name="CraftBatchColumnProfitPerDay" xml:space="preserve">
-    <value>Profit/day</value>
-  </data>
   <data name="CraftBatchCostTip" xml:space="preserve">
     <value>What one craft costs, each ingredient bought in exact lots or crafted, the cheaper way, as on One item. An ingredient without a price counts as nothing: the cost is then a least amount.</value>
   </data>
@@ -5006,9 +5006,6 @@ Sales history read {5}</value>
   </data>
   <data name="CraftBatchSoldTip" xml:space="preserve">
     <value>How many the marketplace sold over the period, from the item's last sales history</value>
-  </data>
-  <data name="CraftBatchProfitPerDayTip" xml:space="preserve">
-    <value>The profit times how many sell a day, averaged over 30 days: what crafting earns a day if you sell at the market's pace</value>
   </data>
   <data name="CraftBatchSortedLastTip" xml:space="preserve">
     <value>A row whose cost lacks a price, or whose item has no price, comes last.</value>

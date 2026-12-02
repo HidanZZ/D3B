@@ -422,7 +422,13 @@
                                         <TextBlock Text="{l:Tr FarmingEmpty}" />
                                     </StackPanel>
                                     <ScrollViewer>
+                                        <!--  Only the rows in sight are drawn, as the craft page's batch (D603).  -->
                                         <ItemsControl ItemsSource="{Binding Monsters}" Name="Monsters">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <VirtualizingStackPanel />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate x:DataType="vm:FarmingMonsterViewModel">
                                                     <StackPanel>
@@ -706,6 +712,11 @@
                                 </Grid>
                                 <ScrollViewer>
                                     <ItemsControl ItemsSource="{Binding Resources}" Name="ResourceRows">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <VirtualizingStackPanel />
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate x:DataType="vm:FarmingResourceViewModel">
                                                 <Border Classes="TableRow">

@@ -397,7 +397,7 @@ follower) on the same map, the capture of every connection on; a capture's conte
 - **The price trips' three ways** (D601): « Fetch prices », « Fetch all (ignore the cache) » and « Fetch sales histories » on the
   craft and farming pages, 100 items a press, the most valuable first; made in code, tests on the fake game and headless
   drawings. Left for later: a forced and a history-only trip in game.
-- **The craft page's batch** (D602): every craft the filters keep, its cost, sale price, profit, margin, sales and profit a day,
+- **The craft page's batch** (D602): every craft the filters keep, its cost, sale price, profit, margin and sales,
   sortable by any column; made in code, tests on the test's fixture and headless drawings, timed on the client's catalog. Left
   for later: the tab in the running app on real prices and histories.
 - The project's Claude Code setup: `.claude/`, its hooks tested in `tests/D3B.Hooks.Tests`, and `CLAUDE.md`'s rewrite, done on

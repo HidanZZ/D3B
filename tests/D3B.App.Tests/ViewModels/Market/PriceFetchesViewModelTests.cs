@@ -3,6 +3,8 @@ using D3B.App.ViewModels;
 using D3B.App.ViewModels.Market;
 using D3B.Bot.Market;
 using D3B.Bot.Tests.Runtime;
+using D3B.Bot.Tests.Smithmagic;
+using Microsoft.Extensions.Time.Testing;
 
 namespace D3B.App.Tests.ViewModels.Market;
 
@@ -48,6 +50,39 @@ public sealed class PriceFetchesViewModelTests
         Assert.Equal(Enumerable.Range(1, 100), fetches.Forced.Items);
         Assert.Equal([ItemFetchMode.PricesForced, ItemFetchMode.PricesForced, ItemFetchMode.PricesForced], _trips.Asked.Select(asked => asked.Mode));
         Assert.Equal(100, _trips.Asked[^1].Items.Count);
+    }
+
+    [Fact]
+    public async Task WhileATripGoesItSaysHowManyOfItsItemsWereReadAndOnceBackShowsThemAllAtOnce()
+    {
+        var time = new FakeTimeProvider(new DateTimeOffset(2026, 12, 2, 16, 8, 0, TimeSpan.Zero));
+        var prices = new TestItemPrices();
+        var book = new PriceBook(prices, null, time);
+        var back = new TaskCompletionSource();
+        var shown = -1;
+        var fetches = new PriceFetchesViewModel(_localizer, null, () => shown = book.Version);
+        IReadOnlyList<int> items = [1, 2, 3];
+
+        // The third item was priced a second before the trip left: it is not one the trip read.
+        prices.Set(3, 30, time.GetUtcNow());
+        Assert.Equal(1, book.Version);
+        time.Advance(TimeSpan.FromSeconds(1));
+        _trips.Back = back.Task;
+        fetches.Update(_trips, _character, items, items, "Nothing", items, book);
+
+        var going = fetches.Prices.FetchCommand.ExecuteAsync(null);
+
+        prices.Set(1, 10, time.GetUtcNow());
+        prices.Set(2, 20, time.GetUtcNow());
+        fetches.Update(_trips, _character, items, items, "Nothing", items, book);
+
+        // The pages wait a few seconds before drawing again what a trip reads (D603).
+        Assert.Equal(("2 / 3 read", true, false, 1), (fetches.Progress, fetches.IsFetching, fetches.Forced.CanFetch, book.Version));
+
+        back.SetResult();
+        await going;
+
+        Assert.Equal(("", false, 3), (fetches.Progress, fetches.IsFetching, shown));
     }
 
     [Fact]

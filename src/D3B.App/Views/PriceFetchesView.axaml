@@ -8,8 +8,15 @@
     xmlns:m="clr-namespace:D3B.App.ViewModels.Market"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!--  The craft and farming pages' price trips: the sales histories alone, then the prices missing or old, its arrow offering
-         every item again (D601). A disabled button shows no tooltip of its own: its frame says why.  -->
+         every item again (D601), and while a trip goes how many of its items were read (D603). A disabled button shows no
+         tooltip of its own: its frame says why.  -->
     <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBlock
+            Classes="Caption Muted"
+            IsVisible="{Binding IsFetching}"
+            Name="FetchProgress"
+            Text="{Binding Progress}"
+            VerticalAlignment="Center" />
         <Border
             Background="{DynamicResource ClearColor}"
             ToolTip.ShowOnDisabled="True"

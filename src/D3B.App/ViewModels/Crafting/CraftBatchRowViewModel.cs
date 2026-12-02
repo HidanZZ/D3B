@@ -47,9 +47,6 @@ internal sealed partial class CraftBatchRowViewModel
     /// <summary>Gets how many it sold over the last 30 days, said, or a dash.</summary>
     public required string SoldMonth { get; init; }
 
-    /// <summary>Gets the profit a day at the marketplace's pace, said, or a dash.</summary>
-    public required string ProfitPerDay { get; init; }
-
     /// <summary>Gets how old the item's price and its history are, for the row's tooltip.</summary>
     public string Tip { get; init; } = "";
 

@@ -174,7 +174,6 @@ public sealed class CraftFarmViewsTests : IAsyncDisposable
         Assert.Contains("Amulette Sram", french);
         Assert.Contains("Vendus", french);
         Assert.Contains("30 j", french);
-        Assert.Contains("Bénéfice/jour", french);
         Assert.DoesNotContain("Amulette du Bouftou", french);
         Assert.DoesNotContain("Ceinture du Bouftou", french);
     }

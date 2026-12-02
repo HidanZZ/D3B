@@ -1236,9 +1236,10 @@ bottom panel and the Details hidden until needed.
   (`FarmingVolumeViewModel`, D600), from `ProfitSources.History`; the resources sort by worth, sales or days to sell.
   The craft page's « Batch » tab (`CraftBatchViewModel`, D602) costs every recipe its filters keep with the same `CraftPlanner`,
   for one item, the plans kept by item until a price changes; its rows (`CraftBatchRowViewModel`) say the sale price, profit,
-  margin, `ItemHistory.Sold` over 1, 7 and 30 days and the profit a day, sorted by any column, and its own
+  margin and `ItemHistory.Sold` over 1, 7 and 30 days, sorted by any column, and its own
   `PriceFetchesViewModel` takes the crafts and their ingredients, the histories the crafts alone. Its filters are kept in
-  `app.json` (`AppPreferences.CraftBatch`).
+  `app.json` (`AppPreferences.CraftBatch`). `PriceBook.Version` moves at most once every 3 seconds and folds the histories'
+  changes in; the trip's end shows all at once (`PriceBook.Settle`, D603).
 
 ## Storage
 

@@ -3,38 +3,73 @@ using D3B.Bot.Market;
 
 namespace D3B.App.ViewModels.Market;
 
-/// <summary>The marketplace's prices as the craft and farming pages read them: each lot's price, else the cheapest price of one, and their age (D598).</summary>
+/// <summary>The marketplace's prices and sales histories as the craft and farming pages read them: each lot's price, else the cheapest price of one, and their age (D598, D603).</summary>
 /// <remarks>
+/// <para>
 /// The lots' own prices (<see cref="IItemLotPrices"/>) are read first. An item only <see cref="IItemPrices"/> knows gives its
 /// cheapest lot alone, an estimate the pages flag: the other sizes may sell at other prices.
+/// </para>
+/// <para>
+/// A page makes its figures and its rows again when <see cref="Version"/> moves, which it does at most once every
+/// <see cref="ShownEvery"/>: a trip records a price or a history about every half second, and a hundred items' trip drawing
+/// the craft page's batch again at each kept the app's thread busy for its whole length (D603). Once a trip is over,
+/// <see cref="Settle"/> shows what it read at once.
+/// </para>
 /// </remarks>
 internal sealed class PriceBook
 {
     /// <summary>How old a price may be before the pages call it stale and offer to fetch it again.</summary>
     public static readonly TimeSpan StaleAfter = TimeSpan.FromHours(24);
 
+    /// <summary>How long at least between two moves of <see cref="Version"/> (D603).</summary>
+    public static readonly TimeSpan ShownEvery = TimeSpan.FromSeconds(3);
+
     private readonly IItemPrices? _prices;
     private readonly IItemLotPrices? _lots;
+    private readonly IItemHistory? _history;
     private readonly TimeProvider _time;
+    private int _recorded;
     private int _version;
+    private DateTimeOffset _shownAt = DateTimeOffset.MinValue;
 
     /// <summary>Initializes a new instance of the <see cref="PriceBook"/> class.</summary>
     /// <param name="prices">The cheapest prices of one, if the host keeps them.</param>
     /// <param name="lots">The lots' prices, if the host keeps them.</param>
     /// <param name="time">The clock the ages are read on.</param>
-    public PriceBook(IItemPrices? prices, IItemLotPrices? lots, TimeProvider time)
+    /// <param name="history">The items' sales histories, if the host keeps them (D600).</param>
+    public PriceBook(IItemPrices? prices, IItemLotPrices? lots, TimeProvider time, IItemHistory? history = null)
     {
         _prices = prices;
         _lots = lots;
+        _history = history;
         _time = time;
 
         // Recorded on a relay's thread: the pages read the version on theirs.
         if (prices is not null)
-            prices.Changed += (_, _) => Interlocked.Increment(ref _version);
+            prices.Changed += (_, _) => Interlocked.Increment(ref _recorded);
+
+        if (history is not null)
+            history.Changed += (_, _) => Interlocked.Increment(ref _recorded);
     }
 
-    /// <summary>Gets a number that moves each time a price is recorded, so that a page makes its figures again only then.</summary>
-    public int Version => Volatile.Read(ref _version);
+    /// <summary>Gets a number that moves when a price or a sales history was recorded, at most once every <see cref="ShownEvery"/>, so that a page makes its figures again only then.</summary>
+    /// <remarks>Read on the page's thread only: reading it is what moves it.</remarks>
+    public int Version
+    {
+        get
+        {
+            var recorded = Volatile.Read(ref _recorded);
+            var now = Now;
+
+            if (recorded != _version && now - _shownAt >= ShownEvery)
+            {
+                _version = recorded;
+                _shownAt = now;
+            }
+
+            return _version;
+        }
+    }
 
     /// <summary>Gets whether the host keeps any price at all.</summary>
     public bool IsAvailable => _prices is not null || _lots is not null;
@@ -104,5 +139,19 @@ internal sealed class PriceBook
     public string AgeOf(Localizer localizer, int itemId)
     {
         return SeenAt(itemId) is { } seen ? Ago.Of(localizer, "PriceSeen", seen, Now) : "";
+    }
+
+    /// <summary>Gets when an item's sales history was read, on the bot's server.</summary>
+    /// <param name="itemId">The item.</param>
+    /// <returns>When, or <see langword="null"/> for an item whose history was never read, or when the host keeps none.</returns>
+    public DateTimeOffset? HistorySeenAt(int itemId)
+    {
+        return _history?.Of(itemId)?.SeenAt;
+    }
+
+    /// <summary>Lets <see cref="Version"/> move at its next read, whenever it last moved: a trip is over, and what it read shows at once.</summary>
+    public void Settle()
+    {
+        _shownAt = DateTimeOffset.MinValue;
     }
 }

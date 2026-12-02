@@ -32,7 +32,4 @@ internal enum CraftBatchSort
 
     /// <summary>How many it sold over the last 30 days.</summary>
     SoldMonth,
-
-    /// <summary>The profit times how many sell a day over the month.</summary>
-    ProfitPerDay,
 }

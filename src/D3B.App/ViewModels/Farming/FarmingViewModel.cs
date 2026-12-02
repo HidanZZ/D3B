@@ -48,7 +48,6 @@ internal sealed partial class FarmingViewModel : ObservableObject
     private FrozenSet<int> _archmonsters = FrozenSet<int>.Empty;
     private string _signature = "";
     private int _lootVersion;
-    private int _historyVersion;
     private CultureInfo? _culture;
     private IReadOnlyList<int> _needed = [];
     private IReadOnlyList<int> _shownItems = [];
@@ -294,12 +293,9 @@ internal sealed partial class FarmingViewModel : ObservableObject
         _icons = GameIcons.Of(sources.Tables);
         KamasGlyph = _icons?.Glyph(D3B.Data.Icons.GameGlyph.Kamas);
 
+        // Recorded on a relay's thread: the page reads the version on its own. The prices and histories move the book's (D603).
         if (sources.Loot is { } loot)
             loot.Recorded += (_, _) => Interlocked.Increment(ref _lootVersion);
-
-        // Recorded on a relay's thread: the page reads the version on its own.
-        if (sources.History is { } history)
-            history.Changed += (_, _) => Interlocked.Increment(ref _historyVersion);
 
         if (_drops is not null)
         {
@@ -606,7 +602,7 @@ internal sealed partial class FarmingViewModel : ObservableObject
         var least = Parse(MinLevelText, culture, 1, 0, 10_000);
         var most = Parse(MaxLevelText, culture, LevelCap, 0, 10_000);
         var search = Search.Trim();
-        var signature = string.Join('|', inputs, least, most, search, OnlyProfileZones, HideGuardians, HideArchmonsters, Area?.Id, SubArea?.Id, Character?.Key, Sort, IsAscending, ResourceSort, AreResourcesAscending, culture.Name, _sources.Prices.Version, Volatile.Read(ref _historyVersion), Volatile.Read(ref _lootVersion), _sources.Prices.Now.Ticks / TimeSpan.TicksPerHour);
+        var signature = string.Join('|', inputs, least, most, search, OnlyProfileZones, HideGuardians, HideArchmonsters, Area?.Id, SubArea?.Id, Character?.Key, Sort, IsAscending, ResourceSort, AreResourcesAscending, culture.Name, _sources.Prices.Version, Volatile.Read(ref _lootVersion), _sources.Prices.Now.Ticks / TimeSpan.TicksPerHour);
 
         if (signature == _signature)
         {
@@ -830,7 +826,7 @@ internal sealed partial class FarmingViewModel : ObservableObject
 
     private void RefreshFetch()
     {
-        Fetches.Update(_sources!.Trips, Character, _needed, _shownItems, _localizer["FarmingFetchNothing"], _shownItems);
+        Fetches.Update(_sources!.Trips, Character, _needed, _shownItems, _localizer["FarmingFetchNothing"], _shownItems, _sources.Prices);
     }
 
     [RelayCommand]

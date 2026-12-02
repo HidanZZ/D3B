@@ -49,7 +49,6 @@ internal sealed partial class CraftBatchViewModel : ObservableObject
     private CultureInfo? _culture;
     private ProfitCharacterViewModel? _character;
     private int _plansVersion = -1;
-    private int _historyVersion;
     private string _signature = "";
     private IReadOnlyList<int> _needed = [];
     private IReadOnlyList<int> _all = [];
@@ -97,7 +96,7 @@ internal sealed partial class CraftBatchViewModel : ObservableObject
     /// <summary>Gets the column the rows are sorted by.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SortsByName), nameof(SortsByLevel), nameof(SortsByType), nameof(SortsByCost), nameof(SortsBySell), nameof(SortsByProfit), nameof(SortsByMargin))]
-    [NotifyPropertyChangedFor(nameof(SortsBySoldDay), nameof(SortsBySoldWeek), nameof(SortsBySoldMonth), nameof(SortsByProfitPerDay))]
+    [NotifyPropertyChangedFor(nameof(SortsBySoldDay), nameof(SortsBySoldWeek), nameof(SortsBySoldMonth))]
     public partial CraftBatchSort Sort { get; private set; }
 
     /// <summary>Gets whether the rows go from the least.</summary>
@@ -174,9 +173,6 @@ internal sealed partial class CraftBatchViewModel : ObservableObject
     /// <summary>Gets whether they go by the month's sales.</summary>
     public bool SortsBySoldMonth => Sort is CraftBatchSort.SoldMonth;
 
-    /// <summary>Gets whether they go by profit a day.</summary>
-    public bool SortsByProfitPerDay => Sort is CraftBatchSort.ProfitPerDay;
-
     /// <summary>Initializes a new instance of the <see cref="CraftBatchViewModel"/> class.</summary>
     /// <param name="localizer">The app's texts.</param>
     /// <param name="toasts">What the app says briefly, if it says.</param>
@@ -193,8 +189,12 @@ internal sealed partial class CraftBatchViewModel : ObservableObject
         MaxLevelText = filter.MaxLevel.ToString(CultureInfo.InvariantCulture);
         Search = filter.Search;
         OnlyPriced = filter.OnlyPriced;
-        Sort = filter.Sort;
-        IsAscending = filter.Ascending;
+
+        // A column the app no longer has, remembered by an earlier version, gives the default order back (D603).
+        var known = Enum.IsDefined(filter.Sort);
+
+        Sort = known ? filter.Sort : CraftBatchSort.Profit;
+        IsAscending = known && filter.Ascending;
         _jobId = filter.Job;
         _changed = changed;
         Fetches = new PriceFetchesViewModel(localizer, toasts, () =>
@@ -217,10 +217,6 @@ internal sealed partial class CraftBatchViewModel : ObservableObject
         _culture = null;
         _plansVersion = -1;
         _signature = "";
-
-        // Recorded on a relay's thread: the page reads the version on its own.
-        if (sources.History is { } history)
-            history.Changed += (_, _) => Interlocked.Increment(ref _historyVersion);
     }
 
     /// <summary>Makes the rows again when a filter, the sort, a price, a history or the language changed, and the trips in any case.</summary>
@@ -238,7 +234,7 @@ internal sealed partial class CraftBatchViewModel : ObservableObject
         var prices = _sources.Prices;
         var filter = Filter;
         var signature = string.Join('|', string.Join(',', filter.Types), filter.MinLevel, filter.MaxLevel, filter.Job, filter.Search, filter.OnlyPriced, filter.Sort, filter.Ascending,
-            _localizer.Culture.Name, prices.Version, Volatile.Read(ref _historyVersion), prices.Now.Ticks / TimeSpan.TicksPerHour);
+            _localizer.Culture.Name, prices.Version, prices.Now.Ticks / TimeSpan.TicksPerHour);
 
         if (signature != _signature)
         {
@@ -246,7 +242,7 @@ internal sealed partial class CraftBatchViewModel : ObservableObject
             Rank(filter);
         }
 
-        Fetches.Update(_sources.Trips, character, _needed, _all, _localizer["CraftFetchNothing"], _crafted);
+        Fetches.Update(_sources.Trips, character, _needed, _all, _localizer["CraftFetchNothing"], _crafted, prices);
     }
 
     private static int Compare<T>(T? a, T? b, bool ascending)
@@ -388,7 +384,6 @@ internal sealed partial class CraftBatchViewModel : ObservableObject
         var history = _sources!.History?.Of(entry.ItemId);
         long? cost = plan.IsComplete ? plan.Cost : null;
         long? profit = cost is { } known && plan.Sell is { } sell ? sell - known : null;
-        double? perDay = history?.SoldPerDay(ItemHistory.Month);
 
         return new Line(
             entry,
@@ -399,8 +394,7 @@ internal sealed partial class CraftBatchViewModel : ObservableObject
             profit is { } earned && cost > 0 ? (double)earned / cost.Value : null,
             history?.SoldLastDay,
             history?.Sold(ItemHistory.Week),
-            history?.Sold(ItemHistory.Month),
-            profit is { } each && perDay is { } pace ? each * pace : null);
+            history?.Sold(ItemHistory.Month));
     }
 
     private Comparison<Line> OrderOf(CraftBatchSort sort, bool ascending)
@@ -420,7 +414,6 @@ internal sealed partial class CraftBatchViewModel : ObservableObject
                 CraftBatchSort.SoldDay => Compare(a.SoldDay, b.SoldDay, ascending),
                 CraftBatchSort.SoldWeek => Compare(a.SoldWeek, b.SoldWeek, ascending),
                 CraftBatchSort.SoldMonth => Compare(a.SoldMonth, b.SoldMonth, ascending),
-                CraftBatchSort.ProfitPerDay => Compare(a.ProfitPerDay, b.ProfitPerDay, ascending),
                 _ => Compare(a.Profit, b.Profit, ascending),
             };
         }
@@ -483,7 +476,6 @@ internal sealed partial class CraftBatchViewModel : ObservableObject
             SoldDay = Sold(line.SoldDay),
             SoldWeek = Sold(line.SoldWeek),
             SoldMonth = Sold(line.SoldMonth),
-            ProfitPerDay = line.ProfitPerDay is { } perDay ? (perDay > 0 ? "+" : "") + KamasText.Of(_localizer, perDay) : none,
             Tip = string.Join('\n', tips),
             IsUnpriced = line.Plan.Sell is null,
             IsUnknownSales = line.History is null,
@@ -586,7 +578,7 @@ internal sealed partial class CraftBatchViewModel : ObservableObject
     private sealed record Plan(long Cost, bool IsComplete, int Missing, long? Sell, KeyValuePair<int, long>[] Items);
 
     // An item kept and its figures, unknown as null.
-    private sealed record Line(Entry Entry, Plan Plan, ItemHistory? History, long? Cost, long? Profit, double? Margin, long? SoldDay, long? SoldWeek, long? SoldMonth, double? ProfitPerDay)
+    private sealed record Line(Entry Entry, Plan Plan, ItemHistory? History, long? Cost, long? Profit, double? Margin, long? SoldDay, long? SoldWeek, long? SoldMonth)
     {
         public bool IsComplete => Cost is not null && Plan.Sell is not null;
     }

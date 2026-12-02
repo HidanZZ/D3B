@@ -262,7 +262,7 @@ internal sealed class ProfitTestData : IDisposable
         return new ProfitSources
         {
             Tables = Tables,
-            Prices = new PriceBook(Prices, Lots, time),
+            Prices = new PriceBook(Prices, Lots, time, History),
             History = History,
             Recipes = Recipes,
             Drops = Drops,
@@ -348,6 +348,9 @@ internal sealed class ProfitTestData : IDisposable
 
         public IReadOnlyList<int> Unsold { get; set; } = [];
 
+        // The trip goes until the test lets it come back, if it holds it.
+        public Task? Back { get; set; }
+
         public bool CanFetch(CharacterKey character, out string? whyNot)
         {
             whyNot = Block;
@@ -355,13 +358,16 @@ internal sealed class ProfitTestData : IDisposable
             return Block is null;
         }
 
-        public Task<ItemPriceFetch> FetchAsync(CharacterKey character, IReadOnlyCollection<int> itemIds, ItemFetchMode mode, CancellationToken cancellationToken)
+        public async Task<ItemPriceFetch> FetchAsync(CharacterKey character, IReadOnlyCollection<int> itemIds, ItemFetchMode mode, CancellationToken cancellationToken)
         {
             var read = itemIds.Count - Unsold.Count - Skipped.Sum(skip => skip.Items);
 
             Asked.Add((itemIds, mode));
 
-            return Task.FromResult(new ItemPriceFetch(read, read, Skipped, Unsold));
+            if (Back is { } back)
+                await back;
+
+            return new ItemPriceFetch(read, read, Skipped, Unsold);
         }
     }
 

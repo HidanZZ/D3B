@@ -1,6 +1,7 @@
 using Avalonia.Headless;
 using D3B.App.Localization;
 using D3B.App.ViewModels.Crafting;
+using D3B.Bot.Market;
 using Microsoft.Extensions.Time.Testing;
 
 namespace D3B.App.Tests.ViewModels.Crafting;
@@ -133,7 +134,7 @@ public sealed class CraftBatchViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task ARowSaysTheCostThePriceTheProfitTheMarginTheSalesAndTheProfitADay()
+    public async Task ARowSaysTheCostThePriceTheProfitTheMarginAndTheSales()
     {
         var (royal, sram, tofu) = await OnTheUIThreadAsync(() =>
         {
@@ -142,15 +143,14 @@ public sealed class CraftBatchViewModelTests : IDisposable
             return (rows.Single(row => row.ItemId == ProfitTestData.RoyalRing), rows.Single(row => row.ItemId == ProfitTestData.SramAmulet), rows.Single(row => row.ItemId == ProfitTestData.TofuRing));
         });
 
-        // 10 wools in a lot of 10, 250, and 2 horns at 640: 1 530 for a ring sold 2 000. Two sold a day over 30 days, the
-        // month 29.5 days long at noon: 470 × 60 / 29.5 ≈ 956 a day.
+        // 10 wools in a lot of 10, 250, and 2 horns at 640: 1 530 for a ring sold 2 000.
         Assert.Equal(
-            (Kamas(1_530), Kamas(2_000), "+" + Kamas(470), (470.0 / 1_530).ToString("P0", _localizer.Culture), "3", "14", "60", "+" + Kamas(956), "Ring", "195"),
-            (royal.Cost, royal.Sell, royal.Profit, royal.Margin, royal.SoldDay, royal.SoldWeek, royal.SoldMonth, royal.ProfitPerDay, royal.Type, royal.Level));
+            (Kamas(1_530), Kamas(2_000), "+" + Kamas(470), (470.0 / 1_530).ToString("P0", _localizer.Culture), "3", "14", "60", "Ring", "195"),
+            (royal.Cost, royal.Sell, royal.Profit, royal.Margin, royal.SoldDay, royal.SoldWeek, royal.SoldMonth, royal.Type, royal.Level));
         Assert.True(royal.IsProfitable);
         Assert.False(royal.IsIncomplete);
 
-        Assert.Equal(("—", "—", "—", "—", "—", "—"), (sram.Sell, sram.Profit, sram.Margin, sram.SoldMonth, sram.SoldDay, sram.ProfitPerDay));
+        Assert.Equal(("—", "—", "—", "—", "—"), (sram.Sell, sram.Profit, sram.Margin, sram.SoldMonth, sram.SoldDay));
         Assert.True(sram.IsUnpriced);
         Assert.True(sram.IsUnknownSales);
 
@@ -164,8 +164,8 @@ public sealed class CraftBatchViewModelTests : IDisposable
     {
         var glours = await OnTheUIThreadAsync(() => RingsAndAmulets().Batch.Rows.Single(row => row.ItemId == ProfitTestData.GloursRing));
 
-        // 3 leathers at 210 for a ring sold 600; ten sold a day: −30 × 300 / 29.5 ≈ −305 a day.
-        Assert.Equal((Kamas(630), Kamas(-30), Kamas(-305)), (glours.Cost, glours.Profit, glours.ProfitPerDay));
+        // 3 leathers at 210 for a ring sold 600.
+        Assert.Equal((Kamas(630), Kamas(-30)), (glours.Cost, glours.Profit));
         Assert.True(glours.IsLoss);
     }
 
@@ -180,7 +180,6 @@ public sealed class CraftBatchViewModelTests : IDisposable
     [InlineData(nameof(CraftBatchSort.SoldDay), new[] { GloursRing, RoyalRing, CracklerAmulet, TofuRing, SramAmulet }, new[] { CracklerAmulet, RoyalRing, GloursRing, TofuRing, SramAmulet })]
     [InlineData(nameof(CraftBatchSort.SoldWeek), new[] { GloursRing, RoyalRing, CracklerAmulet, TofuRing, SramAmulet }, new[] { CracklerAmulet, RoyalRing, GloursRing, TofuRing, SramAmulet })]
     [InlineData(nameof(CraftBatchSort.SoldMonth), new[] { GloursRing, RoyalRing, CracklerAmulet, TofuRing, SramAmulet }, new[] { CracklerAmulet, RoyalRing, GloursRing, TofuRing, SramAmulet })]
-    [InlineData(nameof(CraftBatchSort.ProfitPerDay), new[] { CracklerAmulet, RoyalRing, GloursRing, SramAmulet, TofuRing }, new[] { GloursRing, RoyalRing, CracklerAmulet, SramAmulet, TofuRing })]
     public async Task EachColumnSortsBothWaysTheRowsLackingACostOrAPriceLast(string column, int[] first, int[] again)
     {
         var sort = Enum.Parse<CraftBatchSort>(column);
@@ -202,6 +201,53 @@ public sealed class CraftBatchViewModelTests : IDisposable
 
         Assert.Equal(first, once);
         Assert.Equal(again, twice);
+    }
+
+    [Fact]
+    public async Task ASortTheAppNoLongerHasGivesTheProfitOrderBack()
+    {
+        // The profit a day, the eleventh column, was removed (D603): an app.json may still remember it.
+        var (sort, ascending, shown) = await OnTheUIThreadAsync(() =>
+        {
+            var craft = Batch(new CraftBatchFilter { Types = [ProfitTestData.Amulet, ProfitTestData.Ring], MinLevel = 190, Sort = (CraftBatchSort)10, Ascending = true });
+
+            return (craft.Batch.Sort, craft.Batch.IsAscending, Shown(craft));
+        });
+
+        Assert.Equal((CraftBatchSort.Profit, false), (sort, ascending));
+        Assert.Equal([CracklerAmulet, RoyalRing, GloursRing, SramAmulet, TofuRing], shown);
+    }
+
+    [Fact]
+    public async Task APriceRecordedSoonAfterAnotherShowsOnlyOnceAFewSecondsPassed()
+    {
+        // A trip records a price or a history about every half second: drawing the rows again at each kept the app busy (D603).
+        var (first, held, later) = await OnTheUIThreadAsync(() =>
+        {
+            var craft = RingsAndAmulets();
+
+            string Sell()
+            {
+                craft.Refresh(null);
+
+                return craft.Batch.Rows.Single(row => row.ItemId == RoyalRing).Sell;
+            }
+
+            _data.Price(RoyalRing, _now, new LotPrice(1, 2_100));
+
+            var first = Sell();
+
+            _data.Price(RoyalRing, _now, new LotPrice(1, 2_200));
+            _time.Advance(TimeSpan.FromSeconds(2));
+
+            var held = Sell();
+
+            _time.Advance(TimeSpan.FromSeconds(1));
+
+            return (first, held, Sell());
+        });
+
+        Assert.Equal((Kamas(2_100), Kamas(2_100), Kamas(2_200)), (first, held, later));
     }
 
     [Fact]

@@ -576,7 +576,7 @@ internal sealed partial class CraftViewModel : ObservableObject
         var ranked = PriceFetchesViewModel.Ranked(items.Select(id => (id, prices.UnitOf(id) is { } unit ? (double?)unit * quantities.GetValueOrDefault(id) : null)));
         var needed = ranked.Where(id => prices.SeenAt(id) is null || prices.IsStale(id)).ToList();
 
-        Fetches.Update(_sources.Trips, Character, needed, ranked, _localizer["CraftFetchNothing"], ranked);
+        Fetches.Update(_sources.Trips, Character, needed, ranked, _localizer["CraftFetchNothing"], ranked, prices);
     }
 
     private void Open(int itemId)

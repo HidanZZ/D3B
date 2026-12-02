@@ -734,7 +734,7 @@
                         <Border Classes="Tile">
                             <DockPanel>
                                 <Grid
-                                ColumnDefinitions="*,56,84,100,96,88,60,52,52,56,96"
+                                ColumnDefinitions="*,56,84,100,96,88,60,52,52,56"
                                 DockPanel.Dock="Top"
                                 RowDefinitions="Auto,Auto">
                                 <!--  The three sales columns share one word above their spans.  -->
@@ -872,26 +872,19 @@
                                             <TextBlock IsVisible="{Binding SortsBySoldMonth}" Text="{Binding SortArrow}" />
                                         </StackPanel>
                                     </Button>
-                                    <Button
-                                        Classes="ColumnHead Right"
-                                        Classes.On="{Binding SortsByProfitPerDay}"
-                                        Command="{Binding SortByCommand}"
-                                    Grid.Row="1"
-                                        CommandParameter="{x:Static vm:CraftBatchSort.ProfitPerDay}"
-                                        Grid.Column="10"
-                                        ToolTip.Tip="{l:Tr CraftBatchProfitPerDayTip}">
-                                        <StackPanel Orientation="Horizontal" Spacing="4">
-                                            <TextBlock Text="{l:Tr CraftBatchColumnProfitPerDay}" />
-                                            <TextBlock IsVisible="{Binding SortsByProfitPerDay}" Text="{Binding SortArrow}" />
-                                        </StackPanel>
-                                    </Button>
                                 </Grid>
                                 <Panel>
                                     <StackPanel Classes="EmptyState" IsVisible="{Binding IsEmpty}">
                                         <TextBlock Text="{l:Tr CraftBatchEmpty}" />
                                     </StackPanel>
                                     <ScrollViewer>
+                                        <!--  Only the rows in sight are drawn: a hundred drawn again at each price a trip read kept the app busy (D603).  -->
                                         <ItemsControl ItemsSource="{Binding Rows}" Name="BatchRows">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <VirtualizingStackPanel />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate x:DataType="vm:CraftBatchRowViewModel">
                                                     <!--  A row opens its craft on the other tab.  -->
@@ -905,7 +898,7 @@
                                                         HorizontalContentAlignment="Stretch"
                                                         Padding="0"
                                                         ToolTip.Tip="{Binding Tip}">
-                                                        <Grid ColumnDefinitions="*,56,84,100,96,88,60,52,52,56,96">
+                                                        <Grid ColumnDefinitions="*,56,84,100,96,88,60,52,52,56">
                                                             <DockPanel>
                                                                 <Border Classes="Thumb" Margin="4,0,4,0">
                                                                     <Image
@@ -974,12 +967,6 @@
                                                                 Classes.Dim="{Binding IsUnknownSales}"
                                                                 Grid.Column="9"
                                                                 Text="{Binding SoldMonth}" />
-                                                            <TextBlock
-                                                                Classes="Cell Num Strong"
-                                                                Classes.Gain="{Binding IsProfitable}"
-                                                                Classes.Loss="{Binding IsLoss}"
-                                                                Grid.Column="10"
-                                                                Text="{Binding ProfitPerDay}" />
                                                         </Grid>
                                                     </Button>
                                                 </DataTemplate>

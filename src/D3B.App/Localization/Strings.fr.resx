@@ -4469,6 +4469,9 @@
   <data name="PriceFetchCapped" xml:space="preserve">
     <value>{0} objets sur {1} par appui, ceux sans prix d'abord, puis les plus précieux : appuyez à nouveau pour la suite</value>
   </data>
+  <data name="PriceFetchProgress" xml:space="preserve">
+    <value>{0} / {1} relevés</value>
+  </data>
   <data name="PriceFetchNoItems" xml:space="preserve">
     <value>Aucun objet affiché à relever</value>
   </data>
@@ -4989,9 +4992,6 @@ Historique des ventes lu {5}</value>
   <data name="CraftBatchColumnSoldMonth" xml:space="preserve">
     <value>30 j</value>
   </data>
-  <data name="CraftBatchColumnProfitPerDay" xml:space="preserve">
-    <value>Bénéfice/jour</value>
-  </data>
   <data name="CraftBatchCostTip" xml:space="preserve">
     <value>Ce que coûte un craft, chaque ingrédient acheté en lots exacts ou crafté, au moins cher, comme dans Un objet. Un ingrédient sans prix compte pour rien : le coût est alors un minimum.</value>
   </data>
@@ -5006,9 +5006,6 @@ Historique des ventes lu {5}</value>
   </data>
   <data name="CraftBatchSoldTip" xml:space="preserve">
     <value>Combien l'HDV en a vendu sur la période, d'après le dernier historique de ventes de l'objet</value>
-  </data>
-  <data name="CraftBatchProfitPerDayTip" xml:space="preserve">
-    <value>Le bénéfice multiplié par les ventes par jour, en moyenne sur 30 jours : ce que le craft rapporte par jour si vous vendez au rythme du marché</value>
   </data>
   <data name="CraftBatchSortedLastTip" xml:space="preserve">
     <value>Une ligne dont le coût manque d'un prix, ou dont l'objet n'a pas de prix, passe en dernier.</value>

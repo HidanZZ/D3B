@@ -1,3 +1,4 @@
+using CommunityToolkit.Mvvm.ComponentModel;
 using D3B.App.Controls;
 using D3B.App.Localization;
 using D3B.Bot.Market;
@@ -12,10 +13,11 @@ namespace D3B.App.ViewModels.Market;
 /// the whole list was read and the ranking starts again.
 /// </para>
 /// <para>
-/// One trip at a time: while one goes, the three wait; once back, the page reads again.
+/// One trip at a time: while one goes, the three wait and <see cref="Progress"/> says how many of its items were read so far;
+/// once back, the page reads again, every price and history the trip read at once (D603).
 /// </para>
 /// </remarks>
-internal sealed class PriceFetchesViewModel
+internal sealed partial class PriceFetchesViewModel : ObservableObject
 {
     /// <summary>How many items a press fetches at most.</summary>
     public const int AtMost = 100;
@@ -25,7 +27,8 @@ internal sealed class PriceFetchesViewModel
     private readonly Action _fetched;
     private IItemPriceTrips? _trips;
     private ProfitCharacterViewModel? _character;
-    private bool _fetching;
+    private PriceBook? _book;
+    private Trip? _trip;
 
     /// <summary>Initializes a new instance of the <see cref="PriceFetchesViewModel"/> class.</summary>
     /// <param name="localizer">The app's texts.</param>
@@ -50,6 +53,14 @@ internal sealed class PriceFetchesViewModel
     /// <summary>Gets the fetch of every item's sales history alone, however recent.</summary>
     public PriceFetchViewModel Histories { get; }
 
+    /// <summary>Gets how many of the trip's items were read so far, « 34 / 100 », while one goes, else an empty text.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsFetching))]
+    public partial string Progress { get; private set; } = "";
+
+    /// <summary>Gets whether a trip goes.</summary>
+    public bool IsFetching => Progress.Length > 0;
+
     /// <summary>Ranks items as a press takes them: those without a value first, in their order, then the most valuable.</summary>
     /// <param name="items">Each item once, with its value on the page, none without a price.</param>
     /// <returns>The items ranked.</returns>
@@ -58,14 +69,15 @@ internal sealed class PriceFetchesViewModel
         return [.. items.OrderBy(item => item.Value is null ? 0 : 1).ThenByDescending(item => item.Value ?? 0).Select(item => item.ItemId)];
     }
 
-    /// <summary>Reads the page's items and the character again.</summary>
+    /// <summary>Reads the page's items and the character again, and how far the trip going is.</summary>
     /// <param name="trips">The price trips, if the host makes any.</param>
     /// <param name="character">The character chosen, if one is.</param>
     /// <param name="needed">The items lacking a price or a history, or with an old one, ranked (<see cref="Ranked"/>).</param>
     /// <param name="all">Every item the page shows, ranked.</param>
     /// <param name="nothingNeeded">What the page says when none lacks anything.</param>
     /// <param name="histories">The items whose sales histories the page reads, ranked: every item it shows, or only those it sells.</param>
-    public void Update(IItemPriceTrips? trips, ProfitCharacterViewModel? character, IReadOnlyList<int> needed, IReadOnlyList<int> all, string nothingNeeded, IReadOnlyList<int> histories)
+    /// <param name="book">The page's prices and histories, which say how far a trip is and show what it read once over, if the page reads any.</param>
+    public void Update(IItemPriceTrips? trips, ProfitCharacterViewModel? character, IReadOnlyList<int> needed, IReadOnlyList<int> all, string nothingNeeded, IReadOnlyList<int> histories, PriceBook? book = null)
     {
         ArgumentNullException.ThrowIfNull(needed);
         ArgumentNullException.ThrowIfNull(all);
@@ -73,13 +85,17 @@ internal sealed class PriceFetchesViewModel
 
         _trips = trips;
         _character = character;
+        _book = book;
 
         string? whyNot = null;
-        var free = !_fetching && trips is not null && character is not null && trips.CanFetch(character.Key, out whyNot);
+        var free = _trip is null && trips is not null && character is not null && trips.CanFetch(character.Key, out whyNot);
 
         Update(Prices, needed, "ProfitFetchTip", nothingNeeded, free, whyNot);
         Update(Forced, all, "PriceFetchForcedTip", _localizer["PriceFetchNoItems"], free, whyNot);
         Update(Histories, histories, "PriceFetchHistoriesTip", _localizer["PriceFetchNoItems"], free, whyNot);
+
+        if (_trip is { } trip)
+            Progress = ProgressOf(trip);
     }
 
     private void Update(PriceFetchViewModel action, IReadOnlyList<int> ranked, string tip, string nothing, bool free, string? whyNot)
@@ -97,6 +113,15 @@ internal sealed class PriceFetchesViewModel
             : _localizer.Format(tip, action.Items.Count);
     }
 
+    // The items read since the trip left: a price seen since, or a history for a trip of histories alone.
+    private string ProgressOf(Trip trip)
+    {
+        var read = _book is not { } book ? 0
+            : trip.Items.Count(item => (trip.Histories ? book.HistorySeenAt(item) : book.SeenAt(item)) >= trip.Since);
+
+        return _localizer.Format("PriceFetchProgress", read, trip.Items.Count);
+    }
+
     private async Task FetchAsync(PriceFetchViewModel action)
     {
         if (_trips is not { } trips || _character is not { } character)
@@ -105,7 +130,8 @@ internal sealed class PriceFetchesViewModel
         var items = action.Items;
         var histories = action.Mode is ItemFetchMode.Histories;
 
-        _fetching = true;
+        _trip = new Trip(items, histories, _book?.Now ?? DateTimeOffset.MaxValue);
+        Progress = ProgressOf(_trip);
         Prices.CanFetch = Forced.CanFetch = Histories.CanFetch = false;
         _toasts?.Show(new Toast(_localizer.Format(histories ? "PriceFetchingHistories" : "ProfitFetching", items.Count), Tone.Info));
 
@@ -126,9 +152,14 @@ internal sealed class PriceFetchesViewModel
         }
         finally
         {
-            _fetching = false;
+            _trip = null;
+            Progress = "";
         }
 
+        _book?.Settle();
         _fetched();
     }
+
+    // The trip going: its items, whether it reads their histories alone, and when it left on the book's clock.
+    private sealed record Trip(IReadOnlyList<int> Items, bool Histories, DateTimeOffset Since);
 }

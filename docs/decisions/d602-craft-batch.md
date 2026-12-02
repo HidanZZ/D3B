@@ -1,11 +1,12 @@
-# The craft page's batch (D602)
+# The craft page's batch (D602 to D603)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md).
 
 ## D602: The craft page's « Batch » tab lists every craft its filters keep, costed as one item's tab costs it, with its sale price, profit, margin, sales and profit a day, sortable by any column, the rows lacking a cost or a price last
 
 *2026-12-02, outside the roadmap's steps, asked by the owner: which rings and amulets of levels 190 to 200 to craft, by what
-sells in a month, a week or by profit, without opening them one by one. Builds on D597, D598, D600, D601.*
+sells in a month, a week or by profit, without opening them one by one. Builds on D597, D598, D600, D601. The profit a
+day is superseded by D603: the owner had the column removed.*
 
 - **The tab.** The craft page gets the farming page's two tabs: « One item », as before, and « Batch » (`CraftBatchViewModel`,
   `CraftTab`). The batch reads D597's recipes catalog and keeps the crafts whose item matches every filter: its types (chips for
@@ -32,3 +33,34 @@ sells in a month, a week or by profit, without opening them one by one. Builds o
 - **Rejected.** Reckoning on another thread: the measured times stay under a frame's few. A tax constant: the marketplace's
   tax was never measured, and a guessed one would hide which figures are the market's. The profit a day by the last 24 hours:
   one day's sales are too few to rank by.
+
+## D603: The craft and farming pages show what a price trip reads at most once every 3 seconds and all of it once the trip is over, their long lists draw only the rows in sight, and the batch loses its profit a day
+
+*2026-12-02, outside the roadmap's steps, asked by the owner: a press of the batch's trip on many items stopped and froze the
+app. The profit a day removed at the owner's request. Builds on D597, D600, D601, D602.*
+
+- **Measured.** The owner's capture of the frozen session (16:07 to 16:12): one press of « Fetch all », 100 items, three
+  marketplaces. Every request was answered: 200 prices asked, 200 answered (one unfollow unanswered, as always), 100 histories
+  asked, 100 answered; the bot left the last marketplace at 16:10:26 and was home at 16:10:30, as its journal says. The trip
+  neither stopped nor waited: the app did. A trip records a price or a history about every 0.55 s. Each moved the pages'
+  version, and the craft page's batch made its 137 to 150 rows again (`Rows` replaced) and Avalonia laid out every one of
+  them, no list being virtualized: on the owner's pack and prices (470 known, rings and amulets 195 to 200, a headless window
+  of 1568 × 846, Debug), 200 changes cost 28 s of the view models and 217 s of layout and drawing, about 1.2 s of the UI
+  thread for each change coming every 0.55 s. The thread never caught up while the trip went, nor for minutes after.
+- **Shown every 3 seconds.** `PriceBook.Version` folds the histories' changes in with the prices' and moves at most once every
+  `PriceBook.ShownEvery` (3 s), on the first change after a quiet spell; the craft batch and the farming page no longer count
+  the histories themselves. Once a trip is over, `PriceFetchesViewModel` calls `PriceBook.Settle`, so that everything it
+  read shows at once. The same 200 changes, at the trip's pace, now cost 1.7 s of the view models, 2 s of the farming page's
+  and 9.6 s of layout and drawing over the trip's 110 s; the trip's end 0.17 s.
+- **The rows in sight.** The batch's rows and the farming page's monsters and resources lay out in a `VirtualizingStackPanel`,
+  as the logs do: a hundred rows made again lay out only those on screen.
+- **Progress.** While a trip goes, the trip buttons say how many of its items it read, « 34 / 100 relevés »: an item's price
+  (or history, for a trip of histories) seen since the trip left.
+- **The bot's side** is unchanged: each price and history waits at most the bot's answer delay, an item without an answer is
+  passed, a marketplace that does not open is skipped and the trip goes on, and it comes back once (D597, D599). A test now
+  shows a price and a history never answered on one marketplace, then the next marketplace read, and the trip back.
+- **The profit a day is removed** from the batch: its column, its sort and its texts. A sort remembered in `app.json` on that
+  column gives the default order back: the profit, descending.
+- **Rejected.** Reckoning on another thread: the cost was the layout, which only the UI thread does. No figures moving while a
+  trip goes: a player browsing the marketplace records prices too, and the throttle covers both. A shorter delay: 3 s keeps the
+  UI thread under a fifth busy at the trip's pace on the slowest list measured.
