@@ -35,6 +35,13 @@ public sealed class ItemHistoryTests
     }
 
     [Fact]
+    public void TheSalesOfAWindowAreTheDaysItHolds()
+    {
+        // The craft page's batch says the counts themselves (D602): the month's 3 050, the week's 1 050.
+        Assert.Equal((3_050, 1_050), (_history.Sold(ItemHistory.Month), _history.Sold(ItemHistory.Week)));
+    }
+
+    [Fact]
     public void TheAveragePriceWeighsEachDayByWhatItSold()
     {
         Assert.Equal(470_000 / 3_050.0, _history.AveragePrice(ItemHistory.Month)!.Value, 9);

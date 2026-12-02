@@ -280,7 +280,7 @@ internal sealed partial class MainViewModel : ObservableObject
         };
         Properties.Asset.Rename = Assets.RenameAssetAsync;
         Statistics = new StatisticsViewModel(localizer);
-        Craft = new CraftViewModel(localizer, Toasts);
+        Craft = new CraftViewModel(localizer, Toasts, preferences?.CraftBatch, filter => _preferences?.RememberCraftBatch(filter));
         Farming = new FarmingViewModel(localizer, Toasts);
         Bottom = new BottomPanelViewModel(Layout, () => _host.Services, new LogsViewModel(localizer, choice, Toasts), new InspectorViewModel(localizer, choice), localizer);
         Bottom.HostFailure = () => IsFailed ? HostFailure : null;

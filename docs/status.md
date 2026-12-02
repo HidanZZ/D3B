@@ -90,6 +90,9 @@ As of 2026-11-28, after D589 (the app's 1.2.1, holding D586 to D588, no format c
   line, and the days selling the fights' count takes, flagged past 7 days; the resources sort by both.
 - **The price trips' three ways** (D601): the craft and farming pages fetch what is missing or old, every item again ignoring
   what is known, or every item's sales history alone, 100 items a press, those without a price first then the most valuable.
+- **The craft page's batch** (D602): every craft the filters keep (types, levels, profession, name, a known sale price) with
+  its cost, sale price, profit, margin, sales over 24 hours, 7 and 30 days and profit a day, sortable by any column, the rows
+  lacking a cost or a price last; a row opens its craft; the filters kept.
 
 ## Not measured in game
 - Smithmagic (D590): measured on one capture of the client's own runes, tested on the fake game; the bot's runes never sent in game.
@@ -117,6 +120,8 @@ As of 2026-11-28, after D589 (the app's 1.2.1, holding D586 to D588, no format c
   history requests tested on the fake game only, never sent in game, nor for an item not followed; the volume columns seen in
   headless drawings only, their tooltip and its line not drawn.
 - The price trips' three ways (D601): tested on the fake game and in headless drawings only; the split button's menu not drawn.
+- The craft page's batch (D602): tested on the test's fixture and seen in headless drawings only, not the running app; timed on
+  3.7.14.18's catalog with random prices and histories, not real ones; the types and profession menus not drawn.
 
 - Spanish (D554): the 1,853 texts of the studio and the modules translated by the lead, from the English and the owner's
   French, with a glossary of the game's Spanish names as the lead knows them (merkasako, jalató, PA, PM); no Spanish speaker

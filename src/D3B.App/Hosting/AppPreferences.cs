@@ -1,4 +1,5 @@
 using System.Text.Json;
+using D3B.App.ViewModels.Crafting;
 
 namespace D3B.App.Hosting;
 
@@ -44,6 +45,9 @@ internal sealed class AppPreferences
     /// <summary>Gets whether the player has read that the game sessions are recorded on this machine (D409).</summary>
     public bool CapturesNoticeSeen { get; private set; }
 
+    /// <summary>Gets the craft page's batch filters and sort (D602), or <see langword="null"/> for the defaults.</summary>
+    public CraftBatchFilter? CraftBatch { get; private set; }
+
     /// <summary>Gets whether the Library shows the project in its folders rather than by kind (D515).</summary>
     public bool LibraryByFolder { get; private set; }
 
@@ -78,7 +82,7 @@ internal sealed class AppPreferences
         {
             var stored = JsonSerializer.Deserialize<Stored>(File.ReadAllText(path));
 
-            return new AppPreferences(path, stored?.Language, stored?.Layout, stored?.Host, stored?.FoldedAssets, stored?.CapturesNoticeSeen is true, stored?.LibraryByFolder is true) { Tabs = stored?.Tabs };
+            return new AppPreferences(path, stored?.Language, stored?.Layout, stored?.Host, stored?.FoldedAssets, stored?.CapturesNoticeSeen is true, stored?.LibraryByFolder is true) { Tabs = stored?.Tabs, CraftBatch = stored?.CraftBatch };
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -133,6 +137,20 @@ internal sealed class AppPreferences
         Save();
     }
 
+    /// <summary>Remembers the craft page's batch filters and sort (D602).</summary>
+    /// <param name="filter">The filters and sort.</param>
+    public void RememberCraftBatch(CraftBatchFilter filter)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
+
+        // A record compares its list by reference: the types are compared one by one.
+        if (CraftBatch is { } kept && kept with { Types = filter.Types } == filter && kept.Types.SequenceEqual(filter.Types))
+            return;
+
+        CraftBatch = filter;
+        Save();
+    }
+
     /// <summary>Remembers that the player has read the notice of the recorded sessions.</summary>
     public void RememberCapturesNoticeSeen()
     {
@@ -162,7 +180,7 @@ internal sealed class AppPreferences
         try
         {
             Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Path)!);
-            File.WriteAllText(Path, JsonSerializer.Serialize(new Stored(Language, Layout, _host.Count > 0 ? _host : null, FoldedAssets.Count > 0 ? FoldedAssets : null, CapturesNoticeSeen ? true : null, LibraryByFolder ? true : null, Tabs), _json));
+            File.WriteAllText(Path, JsonSerializer.Serialize(new Stored(Language, Layout, _host.Count > 0 ? _host : null, FoldedAssets.Count > 0 ? FoldedAssets : null, CapturesNoticeSeen ? true : null, LibraryByFolder ? true : null, Tabs, CraftBatch), _json));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -170,5 +188,5 @@ internal sealed class AppPreferences
         }
     }
 
-    private sealed record Stored(string? Language, StudioLayoutState? Layout, IReadOnlyDictionary<string, string>? Host, IReadOnlyList<string>? FoldedAssets = null, bool? CapturesNoticeSeen = null, bool? LibraryByFolder = null, StudioTabsState? Tabs = null);
+    private sealed record Stored(string? Language, StudioLayoutState? Layout, IReadOnlyDictionary<string, string>? Host, IReadOnlyList<string>? FoldedAssets = null, bool? CapturesNoticeSeen = null, bool? LibraryByFolder = null, StudioTabsState? Tabs = null, CraftBatchFilter? CraftBatch = null);
 }

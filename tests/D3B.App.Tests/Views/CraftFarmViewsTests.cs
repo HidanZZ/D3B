@@ -6,6 +6,7 @@ using Avalonia.VisualTree;
 using D3B.App.Hosting;
 using D3B.App.Localization;
 using D3B.App.ViewModels;
+using D3B.App.ViewModels.Crafting;
 using D3B.App.ViewModels.Farming;
 using D3B.App.Views;
 using D3B.Bot.Characters;
@@ -143,6 +144,39 @@ public sealed class CraftFarmViewsTests : IAsyncDisposable
         Assert.Contains("Liste d'achats", french);
         Assert.Contains("Tailleur niveau 20 · 4 ingrédients", french);
         Assert.DoesNotContain(bought, text => text == "Plume de Piou");
+    }
+
+    [Fact]
+    public async Task TheCraftPagesBatchListsTheRingsAndAmuletsOfTheHighLevelsBySalesOfTheMonth()
+    {
+        var (runner, bot) = await ReadyAsync();
+        var now = _play.Time.GetUtcNow();
+
+        _data.PriceTheBatch(now);
+        _data.SellTheBatch(now);
+
+        var french = await DrawAsync(runner, bot, "craft-batch", main =>
+        {
+            main.ShowCraft();
+            main.Craft.ShowTabCommand.Execute(CraftTab.Batch);
+
+            var batch = main.Craft.Batch;
+
+            batch.Chips.Single(chip => chip.Ids.SequenceEqual([ProfitTestData.Ring])).SelectCommand.Execute(null);
+            batch.Chips.Single(chip => chip.Ids.SequenceEqual([ProfitTestData.Amulet])).SelectCommand.Execute(null);
+            batch.MinLevelText = "190";
+            batch.MaxLevelText = "200";
+            batch.SortByCommand.Execute(CraftBatchSort.SoldMonth);
+        });
+
+        Assert.Contains("En lot", french);
+        Assert.Contains("Anneau Glours", french);
+        Assert.Contains("Amulette Sram", french);
+        Assert.Contains("Vendus", french);
+        Assert.Contains("30 j", french);
+        Assert.Contains("Bénéfice/jour", french);
+        Assert.DoesNotContain("Amulette du Bouftou", french);
+        Assert.DoesNotContain("Ceinture du Bouftou", french);
     }
 
     [Fact]

@@ -64,10 +64,12 @@ internal sealed class PriceFetchesViewModel
     /// <param name="needed">The items lacking a price or a history, or with an old one, ranked (<see cref="Ranked"/>).</param>
     /// <param name="all">Every item the page shows, ranked.</param>
     /// <param name="nothingNeeded">What the page says when none lacks anything.</param>
-    public void Update(IItemPriceTrips? trips, ProfitCharacterViewModel? character, IReadOnlyList<int> needed, IReadOnlyList<int> all, string nothingNeeded)
+    /// <param name="histories">The items whose sales histories the page reads, ranked: every item it shows, or only those it sells.</param>
+    public void Update(IItemPriceTrips? trips, ProfitCharacterViewModel? character, IReadOnlyList<int> needed, IReadOnlyList<int> all, string nothingNeeded, IReadOnlyList<int> histories)
     {
         ArgumentNullException.ThrowIfNull(needed);
         ArgumentNullException.ThrowIfNull(all);
+        ArgumentNullException.ThrowIfNull(histories);
 
         _trips = trips;
         _character = character;
@@ -77,7 +79,7 @@ internal sealed class PriceFetchesViewModel
 
         Update(Prices, needed, "ProfitFetchTip", nothingNeeded, free, whyNot);
         Update(Forced, all, "PriceFetchForcedTip", _localizer["PriceFetchNoItems"], free, whyNot);
-        Update(Histories, all, "PriceFetchHistoriesTip", _localizer["PriceFetchNoItems"], free, whyNot);
+        Update(Histories, histories, "PriceFetchHistoriesTip", _localizer["PriceFetchNoItems"], free, whyNot);
     }
 
     private void Update(PriceFetchViewModel action, IReadOnlyList<int> ranked, string tip, string nothing, bool free, string? whyNot)

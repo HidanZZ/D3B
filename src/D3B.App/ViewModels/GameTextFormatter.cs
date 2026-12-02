@@ -80,6 +80,14 @@ internal sealed class GameTextFormatter
         return _tables is not null && _tables.Items.TryGetItem(itemId, out var item) && Text(item.NameId) is { } name ? name : _localizer.Format("ResourceNamed", itemId);
     }
 
+    /// <summary>Names a type of item, such as the amulets.</summary>
+    /// <param name="typeId">The type.</param>
+    /// <returns>Its name in the pack's texts, else its id.</returns>
+    public string ItemType(int typeId)
+    {
+        return _tables is not null && _tables.Items.TryGetType(typeId, out var type) && Text(type.NameId) is { } name ? name : _localizer.Format("ItemTypeNamed", typeId);
+    }
+
     /// <summary>Names a characteristic.</summary>
     /// <param name="characteristicId">The characteristic.</param>
     /// <returns>Its name in the pack's texts, else its id.</returns>

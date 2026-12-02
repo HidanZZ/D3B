@@ -1212,3 +1212,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The price trips' three ways (D601)
 
 - [D601](decisions/d601-price-fetch-modes.md#d601-the-craft-and-farming-pages-fetch-in-three-ways-a-hundred-items-a-press-the-items-without-a-price-first-then-the-most-valuable-the-prices-or-histories-missing-or-old-every-item-again-ignoring-what-is-known-and-every-items-sales-history-alone-still-following-each-item) The craft and farming pages fetch in three ways, a hundred items a press, the items without a price first then the most valuable: the prices or histories missing or old, every item again ignoring what is known, and every item's sales history alone, still following each item (2026-11-30)
+
+## The craft page's batch (D602)
+
+- [D602](decisions/d602-craft-batch.md#d602-the-craft-pages--batch--tab-lists-every-craft-its-filters-keep-costed-as-one-items-tab-costs-it-with-its-sale-price-profit-margin-sales-and-profit-a-day-sortable-by-any-column-the-rows-lacking-a-cost-or-a-price-last) The craft page's « Batch » tab lists every craft its filters keep, costed as one item's tab costs it, with its sale price, profit, margin, sales and profit a day, sortable by any column, the rows lacking a cost or a price last (2026-12-02)

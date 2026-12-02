@@ -1,6 +1,7 @@
 using D3B.App.Hosting;
 using D3B.App.Localization;
 using D3B.App.ViewModels;
+using D3B.App.ViewModels.Crafting;
 using D3B.App.ViewModels.Studio;
 using D3B.Data.Tests;
 
@@ -25,6 +26,21 @@ public sealed class AppPreferencesTests
         Assert.Equal("fr", next.Language);
         Assert.Equal((260d, 400d, 180d, "World"), (next.Layout!.LeftWidth, next.Layout.RightWidth, next.Layout.BottomHeight, next.Layout.View));
         Assert.Equal(["Side", "Bottom"], next.Layout.Shown);
+    }
+
+    [Fact]
+    public void TheCraftBatchsFiltersAndSortAreRememberedFromOneRunToTheNext()
+    {
+        using var directory = new TemporaryDirectory();
+        var path = directory.Combine("app.json");
+        var filter = new CraftBatchFilter { Types = [1, 9], MinLevel = 190, MaxLevel = 200, Job = 16, Search = "anneau", OnlyPriced = true, Sort = CraftBatchSort.SoldMonth, Ascending = true };
+
+        AppPreferences.Load(path).RememberCraftBatch(filter);
+
+        var next = AppPreferences.Load(path).CraftBatch;
+
+        Assert.Equal(filter with { Types = next!.Types }, next);
+        Assert.Equal([1, 9], next.Types);
     }
 
     [Fact]

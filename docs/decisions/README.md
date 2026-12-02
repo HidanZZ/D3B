@@ -180,3 +180,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [The price trip's stops (D599)](d599-price-trip-stops.md): 1 decision, 4 KB.
 - [The marketplace's sales volume (D600)](d600-market-sales-volume.md): 1 decision, 4 KB.
 - [The price trips' three ways (D601)](d601-price-fetch-modes.md): 1 decision, 3 KB.
+- [The craft page's batch (D602)](d602-craft-batch.md): 1 decision, 3 KB.

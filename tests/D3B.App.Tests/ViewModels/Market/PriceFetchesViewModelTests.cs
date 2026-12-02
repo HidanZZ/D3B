@@ -25,25 +25,25 @@ public sealed class PriceFetchesViewModelTests
         var fetches = new PriceFetchesViewModel(_localizer, new Toasts(), () => { });
         IReadOnlyList<int> all = [.. Enumerable.Range(1, 250)];
 
-        fetches.Update(_trips, _character, [], all, "Nothing");
+        fetches.Update(_trips, _character, [], all, "Nothing", all);
 
         Assert.Equal(Enumerable.Range(1, 100), fetches.Forced.Items);
         Assert.Equal(_localizer.Format("PriceFetchForcedTip", 100) + Environment.NewLine + _localizer.Format("PriceFetchCapped", 100, 250), fetches.Forced.Tip);
 
         await fetches.Forced.FetchCommand.ExecuteAsync(null);
-        fetches.Update(_trips, _character, [], all, "Nothing");
+        fetches.Update(_trips, _character, [], all, "Nothing", all);
 
         // The histories' button keeps its own turn: it starts from the most valuable.
         Assert.Equal(Enumerable.Range(101, 100), fetches.Forced.Items);
         Assert.Equal(Enumerable.Range(1, 100), fetches.Histories.Items);
 
         await fetches.Forced.FetchCommand.ExecuteAsync(null);
-        fetches.Update(_trips, _character, [], all, "Nothing");
+        fetches.Update(_trips, _character, [], all, "Nothing", all);
 
         Assert.Equal(Enumerable.Range(201, 50).Concat(Enumerable.Range(1, 50)), fetches.Forced.Items);
 
         await fetches.Forced.FetchCommand.ExecuteAsync(null);
-        fetches.Update(_trips, _character, [], all, "Nothing");
+        fetches.Update(_trips, _character, [], all, "Nothing", all);
 
         Assert.Equal(Enumerable.Range(1, 100), fetches.Forced.Items);
         Assert.Equal([ItemFetchMode.PricesForced, ItemFetchMode.PricesForced, ItemFetchMode.PricesForced], _trips.Asked.Select(asked => asked.Mode));
@@ -60,22 +60,22 @@ public sealed class PriceFetchesViewModelTests
             return (fetch.CanFetch, fetch.Tip);
         }
 
-        fetches.Update(null, _character, [1], [1], "Nothing");
+        fetches.Update(null, _character, [1], [1], "Nothing", [1]);
         Assert.Equal((false, _localizer["ProfitFetchUnavailable"]), Of(fetches.Prices));
 
-        fetches.Update(_trips, null, [1], [1], "Nothing");
+        fetches.Update(_trips, null, [1], [1], "Nothing", [1]);
         Assert.Equal((false, _localizer["ProfitFetchNoCharacter"]), Of(fetches.Histories));
 
-        fetches.Update(_trips, _character, [], [1], "Nothing");
+        fetches.Update(_trips, _character, [], [1], "Nothing", [1]);
         Assert.Equal((false, "Nothing"), Of(fetches.Prices));
         Assert.Equal((true, _localizer.Format("PriceFetchForcedTip", 1)), Of(fetches.Forced));
         Assert.Equal((true, _localizer.Format("PriceFetchHistoriesTip", 1)), Of(fetches.Histories));
 
-        fetches.Update(_trips, _character, [], [], "Nothing");
+        fetches.Update(_trips, _character, [], [], "Nothing", []);
         Assert.Equal((false, _localizer["PriceFetchNoItems"]), Of(fetches.Forced));
 
         _trips.Block = "Busy";
-        fetches.Update(_trips, _character, [1], [1], "Nothing");
+        fetches.Update(_trips, _character, [1], [1], "Nothing", [1]);
         Assert.All([fetches.Prices, fetches.Forced, fetches.Histories], fetch => Assert.Equal((false, "Busy"), Of(fetch)));
     }
 }

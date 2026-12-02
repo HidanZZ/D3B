@@ -1234,6 +1234,11 @@ bottom panel and the Details hidden until needed.
   The farming page's drops and resources say what the marketplace sells a day over 30 days, the last 24 hours, the week and
   the month's line in its tooltip (`Controls.Sparkline`), and the days selling the fights' count takes, flagged past 7 days
   (`FarmingVolumeViewModel`, D600), from `ProfitSources.History`; the resources sort by worth, sales or days to sell.
+  The craft page's « Batch » tab (`CraftBatchViewModel`, D602) costs every recipe its filters keep with the same `CraftPlanner`,
+  for one item, the plans kept by item until a price changes; its rows (`CraftBatchRowViewModel`) say the sale price, profit,
+  margin, `ItemHistory.Sold` over 1, 7 and 30 days and the profit a day, sorted by any column, and its own
+  `PriceFetchesViewModel` takes the crafts and their ingredients, the histories the crafts alone. Its filters are kept in
+  `app.json` (`AppPreferences.CraftBatch`).
 
 ## Storage
 

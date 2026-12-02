@@ -830,7 +830,7 @@ internal sealed partial class FarmingViewModel : ObservableObject
 
     private void RefreshFetch()
     {
-        Fetches.Update(_sources!.Trips, Character, _needed, _shownItems, _localizer["FarmingFetchNothing"]);
+        Fetches.Update(_sources!.Trips, Character, _needed, _shownItems, _localizer["FarmingFetchNothing"], _shownItems);
     }
 
     [RelayCommand]

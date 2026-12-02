@@ -4899,4 +4899,118 @@ Sales history read {5}</value>
   <data name="FarmingVolumeUnknown" xml:space="preserve">
     <value>No sales history known: fetching the prices reads it</value>
   </data>
+  <data name="CraftTabItem" xml:space="preserve">
+    <value>One item</value>
+  </data>
+  <data name="CraftTabBatch" xml:space="preserve">
+    <value>Batch</value>
+  </data>
+  <data name="CraftBatchFilters" xml:space="preserve">
+    <value>Filters</value>
+  </data>
+  <data name="CraftBatchSearch" xml:space="preserve">
+    <value>Search an item</value>
+  </data>
+  <data name="CraftBatchTypes" xml:space="preserve">
+    <value>Item types</value>
+  </data>
+  <data name="CraftBatchEveryType" xml:space="preserve">
+    <value>Every type</value>
+  </data>
+  <data name="CraftBatchWeapons" xml:space="preserve">
+    <value>Weapons</value>
+  </data>
+  <data name="CraftBatchJob" xml:space="preserve">
+    <value>Profession</value>
+  </data>
+  <data name="CraftBatchEveryJob" xml:space="preserve">
+    <value>Every profession</value>
+  </data>
+  <data name="CraftBatchOnlyPriced" xml:space="preserve">
+    <value>Only with a known sale price</value>
+  </data>
+  <data name="CraftBatchSummaryOne" xml:space="preserve">
+    <value>{0} item</value>
+  </data>
+  <data name="CraftBatchSummaryOther" xml:space="preserve">
+    <value>{0} items</value>
+  </data>
+  <data name="CraftBatchSummaryMore" xml:space="preserve">
+    <value>First {0} of {1} items</value>
+  </data>
+  <data name="CraftBatchEmpty" xml:space="preserve">
+    <value>No craftable item for these filters</value>
+  </data>
+  <data name="CraftBatchMissingOne" xml:space="preserve">
+    <value>{0} price missing</value>
+  </data>
+  <data name="CraftBatchMissingOther" xml:space="preserve">
+    <value>{0} prices missing</value>
+  </data>
+  <data name="CraftBatchSellTip" xml:space="preserve">
+    <value>Sale price read {0}</value>
+  </data>
+  <data name="CraftBatchHistoryTip" xml:space="preserve">
+    <value>Sales history read {0}</value>
+  </data>
+  <data name="CraftBatchOpenTip" xml:space="preserve">
+    <value>Click to open its recipe in One item</value>
+  </data>
+  <data name="CraftBatchColumnItem" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="CraftBatchColumnLevel" xml:space="preserve">
+    <value>Level</value>
+  </data>
+  <data name="CraftBatchColumnType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="CraftBatchColumnCost" xml:space="preserve">
+    <value>Cost</value>
+  </data>
+  <data name="CraftBatchColumnSell" xml:space="preserve">
+    <value>Sale price</value>
+  </data>
+  <data name="CraftBatchColumnProfit" xml:space="preserve">
+    <value>Profit</value>
+  </data>
+  <data name="CraftBatchColumnMargin" xml:space="preserve">
+    <value>Margin</value>
+  </data>
+  <data name="CraftBatchColumnSold" xml:space="preserve">
+    <value>Sold</value>
+  </data>
+  <data name="CraftBatchColumnSoldDay" xml:space="preserve">
+    <value>24 h</value>
+  </data>
+  <data name="CraftBatchColumnSoldWeek" xml:space="preserve">
+    <value>7 d</value>
+  </data>
+  <data name="CraftBatchColumnSoldMonth" xml:space="preserve">
+    <value>30 d</value>
+  </data>
+  <data name="CraftBatchColumnProfitPerDay" xml:space="preserve">
+    <value>Profit/day</value>
+  </data>
+  <data name="CraftBatchCostTip" xml:space="preserve">
+    <value>What one craft costs, each ingredient bought in exact lots or crafted, the cheaper way, as on One item. An ingredient without a price counts as nothing: the cost is then a least amount.</value>
+  </data>
+  <data name="CraftBatchSellColumnTip" xml:space="preserve">
+    <value>The item's cheapest price of one on the marketplace</value>
+  </data>
+  <data name="CraftBatchProfitTip" xml:space="preserve">
+    <value>Sale price minus the cost of one craft. No marketplace tax is taken off: D3B does not model one.</value>
+  </data>
+  <data name="CraftBatchMarginTip" xml:space="preserve">
+    <value>The profit over the cost</value>
+  </data>
+  <data name="CraftBatchSoldTip" xml:space="preserve">
+    <value>How many the marketplace sold over the period, from the item's last sales history</value>
+  </data>
+  <data name="CraftBatchProfitPerDayTip" xml:space="preserve">
+    <value>The profit times how many sell a day, averaged over 30 days: what crafting earns a day if you sell at the market's pace</value>
+  </data>
+  <data name="CraftBatchSortedLastTip" xml:space="preserve">
+    <value>A row whose cost lacks a price, or whose item has no price, comes last.</value>
+  </data>
 </root>

@@ -27,14 +27,22 @@ public sealed record ItemHistory(int ItemId, DateTimeOffset SeenAt, ImmutableArr
     /// <summary>Gets how many were sold over the 24 hours before <see cref="SeenAt"/>.</summary>
     public long SoldLastDay => Hours.Where(sale => sale.Time > SeenAt.AddDays(-1)).Sum(sale => (long)sale.Quantity);
 
+    /// <summary>Gets how many sold over the last days.</summary>
+    /// <param name="days">The days: today and the days before it, as UTC counts them.</param>
+    /// <returns>The quantity; 0 when none sold.</returns>
+    public long Sold(int days)
+    {
+        var (start, _) = Window(days);
+
+        return Days.Where(sale => sale.Time >= start).Sum(sale => (long)sale.Quantity);
+    }
+
     /// <summary>Gets how many sell a day, averaged over the last days.</summary>
     /// <param name="days">The days: today and the days before it, as UTC counts them.</param>
     /// <returns>The average a day; 0 when none sold.</returns>
     public double SoldPerDay(int days)
     {
-        var (start, length) = Window(days);
-
-        return Days.Where(sale => sale.Time >= start).Sum(sale => (double)sale.Quantity) / length.TotalDays;
+        return Sold(days) / Window(days).Length.TotalDays;
     }
 
     /// <summary>Gets the average price of one over the last days, each day weighed by how many sold.</summary>

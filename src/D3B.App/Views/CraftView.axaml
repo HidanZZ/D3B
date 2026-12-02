@@ -61,20 +61,43 @@
                             </Flyout>
                         </Button.Flyout>
                     </Button>
+                    <Border Classes="Segs">
+                        <StackPanel>
+                            <Button
+                                Classes="Seg"
+                                Classes.On="{Binding ShowsItem}"
+                                Command="{Binding ShowTabCommand}"
+                                CommandParameter="{x:Static vm:CraftTab.Item}"
+                                Content="{l:Tr CraftTabItem}"
+                                Name="TabItem" />
+                            <Button
+                                Classes="Seg"
+                                Classes.On="{Binding ShowsBatch}"
+                                Command="{Binding ShowTabCommand}"
+                                CommandParameter="{x:Static vm:CraftTab.Batch}"
+                                Content="{l:Tr CraftTabBatch}"
+                                Name="TabBatch" />
+                        </StackPanel>
+                    </Border>
                     <TextBlock
                         Classes="Caption Muted"
+                        IsVisible="{Binding ShowsItem}"
                         Margin="8,0,0,0"
                         Text="{l:Tr CraftQuantity}"
                         VerticalAlignment="Center" />
                     <TextBox
                         AutomationProperties.Name="{l:Tr CraftQuantity}"
                         Classes="Field"
+                        IsVisible="{Binding ShowsItem}"
                         Name="Quantity"
                         Text="{Binding QuantityText}"
                         VerticalAlignment="Center"
                         Width="72" />
                 </StackPanel>
-                <v:PriceFetchesView DataContext="{Binding Fetches}" Grid.Column="1" />
+                <Panel Grid.Column="1">
+                    <v:PriceFetchesView DataContext="{Binding Fetches}" IsVisible="{Binding $parent[UserControl].((vm:CraftViewModel)DataContext).ShowsItem}" />
+                    <v:PriceFetchesView DataContext="{Binding Batch.Fetches}" IsVisible="{Binding $parent[UserControl].((vm:CraftViewModel)DataContext).ShowsBatch}" />
+                </Panel>
             </Grid>
         </Border>
         <Panel>
@@ -87,373 +110,300 @@
                     TextAlignment="Center"
                     TextWrapping="Wrap" />
             </StackPanel>
-            <Grid
-                ColumnDefinitions="280,*"
-                ColumnSpacing="12"
-                IsVisible="{Binding IsAvailable}"
-                Margin="12">
-                <!--  The items with a recipe, searched by name.  -->
-                <Border Classes="Tile">
-                    <DockPanel>
-                        <StackPanel DockPanel.Dock="Top" Spacing="8">
-                            <TextBox
-                                AutomationProperties.Name="{l:Tr CraftSearch}"
-                                Classes="Search"
-                                Name="Search"
-                                PlaceholderText="{l:Tr CraftSearch}"
-                                Text="{Binding Search}">
-                                <TextBox.InnerLeftContent>
-                                    <c:Icon
-                                        Drawing="{StaticResource General.Search}"
-                                        Height="14"
-                                        Margin="8,0,0,0"
-                                        Width="14" />
-                                </TextBox.InnerLeftContent>
-                            </TextBox>
+            <Panel IsVisible="{Binding IsAvailable}">
+                <Grid
+                    ColumnDefinitions="280,*"
+                    ColumnSpacing="12"
+                    IsVisible="{Binding ShowsItem}"
+                    Margin="12"
+                    Name="ItemTab">
+                    <!--  The items with a recipe, searched by name.  -->
+                    <Border Classes="Tile">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Top" Spacing="8">
+                                <TextBox
+                                    AutomationProperties.Name="{l:Tr CraftSearch}"
+                                    Classes="Search"
+                                    Name="Search"
+                                    PlaceholderText="{l:Tr CraftSearch}"
+                                    Text="{Binding Search}">
+                                    <TextBox.InnerLeftContent>
+                                        <c:Icon
+                                            Drawing="{StaticResource General.Search}"
+                                            Height="14"
+                                            Margin="8,0,0,0"
+                                            Width="14" />
+                                    </TextBox.InnerLeftContent>
+                                </TextBox>
+                                <TextBlock
+                                    Classes="Caption Dim"
+                                    Margin="2,0,0,4"
+                                    Text="{Binding ResultsText}" />
+                            </StackPanel>
+                            <ScrollViewer>
+                                <ItemsControl ItemsSource="{Binding Results}" Name="Results">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:CraftItemViewModel">
+                                            <Button
+                                                Classes="MenuRow"
+                                                Classes.On="{Binding IsSelected}"
+                                                Command="{Binding SelectCommand}"
+                                                Height="40"
+                                                HorizontalAlignment="Stretch"
+                                                HorizontalContentAlignment="Stretch"
+                                                Padding="4"
+                                                ToolTip.Tip="{Binding Name}">
+                                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                                    <Border Classes="Thumb">
+                                                        <Image
+                                                            Margin="2"
+                                                            RenderOptions.BitmapInterpolationMode="HighQuality"
+                                                            Source="{Binding Icon}" />
+                                                    </Border>
+                                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock
+                                                            Classes="Dim"
+                                                            FontSize="11"
+                                                            Text="{Binding Detail}"
+                                                            TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Border>
+                    <Panel Grid.Column="1">
+                        <StackPanel Classes="EmptyState" IsVisible="{Binding ShowsChoose}">
+                            <c:Icon
+                                Drawing="{StaticResource Toolwindows.Craft}"
+                                Height="32"
+                                HorizontalAlignment="Center"
+                                Opacity="0.5"
+                                Width="32" />
+                            <TextBlock Classes="EmptyTitle" Text="{l:Tr CraftChooseTitle}" />
                             <TextBlock
-                                Classes="Caption Dim"
-                                Margin="2,0,0,4"
-                                Text="{Binding ResultsText}" />
+                                MaxWidth="420"
+                                Text="{l:Tr CraftChoose}"
+                                TextAlignment="Center"
+                                TextWrapping="Wrap" />
                         </StackPanel>
-                        <ScrollViewer>
-                            <ItemsControl ItemsSource="{Binding Results}" Name="Results">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate x:DataType="vm:CraftItemViewModel">
-                                        <Button
-                                            Classes="MenuRow"
-                                            Classes.On="{Binding IsSelected}"
-                                            Command="{Binding SelectCommand}"
-                                            Height="40"
-                                            HorizontalAlignment="Stretch"
-                                            HorizontalContentAlignment="Stretch"
-                                            Padding="4"
-                                            ToolTip.Tip="{Binding Name}">
-                                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
-                                                <Border Classes="Thumb">
-                                                    <Image
-                                                        Margin="2"
-                                                        RenderOptions.BitmapInterpolationMode="HighQuality"
-                                                        Source="{Binding Icon}" />
-                                                </Border>
-                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                        <ScrollViewer IsVisible="{Binding HasItem}">
+                            <StackPanel Spacing="12">
+                                <!--  The item, what its craft costs, what it sells for, and the difference.  -->
+                                <Border Classes="Tile" Name="Header">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                        <Border Classes="Thumb Large">
+                                            <Image
+                                                Margin="4"
+                                                RenderOptions.BitmapInterpolationMode="HighQuality"
+                                                Source="{Binding Item.Icon}" />
+                                        </Border>
+                                        <StackPanel
+                                            Grid.Column="1"
+                                            Spacing="2"
+                                            VerticalAlignment="Center">
+                                            <TextBlock
+                                                Classes="Bright"
+                                                FontSize="16"
+                                                FontWeight="SemiBold"
+                                                Name="ItemName"
+                                                Text="{Binding Item.Name}"
+                                                TextTrimming="CharacterEllipsis" />
+                                            <TextBlock
+                                                Classes="Muted"
+                                                FontSize="12"
+                                                Text="{Binding RecipeText}"
+                                                TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <StackPanel
+                                            Grid.Column="2"
+                                            Orientation="Horizontal"
+                                            Spacing="24"
+                                            VerticalAlignment="Center">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Classes="Caption Muted" Text="{l:Tr CraftCost}" />
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <c:GlyphIcon
+                                                        Foreground="{DynamicResource WarningTextColor}"
+                                                        Height="16"
+                                                        Source="{Binding KamasGlyph}"
+                                                        VerticalAlignment="Center"
+                                                        Width="16" />
                                                     <TextBlock
-                                                        Classes="Dim"
-                                                        FontSize="11"
-                                                        Text="{Binding Detail}"
-                                                        TextTrimming="CharacterEllipsis" />
+                                                        Classes="Bright Figures"
+                                                        FontSize="16"
+                                                        FontWeight="SemiBold"
+                                                        Name="Total"
+                                                        Text="{Binding Total}" />
                                                 </StackPanel>
-                                            </Grid>
-                                        </Button>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
-                        </ScrollViewer>
-                    </DockPanel>
-                </Border>
-                <Panel Grid.Column="1">
-                    <StackPanel Classes="EmptyState" IsVisible="{Binding ShowsChoose}">
-                        <c:Icon
-                            Drawing="{StaticResource Toolwindows.Craft}"
-                            Height="32"
-                            HorizontalAlignment="Center"
-                            Opacity="0.5"
-                            Width="32" />
-                        <TextBlock Classes="EmptyTitle" Text="{l:Tr CraftChooseTitle}" />
-                        <TextBlock
-                            MaxWidth="420"
-                            Text="{l:Tr CraftChoose}"
-                            TextAlignment="Center"
-                            TextWrapping="Wrap" />
-                    </StackPanel>
-                    <ScrollViewer IsVisible="{Binding HasItem}">
-                        <StackPanel Spacing="12">
-                            <!--  The item, what its craft costs, what it sells for, and the difference.  -->
-                            <Border Classes="Tile" Name="Header">
-                                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                                    <Border Classes="Thumb Large">
-                                        <Image
-                                            Margin="4"
-                                            RenderOptions.BitmapInterpolationMode="HighQuality"
-                                            Source="{Binding Item.Icon}" />
-                                    </Border>
-                                    <StackPanel
-                                        Grid.Column="1"
-                                        Spacing="2"
-                                        VerticalAlignment="Center">
-                                        <TextBlock
-                                            Classes="Bright"
-                                            FontSize="16"
-                                            FontWeight="SemiBold"
-                                            Name="ItemName"
-                                            Text="{Binding Item.Name}"
-                                            TextTrimming="CharacterEllipsis" />
-                                        <TextBlock
-                                            Classes="Muted"
-                                            FontSize="12"
-                                            Text="{Binding RecipeText}"
-                                            TextTrimming="CharacterEllipsis" />
-                                    </StackPanel>
-                                    <StackPanel
-                                        Grid.Column="2"
-                                        Orientation="Horizontal"
-                                        Spacing="24"
-                                        VerticalAlignment="Center">
-                                        <StackPanel Spacing="2">
-                                            <TextBlock Classes="Caption Muted" Text="{l:Tr CraftCost}" />
-                                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                                <c:GlyphIcon
-                                                    Foreground="{DynamicResource WarningTextColor}"
-                                                    Height="16"
-                                                    Source="{Binding KamasGlyph}"
-                                                    VerticalAlignment="Center"
-                                                    Width="16" />
+                                                <TextBlock
+                                                    Classes="Stale"
+                                                    FontSize="11"
+                                                    IsVisible="{Binding IsIncomplete}"
+                                                    Text="{Binding TotalNote}" />
+                                            </StackPanel>
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Classes="Caption Muted" Text="{l:Tr CraftSell}" />
                                                 <TextBlock
                                                     Classes="Bright Figures"
                                                     FontSize="16"
                                                     FontWeight="SemiBold"
-                                                    Name="Total"
-                                                    Text="{Binding Total}" />
+                                                    Name="Sell"
+                                                    Text="{Binding Sell}" />
+                                                <TextBlock
+                                                    Classes="Dim"
+                                                    FontSize="11"
+                                                    Text="{Binding SellAge}" />
                                             </StackPanel>
-                                            <TextBlock
-                                                Classes="Stale"
-                                                FontSize="11"
-                                                IsVisible="{Binding IsIncomplete}"
-                                                Text="{Binding TotalNote}" />
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Classes="Caption Muted" Text="{l:Tr CraftProfit}" />
+                                                <TextBlock
+                                                    Classes="Figures"
+                                                    Classes.Gain="{Binding IsProfitable}"
+                                                    Classes.Loss="{Binding IsLoss}"
+                                                    FontSize="16"
+                                                    FontWeight="SemiBold"
+                                                    Name="Profit"
+                                                    Text="{Binding Profit}" />
+                                                <TextBlock
+                                                    Classes="Dim"
+                                                    FontSize="11"
+                                                    Text="{Binding Roi}" />
+                                            </StackPanel>
                                         </StackPanel>
-                                        <StackPanel Spacing="2">
-                                            <TextBlock Classes="Caption Muted" Text="{l:Tr CraftSell}" />
-                                            <TextBlock
-                                                Classes="Bright Figures"
-                                                FontSize="16"
-                                                FontWeight="SemiBold"
-                                                Name="Sell"
-                                                Text="{Binding Sell}" />
-                                            <TextBlock
-                                                Classes="Dim"
-                                                FontSize="11"
-                                                Text="{Binding SellAge}" />
-                                        </StackPanel>
-                                        <StackPanel Spacing="2">
-                                            <TextBlock Classes="Caption Muted" Text="{l:Tr CraftProfit}" />
-                                            <TextBlock
-                                                Classes="Figures"
-                                                Classes.Gain="{Binding IsProfitable}"
-                                                Classes.Loss="{Binding IsLoss}"
-                                                FontSize="16"
-                                                FontWeight="SemiBold"
-                                                Name="Profit"
-                                                Text="{Binding Profit}" />
-                                            <TextBlock
-                                                Classes="Dim"
-                                                FontSize="11"
-                                                Text="{Binding Roi}" />
-                                        </StackPanel>
-                                    </StackPanel>
-                                </Grid>
-                            </Border>
-                            <Border Classes="Notice" IsVisible="{Binding HasEstimates}">
-                                <TextBlock Text="{l:Tr CraftEstimates}" />
-                            </Border>
-                            <StackPanel Spacing="12">
-                                <!--  The recipe as a tree: each ingredient bought in exact lots or crafted, the cheaper way.  -->
-                                <Border Classes="Tile">
-                                    <StackPanel Spacing="6">
-                                        <Grid ColumnDefinitions="*,Auto">
-                                            <TextBlock Classes="SectionTitle" Text="{l:Tr CraftRecipe}" />
-                                            <c:Icon
-                                                Classes="Help"
-                                                Drawing="{StaticResource General.QuestionMark}"
-                                                Grid.Column="1"
-                                                ToolTip.Tip="{l:Tr CraftRuleTip}" />
-                                        </Grid>
-                                        <Grid ColumnDefinitions="*,64,140,150,110" Margin="0,4,0,0">
-                                            <TextBlock Classes="ColumnHead" Text="{l:Tr CraftColumnIngredient}" />
-                                            <TextBlock
-                                                Classes="ColumnHead"
-                                                Grid.Column="1"
-                                                HorizontalAlignment="Right"
-                                                Text="{l:Tr CraftColumnQuantity}" />
-                                            <TextBlock
-                                                Classes="ColumnHead"
-                                                Grid.Column="2"
-                                                HorizontalAlignment="Right"
-                                                Text="{l:Tr CraftColumnUnit}" />
-                                            <TextBlock
-                                                Classes="ColumnHead"
-                                                Grid.Column="3"
-                                                Margin="16,0,4,0"
-                                                Text="{l:Tr CraftColumnWay}" />
-                                            <TextBlock
-                                                Classes="ColumnHead"
-                                                Grid.Column="4"
-                                                HorizontalAlignment="Right"
-                                                Text="{l:Tr CraftColumnCost}" />
-                                        </Grid>
-                                        <ItemsControl ItemsSource="{Binding Rows}" Name="Tree">
-                                            <ItemsControl.ItemTemplate>
-                                                <DataTemplate x:DataType="vm:CraftRowViewModel">
-                                                    <Border Classes="TableRow" ToolTip.Tip="{Binding Tip}">
-                                                        <Grid ColumnDefinitions="*,64,140,150,110">
-                                                            <StackPanel
-                                                                Margin="{Binding Indent}"
-                                                                Orientation="Horizontal"
-                                                                Spacing="4">
-                                                                <Button
-                                                                    AutomationProperties.Name="{l:Tr CraftUnfold}"
-                                                                    Classes="Tool Small"
-                                                                    Command="{Binding ToggleCommand}"
-                                                                    IsVisible="{Binding HasChildren}">
-                                                                    <Panel>
-                                                                        <c:Icon
-                                                                            Drawing="{StaticResource General.ChevronRight}"
-                                                                            Height="12"
-                                                                            IsVisible="{Binding !IsExpanded}"
-                                                                            Width="12" />
-                                                                        <c:Icon
-                                                                            Drawing="{StaticResource General.ChevronDown}"
-                                                                            Height="12"
-                                                                            IsVisible="{Binding IsExpanded}"
-                                                                            Width="12" />
-                                                                    </Panel>
-                                                                </Button>
-                                                                <Border IsVisible="{Binding !HasChildren}" Width="24" />
-                                                                <Border Classes="Thumb">
-                                                                    <Image
-                                                                        Margin="2"
-                                                                        RenderOptions.BitmapInterpolationMode="HighQuality"
-                                                                        Source="{Binding Icon}" />
-                                                                </Border>
-                                                                <TextBlock
-                                                                    Classes="Cell"
-                                                                    Text="{Binding Name}" />
-                                                            </StackPanel>
-                                                            <TextBlock
-                                                                Classes="Cell Num"
-                                                                Grid.Column="1"
-                                                                Text="{Binding Quantity}" />
-                                                            <StackPanel
-                                                                Grid.Column="2"
-                                                                HorizontalAlignment="Right"
-                                                                VerticalAlignment="Center">
-                                                                <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
-                                                                    <TextBlock
-                                                                        Classes="Cell Dim"
-                                                                        IsVisible="{Binding IsEstimated}"
-                                                                        Margin="0"
-                                                                        Text="≈" />
-                                                                    <TextBlock
-                                                                        Classes="Cell Num"
-                                                                        Text="{Binding Unit}" />
-                                                                </StackPanel>
-                                                                <TextBlock
-                                                                    Classes="Cell Num Dim"
-                                                                    Classes.Stale="{Binding IsStale}"
-                                                                    FontSize="11"
-                                                                    Text="{Binding Age}" />
-                                                            </StackPanel>
-                                                            <StackPanel
-                                                                Grid.Column="3"
-                                                                Margin="16,0,0,0"
-                                                                Orientation="Horizontal"
-                                                                Spacing="2">
-                                                                <Border
-                                                                    Classes="Badge"
-                                                                    Classes.Bad="{Binding IsMissing}"
-                                                                    Classes.Good="{Binding IsCraft}"
-                                                                    Height="18">
-                                                                    <TextBlock Text="{Binding ChoiceText}" />
-                                                                </Border>
-                                                                <Button
-                                                                    AutomationProperties.Name="{l:Tr CraftAlwaysBuy}"
-                                                                    Classes="Tool Small"
-                                                                    Classes.On="{Binding IsAlwaysBought}"
-                                                                    Command="{Binding AlwaysBuyCommand}"
-                                                                    IsVisible="{Binding CanAlwaysBuy}"
-                                                                    ToolTip.Tip="{l:Tr CraftAlwaysBuyTip}">
-                                                                    <c:Icon
-                                                                        Drawing="{StaticResource General.Pin}"
-                                                                        Height="12"
-                                                                        Width="12" />
-                                                                </Button>
-                                                            </StackPanel>
-                                                            <TextBlock
-                                                                Classes="Cell Num Strong"
-                                                                Grid.Column="4"
-                                                                Text="{Binding Cost}" />
-                                                        </Grid>
-                                                    </Border>
-                                                </DataTemplate>
-                                            </ItemsControl.ItemTemplate>
-                                        </ItemsControl>
-                                    </StackPanel>
+                                    </Grid>
                                 </Border>
-                                <Grid ColumnDefinitions="3*,2*" ColumnSpacing="12">
-                                    <!--  What to buy, against the bags of the character chosen.  -->
-                                    <Border Classes="Tile" VerticalAlignment="Top">
+                                <Border Classes="Notice" IsVisible="{Binding HasEstimates}">
+                                    <TextBlock Text="{l:Tr CraftEstimates}" />
+                                </Border>
+                                <StackPanel Spacing="12">
+                                    <!--  The recipe as a tree: each ingredient bought in exact lots or crafted, the cheaper way.  -->
+                                    <Border Classes="Tile">
                                         <StackPanel Spacing="6">
                                             <Grid ColumnDefinitions="*,Auto">
-                                                <TextBlock Classes="SectionTitle" Text="{l:Tr CraftShopping}" />
-                                                <TextBlock
-                                                    Classes="Bright Figures"
-                                                    FontWeight="SemiBold"
+                                                <TextBlock Classes="SectionTitle" Text="{l:Tr CraftRecipe}" />
+                                                <c:Icon
+                                                    Classes="Help"
+                                                    Drawing="{StaticResource General.QuestionMark}"
                                                     Grid.Column="1"
-                                                    Name="ToBuy"
-                                                    Text="{Binding ToBuyTotal}" />
+                                                    ToolTip.Tip="{l:Tr CraftRuleTip}" />
                                             </Grid>
-                                            <Grid ColumnDefinitions="*,60,60,60,96" Margin="0,4,0,0">
-                                                <TextBlock Classes="ColumnHead" Text="{l:Tr CraftColumnItem}" />
+                                            <Grid ColumnDefinitions="*,64,140,150,110" Margin="0,4,0,0">
+                                                <TextBlock Classes="ColumnHead" Text="{l:Tr CraftColumnIngredient}" />
                                                 <TextBlock
                                                     Classes="ColumnHead"
                                                     Grid.Column="1"
                                                     HorizontalAlignment="Right"
-                                                    Text="{l:Tr CraftColumnNeed}" />
+                                                    Text="{l:Tr CraftColumnQuantity}" />
                                                 <TextBlock
                                                     Classes="ColumnHead"
                                                     Grid.Column="2"
                                                     HorizontalAlignment="Right"
-                                                    Text="{l:Tr CraftColumnHave}" />
+                                                    Text="{l:Tr CraftColumnUnit}" />
                                                 <TextBlock
                                                     Classes="ColumnHead"
                                                     Grid.Column="3"
-                                                    HorizontalAlignment="Right"
-                                                    Text="{l:Tr CraftColumnBuy}" />
+                                                    Margin="16,0,4,0"
+                                                    Text="{l:Tr CraftColumnWay}" />
                                                 <TextBlock
                                                     Classes="ColumnHead"
                                                     Grid.Column="4"
                                                     HorizontalAlignment="Right"
                                                     Text="{l:Tr CraftColumnCost}" />
                                             </Grid>
-                                            <ItemsControl ItemsSource="{Binding Shopping}" Name="Shopping">
+                                            <ItemsControl ItemsSource="{Binding Rows}" Name="Tree">
                                                 <ItemsControl.ItemTemplate>
-                                                    <DataTemplate x:DataType="vm:ShoppingRowViewModel">
-                                                        <Border Classes="TableRow" ToolTip.Tip="{Binding Lots}">
-                                                            <Grid ColumnDefinitions="*,60,60,60,96">
-                                                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                                                    <Border Classes="Thumb Small">
+                                                    <DataTemplate x:DataType="vm:CraftRowViewModel">
+                                                        <Border Classes="TableRow" ToolTip.Tip="{Binding Tip}">
+                                                            <Grid ColumnDefinitions="*,64,140,150,110">
+                                                                <StackPanel
+                                                                    Margin="{Binding Indent}"
+                                                                    Orientation="Horizontal"
+                                                                    Spacing="4">
+                                                                    <Button
+                                                                        AutomationProperties.Name="{l:Tr CraftUnfold}"
+                                                                        Classes="Tool Small"
+                                                                        Command="{Binding ToggleCommand}"
+                                                                        IsVisible="{Binding HasChildren}">
+                                                                        <Panel>
+                                                                            <c:Icon
+                                                                                Drawing="{StaticResource General.ChevronRight}"
+                                                                                Height="12"
+                                                                                IsVisible="{Binding !IsExpanded}"
+                                                                                Width="12" />
+                                                                            <c:Icon
+                                                                                Drawing="{StaticResource General.ChevronDown}"
+                                                                                Height="12"
+                                                                                IsVisible="{Binding IsExpanded}"
+                                                                                Width="12" />
+                                                                        </Panel>
+                                                                    </Button>
+                                                                    <Border IsVisible="{Binding !HasChildren}" Width="24" />
+                                                                    <Border Classes="Thumb">
                                                                         <Image
-                                                                            Margin="1"
+                                                                            Margin="2"
                                                                             RenderOptions.BitmapInterpolationMode="HighQuality"
                                                                             Source="{Binding Icon}" />
                                                                     </Border>
-                                                                    <TextBlock Classes="Cell" Text="{Binding Name}" />
+                                                                    <TextBlock
+                                                                        Classes="Cell"
+                                                                        Text="{Binding Name}" />
                                                                 </StackPanel>
                                                                 <TextBlock
                                                                     Classes="Cell Num"
                                                                     Grid.Column="1"
-                                                                    Text="{Binding Need}" />
-                                                                <TextBlock
-                                                                    Classes="Cell Num"
-                                                                    Classes.Gain="{Binding IsCovered}"
+                                                                    Text="{Binding Quantity}" />
+                                                                <StackPanel
                                                                     Grid.Column="2"
-                                                                    Text="{Binding Have}" />
+                                                                    HorizontalAlignment="Right"
+                                                                    VerticalAlignment="Center">
+                                                                    <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                                                                        <TextBlock
+                                                                            Classes="Cell Dim"
+                                                                            IsVisible="{Binding IsEstimated}"
+                                                                            Margin="0"
+                                                                            Text="≈" />
+                                                                        <TextBlock
+                                                                            Classes="Cell Num"
+                                                                            Text="{Binding Unit}" />
+                                                                    </StackPanel>
+                                                                    <TextBlock
+                                                                        Classes="Cell Num Dim"
+                                                                        Classes.Stale="{Binding IsStale}"
+                                                                        FontSize="11"
+                                                                        Text="{Binding Age}" />
+                                                                </StackPanel>
+                                                                <StackPanel
+                                                                    Grid.Column="3"
+                                                                    Margin="16,0,0,0"
+                                                                    Orientation="Horizontal"
+                                                                    Spacing="2">
+                                                                    <Border
+                                                                        Classes="Badge"
+                                                                        Classes.Bad="{Binding IsMissing}"
+                                                                        Classes.Good="{Binding IsCraft}"
+                                                                        Height="18">
+                                                                        <TextBlock Text="{Binding ChoiceText}" />
+                                                                    </Border>
+                                                                    <Button
+                                                                        AutomationProperties.Name="{l:Tr CraftAlwaysBuy}"
+                                                                        Classes="Tool Small"
+                                                                        Classes.On="{Binding IsAlwaysBought}"
+                                                                        Command="{Binding AlwaysBuyCommand}"
+                                                                        IsVisible="{Binding CanAlwaysBuy}"
+                                                                        ToolTip.Tip="{l:Tr CraftAlwaysBuyTip}">
+                                                                        <c:Icon
+                                                                            Drawing="{StaticResource General.Pin}"
+                                                                            Height="12"
+                                                                            Width="12" />
+                                                                    </Button>
+                                                                </StackPanel>
                                                                 <TextBlock
                                                                     Classes="Cell Num Strong"
-                                                                    Grid.Column="3"
-                                                                    Text="{Binding ToBuy}" />
-                                                                <TextBlock
-                                                                    Classes="Cell Num"
-                                                                    Classes.Stale="{Binding IsUnpriced}"
                                                                     Grid.Column="4"
                                                                     Text="{Binding Cost}" />
                                                             </Grid>
@@ -463,58 +413,585 @@
                                             </ItemsControl>
                                         </StackPanel>
                                     </Border>
-                                    <!--  The prices missing or old, and the trip that reads them.  -->
-                                    <Border
-                                        Classes="Tile"
-                                        Grid.Column="1"
-                                        IsVisible="{Binding HasIssues}"
-                                        Name="Issues"
-                                        VerticalAlignment="Top">
-                                        <StackPanel Spacing="6">
-                                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                                <c:Icon
-                                                    Classes="Small"
-                                                    Drawing="{StaticResource Status.Warning}"
-                                                    Tone="Warning"
-                                                    VerticalAlignment="Center" />
-                                                <TextBlock Classes="SectionTitle" Text="{Binding IssuesText}" />
-                                            </StackPanel>
-                                            <ItemsControl ItemsSource="{Binding Issues}">
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate x:DataType="m:PriceIssueViewModel">
-                                                        <Grid
-                                                            ColumnDefinitions="Auto,*,Auto"
-                                                            ColumnSpacing="6"
-                                                            Margin="0,2">
-                                                            <Border Classes="Thumb Small">
-                                                                <Image
-                                                                    Margin="1"
-                                                                    RenderOptions.BitmapInterpolationMode="HighQuality"
-                                                                    Source="{Binding Icon}" />
+                                    <Grid ColumnDefinitions="3*,2*" ColumnSpacing="12">
+                                        <!--  What to buy, against the bags of the character chosen.  -->
+                                        <Border Classes="Tile" VerticalAlignment="Top">
+                                            <StackPanel Spacing="6">
+                                                <Grid ColumnDefinitions="*,Auto">
+                                                    <TextBlock Classes="SectionTitle" Text="{l:Tr CraftShopping}" />
+                                                    <TextBlock
+                                                        Classes="Bright Figures"
+                                                        FontWeight="SemiBold"
+                                                        Grid.Column="1"
+                                                        Name="ToBuy"
+                                                        Text="{Binding ToBuyTotal}" />
+                                                </Grid>
+                                                <Grid ColumnDefinitions="*,60,60,60,96" Margin="0,4,0,0">
+                                                    <TextBlock Classes="ColumnHead" Text="{l:Tr CraftColumnItem}" />
+                                                    <TextBlock
+                                                        Classes="ColumnHead"
+                                                        Grid.Column="1"
+                                                        HorizontalAlignment="Right"
+                                                        Text="{l:Tr CraftColumnNeed}" />
+                                                    <TextBlock
+                                                        Classes="ColumnHead"
+                                                        Grid.Column="2"
+                                                        HorizontalAlignment="Right"
+                                                        Text="{l:Tr CraftColumnHave}" />
+                                                    <TextBlock
+                                                        Classes="ColumnHead"
+                                                        Grid.Column="3"
+                                                        HorizontalAlignment="Right"
+                                                        Text="{l:Tr CraftColumnBuy}" />
+                                                    <TextBlock
+                                                        Classes="ColumnHead"
+                                                        Grid.Column="4"
+                                                        HorizontalAlignment="Right"
+                                                        Text="{l:Tr CraftColumnCost}" />
+                                                </Grid>
+                                                <ItemsControl ItemsSource="{Binding Shopping}" Name="Shopping">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="vm:ShoppingRowViewModel">
+                                                            <Border Classes="TableRow" ToolTip.Tip="{Binding Lots}">
+                                                                <Grid ColumnDefinitions="*,60,60,60,96">
+                                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                                        <Border Classes="Thumb Small">
+                                                                            <Image
+                                                                                Margin="1"
+                                                                                RenderOptions.BitmapInterpolationMode="HighQuality"
+                                                                                Source="{Binding Icon}" />
+                                                                        </Border>
+                                                                        <TextBlock Classes="Cell" Text="{Binding Name}" />
+                                                                    </StackPanel>
+                                                                    <TextBlock
+                                                                        Classes="Cell Num"
+                                                                        Grid.Column="1"
+                                                                        Text="{Binding Need}" />
+                                                                    <TextBlock
+                                                                        Classes="Cell Num"
+                                                                        Classes.Gain="{Binding IsCovered}"
+                                                                        Grid.Column="2"
+                                                                        Text="{Binding Have}" />
+                                                                    <TextBlock
+                                                                        Classes="Cell Num Strong"
+                                                                        Grid.Column="3"
+                                                                        Text="{Binding ToBuy}" />
+                                                                    <TextBlock
+                                                                        Classes="Cell Num"
+                                                                        Classes.Stale="{Binding IsUnpriced}"
+                                                                        Grid.Column="4"
+                                                                        Text="{Binding Cost}" />
+                                                                </Grid>
                                                             </Border>
-                                                            <TextBlock
-                                                                Grid.Column="1"
-                                                                Text="{Binding Name}"
-                                                                TextTrimming="CharacterEllipsis"
-                                                                VerticalAlignment="Center" />
-                                                            <TextBlock
-                                                                Classes="Stale"
-                                                                FontSize="11"
-                                                                Grid.Column="2"
-                                                                Text="{Binding Reason}"
-                                                                VerticalAlignment="Center" />
-                                                        </Grid>
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
-                                        </StackPanel>
-                                    </Border>
-                                </Grid>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </Border>
+                                        <!--  The prices missing or old, and the trip that reads them.  -->
+                                        <Border
+                                            Classes="Tile"
+                                            Grid.Column="1"
+                                            IsVisible="{Binding HasIssues}"
+                                            Name="Issues"
+                                            VerticalAlignment="Top">
+                                            <StackPanel Spacing="6">
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <c:Icon
+                                                        Classes="Small"
+                                                        Drawing="{StaticResource Status.Warning}"
+                                                        Tone="Warning"
+                                                        VerticalAlignment="Center" />
+                                                    <TextBlock Classes="SectionTitle" Text="{Binding IssuesText}" />
+                                                </StackPanel>
+                                                <ItemsControl ItemsSource="{Binding Issues}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="m:PriceIssueViewModel">
+                                                            <Grid
+                                                                ColumnDefinitions="Auto,*,Auto"
+                                                                ColumnSpacing="6"
+                                                                Margin="0,2">
+                                                                <Border Classes="Thumb Small">
+                                                                    <Image
+                                                                        Margin="1"
+                                                                        RenderOptions.BitmapInterpolationMode="HighQuality"
+                                                                        Source="{Binding Icon}" />
+                                                                </Border>
+                                                                <TextBlock
+                                                                    Grid.Column="1"
+                                                                    Text="{Binding Name}"
+                                                                    TextTrimming="CharacterEllipsis"
+                                                                    VerticalAlignment="Center" />
+                                                                <TextBlock
+                                                                    Classes="Stale"
+                                                                    FontSize="11"
+                                                                    Grid.Column="2"
+                                                                    Text="{Binding Reason}"
+                                                                    VerticalAlignment="Center" />
+                                                            </Grid>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </StackPanel>
                             </StackPanel>
+                        </ScrollViewer>
+                    </Panel>
+                </Grid>
+                <!--  Every craft the filters keep, a row each, sorted by any column (D602).  -->
+                <Grid
+                    ColumnDefinitions="240,*"
+                    ColumnSpacing="12"
+                    DataContext="{Binding Batch}"
+                    IsVisible="{Binding $parent[UserControl].((vm:CraftViewModel)DataContext).ShowsBatch}"
+                    Margin="12"
+                    Name="BatchTab"
+                    x:DataType="vm:CraftBatchViewModel">
+                    <Border Classes="Tile" VerticalAlignment="Top">
+                        <StackPanel Spacing="10">
+                            <TextBlock Classes="SectionTitle" Text="{l:Tr CraftBatchFilters}" />
+                            <TextBox
+                                AutomationProperties.Name="{l:Tr CraftBatchSearch}"
+                                Classes="Search"
+                                Name="BatchSearch"
+                                PlaceholderText="{l:Tr CraftBatchSearch}"
+                                Text="{Binding Search}">
+                                <TextBox.InnerLeftContent>
+                                    <c:Icon
+                                        Drawing="{StaticResource General.Search}"
+                                        Height="14"
+                                        Margin="8,0,0,0"
+                                        Width="14" />
+                                </TextBox.InnerLeftContent>
+                            </TextBox>
+                            <StackPanel Spacing="4">
+                                <TextBlock Classes="Caption Muted" Text="{l:Tr CraftBatchTypes}" />
+                                <ItemsControl ItemsSource="{Binding Chips}" Name="TypeChips">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <WrapPanel />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:CraftChoiceViewModel">
+                                            <Button
+                                                Classes="Tool Small"
+                                                Classes.On="{Binding IsSelected}"
+                                                Command="{Binding SelectCommand}"
+                                                Content="{Binding Name}"
+                                                FontSize="11"
+                                                Margin="0,0,2,2"
+                                                Padding="6,0" />
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <Button
+                                    AutomationProperties.Name="{l:Tr CraftBatchTypes}"
+                                    Classes="Dd"
+                                    HorizontalAlignment="Stretch"
+                                    Name="TypesMenu">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Text="{Binding TypesText}" TextTrimming="CharacterEllipsis" />
+                                        <c:Icon
+                                            Drawing="{StaticResource General.ChevronDown}"
+                                            Grid.Column="1"
+                                            Height="10"
+                                            Opacity="0.6"
+                                            VerticalAlignment="Center"
+                                            Width="10" />
+                                    </Grid>
+                                    <Button.Flyout>
+                                        <!--  Several types are ticked in a row: a row leaves the menu open.  -->
+                                        <Flyout FlyoutPresenterClasses="Bare" Placement="BottomEdgeAlignedLeft">
+                                            <Border Classes="MenuPopup" MinWidth="220">
+                                                <ScrollViewer MaxHeight="420">
+                                                    <ItemsControl ItemsSource="{Binding Types}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate x:DataType="vm:CraftChoiceViewModel">
+                                                                <Button
+                                                                    Classes="MenuRow"
+                                                                    Classes.On="{Binding IsSelected}"
+                                                                    Command="{Binding SelectCommand}"
+                                                                    Content="{Binding Name}" />
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </ScrollViewer>
+                                            </Border>
+                                        </Flyout>
+                                    </Button.Flyout>
+                                </Button>
+                            </StackPanel>
+                            <Grid
+                                ColumnDefinitions="*,124"
+                                RowDefinitions="Auto"
+                                RowSpacing="8">
+                                <TextBlock
+                                    Classes="Caption Muted"
+                                    Text="{l:Tr FarmingLevelRange}"
+                                    VerticalAlignment="Center" />
+                                <Grid
+                                    ColumnDefinitions="*,Auto,*"
+                                    ColumnSpacing="4"
+                                    Grid.Column="1">
+                                    <TextBox
+                                        AutomationProperties.Name="{l:Tr FarmingLevelMin}"
+                                        Classes="Field"
+                                        Name="BatchMinLevel"
+                                        Text="{Binding MinLevelText}" />
+                                    <TextBlock
+                                        Classes="Dim"
+                                        Grid.Column="1"
+                                        Text="–"
+                                        VerticalAlignment="Center" />
+                                    <TextBox
+                                        AutomationProperties.Name="{l:Tr FarmingLevelMax}"
+                                        Classes="Field"
+                                        Grid.Column="2"
+                                        Name="BatchMaxLevel"
+                                        Text="{Binding MaxLevelText}" />
+                                </Grid>
+                            </Grid>
+                            <StackPanel Spacing="4">
+                                <TextBlock Classes="Caption Muted" Text="{l:Tr CraftBatchJob}" />
+                                <Button
+                                    AutomationProperties.Name="{l:Tr CraftBatchJob}"
+                                    Classes="Dd"
+                                    HorizontalAlignment="Stretch"
+                                    Name="JobMenu">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <TextBlock Text="{Binding Job.Name, FallbackValue=''}" TextTrimming="CharacterEllipsis" />
+                                        <c:Icon
+                                            Drawing="{StaticResource General.ChevronDown}"
+                                            Grid.Column="1"
+                                            Height="10"
+                                            Opacity="0.6"
+                                            VerticalAlignment="Center"
+                                            Width="10" />
+                                    </Grid>
+                                    <Button.Flyout>
+                                        <Flyout FlyoutPresenterClasses="Bare" Placement="BottomEdgeAlignedLeft">
+                                            <Border Classes="MenuPopup" MinWidth="220">
+                                                <ScrollViewer MaxHeight="420">
+                                                    <ItemsControl ItemsSource="{Binding Jobs}">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate x:DataType="vm:CraftChoiceViewModel">
+                                                                <Button
+                                                                    Classes="MenuRow"
+                                                                    Classes.On="{Binding IsSelected}"
+                                                                    Click="OnMenuRowClick"
+                                                                    Command="{Binding SelectCommand}"
+                                                                    Content="{Binding Name}" />
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </ScrollViewer>
+                                            </Border>
+                                        </Flyout>
+                                    </Button.Flyout>
+                                </Button>
+                            </StackPanel>
+                            <!--  The check box's content measures unbounded: the width left in the filters' column wraps it.  -->
+                            <CheckBox IsChecked="{Binding OnlyPriced}" Name="OnlyPriced">
+                                <TextBlock
+                                    FontSize="12"
+                                    MaxWidth="180"
+                                    Text="{l:Tr CraftBatchOnlyPriced}"
+                                    TextWrapping="Wrap" />
+                            </CheckBox>
                         </StackPanel>
-                    </ScrollViewer>
-                </Panel>
-            </Grid>
+                    </Border>
+                    <DockPanel Grid.Column="1">
+                        <Grid
+                            ColumnDefinitions="*,Auto"
+                            DockPanel.Dock="Top"
+                            Margin="4,0,4,8">
+                            <TextBlock
+                                Classes="Muted"
+                                Name="BatchSummary"
+                                Text="{Binding Summary}"
+                                VerticalAlignment="Center" />
+                            <StackPanel
+                                Grid.Column="1"
+                                IsVisible="{Binding HasIssues}"
+                                Orientation="Horizontal"
+                                Spacing="6">
+                                <c:Icon
+                                    Classes="Small"
+                                    Drawing="{StaticResource Status.Warning}"
+                                    Tone="Warning"
+                                    VerticalAlignment="Center" />
+                                <TextBlock
+                                    Classes="Stale"
+                                    FontSize="12"
+                                    Name="BatchIssues"
+                                    Text="{Binding Issues}"
+                                    VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Grid>
+                        <Border Classes="Tile">
+                            <DockPanel>
+                                <Grid
+                                ColumnDefinitions="*,56,84,100,96,88,60,52,52,56,96"
+                                DockPanel.Dock="Top"
+                                RowDefinitions="Auto,Auto">
+                                <!--  The three sales columns share one word above their spans.  -->
+                                <TextBlock
+                                    Classes="ColumnHead"
+                                    Grid.Column="7"
+                                    Grid.ColumnSpan="3"
+                                    HorizontalAlignment="Center"
+                                    Text="{l:Tr CraftBatchColumnSold}" />
+                                    <Button
+                                        Classes="ColumnHead"
+                                        Classes.On="{Binding SortsByName}"
+                                        Command="{Binding SortByCommand}"
+                                    Grid.Row="1"
+                                        CommandParameter="{x:Static vm:CraftBatchSort.Name}">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <TextBlock Text="{l:Tr CraftBatchColumnItem}" />
+                                            <TextBlock IsVisible="{Binding SortsByName}" Text="{Binding SortArrow}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button
+                                        Classes="ColumnHead Right"
+                                        Classes.On="{Binding SortsByLevel}"
+                                        Command="{Binding SortByCommand}"
+                                    Grid.Row="1"
+                                        CommandParameter="{x:Static vm:CraftBatchSort.Level}"
+                                        Grid.Column="1">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <TextBlock Text="{l:Tr CraftBatchColumnLevel}" />
+                                            <TextBlock IsVisible="{Binding SortsByLevel}" Text="{Binding SortArrow}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button
+                                        Classes="ColumnHead"
+                                        Classes.On="{Binding SortsByType}"
+                                        Command="{Binding SortByCommand}"
+                                    Grid.Row="1"
+                                        CommandParameter="{x:Static vm:CraftBatchSort.Type}"
+                                        Grid.Column="2">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <TextBlock Text="{l:Tr CraftBatchColumnType}" />
+                                            <TextBlock IsVisible="{Binding SortsByType}" Text="{Binding SortArrow}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button
+                                        Classes="ColumnHead Right"
+                                        Classes.On="{Binding SortsByCost}"
+                                        Command="{Binding SortByCommand}"
+                                    Grid.Row="1"
+                                        CommandParameter="{x:Static vm:CraftBatchSort.Cost}"
+                                        Grid.Column="3"
+                                        ToolTip.Tip="{l:Tr CraftBatchCostTip}">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <TextBlock Text="{l:Tr CraftBatchColumnCost}" />
+                                            <TextBlock IsVisible="{Binding SortsByCost}" Text="{Binding SortArrow}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button
+                                        Classes="ColumnHead Right"
+                                        Classes.On="{Binding SortsBySell}"
+                                        Command="{Binding SortByCommand}"
+                                    Grid.Row="1"
+                                        CommandParameter="{x:Static vm:CraftBatchSort.Sell}"
+                                        Grid.Column="4"
+                                        ToolTip.Tip="{l:Tr CraftBatchSellColumnTip}">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <TextBlock Text="{l:Tr CraftBatchColumnSell}" />
+                                            <TextBlock IsVisible="{Binding SortsBySell}" Text="{Binding SortArrow}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button
+                                        Classes="ColumnHead Right"
+                                        Classes.On="{Binding SortsByProfit}"
+                                        Command="{Binding SortByCommand}"
+                                    Grid.Row="1"
+                                        CommandParameter="{x:Static vm:CraftBatchSort.Profit}"
+                                        Grid.Column="5"
+                                        Name="SortByProfit"
+                                        ToolTip.Tip="{l:Tr CraftBatchProfitTip}">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <TextBlock Text="{l:Tr CraftBatchColumnProfit}" />
+                                            <TextBlock IsVisible="{Binding SortsByProfit}" Text="{Binding SortArrow}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button
+                                        Classes="ColumnHead Right"
+                                        Classes.On="{Binding SortsByMargin}"
+                                        Command="{Binding SortByCommand}"
+                                    Grid.Row="1"
+                                        CommandParameter="{x:Static vm:CraftBatchSort.Margin}"
+                                        Grid.Column="6"
+                                        ToolTip.Tip="{l:Tr CraftBatchMarginTip}">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <TextBlock Text="{l:Tr CraftBatchColumnMargin}" />
+                                            <TextBlock IsVisible="{Binding SortsByMargin}" Text="{Binding SortArrow}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button
+                                        Classes="ColumnHead Right"
+                                        Classes.On="{Binding SortsBySoldDay}"
+                                        Command="{Binding SortByCommand}"
+                                    Grid.Row="1"
+                                        CommandParameter="{x:Static vm:CraftBatchSort.SoldDay}"
+                                        Grid.Column="7"
+                                        ToolTip.Tip="{l:Tr CraftBatchSoldTip}">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <TextBlock Text="{l:Tr CraftBatchColumnSoldDay}" />
+                                            <TextBlock IsVisible="{Binding SortsBySoldDay}" Text="{Binding SortArrow}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button
+                                        Classes="ColumnHead Right"
+                                        Classes.On="{Binding SortsBySoldWeek}"
+                                        Command="{Binding SortByCommand}"
+                                    Grid.Row="1"
+                                        CommandParameter="{x:Static vm:CraftBatchSort.SoldWeek}"
+                                        Grid.Column="8"
+                                        ToolTip.Tip="{l:Tr CraftBatchSoldTip}">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <TextBlock Text="{l:Tr CraftBatchColumnSoldWeek}" />
+                                            <TextBlock IsVisible="{Binding SortsBySoldWeek}" Text="{Binding SortArrow}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button
+                                        Classes="ColumnHead Right"
+                                        Classes.On="{Binding SortsBySoldMonth}"
+                                        Command="{Binding SortByCommand}"
+                                    Grid.Row="1"
+                                        CommandParameter="{x:Static vm:CraftBatchSort.SoldMonth}"
+                                        Grid.Column="9"
+                                        Name="SortBySoldMonth"
+                                        ToolTip.Tip="{l:Tr CraftBatchSoldTip}">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <TextBlock Text="{l:Tr CraftBatchColumnSoldMonth}" />
+                                            <TextBlock IsVisible="{Binding SortsBySoldMonth}" Text="{Binding SortArrow}" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button
+                                        Classes="ColumnHead Right"
+                                        Classes.On="{Binding SortsByProfitPerDay}"
+                                        Command="{Binding SortByCommand}"
+                                    Grid.Row="1"
+                                        CommandParameter="{x:Static vm:CraftBatchSort.ProfitPerDay}"
+                                        Grid.Column="10"
+                                        ToolTip.Tip="{l:Tr CraftBatchProfitPerDayTip}">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <TextBlock Text="{l:Tr CraftBatchColumnProfitPerDay}" />
+                                            <TextBlock IsVisible="{Binding SortsByProfitPerDay}" Text="{Binding SortArrow}" />
+                                        </StackPanel>
+                                    </Button>
+                                </Grid>
+                                <Panel>
+                                    <StackPanel Classes="EmptyState" IsVisible="{Binding IsEmpty}">
+                                        <TextBlock Text="{l:Tr CraftBatchEmpty}" />
+                                    </StackPanel>
+                                    <ScrollViewer>
+                                        <ItemsControl ItemsSource="{Binding Rows}" Name="BatchRows">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:CraftBatchRowViewModel">
+                                                    <!--  A row opens its craft on the other tab.  -->
+                                                    <Button
+                                                        Classes="ColumnHead"
+                                                        Command="{Binding OpenCommand}"
+                                                        FontSize="12.5"
+                                                        FontWeight="Normal"
+                                                        Foreground="{DynamicResource ForegroundColor}"
+                                                        Height="40"
+                                                        HorizontalContentAlignment="Stretch"
+                                                        Padding="0"
+                                                        ToolTip.Tip="{Binding Tip}">
+                                                        <Grid ColumnDefinitions="*,56,84,100,96,88,60,52,52,56,96">
+                                                            <DockPanel>
+                                                                <Border Classes="Thumb" Margin="4,0,4,0">
+                                                                    <Image
+                                                                        Margin="1"
+                                                                        RenderOptions.BitmapInterpolationMode="HighQuality"
+                                                                        Source="{Binding Icon}" />
+                                                                </Border>
+                                                                <TextBlock Classes="Cell Strong" Text="{Binding Name}" />
+                                                            </DockPanel>
+                                                            <TextBlock
+                                                                Classes="Cell Num"
+                                                                Grid.Column="1"
+                                                                Text="{Binding Level}" />
+                                                            <TextBlock
+                                                                Classes="Cell Dim"
+                                                                Grid.Column="2"
+                                                                Text="{Binding Type}" />
+                                                            <StackPanel
+                                                                Grid.Column="3"
+                                                                HorizontalAlignment="Right"
+                                                                Spacing="2"
+                                                                VerticalAlignment="Center">
+                                                                <TextBlock
+                                                                    Classes="Cell Num"
+                                                                    Classes.Stale="{Binding IsIncomplete}"
+                                                                    Text="{Binding Cost}" />
+                                                                <Border
+                                                                    Classes="Badge Warn"
+                                                                    Height="16"
+                                                                    HorizontalAlignment="Right"
+                                                                    IsVisible="{Binding IsIncomplete}"
+                                                                    Margin="4,0"
+                                                                    Padding="5,0">
+                                                                    <TextBlock Text="{Binding Missing}" />
+                                                                </Border>
+                                                            </StackPanel>
+                                                            <TextBlock
+                                                                Classes="Cell Num"
+                                                                Classes.Dim="{Binding IsUnpriced}"
+                                                                Grid.Column="4"
+                                                                Text="{Binding Sell}" />
+                                                            <TextBlock
+                                                                Classes="Cell Num Strong"
+                                                                Classes.Gain="{Binding IsProfitable}"
+                                                                Classes.Loss="{Binding IsLoss}"
+                                                                Grid.Column="5"
+                                                                Text="{Binding Profit}" />
+                                                            <TextBlock
+                                                                Classes="Cell Num"
+                                                                Classes.Gain="{Binding IsProfitable}"
+                                                                Classes.Loss="{Binding IsLoss}"
+                                                                Grid.Column="6"
+                                                                Text="{Binding Margin}" />
+                                                            <TextBlock
+                                                                Classes="Cell Num"
+                                                                Classes.Dim="{Binding IsUnknownSales}"
+                                                                Grid.Column="7"
+                                                                Text="{Binding SoldDay}" />
+                                                            <TextBlock
+                                                                Classes="Cell Num"
+                                                                Classes.Dim="{Binding IsUnknownSales}"
+                                                                Grid.Column="8"
+                                                                Text="{Binding SoldWeek}" />
+                                                            <TextBlock
+                                                                Classes="Cell Num"
+                                                                Classes.Dim="{Binding IsUnknownSales}"
+                                                                Grid.Column="9"
+                                                                Text="{Binding SoldMonth}" />
+                                                            <TextBlock
+                                                                Classes="Cell Num Strong"
+                                                                Classes.Gain="{Binding IsProfitable}"
+                                                                Classes.Loss="{Binding IsLoss}"
+                                                                Grid.Column="10"
+                                                                Text="{Binding ProfitPerDay}" />
+                                                        </Grid>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </ScrollViewer>
+                                </Panel>
+                            </DockPanel>
+                        </Border>
+                    </DockPanel>
+                </Grid>
+            </Panel>
         </Panel>
     </DockPanel>
 </UserControl>

@@ -22,7 +22,8 @@ namespace D3B.App.Tests;
 /// <summary>
 /// The craft and farming pages' world (D598): a headgear of the tailor crafted of wool, leather, a horn and a thread itself
 /// crafted of wool and a feather, each priced by lots; five monsters in three sub-areas of two areas dropping them; a
-/// character's fights won against gobballs.
+/// character's fights won against gobballs; the jeweller's rings and amulets of levels 150 to 200 and a tailor's belt, the
+/// craft page's batch (D602).
 /// </summary>
 internal sealed class ProfitTestData : IDisposable
 {
@@ -33,6 +34,17 @@ internal sealed class ProfitTestData : IDisposable
     public const int Feather = 8_104;
     public const int Horn = 8_105;
     public const int Beak = 8_106;
+    public const int RoyalRing = 8_107;
+    public const int GloursRing = 8_108;
+    public const int CracklerAmulet = 8_109;
+    public const int SramAmulet = 8_110;
+    public const int TofuRing = 8_111;
+    public const int GobballAmulet = 8_112;
+    public const int GobballBelt = 8_113;
+    public const int Amulet = 1;
+    public const int Ring = 9;
+    public const int Belt = 10;
+    public const int Jeweller = 16;
     public const int Tailor = 27;
     public const int Gobball = 2_001;
     public const int RoyalGobball = 2_002;
@@ -52,6 +64,7 @@ internal sealed class ProfitTestData : IDisposable
         (141, "Pâturages des Bouftous", "Gobball Pastures", "Pastos de Jalatós"),
         (142, "Plaine des Pious", "Piwi Plain", "Llanura de Píos"),
         (143, "Forêt d'Astrub", "Astrub Forest", "Bosque de Astrub"),
+        (216, "Bijoutier", "Jeweller", "Joyero"),
         (227, "Tailleur", "Tailor", "Sastre"),
         (300, "Coiffe du Bouftou", "Gobball Headgear", "Gorro de Jalató"),
         (301, "Laine de Bouftou", "Gobball Wool", "Lana de Jalató"),
@@ -60,12 +73,23 @@ internal sealed class ProfitTestData : IDisposable
         (304, "Plume de Piou", "Piwi Feather", "Pluma de Pío"),
         (305, "Corne de Bouftou", "Gobball Horn", "Cuerno de Jalató"),
         (306, "Bec de Tofu", "Tofu Beak", "Pico de Tofu"),
+        (307, "Anneau du Bouftou Royal", "Royal Gobball Ring", "Anillo del Jalató Real"),
+        (308, "Anneau Glours", "Glours Ring", "Anillo Glours"),
+        (309, "Amulette du Craqueleur", "Crackler Amulet", "Amuleto del Crujidor"),
+        (310, "Amulette Sram", "Sram Amulet", "Amuleto Sram"),
+        (311, "Anneau Tofu", "Tofu Ring", "Anillo Tofu"),
+        (312, "Amulette du Bouftou", "Gobball Amulet", "Amuleto de Jalató"),
+        (313, "Ceinture du Bouftou", "Gobball Belt", "Cinturón de Jalató"),
         (401, "Bouftou", "Gobball", "Jalató"),
         (402, "Bouftou Royal", "Royal Gobball", "Jalató Real"),
         (403, "Piou Bleu", "Blue Piwi", "Pío Azul"),
         (404, "Tofu", "Tofu", "Tofu"),
         (405, "Bouftou Noir", "Black Gobbly", "Jalató Negro"),
         (406, "Bouftonix", "Gobbalix", "Jalatónix"),
+        (2_001, "Amulette", "Amulet", "Amuleto"),
+        (2_009, "Anneau", "Ring", "Anillo"),
+        (2_010, "Ceinture", "Belt", "Cinturón"),
+        (2_015, "Ressources diverses", "Miscellaneous resources", "Recursos varios"),
     ];
 
     private readonly TemporaryDirectory _directory = new();
@@ -90,6 +114,13 @@ internal sealed class ProfitTestData : IDisposable
     public RecipeCatalog Recipes { get; } = new([
         new Recipe(Headgear, Tailor, 20, [new Ingredient(Wool, 4), new Ingredient(Leather, 2), new Ingredient(Thread, 3), new Ingredient(Horn, 1)]),
         new Recipe(Thread, Tailor, 5, [new Ingredient(Wool, 2), new Ingredient(Feather, 1)]),
+        new Recipe(RoyalRing, Jeweller, 195, [new Ingredient(Wool, 10), new Ingredient(Horn, 2)]),
+        new Recipe(GloursRing, Jeweller, 190, [new Ingredient(Leather, 3)]),
+        new Recipe(CracklerAmulet, Jeweller, 200, [new Ingredient(Thread, 5), new Ingredient(Feather, 10)]),
+        new Recipe(SramAmulet, Jeweller, 192, [new Ingredient(Leather, 1)]),
+        new Recipe(TofuRing, Jeweller, 198, [new Ingredient(Beak, 2), new Ingredient(Wool, 1)]),
+        new Recipe(GobballAmulet, Jeweller, 150, [new Ingredient(Wool, 1)]),
+        new Recipe(GobballBelt, Tailor, 195, [new Ingredient(Wool, 2)]),
     ]);
 
     public MonsterDropCatalog Drops { get; } = new([
@@ -116,7 +147,13 @@ internal sealed class ProfitTestData : IDisposable
     {
         var path = _directory.Combine("profit.pack");
         var info = new PackInfo { ClientVersion = TestInstall.Version, Fingerprint = "0123456789abcdef", ExtractorVersion = "0.0.0-test" };
-        int[] items = [Headgear, Wool, Leather, Thread, Feather, Horn, Beak];
+        (int Id, ushort Type, byte Level)[] items =
+        [
+            (Headgear, 15, 20), (Wool, 15, 20), (Leather, 15, 20), (Thread, 15, 20), (Feather, 15, 20), (Horn, 15, 20), (Beak, 15, 20),
+            (RoyalRing, Ring, 195), (GloursRing, Ring, 190), (CracklerAmulet, Amulet, 200), (SramAmulet, Amulet, 192), (TofuRing, Ring, 198),
+            (GobballAmulet, Amulet, 150), (GobballBelt, Belt, 195),
+        ];
+        int[] itemIds = [.. items.Select(item => item.Id)];
         int[] monsterLooks = [1, 2, 3, 4, 5];
 
         using (var stream = File.Create(path))
@@ -125,8 +162,8 @@ internal sealed class ProfitTestData : IDisposable
             writer.Add(TextTable.EntryName(TextLanguages.French), new TextTable(TextLanguages.French, [.. _names.Select(name => name.Id)], [.. _names.Select(name => name.French)]));
             writer.Add(TextTable.EntryName(TextLanguages.English), new TextTable(TextLanguages.English, [.. _names.Select(name => name.Id)], [.. _names.Select(name => name.English)]));
             writer.Add(TextTable.EntryName(TextLanguages.Spanish), new TextTable(TextLanguages.Spanish, [.. _names.Select(name => name.Id)], [.. _names.Select(name => name.Spanish)]));
-            writer.Add(ItemCatalog.EntryName, new ItemCatalog(items.Select((id, index) => new Item(id, 300 + index, 15, 20, 1, id)).ToArray(), new[] { new ItemType(15, 2015, 9, 2) }));
-            writer.Add(JobCatalog.EntryName, new JobCatalog(new[] { new Job(Job.Base, 200, Job.NoIcon), new Job(Tailor, 227, Job.NoIcon) }, Array.Empty<Skill>()));
+            writer.Add(ItemCatalog.EntryName, new ItemCatalog(items.Select((item, index) => new Item(item.Id, 300 + index, item.Type, item.Level, 1, item.Id)).ToArray(), new[] { new ItemType(Amulet, 2_001, 168, 0), new ItemType(Ring, 2_009, 168, 0), new ItemType(Belt, 2_010, 164, 0), new ItemType(15, 2_015, 9, 2) }));
+            writer.Add(JobCatalog.EntryName, new JobCatalog(new[] { new Job(Job.Base, 200, Job.NoIcon), new Job(Jeweller, 216, Job.NoIcon), new Job(Tailor, 227, Job.NoIcon) }, Array.Empty<Skill>()));
             writer.Add(MonsterCatalog.EntryName, new MonsterCatalog(
                 new[]
                 {
@@ -144,7 +181,7 @@ internal sealed class ProfitTestData : IDisposable
                 ReadOnlyMemory<MonsterRace>.Empty,
                 ReadOnlyMemory<MonsterRace>.Empty));
             writer.Add(IconCatalog.EntryName, new IconCatalog(
-                new IconTable(IconSize, items, (byte[])[.. items.SelectMany((_, index) => Square(index))]),
+                new IconTable(IconSize, itemIds, (byte[])[.. itemIds.SelectMany((_, index) => Square(index))]),
                 new IconTable(IconSize, Array.Empty<int>(), Array.Empty<byte>()),
                 new IconTable(IconSize, Array.Empty<int>(), Array.Empty<byte>()),
                 new IconTable(IconSize, monsterLooks, (byte[])[.. monsterLooks.SelectMany(look => Square(look + 3))]),
@@ -177,6 +214,29 @@ internal sealed class ProfitTestData : IDisposable
         Price(Feather, hour, new LotPrice(1, 25), new LotPrice(10, 200));
         Price(Horn, now.AddDays(-3), new LotPrice(1, 640));
         Price(Headgear, hour, new LotPrice(1, 2_900));
+    }
+
+    /// <summary>The batch's items priced now: every ring and amulet but the Sram amulet, whose price is unknown, and the belt.</summary>
+    public void PriceTheBatch(DateTimeOffset now)
+    {
+        Price(RoyalRing, now, new LotPrice(1, 2_000));
+        Price(GloursRing, now, new LotPrice(1, 600));
+        Price(CracklerAmulet, now, new LotPrice(1, 3_000));
+        Price(TofuRing, now, new LotPrice(1, 1_500));
+        Price(GobballAmulet, now, new LotPrice(1, 90));
+        Price(GobballBelt, now, new LotPrice(1, 400));
+    }
+
+    /// <summary>
+    /// The batch's sales read now (D600), as <see cref="SellTheResources"/> sells: a day's quantity each of the last 30 days and
+    /// an hour's each of the last three hours; no history of the Sram amulet.
+    /// </summary>
+    public void SellTheBatch(DateTimeOffset now)
+    {
+        History.Remember(0, Sales(RoyalRing, now, 2, 1));
+        History.Remember(0, Sales(GloursRing, now, 10, 2));
+        History.Remember(0, Sales(CracklerAmulet, now, 1, 0));
+        History.Remember(0, Sales(TofuRing, now, 5, 1));
     }
 
     /// <summary>

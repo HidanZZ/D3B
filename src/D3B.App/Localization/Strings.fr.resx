@@ -4899,4 +4899,118 @@ Historique des ventes lu {5}</value>
   <data name="FarmingVolumeUnknown" xml:space="preserve">
     <value>Aucun historique de ventes connu : relever les prix le lit</value>
   </data>
+  <data name="CraftTabItem" xml:space="preserve">
+    <value>Un objet</value>
+  </data>
+  <data name="CraftTabBatch" xml:space="preserve">
+    <value>En lot</value>
+  </data>
+  <data name="CraftBatchFilters" xml:space="preserve">
+    <value>Filtres</value>
+  </data>
+  <data name="CraftBatchSearch" xml:space="preserve">
+    <value>Chercher un objet</value>
+  </data>
+  <data name="CraftBatchTypes" xml:space="preserve">
+    <value>Types d'objet</value>
+  </data>
+  <data name="CraftBatchEveryType" xml:space="preserve">
+    <value>Tous les types</value>
+  </data>
+  <data name="CraftBatchWeapons" xml:space="preserve">
+    <value>Armes</value>
+  </data>
+  <data name="CraftBatchJob" xml:space="preserve">
+    <value>Métier</value>
+  </data>
+  <data name="CraftBatchEveryJob" xml:space="preserve">
+    <value>Tous les métiers</value>
+  </data>
+  <data name="CraftBatchOnlyPriced" xml:space="preserve">
+    <value>Seulement avec prix de vente connu</value>
+  </data>
+  <data name="CraftBatchSummaryOne" xml:space="preserve">
+    <value>{0} objet</value>
+  </data>
+  <data name="CraftBatchSummaryOther" xml:space="preserve">
+    <value>{0} objets</value>
+  </data>
+  <data name="CraftBatchSummaryMore" xml:space="preserve">
+    <value>{0} premiers des {1} objets</value>
+  </data>
+  <data name="CraftBatchEmpty" xml:space="preserve">
+    <value>Aucun objet à crafter pour ces filtres</value>
+  </data>
+  <data name="CraftBatchMissingOne" xml:space="preserve">
+    <value>{0} prix manquant</value>
+  </data>
+  <data name="CraftBatchMissingOther" xml:space="preserve">
+    <value>{0} prix manquants</value>
+  </data>
+  <data name="CraftBatchSellTip" xml:space="preserve">
+    <value>Prix de vente lu {0}</value>
+  </data>
+  <data name="CraftBatchHistoryTip" xml:space="preserve">
+    <value>Historique des ventes lu {0}</value>
+  </data>
+  <data name="CraftBatchOpenTip" xml:space="preserve">
+    <value>Cliquez pour ouvrir sa recette dans Un objet</value>
+  </data>
+  <data name="CraftBatchColumnItem" xml:space="preserve">
+    <value>Objet</value>
+  </data>
+  <data name="CraftBatchColumnLevel" xml:space="preserve">
+    <value>Niveau</value>
+  </data>
+  <data name="CraftBatchColumnType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="CraftBatchColumnCost" xml:space="preserve">
+    <value>Coût</value>
+  </data>
+  <data name="CraftBatchColumnSell" xml:space="preserve">
+    <value>Prix de vente</value>
+  </data>
+  <data name="CraftBatchColumnProfit" xml:space="preserve">
+    <value>Bénéfice</value>
+  </data>
+  <data name="CraftBatchColumnMargin" xml:space="preserve">
+    <value>Marge</value>
+  </data>
+  <data name="CraftBatchColumnSold" xml:space="preserve">
+    <value>Vendus</value>
+  </data>
+  <data name="CraftBatchColumnSoldDay" xml:space="preserve">
+    <value>24 h</value>
+  </data>
+  <data name="CraftBatchColumnSoldWeek" xml:space="preserve">
+    <value>7 j</value>
+  </data>
+  <data name="CraftBatchColumnSoldMonth" xml:space="preserve">
+    <value>30 j</value>
+  </data>
+  <data name="CraftBatchColumnProfitPerDay" xml:space="preserve">
+    <value>Bénéfice/jour</value>
+  </data>
+  <data name="CraftBatchCostTip" xml:space="preserve">
+    <value>Ce que coûte un craft, chaque ingrédient acheté en lots exacts ou crafté, au moins cher, comme dans Un objet. Un ingrédient sans prix compte pour rien : le coût est alors un minimum.</value>
+  </data>
+  <data name="CraftBatchSellColumnTip" xml:space="preserve">
+    <value>Le prix unitaire le plus bas de l'objet à l'HDV</value>
+  </data>
+  <data name="CraftBatchProfitTip" xml:space="preserve">
+    <value>Prix de vente moins le coût d'un craft. Aucune taxe de l'HDV n'est déduite : D3B n'en modélise pas.</value>
+  </data>
+  <data name="CraftBatchMarginTip" xml:space="preserve">
+    <value>Le bénéfice rapporté au coût</value>
+  </data>
+  <data name="CraftBatchSoldTip" xml:space="preserve">
+    <value>Combien l'HDV en a vendu sur la période, d'après le dernier historique de ventes de l'objet</value>
+  </data>
+  <data name="CraftBatchProfitPerDayTip" xml:space="preserve">
+    <value>Le bénéfice multiplié par les ventes par jour, en moyenne sur 30 jours : ce que le craft rapporte par jour si vous vendez au rythme du marché</value>
+  </data>
+  <data name="CraftBatchSortedLastTip" xml:space="preserve">
+    <value>Une ligne dont le coût manque d'un prix, ou dont l'objet n'a pas de prix, passe en dernier.</value>
+  </data>
 </root>

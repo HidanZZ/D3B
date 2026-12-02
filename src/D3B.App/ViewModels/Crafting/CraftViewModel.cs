@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using Avalonia;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using D3B.App.Localization;
 using D3B.App.ViewModels.Market;
 using D3B.Bot.Crafting;
@@ -10,7 +11,7 @@ using D3B.Data.Recipes;
 
 namespace D3B.App.ViewModels.Crafting;
 
-/// <summary>The craft page, a tab of the editor: an item's recipe as a tree, the cheaper of buying and crafting each ingredient, what the craft costs and earns, and what to buy (D598).</summary>
+/// <summary>The craft page, a tab of the editor: an item's recipe as a tree, the cheaper of buying and crafting each ingredient, what the craft costs and earns, and what to buy (D598); or every craft the filters keep, ranked (D602).</summary>
 /// <remarks>
 /// <para>
 /// Each ingredient is bought in whole lots of exactly its quantity, the largest lots first (<see cref="ExactLots"/>), or
@@ -138,6 +139,14 @@ internal sealed partial class CraftViewModel : ObservableObject
     /// <summary>Gets the price trips the page offers: what is missing or old, every item of the recipe again, every item's sales history (D601).</summary>
     public PriceFetchesViewModel Fetches { get; }
 
+    /// <summary>Gets every craft the filters keep, the page's other tab (D602).</summary>
+    public CraftBatchViewModel Batch { get; }
+
+    /// <summary>Gets the tab shown: one item's craft, or the batch.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsItem), nameof(ShowsBatch))]
+    public partial CraftTab Tab { get; private set; }
+
     /// <summary>Gets whether the pack holds the recipes, else why the page shows nothing.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowsChoose))]
@@ -150,6 +159,12 @@ internal sealed partial class CraftViewModel : ObservableObject
     /// <summary>Gets how many items with a recipe the search finds, said.</summary>
     [ObservableProperty]
     public partial string ResultsText { get; private set; } = "";
+
+    /// <summary>Gets whether the page shows one item's craft.</summary>
+    public bool ShowsItem => Tab is CraftTab.Item;
+
+    /// <summary>Gets whether it shows the batch.</summary>
+    public bool ShowsBatch => Tab is CraftTab.Batch;
 
     /// <summary>Gets whether an item is chosen.</summary>
     public bool HasItem => Item is not null;
@@ -169,7 +184,9 @@ internal sealed partial class CraftViewModel : ObservableObject
     /// <summary>Initializes a new instance of the <see cref="CraftViewModel"/> class.</summary>
     /// <param name="localizer">The app's texts.</param>
     /// <param name="toasts">What the app says briefly, if it says.</param>
-    public CraftViewModel(Localizer localizer, Toasts? toasts = null)
+    /// <param name="batchFilter">The batch's filters and sort remembered, or <see langword="null"/> for the defaults.</param>
+    /// <param name="batchFilterChanged">Remembers them each time they change, if the app remembers them.</param>
+    public CraftViewModel(Localizer localizer, Toasts? toasts = null, CraftBatchFilter? batchFilter = null, Action<CraftBatchFilter>? batchFilterChanged = null)
     {
         _localizer = localizer;
         Fetches = new PriceFetchesViewModel(localizer, toasts, () =>
@@ -177,6 +194,7 @@ internal sealed partial class CraftViewModel : ObservableObject
             _signature = "";
             Plan();
         });
+        Batch = new CraftBatchViewModel(localizer, toasts, Open, batchFilter, batchFilterChanged);
     }
 
     /// <summary>Reads the host again, the first time its sources.</summary>
@@ -201,6 +219,7 @@ internal sealed partial class CraftViewModel : ObservableObject
         KamasGlyph = _icons?.Glyph(D3B.Data.Icons.GameGlyph.Kamas);
         _signature = "";
         _namedCulture = null;
+        Batch.Use(sources);
         Update();
     }
 
@@ -260,7 +279,11 @@ internal sealed partial class CraftViewModel : ObservableObject
                 Show(shown.ItemId);
         }
 
-        Plan();
+        // The tab hidden waits: the batch costs every craft its filters keep.
+        if (Tab is CraftTab.Batch)
+            Batch.Refresh(Character);
+        else
+            Plan();
     }
 
     private void RefreshCharacters()
@@ -286,7 +309,7 @@ internal sealed partial class CraftViewModel : ObservableObject
 
         Character = character;
         _signature = "";
-        Plan();
+        Update();
     }
 
     private void Choose(CraftItemViewModel item)
@@ -553,7 +576,20 @@ internal sealed partial class CraftViewModel : ObservableObject
         var ranked = PriceFetchesViewModel.Ranked(items.Select(id => (id, prices.UnitOf(id) is { } unit ? (double?)unit * quantities.GetValueOrDefault(id) : null)));
         var needed = ranked.Where(id => prices.SeenAt(id) is null || prices.IsStale(id)).ToList();
 
-        Fetches.Update(_sources.Trips, Character, needed, ranked, _localizer["CraftFetchNothing"]);
+        Fetches.Update(_sources.Trips, Character, needed, ranked, _localizer["CraftFetchNothing"], ranked);
+    }
+
+    private void Open(int itemId)
+    {
+        Show(itemId);
+        Tab = CraftTab.Item;
+    }
+
+    [RelayCommand]
+    private void ShowTab(CraftTab tab)
+    {
+        Tab = tab;
+        Update();
     }
 
     private void Toggle(CraftRowViewModel row)
