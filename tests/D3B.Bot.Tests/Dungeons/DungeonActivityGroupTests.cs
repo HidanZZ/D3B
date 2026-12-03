@@ -269,6 +269,24 @@ public sealed class DungeonActivityGroupTests
     }
 
     [Fact]
+    public async Task SkippingTheBossADungeonAFollowerCarriesNoLeaveItemForIsLeftOutSayingWhichFollower()
+    {
+        // Each member leaves the boss's room with its own item (D608): the master's potion is no follower's.
+        await using var play = new TestPlay();
+        var (master, follow, _, masterConnection) = await GroupAsync(play, followerKey: true);
+
+        masterConnection.Server(new InventoryContentEvent { Objects = { Stack(12, TestPlay.DungeonKeyId, 1), Stack(15, DungeonSettings.RecallPotionId, 1) } });
+        await master.ProcessedAsync();
+
+        var run = master.StartActivity(new DungeonActivity(new DungeonSettings { Dungeons = [TestPlay.DungeonId], SkipBoss = true, RestartAfterFailure = false }, play.Tables, bots: play.Bots));
+
+        Assert.Equal(ActivityOutcome.Failed, await run.Completion);
+        Assert.Equal("Follower, who follows the character, carries none of the profile's items to leave the dungeon before its boss.", Said(run));
+        Assert.True(Assert.IsType<ActivityException>(run.Failure).IsFinal);
+        follow.Stop();
+    }
+
+    [Fact]
     public async Task AFollowerNotConnectedKeepsNoDungeonShut()
     {
         // A follower's state disconnected says nothing of what it carries now; its master goes on without it (D490).

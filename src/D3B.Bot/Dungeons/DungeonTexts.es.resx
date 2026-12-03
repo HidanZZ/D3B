@@ -215,4 +215,34 @@
   <data name="MuleHelp" xml:space="preserve">
     <value>En los combates que juega la IA, el personaje se coloca lo más lejos posible de los monstruos, se pone listo y pasa cada uno de sus turnos sin actuar; la IA de sus aliados no cuenta con él.</value>
   </data>
+  <data name="SkipBoss" xml:space="preserve">
+    <value>No combatir al jefe</value>
+  </data>
+  <data name="SkipBossHelp" xml:space="preserve">
+    <value>Se combaten todas las salas menos la del jefe; desde la sala del jefe, el personaje sale con un objeto de salida y vuelve a empezar en la puerta. Cada vuelta gasta una llave y un objeto de salida, por cada miembro del grupo.</value>
+  </data>
+  <data name="LeaveItems" xml:space="preserve">
+    <value>Salir con</value>
+  </data>
+  <data name="LeaveItemsHelp" xml:space="preserve">
+    <value>Pociones de teletransporte, se usa la primera que se lleve: una poción de regreso lleva al personaje a su zaap guardado.</value>
+  </data>
+  <data name="RuleLeaveItems" xml:space="preserve">
+    <value>Elige al menos un objeto para salir de la mazmorra.</value>
+  </data>
+  <data name="DoingLeave" xml:space="preserve">
+    <value>Sale de la mazmorra antes del jefe</value>
+  </data>
+  <data name="FailNoLeaveItem" xml:space="preserve">
+    <value>El personaje no lleva ninguno de los objetos del perfil para salir de la mazmorra antes del jefe.</value>
+  </data>
+  <data name="FailFollowerNoLeaveItem" xml:space="preserve">
+    <value>{0}, que sigue al personaje, no lleva ninguno de los objetos del perfil para salir de la mazmorra antes del jefe.</value>
+  </data>
+  <data name="FailLeave" xml:space="preserve">
+    <value>El objeto usado no sacó al personaje de la mazmorra.</value>
+  </data>
+  <data name="NoteBossSkipped" xml:space="preserve">
+    <value>Jefe no combatido, salida con {0}</value>
+  </data>
 </root>

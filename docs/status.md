@@ -109,6 +109,9 @@ As of 2026-11-28, after D589 (the app's 1.2.1, holding D586 to D588, no format c
 - **The fight's options in a party** (D607): a bot in an in-game party with another member, a player's character D3B does not
   run included, leaves its fight open to the party, locked to it, spectators refused, rather than closing it; Settings, Bots,
   « Combats » turns off closing fights, refusing spectators and the party's rule, for every bot.
+- **A dungeon left before its boss** (D608): a dungeon profile's « Don't fight the boss » wins every room but the boss's, told
+  by the boss in its group, then leaves with the first carried of its leave items, a recall potion by default, the run
+  counted and noted in the journal, the next starting at the door; each follower leaves with its own; no item, no entry.
 
 ## Not measured in game
 - Smithmagic (D590): measured on one capture of the client's own runes, tested on the fake game; the bot's runes never sent in game.
@@ -150,6 +153,9 @@ As of 2026-11-28, after D589 (the app's 1.2.1, holding D586 to D588, no format c
   The exit reply 11563 « Prendre l'Étoile du Sapik et sortir. » counts once the pack is extracted again.
 - The fight's options in a party (D607): tested on the fake game and seen in headless drawings only; the friend joining, the
   server's answer to a client's toggle of the party's lock (option 1) and why the owner's fight was closed not measured in game.
+- A dungeon left before its boss (D608): the rooms with no NPC and the boss's room told by its group measured on the owner's
+  captures (dungeon 36, 139 of 139); no teleport potion was ever used in a capture, so the potion's use in a room, the server's
+  answer and the map it leads to are tested on the fake game only, never in game, nor the followers' leave.
 
 - Spanish (D554): the 1,853 texts of the studio and the modules translated by the lead, from the English and the owner's
   French, with a glossary of the game's Spanish names as the lead knows them (merkasako, jalató, PA, PM); no Spanish speaker

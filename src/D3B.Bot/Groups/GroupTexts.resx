@@ -158,4 +158,7 @@
   <data name="MuleHelp" xml:space="preserve">
     <value>In the fights the AI plays, the follower is placed as far from the monsters as it can, says it is ready and passes each of its turns without acting; its master's AI does not count on it.</value>
   </data>
+  <data name="DoingNoLeaveItem" xml:space="preserve">
+    <value>Waits in the dungeon: no item to leave it behind {0}</value>
+  </data>
 </root>

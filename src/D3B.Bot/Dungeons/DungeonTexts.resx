@@ -215,4 +215,34 @@
   <data name="MuleHelp" xml:space="preserve">
     <value>In the fights the AI plays, the character is placed as far from the monsters as it can, says it is ready and passes each of its turns without acting; its allies' AI does not count on it.</value>
   </data>
+  <data name="SkipBoss" xml:space="preserve">
+    <value>Don't fight the boss</value>
+  </data>
+  <data name="SkipBossHelp" xml:space="preserve">
+    <value>Every room but the boss's is fought; from the boss's room the character leaves with a leave item and starts again at the door. Each loop uses one key and one leave item, for each member of the group.</value>
+  </data>
+  <data name="LeaveItems" xml:space="preserve">
+    <value>Leave with</value>
+  </data>
+  <data name="LeaveItemsHelp" xml:space="preserve">
+    <value>Teleport potions, the first carried used: a recall potion takes the character to its saved zaap.</value>
+  </data>
+  <data name="RuleLeaveItems" xml:space="preserve">
+    <value>Choose at least one item to leave the dungeon with.</value>
+  </data>
+  <data name="DoingLeave" xml:space="preserve">
+    <value>Leaving the dungeon before its boss</value>
+  </data>
+  <data name="FailNoLeaveItem" xml:space="preserve">
+    <value>The character carries none of the profile's items to leave the dungeon before its boss.</value>
+  </data>
+  <data name="FailFollowerNoLeaveItem" xml:space="preserve">
+    <value>{0}, who follows the character, carries none of the profile's items to leave the dungeon before its boss.</value>
+  </data>
+  <data name="FailLeave" xml:space="preserve">
+    <value>The item used did not take the character out of the dungeon.</value>
+  </data>
+  <data name="NoteBossSkipped" xml:space="preserve">
+    <value>Boss not fought, left with {0}</value>
+  </data>
 </root>

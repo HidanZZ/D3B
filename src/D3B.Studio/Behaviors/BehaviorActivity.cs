@@ -114,6 +114,9 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
     public override int? DungeonInside => _visit?.Current?.DungeonInside;
 
     /// <inheritdoc/>
+    public override IReadOnlyList<int> DungeonLeaveItems => _visit?.Current?.DungeonLeaveItems ?? [];
+
+    /// <inheritdoc/>
     public override bool BanksTheGroup => _visit?.Current?.BanksTheGroup ?? false;
 
     /// <inheritdoc/>

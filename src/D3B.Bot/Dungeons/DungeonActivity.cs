@@ -12,6 +12,7 @@ using D3B.Bot.Movement;
 using D3B.Bot.Runtime;
 using D3B.Data;
 using D3B.Data.Dungeons;
+using D3B.Data.Texts;
 using D3B.Protocol.Game;
 
 namespace D3B.Bot.Dungeons;
@@ -49,6 +50,13 @@ namespace D3B.Bot.Dungeons;
 /// At the door, before the keeper, it gives each follower lacking a key one of its own by an exchange, keeping what its own
 /// entry needs (<see cref="DungeonKeys"/>, D569): a dungeon is left out only when its spare keys do not cover the followers.
 /// </para>
+/// <para>
+/// A profile that skips the boss (D608) leaves each dungeon whose table names a boss from the boss's room, the room whose
+/// group holds it, which the server moves the character to at the win of the room before: the boss not fought, the character
+/// uses the first of the profile's leave items it carries, a recall potion by default, and the run is counted once it is on
+/// another map, the next starting at the door. A dungeon is not entered without such an item, by the character or any of its
+/// followers, who each leave with their own behind it (<see cref="BotActivity.DungeonLeaveItems"/>).
+/// </para>
 /// </remarks>
 public sealed class DungeonActivity : BotActivity
 {
@@ -85,6 +93,7 @@ public sealed class DungeonActivity : BotActivity
     private readonly RecoveryLadder _bankings = new();
     private readonly BankingPreferences _banking;
     private readonly Bots? _bots;
+    private readonly GameTexts? _texts;
     private ActivityReport? _report;
     private GameText? _full;
     private int? _inside;
@@ -125,6 +134,9 @@ public sealed class DungeonActivity : BotActivity
     public override int? DungeonInside => Volatile.Read(ref _shownInside) is > 0 and var id ? id : null;
 
     /// <inheritdoc/>
+    public override IReadOnlyList<int> DungeonLeaveItems => _settings.SkipBoss ? _settings.LeaveItems : [];
+
+    /// <inheritdoc/>
     /// <remarks>
     /// No pods watch, whose group's bank would deposit all but what is worn and bank inside a dungeon: the group banks as the
     /// activity says each member is full, out of every dungeon, each keeping its keys and the keyring (D529).
@@ -152,7 +164,8 @@ public sealed class DungeonActivity : BotActivity
     /// <param name="tables">The installed build's tables: the dungeons, and the bankers no keeper is.</param>
     /// <param name="banking">The general banking settings (D405); the defaults when none is given.</param>
     /// <param name="bots">The host's bots, whose followers of the character must each be able to enter a dungeon too (D528); none for a character alone.</param>
-    public DungeonActivity(DungeonSettings settings, GameTables tables, BankingPreferences? banking = null, Bots? bots = null)
+    /// <param name="texts">The pack's texts, which name the item a dungeon is left with in the journal (D608); its id when none is given.</param>
+    public DungeonActivity(DungeonSettings settings, GameTables tables, BankingPreferences? banking = null, Bots? bots = null, GameTexts? texts = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(tables);
@@ -161,6 +174,7 @@ public sealed class DungeonActivity : BotActivity
         _tables = tables;
         _banking = banking ?? new BankingPreferences();
         _bots = bots;
+        _texts = texts;
         _report = new ActivityReport { Doing = GameText.Of(DungeonTexts.Text("DoingStart")) };
     }
 
@@ -358,21 +372,21 @@ public sealed class DungeonActivity : BotActivity
     }
 
     /// <inheritdoc/>
-    /// <remarks>The loot of its fights, but a dungeon's key and the keyring, which the next runs open the dungeons with (D526).</remarks>
+    /// <remarks>The loot of its fights, but a dungeon's key, the keyring and the items it leaves with, which the next runs need (D526, D608).</remarks>
     public override bool Deposits(InventoryItem stack)
     {
         ArgumentNullException.ThrowIfNull(stack);
 
-        return _loot.ContainsKey(stack.ItemId) && !IsKey(stack.ItemId) && _tables.Items.IsDeposited(stack.ItemId);
+        return _loot.ContainsKey(stack.ItemId) && !Keeps(stack) && _tables.Items.IsDeposited(stack.ItemId);
     }
 
     /// <inheritdoc/>
-    /// <remarks>A dungeon's key and the keyring, which each member of a group enters by itself with (D528, D529).</remarks>
+    /// <remarks>A dungeon's key, the keyring and the items it leaves with before the boss, which each member of a group enters and leaves by itself with (D528, D529, D608).</remarks>
     public override bool Keeps(InventoryItem stack)
     {
         ArgumentNullException.ThrowIfNull(stack);
 
-        return IsKey(stack.ItemId);
+        return IsKey(stack.ItemId) || DungeonLeaveItems.Contains(stack.ItemId);
     }
 
     /// <inheritdoc/>
@@ -475,6 +489,10 @@ public sealed class DungeonActivity : BotActivity
         if (!CarriesKey(state, dungeons, dungeon))
             return Impossible($"The character carries neither the key of dungeon {dungeon.Id} nor a keyring that opens it.", GameText.Of(DungeonTexts.Text("FailNoKey")));
 
+        // Each loop spends a leave item as it spends a key (D608): none carried, the dungeon is not entered for a run it cannot end.
+        if (SkipsBoss(dungeon) && DungeonLeave.StackOf(state, _settings.LeaveItems) is null)
+            return Impossible($"The character carries none of the items it leaves dungeon {dungeon.Id} with before its boss.", GameText.Of(DungeonTexts.Text("FailNoLeaveItem")));
+
         return FollowersRefusal(context, dungeon);
     }
 
@@ -508,6 +526,10 @@ public sealed class DungeonActivity : BotActivity
 
             if (!DungeonKeys.TryCover(spare, DungeonKeys.Lacking(theirs, dungeons, dungeon)))
                 return Impossible($"Follower {follower.Key.CharacterId} carries neither the key of dungeon {dungeon.Id} nor a keyring that opens it, and the character has no key to spare.", GameText.Of(DungeonTexts.Text("FailFollowerNoKey"), name));
+
+            // Behind its master, each follower leaves the boss's room with its own item (D608).
+            if (SkipsBoss(dungeon) && DungeonLeave.StackOf(theirs, _settings.LeaveItems) is null)
+                return Impossible($"Follower {follower.Key.CharacterId} carries none of the items it leaves dungeon {dungeon.Id} with before its boss.", GameText.Of(DungeonTexts.Text("FailFollowerNoLeaveItem"), name));
 
             // A keeper turning a follower away, such as its keyring's charge spent, shuts the dungeon for the group's run (D524).
             if (follower.Activity is { IsOver: false, Activity: FollowActivity follow } && follow.TurnedAwayFrom.Contains(dungeon.Id))
@@ -588,6 +610,48 @@ public sealed class DungeonActivity : BotActivity
         return false;
     }
 
+    // Only a dungeon whose table names a boss is left before it: its room is told by the boss in its group, measured (D608).
+    private bool SkipsBoss(Dungeon dungeon)
+    {
+        return _settings.SkipBoss && _tables.Dungeons.BossesOf(dungeon).Length > 0;
+    }
+
+    // The boss's room, its boss not fought (D608): the character leaves with its item, and the run is counted as by the exit.
+    private async Task<bool> LeaveAsync(BotContext context, Dungeon dungeon, CancellationToken cancellationToken)
+    {
+        Publish("DoingLeave");
+
+        if (DungeonLeave.StackOf(context.State, _settings.LeaveItems) is not { } stack)
+            throw Impossible($"The character carries none of the items it leaves dungeon {dungeon.Id} with before its boss.", GameText.Of(DungeonTexts.Text("FailNoLeaveItem")));
+
+        var outcome = await DungeonLeave.LeaveAsync(context, stack, cancellationToken).ConfigureAwait(false);
+
+        if (outcome is DoorOutcome.Through)
+        {
+            var culture = CultureInfo.CurrentUICulture;
+            var note = string.Format(culture, DungeonTexts.Text("NoteBossSkipped").In(culture), ItemName(stack.ItemId, culture));
+
+            context.Actor.Journal.Add(new NoteEntry(context.Time.GetUtcNow(), context.Actor.Activity?.Activity.Name ?? Name, note));
+
+            return Done(context, dungeon);
+        }
+
+        if (outcome is DoorOutcome.Unanswered && ++_unanswered < MostUnanswered)
+            return true;
+
+        _unanswered = 0;
+
+        throw Failure($"Item {stack.ItemId} did not take the character out of dungeon {dungeon.Id}.", "FailLeave");
+    }
+
+    private string ItemName(int itemId, CultureInfo culture)
+    {
+        if (_texts is not null && _tables.Items.TryGetItem(itemId, out var item) && _texts.TryGet(TextLanguages.Of(culture.TwoLetterISOLanguageName), item.NameId, out var name))
+            return name;
+
+        return itemId.ToString(culture);
+    }
+
     // Measured (client-game.md): the exit's NPC asks a question offering a reply that leaves, the exit map coming after it.
     private async Task<bool> ExitAsync(BotContext context, Dungeon dungeon, CancellationToken cancellationToken)
     {
@@ -596,21 +660,7 @@ public sealed class DungeonActivity : BotActivity
         var outcome = await DungeonDoors.ExitAsync(context, _tables, cancellationToken).ConfigureAwait(false);
 
         if (outcome is DoorOutcome.Through)
-        {
-            // Out of the dungeon: its run is counted, what it brought measured, and the next is the next dungeon's of the profile (D524, D527).
-            if (_weightAtEntry is { } before)
-                _gains[dungeon.Id] = Math.Max(_gains.GetValueOrDefault(dungeon.Id), Math.Max(0, context.State.Weight - before));
-
-            _weightAtEntry = null;
-            _estimateWaived = false;
-            _runs++;
-            Inside = null;
-            _won.Clear();
-            _unanswered = 0;
-            Publish("DoingStart");
-
-            return _settings.Runs is 0 || _runs < _settings.Runs;
-        }
+            return Done(context, dungeon);
 
         if (outcome is DoorOutcome.Unanswered && ++_unanswered < MostUnanswered)
             return true;
@@ -618,6 +668,23 @@ public sealed class DungeonActivity : BotActivity
         _unanswered = 0;
 
         throw Failure($"No NPC of the last map of dungeon {dungeon.Id} let the character out.", "FailNoExit");
+    }
+
+    // Out of the dungeon: its run is counted, what it brought measured, and the next is the next dungeon's of the profile (D524, D527).
+    private bool Done(BotContext context, Dungeon dungeon)
+    {
+        if (_weightAtEntry is { } before)
+            _gains[dungeon.Id] = Math.Max(_gains.GetValueOrDefault(dungeon.Id), Math.Max(0, context.State.Weight - before));
+
+        _weightAtEntry = null;
+        _estimateWaived = false;
+        _runs++;
+        Inside = null;
+        _won.Clear();
+        _unanswered = 0;
+        Publish("DoingStart");
+
+        return _settings.Runs is 0 || _runs < _settings.Runs;
     }
 
     private async Task<bool> RoomAsync(BotContext context, Dungeon dungeon, long mapId, CancellationToken cancellationToken)
@@ -640,6 +707,10 @@ public sealed class DungeonActivity : BotActivity
 
         if (context.State.MonsterGroups.Count > 0)
         {
+            // The boss's room, which the room before's win led to: left before its fight (D608).
+            if (SkipsBoss(dungeon) && DungeonLeave.InBossRoom(context.State, _tables.Dungeons, dungeon))
+                return await LeaveAsync(context, dungeon, cancellationToken).ConfigureAwait(false);
+
             if (await RegainAsync(context, cancellationToken).ConfigureAwait(false))
                 return true;
 

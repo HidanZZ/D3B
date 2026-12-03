@@ -89,6 +89,10 @@ public abstract class BotActivity
     /// <remarks>Read from another thread than the activity's while it runs. None by default, and outside a dungeon.</remarks>
     public virtual int? DungeonInside => null;
 
+    /// <summary>Gets the items, the first carried used first, the character leaves a dungeon with from its boss's room, the boss not fought, which its followers leave with too, each its own (D608).</summary>
+    /// <remarks>Read from another thread than the activity's while it runs. None by default: the boss is fought, and the exit's NPC lets the character out.</remarks>
+    public virtual IReadOnlyList<int> DungeonLeaveItems => [];
+
     /// <summary>Gets whether a master's group banks together under the activity though it watches no pods, each member full as <see cref="IsFull"/> says of it (D529).</summary>
     /// <remarks>No by default: the group banks at the share of pods the activity watches, if any (D442).</remarks>
     public virtual bool BanksTheGroup => false;

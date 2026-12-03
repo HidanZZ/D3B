@@ -3,13 +3,18 @@ using D3B.Bot.Runtime;
 
 namespace D3B.Bot.Tests.Groups;
 
-/// <summary>A master's profile that says which dungeon of the table the character is in, and whose steps wait until they are cut.</summary>
+/// <summary>A master's profile that says which dungeon of the table the character is in and what it leaves it with before its boss, and whose steps wait until they are cut.</summary>
 internal sealed class DungeonMasterActivity : BotActivity
 {
     /// <summary>Gets or sets the dungeon the master is in, if any.</summary>
     public int? Inside { get; set; }
 
+    /// <summary>Gets or sets the items the master's profile leaves a dungeon with before its boss (D608).</summary>
+    public IReadOnlyList<int> LeaveItems { get; set; } = [];
+
     public override int? DungeonInside => Inside;
+
+    public override IReadOnlyList<int> DungeonLeaveItems => LeaveItems;
 
     public override async Task<bool> StepAsync(BotContext context, CancellationToken cancellationToken)
     {

@@ -1233,3 +1233,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The fight's options in a party (D607)
 
 - [D607](decisions/d607-fight-options-party.md#d607-a-bot-in-an-in-game-party-with-another-member-any-players-locks-its-fight-to-the-party-rather-than-closing-it-and-the-settings-choose-whether-the-bots-close-their-fights-refuse-spectators-and-leave-them-to-their-party) A bot in an in-game party with another member, any player's, locks its fight to the party rather than closing it, and the settings choose whether the bots close their fights, refuse spectators and leave them to their party (2026-12-03)
+
+## A dungeon left before its boss (D608)
+
+- [D608](decisions/d608-dungeon-boss-skip.md#d608-a-dungeon-profile-may-leave-each-dungeon-from-its-bosss-room-with-a-teleport-potion-the-boss-not-fought-and-count-the-run) A dungeon profile may leave each dungeon from its boss's room with a teleport potion, the boss not fought, and count the run (2026-12-03)

@@ -1685,6 +1685,14 @@ every request the player's client's.
   client choosing (317 choices).
 - **Not measured.** A character alone, a lost fight inside, the dungeon's save ("Reprendre …", "Retourner dans cette salle."),
   a refusal for the level or the party's size, and the keyring's weekly charge.
+- **Leaving before the boss** (D608), measured on all the owner's captures to 3 December 2026 (client 3.7.14.18): the rooms of
+  dungeon 36, the Sapik's (66585088, 66586112, 66587136, 66588160, 66589184), and of dungeon 37 show no NPC and no interactive
+  element, so no reply nor element leaves a room; dungeon 36's exit NPC 795 stands on 66590208, after the boss. Each room's
+  fight is on the map of its id plus 4 (66589188 for 66589184), and its win moves the character to the next room. Room
+  66589184's group held the boss, monster 1179, in all of its 139 shows, no other room's; dungeon 37's boss, monster 872, is in
+  room 66850816, though its first room visited is 66846720, which the table lists last. No teleport potion (type 43: Potion de
+  Rappel 548, bound 27482; Brâkmar 6964 and 27480, Bonta 6965 and 27481) was ever used in a capture: what the server answers to
+  one, and in a dungeon room, is not measured.
 
 ## The game, transferred
 
