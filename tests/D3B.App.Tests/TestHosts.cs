@@ -79,6 +79,7 @@ internal static class TestHosts
     {
         services.AddSingleton(play.Bots);
         services.AddSingleton(new BankingPreferences());
+        services.AddSingleton(play.Bots.FightPreferences);
         services.AddSingleton<RouteRuns>();
         services.AddSingleton(play.World);
         services.AddSingleton(new ClientBuild(TestInstall.Version, null));

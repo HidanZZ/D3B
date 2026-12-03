@@ -1229,3 +1229,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## Crowded dungeon rooms (D606)
 
 - [D606](decisions/d606-crowded-dungeon-rooms.md#d606-a-rooms-group-still-shown-that-could-not-be-attacked-keeps-the-room-unwon-and-is-tried-again-a-bounded-number-of-times) A room's group still shown that could not be attacked keeps the room unwon and is tried again a bounded number of times (2026-12-03)
+
+## The fight's options in a party (D607)
+
+- [D607](decisions/d607-fight-options-party.md#d607-a-bot-in-an-in-game-party-with-another-member-any-players-locks-its-fight-to-the-party-rather-than-closing-it-and-the-settings-choose-whether-the-bots-close-their-fights-refuse-spectators-and-leave-them-to-their-party) A bot in an in-game party with another member, any player's, locks its fight to the party rather than closing it, and the settings choose whether the bots close their fights, refuse spectators and leave them to their party (2026-12-03)

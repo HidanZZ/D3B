@@ -51,6 +51,9 @@ public sealed class BotsModule : IModule
         // Read as the module is built too: a share out of its bounds stops the host before it starts (D405).
         bot.Services.AddSingleton(BankingPreferences.Read(bot.Configuration));
 
+        // Read as the module is built too: a value that is not a boolean stops the host before it starts (D607).
+        bot.Services.AddSingleton(FightPreferences.Read(bot.Configuration));
+
         bot.Services.AddSingleton(services => new Bots(
             services.GetRequiredService<GameMaps>(),
             services.GetRequiredService<GameWorld>(),
@@ -60,6 +63,7 @@ public sealed class BotsModule : IModule
         {
             Delays = delays,
             Loot = services.GetRequiredService<LootHistory>(),
+            FightPreferences = services.GetRequiredService<FightPreferences>(),
 
             // Measuring the AI on fights the player starts, through D3B.Host, which has no card to switch it on (D198, D244).
             FightsAlone = bot.Configuration.GetValue<bool>("Fights:Alone"),

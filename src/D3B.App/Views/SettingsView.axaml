@@ -549,6 +549,110 @@
                                 </Border>
                             </StackPanel>
                         </StackPanel>
+                        <!--  Which of its team's options the AI sets in a fight, every bot's, from the next placement (D607).  -->
+                        <StackPanel
+                            Classes="Group"
+                            IsVisible="{Binding IsFightsShown}"
+                            Name="FightsGroup">
+                            <Grid Classes="GroupTitle">
+                                <TextBlock Classes="GroupTitle" Text="{l:Tr GroupFights}" />
+                            </Grid>
+                            <StackPanel Classes="SRows">
+                                <Border Classes="SRow" IsVisible="{Binding FightCloseRow.IsShown}">
+                                    <Panel>
+                                        <Border Classes="Rule" />
+                                        <Border Classes="Bar" IsVisible="{Binding IsFightCloseOff}" />
+                                        <Grid Classes="RowBody" ColumnDefinitions="*,Auto">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Classes="RowTitle" Text="{Binding FightCloseRow.Label}" />
+                                                <TextBlock Classes="RowLine" Text="{Binding FightCloseRow.Detail}" />
+                                            </StackPanel>
+                                            <StackPanel
+                                                Grid.Column="1"
+                                                Orientation="Horizontal"
+                                                Spacing="8"
+                                                VerticalAlignment="Center">
+                                                <CheckBox AutomationProperties.Name="{Binding FightCloseRow.Label}" IsChecked="{Binding FightCloses}" />
+                                                <Button
+                                                    AutomationProperties.Name="{l:Tr ResetDefault}"
+                                                    Classes="Reset"
+                                                    Classes.Shown="{Binding IsFightCloseOff}"
+                                                    Command="{Binding ResetFightCloseCommand}"
+                                                    ToolTip.Tip="{l:Tr ResetDefault}">
+                                                    <c:Icon
+                                                        Drawing="{StaticResource General.Reset}"
+                                                        Height="13"
+                                                        Tint="{DynamicResource WarningColor}"
+                                                        Width="13" />
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Panel>
+                                </Border>
+                                <Border Classes="SRow" IsVisible="{Binding FightSpectatorsRow.IsShown}">
+                                    <Panel>
+                                        <Border Classes="Rule" />
+                                        <Border Classes="Bar" IsVisible="{Binding IsFightSpectatorsOff}" />
+                                        <Grid Classes="RowBody" ColumnDefinitions="*,Auto">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Classes="RowTitle" Text="{Binding FightSpectatorsRow.Label}" />
+                                                <TextBlock Classes="RowLine" Text="{Binding FightSpectatorsRow.Detail}" />
+                                            </StackPanel>
+                                            <StackPanel
+                                                Grid.Column="1"
+                                                Orientation="Horizontal"
+                                                Spacing="8"
+                                                VerticalAlignment="Center">
+                                                <CheckBox AutomationProperties.Name="{Binding FightSpectatorsRow.Label}" IsChecked="{Binding FightRefusesSpectators}" />
+                                                <Button
+                                                    AutomationProperties.Name="{l:Tr ResetDefault}"
+                                                    Classes="Reset"
+                                                    Classes.Shown="{Binding IsFightSpectatorsOff}"
+                                                    Command="{Binding ResetFightSpectatorsCommand}"
+                                                    ToolTip.Tip="{l:Tr ResetDefault}">
+                                                    <c:Icon
+                                                        Drawing="{StaticResource General.Reset}"
+                                                        Height="13"
+                                                        Tint="{DynamicResource WarningColor}"
+                                                        Width="13" />
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Panel>
+                                </Border>
+                                <Border Classes="SRow" IsVisible="{Binding FightPartyRow.IsShown}">
+                                    <Panel>
+                                        <Border Classes="Rule" />
+                                        <Border Classes="Bar" IsVisible="{Binding IsFightPartyOff}" />
+                                        <Grid Classes="RowBody" ColumnDefinitions="*,Auto">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Classes="RowTitle" Text="{Binding FightPartyRow.Label}" />
+                                                <TextBlock Classes="RowLine" Text="{Binding FightPartyRow.Detail}" />
+                                            </StackPanel>
+                                            <StackPanel
+                                                Grid.Column="1"
+                                                Orientation="Horizontal"
+                                                Spacing="8"
+                                                VerticalAlignment="Center">
+                                                <CheckBox AutomationProperties.Name="{Binding FightPartyRow.Label}" IsChecked="{Binding FightOpensToParty}" />
+                                                <Button
+                                                    AutomationProperties.Name="{l:Tr ResetDefault}"
+                                                    Classes="Reset"
+                                                    Classes.Shown="{Binding IsFightPartyOff}"
+                                                    Command="{Binding ResetFightPartyCommand}"
+                                                    ToolTip.Tip="{l:Tr ResetDefault}">
+                                                    <c:Icon
+                                                        Drawing="{StaticResource General.Reset}"
+                                                        Height="13"
+                                                        Tint="{DynamicResource WarningColor}"
+                                                        Width="13" />
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Panel>
+                                </Border>
+                            </StackPanel>
+                        </StackPanel>
                         <!--  How fast the price trips ask the marketplaces, for the next trip (D604).  -->
                         <StackPanel Classes="Group" IsVisible="{Binding MarketPaceRow.IsShown}">
                             <Grid Classes="GroupTitle">

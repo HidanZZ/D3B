@@ -61,6 +61,9 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
     /// <summary>Gets every fight's loot of the bots, which each records into as its fight ends, the host's own when it gives one (D597).</summary>
     public LootHistory Loot { get; init; } = new();
 
+    /// <summary>Gets which of its team's options the AI sets in every bot's fights, the host's own when it gives them (D607).</summary>
+    public FightPreferences FightPreferences { get; init; } = new();
+
     /// <summary>Gets or sets how long every bot's behaviors wait: set, the next wait of each bot reads it, those running included (D151).</summary>
     public BotDelays Delays
     {
@@ -205,7 +208,7 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
                 bot.Team = new GroupFight(bot, Groups, this);
                 bot.Bank = new GroupBank(bot, Groups, gate, _tables);
                 _bots[key] = bot;
-                _pilots[key] = new FightPilot(bot, _tactics, _searches, _tables);
+                _pilots[key] = new FightPilot(bot, _tactics, _searches, _tables, FightPreferences);
                 made = true;
             }
         }

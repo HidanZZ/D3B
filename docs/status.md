@@ -106,6 +106,9 @@ As of 2026-11-28, after D589 (the app's 1.2.1, holding D586 to D588, no format c
   unanswered, as other players attack it at once, is tried again: the held walk let go by a step aside and walked again, then
   every 5 s, 12 times at most, a note in the journal each time, before the run fails for the restart; the room is no longer
   taken as won, which had sent the character towards rooms no way leads to, or to an exit with no NPC.
+- **The fight's options in a party** (D607): a bot in an in-game party with another member, a player's character D3B does not
+  run included, leaves its fight open to the party, locked to it, spectators refused, rather than closing it; Settings, Bots,
+  « Combats » turns off closing fights, refusing spectators and the party's rule, for every bot.
 
 ## Not measured in game
 - Smithmagic (D590): measured on one capture of the client's own runes, tested on the fake game; the bot's runes never sent in game.
@@ -145,6 +148,8 @@ As of 2026-11-28, after D589 (the app's 1.2.1, holding D586 to D588, no format c
 - Crowded dungeon rooms (D606): the cause read in the owner's two captures of 3 December (dungeon 36, 17 walks left unconfirmed
   or refused, most as another player attacked the room's group); the retries tested on the fake game only, never run in game.
   The exit reply 11563 « Prendre l'Étoile du Sapik et sortir. » counts once the pack is extracted again.
+- The fight's options in a party (D607): tested on the fake game and seen in headless drawings only; the friend joining, the
+  server's answer to a client's toggle of the party's lock (option 1) and why the owner's fight was closed not measured in game.
 
 - Spanish (D554): the 1,853 texts of the studio and the modules translated by the lead, from the English and the owner's
   French, with a glossary of the game's Spanish names as the lead knows them (merkasako, jalató, PA, PM); no Spanish speaker

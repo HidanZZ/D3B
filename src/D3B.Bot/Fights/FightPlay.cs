@@ -51,11 +51,6 @@ public static class FightPlay
     // F2 (D510): the turns a spell goes unanswered before it is left out of the fight, the first maybe an answer lost.
     private const int UnansweredTurns = 2;
 
-    // The owner's ask (D203, D216): the AI's fight is closed to other players, then to spectators. A master's is left to its
-    // party, which the server locks it to (D431, D435), and opened when the server kept it closed from the last (D471); a
-    // follower's options are its master's.
-    private static readonly (FightOption Option, bool On)[] _closing = [(FightOption.Closed, true), (FightOption.NoSpectators, true)];
-    private static readonly (FightOption Option, bool On)[] _leading = [(FightOption.Closed, false), (FightOption.NoSpectators, true)];
     private static readonly FrozenSet<int> _soulSpells = new[] { SoulCapture.SpellId }.ToFrozenSet();
 
     private static readonly TimeSpan _placementWait = TimeSpan.FromSeconds(45);
@@ -69,14 +64,16 @@ public static class FightPlay
     /// <param name="tactics">The fight's AI.</param>
     /// <param name="searches">The threads its searches run on, off the thread pool (D508).</param>
     /// <param name="tables">The pack's game tables.</param>
+    /// <param name="preferences">Which of its team's options the AI sets (D607).</param>
     /// <param name="cancellationToken">The behavior's token.</param>
     /// <returns>How the fight ended for the character, once the server said; null when it ended unsaid.</returns>
-    public static async Task<FightEnd?> PlayAsync(BotContext context, FightTactics tactics, FightSearches searches, GameTables tables, CancellationToken cancellationToken)
+    public static async Task<FightEnd?> PlayAsync(BotContext context, FightTactics tactics, FightSearches searches, GameTables tables, FightPreferences preferences, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(tactics);
         ArgumentNullException.ThrowIfNull(searches);
         ArgumentNullException.ThrowIfNull(tables);
+        ArgumentNullException.ThrowIfNull(preferences);
 
         var self = context.State.Key.CharacterId;
         var mule = context.Actor.Activity is { IsOver: false, Activity: { FightsItsFights: true, FightsAsMule: true } };
@@ -138,7 +135,7 @@ public static class FightPlay
 
                     // Placed once a fight when its readiness is the game's (D477), as it says nothing the server answers.
                     if (!fight.IsReady && context.Actor.Team?.IsPlaced != true)
-                        await PlaceAsync(context, tactics, searches, tables, map, weights, cancellationToken).ConfigureAwait(false);
+                        await PlaceAsync(context, tactics, searches, tables, map, weights, preferences, cancellationToken).ConfigureAwait(false);
 
                     await context.WaitUntilAsync(next => next.Fight is not { Phase: FightPhase.Placement }, _placementWait, cancellationToken).ConfigureAwait(false);
 
@@ -249,6 +246,37 @@ public static class FightPlay
         return role is not FightRole.Follows && playing == character;
     }
 
+    /// <summary>Gets the options of its team the AI wants set as it places the character, in the order it toggles them (D216, D471, D607).</summary>
+    /// <param name="role">The character's role in its group's fight.</param>
+    /// <param name="state">The character's state, its in-game party among it.</param>
+    /// <param name="preferences">Which options the settings let the AI set.</param>
+    /// <returns>Each option and whether it is wanted on; none for a follower in its master's fight, whose options are its master's.</returns>
+    internal static IReadOnlyList<(FightOption Option, bool On)> OptionsOf(FightRole role, CharacterState state, FightPreferences preferences)
+    {
+        if (role is FightRole.Follows)
+            return [];
+
+        // The owner's report of 2026-12-03 (D607): a player's character in the bot's in-game party, not run by D3B, could not
+        // join the fight the bot closed. Locked to the party instead, it keeps strangers out and lets the party in.
+        var party = role is FightRole.Alone && preferences.OpensToParty && state.Party?.Members.Any(member => member != state.Key.CharacterId) == true;
+        var options = new List<(FightOption Option, bool On)>(3);
+
+        // The owner's ask (D203, D216): closed to other players first, then to spectators. A fight left to a party is opened
+        // when the server kept it closed from the last (D471).
+        if (role is FightRole.Leads || party)
+            options.Add((FightOption.Closed, false));
+        else if (preferences.Closes)
+            options.Add((FightOption.Closed, true));
+
+        if (party)
+            options.Add((FightOption.PartyOnly, true));
+
+        if (preferences.RefusesSpectators)
+            options.Add((FightOption.NoSpectators, true));
+
+        return options;
+    }
+
     private static ChallengePlay PlayOf(BotContext context)
     {
         // As the bonus (D438): only a fight its activity has the AI play, so none with the host's Fights:Alone.
@@ -302,7 +330,7 @@ public static class FightPlay
         return context.State.Fight is { Phase: not FightPhase.Ended } fight && still(fight);
     }
 
-    private static async Task PlaceAsync(BotContext context, FightTactics tactics, FightSearches searches, GameTables tables, FightMap map, TacticWeights weights, CancellationToken cancellationToken)
+    private static async Task PlaceAsync(BotContext context, FightTactics tactics, FightSearches searches, GameTables tables, FightMap map, TacticWeights weights, FightPreferences preferences, CancellationToken cancellationToken)
     {
         var self = context.State.Key.CharacterId;
 
@@ -313,7 +341,7 @@ public static class FightPlay
 
         // Measured on the owner's game of 2026-11-20 (D471): a toggle, each; the server keeps a team's options from one fight of
         // its leader to the next, showing them as the placement starts, so that only those not yet as wanted are toggled.
-        foreach (var (option, on) in role switch { FightRole.Leads => _leading, FightRole.Follows => [], _ => _closing })
+        foreach (var (option, on) in OptionsOf(role, context.State, preferences))
         {
             // Read again after the pace: a toggle flips the option, and the server shows the options after the placement's cells,
             // measured, so that one not yet shown may come meanwhile.

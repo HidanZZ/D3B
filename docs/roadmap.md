@@ -406,6 +406,9 @@ follower) on the same map, the capture of every connection on; a capture's conte
 - **The exo profit** (D605): the equipment's listings read and kept, the « Exos » tab of the craft page and the workspace's
   margin of an exo setup, the chance measured by the player's runs; made in code, tests on the fake game and headless drawings.
   Left for later: the tab in the running app on real listings, the exo chance and the tax measured.
+- **The fight's options in a party** (D607): a bot's fight locked to its in-game party rather than closed, and three settings
+  for every bot (close, spectators, the party); made in code, tests on the fake game and headless. Left for later: the friend
+  joining in game.
 - The project's Claude Code setup: `.claude/`, its hooks tested in `tests/D3B.Hooks.Tests`, and `CLAUDE.md`'s rewrite, done on
   2026-11-09 (D398).
 - **Bug reports with the player's capture** (D409 to D411), designed on 2026-11-09 and to do, in five sessions of their own, before

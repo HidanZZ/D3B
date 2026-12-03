@@ -48,6 +48,7 @@ public sealed class SettingsViewTests : IAsyncDisposable
         var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { DisableDefaults = true });
 
         builder.Services.AddSingleton(_play.Bots);
+        builder.Services.AddSingleton(_play.Bots.FightPreferences);
         builder.Services.AddSingleton(_play.World);
         builder.Services.AddSingleton(new ClientBuild(TestInstall.Version, null));
         builder.Services.AddSingleton(new ActivityCatalog([]));
@@ -229,5 +230,55 @@ public sealed class SettingsViewTests : IAsyncDisposable
         Assert.Equal([("Normal", false), ("Rapide", false), ("Très rapide", true)], segments);
         Assert.True(raised);
         Assert.Equal(MarketPace.Fastest, _play.Bots.Delays.MarketPace);
+    }
+
+    [Fact]
+    public async Task TheFightsGroupShowsItsThreeSettingsAndTheOneTurnedOffInFrench()
+    {
+        using var host = TestHost();
+        var runner = await TestHosts.RunningAsync(host);
+        var preferences = AppPreferences.Load(_directory.Combine("app.json"));
+
+        var (texts, boxes, raised) = await HeadlessUnitTestSession.GetOrStartForAssembly(typeof(SettingsViewTests).Assembly).Dispatch(
+            () =>
+            {
+                var localizer = Localizer.Instance;
+
+                localizer.Use(Localizer.French);
+
+                var main = new MainViewModel(runner, localizer, preferences);
+                var window = new MainWindow { DataContext = main, Width = 1568, Height = 846 };
+
+                main.Refresh();
+                main.ShowSettingsCommand.Execute(null);
+                main.Settings.ChooseCommand.Execute(SettingsSection.Bots);
+                main.Settings.FightRefusesSpectators = false;
+                window.Show();
+                Dispatcher.UIThread.RunJobs();
+
+                var group = window.GetVisualDescendants().OfType<StackPanel>().Single(panel => panel.Name == "FightsGroup");
+
+                group.BringIntoView();
+                Dispatcher.UIThread.RunJobs();
+                Drawings.Draw(window, "settings-fights-fr");
+
+                var boxes = group.GetVisualDescendants().OfType<CheckBox>().Select(box => box.IsChecked).ToList();
+                var raised = group.GetVisualDescendants().OfType<Border>().Count(bar => bar.Classes.Contains("Bar") && bar.IsEffectivelyVisible);
+                var texts = Texts(group);
+
+                localizer.Use(Localizer.English);
+                window.Close();
+
+                return (texts, boxes, raised);
+            },
+            TestContext.Current.CancellationToken);
+
+        Assert.Equal("Combats", texts[0]);
+        Assert.Contains("Fermer le combat aux autres joueurs", texts);
+        Assert.Contains("Bloquer les spectateurs", texts);
+        Assert.Contains("Laisser rejoindre les membres du groupe", texts);
+        Assert.Equal([true, false, true], boxes);
+        Assert.Equal(1, raised);
+        Assert.False(_play.Bots.FightPreferences.RefusesSpectators);
     }
 }

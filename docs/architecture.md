@@ -385,7 +385,10 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   server showed the character and its cells, judges the odds (`FightTactics.Odds`), prudent for the fight when it would
   lose (`TacticWeights.Prudent`, D198), beside allies of its group fearing the enemies' threat less (`TacticWeights.Group`,
   D454, its next turn weighed as alone, D460, an ally a bot of the host fighting as a mule counted as none, its blows out of the odds too
-  (`IFightTeam.FightsAsMule`, `ImaginedFight.Without`, D579), closes the fight and blocks spectators (D216), sets the challenges' bonus the
+  (`IFightTeam.FightsAsMule`, `ImaginedFight.Without`, D579), closes the fight and blocks spectators (D216), or, in an in-game
+  party with another member, any player's, leaves it open, locks it to the party and blocks spectators (`FightPlay.OptionsOf`,
+  D607), each of the three as the host's settings allow (`FightPreferences`, `Fights:Close`, `Fights:RefuseSpectators` and
+  `Fights:OpenToParty`, all on by default), sets the challenges' bonus the
   activity's profile asks once the server answered the client's own (`BotActivity.ChallengeReward`, D438; a follower its master's,
   D446), places the character
   (`FightTactics.Place`, the threat there only that of the enemies the server's turn order lists before its first turn,
@@ -436,7 +439,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   (`FightPlay`), from the fight itself: a master with followers, or whose fight the server locked to its party, refuses
   spectators only, opens a fight the server kept closed from its last (D471), each option toggled only when the fight
   shows it otherwise, and says it is ready once each follower on its map is placed; a follower in its master's fight sets
-  no option, and any other fight is closed and refused to spectators as one alone. The follower joins its master's fight by request
+  no option, and any other fight is closed and refused to spectators as one alone, or locked to its in-game party (D607). The follower joins its master's fight by request
   (`FightJoinRequest`) as its party is told of it on its map, its master's own state saying the fight is in its placement
   and open (`FightState.IsOpen`): its options listed, after the placement's cells, and the one that closes it off (D475).
   Before any action (D441), the gate waits too for each follower's life over the share the master's profile heals under

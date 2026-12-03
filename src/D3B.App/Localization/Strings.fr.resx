@@ -2123,6 +2123,27 @@
   <data name="SettingBankZaapsRowDetail" xml:space="preserve">
     <value>Désactivé, les bots vont toujours à pied à la banque. Activé, ils prennent un zaap s'il évite assez de cartes et s'ils peuvent le payer ; sinon ils marchent. Un profil dont les zaaps sont désactivés marche quoi que dise ce réglage.</value>
   </data>
+  <data name="GroupFights" xml:space="preserve">
+    <value>Combats</value>
+  </data>
+  <data name="SettingFightClose" xml:space="preserve">
+    <value>Fermer le combat aux autres joueurs</value>
+  </data>
+  <data name="SettingFightCloseDetail" xml:space="preserve">
+    <value>Un bot empêche les autres joueurs de rejoindre son combat. Désactivé, il ne le ferme jamais.</value>
+  </data>
+  <data name="SettingFightSpectators" xml:space="preserve">
+    <value>Bloquer les spectateurs</value>
+  </data>
+  <data name="SettingFightSpectatorsDetail" xml:space="preserve">
+    <value>Un bot empêche les autres joueurs de regarder son combat. Désactivé, il n'y touche pas.</value>
+  </data>
+  <data name="SettingFightParty" xml:space="preserve">
+    <value>Laisser rejoindre les membres du groupe</value>
+  </data>
+  <data name="SettingFightPartyDetail" xml:space="preserve">
+    <value>En groupe, un bot ouvre son combat aux seuls membres du groupe, même ceux que D3B ne joue pas.</value>
+  </data>
   <data name="GroupBotDelays" xml:space="preserve">
     <value>Délais minimums des bots</value>
   </data>

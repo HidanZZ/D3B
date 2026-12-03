@@ -2123,6 +2123,27 @@
   <data name="SettingBankZaapsRowDetail" xml:space="preserve">
     <value>Off, bots always walk to the bank. On, they take a zaap when it saves enough maps and they can pay for it; else they walk. A profile whose zaaps are off walks whatever this says.</value>
   </data>
+  <data name="GroupFights" xml:space="preserve">
+    <value>Fights</value>
+  </data>
+  <data name="SettingFightClose" xml:space="preserve">
+    <value>Close the fight to other players</value>
+  </data>
+  <data name="SettingFightCloseDetail" xml:space="preserve">
+    <value>A bot keeps other players from joining its fight. Off, it never closes it.</value>
+  </data>
+  <data name="SettingFightSpectators" xml:space="preserve">
+    <value>Block spectators</value>
+  </data>
+  <data name="SettingFightSpectatorsDetail" xml:space="preserve">
+    <value>A bot keeps other players from watching its fight. Off, it leaves this option alone.</value>
+  </data>
+  <data name="SettingFightParty" xml:space="preserve">
+    <value>Let party members join</value>
+  </data>
+  <data name="SettingFightPartyDetail" xml:space="preserve">
+    <value>In a party, a bot opens its fight to the party's members only, even those D3B does not run.</value>
+  </data>
   <data name="GroupBotDelays" xml:space="preserve">
     <value>Bots' minimum delays</value>
   </data>

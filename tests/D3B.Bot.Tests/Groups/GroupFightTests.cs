@@ -675,4 +675,118 @@ public sealed class GroupFightTests
         Assert.Equal(new MapChangeRequest { MapId = (int)TestPlay.NorthMapId }, await TestGroup.SentAsync(play, connection, sent + 2));
         run.Stop();
     }
+
+    // The options the AI toggles before it places the character, each answered as the server does, the team's options listed
+    // as the placement starts (D475), those on in the last fight on among them (D471).
+    private static async Task<List<FightOption>> ToggledAsync(TestPlay play, TestConnection connection, BotActor bot, params FightOption[] on)
+    {
+        var monster = Beside(Far, 8, 0);
+        var sent = connection.Sent.Count;
+        var shown = on.ToHashSet();
+        var toggled = new List<FightOption>();
+
+        bot.FightsAlone = true;
+        Placement(connection, TestGroup.MasterId, Far, Beside(monster, -3, 0), monster, on, TestPlay.MapId);
+
+        while (await TestGroup.SentAsync(play, connection, ++sent) is FightOptionToggleRequest toggle)
+        {
+            var enabled = !shown.Remove(toggle.Option);
+
+            if (enabled)
+                shown.Add(toggle.Option);
+
+            toggled.Add(toggle.Option);
+            connection.Server(new FightOptionUpdateEvent { Option = toggle.Option, Enabled = enabled });
+        }
+
+        Assert.IsType<FightPlacementPositionRequest>(connection.Sent[sent - 1]);
+
+        return toggled;
+    }
+
+    // In an in-game party with a player's character D3B does not run, as the owner plays with a friend (D607).
+    private static async Task<(TestConnection Connection, BotActor Bot)> WithAFriendAsync(TestPlay play)
+    {
+        var (connection, bot) = await TestGroup.MasterAsync(play, Far);
+
+        connection.Server(TestGroup.Party(TestGroup.PartyId, TestGroup.StrangerId, TestGroup.StrangerId, TestGroup.MasterId));
+        await bot.ProcessedAsync();
+
+        return (connection, bot);
+    }
+
+    [Fact]
+    public async Task ACharacterAloneClosesItsFightThenRefusesSpectators()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await TestGroup.MasterAsync(play, Far);
+
+        Assert.Equal([FightOption.Closed, FightOption.NoSpectators], await ToggledAsync(play, connection, bot));
+    }
+
+    [Fact]
+    public async Task ACharacterInAPartyWithAPlayerD3BDoesNotRunLocksItsFightToThePartyRatherThanClosingIt()
+    {
+        // The owner's report (D607): the friend's client joins the party's fights by itself, which a closed fight refuses.
+        await using var play = new TestPlay();
+        var (connection, bot) = await WithAFriendAsync(play);
+
+        Assert.Equal([FightOption.PartyOnly, FightOption.NoSpectators], await ToggledAsync(play, connection, bot));
+        Assert.Equal(false, bot.State.Fight?.Options.GetValueOrDefault(FightOption.Closed));
+    }
+
+    [Fact]
+    public async Task ACharacterInAPartyOpensTheFightTheServerKeptClosedFromItsLast()
+    {
+        // Measured (D471): the server keeps a team's options from one fight to the next; spectators refused already stay so.
+        await using var play = new TestPlay();
+        var (connection, bot) = await WithAFriendAsync(play);
+
+        Assert.Equal([FightOption.Closed, FightOption.PartyOnly], await ToggledAsync(play, connection, bot, FightOption.Closed, FightOption.NoSpectators));
+        Assert.Equal(false, bot.State.Fight?.Options.GetValueOrDefault(FightOption.Closed));
+    }
+
+    [Fact]
+    public async Task ACharacterAloneClosesNoFightOnceTheSettingIsOff()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await TestGroup.MasterAsync(play, Far);
+
+        play.Bots.FightPreferences.Closes = false;
+
+        Assert.Equal([FightOption.NoSpectators], await ToggledAsync(play, connection, bot));
+    }
+
+    [Fact]
+    public async Task NoFightRefusesSpectatorsOnceTheSettingIsOff()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await TestGroup.MasterAsync(play, Far);
+
+        play.Bots.FightPreferences.RefusesSpectators = false;
+
+        Assert.Equal([FightOption.Closed], await ToggledAsync(play, connection, bot));
+    }
+
+    [Fact]
+    public async Task ACharacterInAPartyLocksItsFightToThePartyAloneOnceSpectatorsAreLeftAlone()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await WithAFriendAsync(play);
+
+        play.Bots.FightPreferences.RefusesSpectators = false;
+
+        Assert.Equal([FightOption.PartyOnly], await ToggledAsync(play, connection, bot));
+    }
+
+    [Fact]
+    public async Task ACharacterInAPartyClosesItsFightAsOneAloneOnceTheSettingIsOff()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await WithAFriendAsync(play);
+
+        play.Bots.FightPreferences.OpensToParty = false;
+
+        Assert.Equal([FightOption.Closed, FightOption.NoSpectators], await ToggledAsync(play, connection, bot));
+    }
 }

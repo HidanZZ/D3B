@@ -184,3 +184,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [The price trips' pace (D604)](d604-price-trip-pace.md): 1 decision, 4 KB.
 - [The exo profit (D605)](d605-exo-profit.md): 1 decision, 5 KB.
 - [Crowded dungeon rooms (D606)](d606-crowded-dungeon-rooms.md): 1 decision, 4 KB.
+- [The fight's options in a party (D607)](d607-fight-options-party.md): 1 decision, 4 KB.
