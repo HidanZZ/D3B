@@ -5,7 +5,7 @@ using D3B.Data.Items;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>What smithmagic reads of the pack: the ordinary runes, the characteristic each effect changes, and an item's natural lines (D590).</summary>
+/// <summary>What smithmagic reads of the pack: the ordinary runes, the characteristic each effect changes, and an item's natural lines (D603).</summary>
 /// <remarks>
 /// A rune's bonus is its first effect raising a characteristic, its weight that bonus times the effect's power rate, as the
 /// earlier tool read them from DofusDB. The tool's one override, the hunting rune's, is no longer needed: its effect raises
@@ -22,7 +22,7 @@ public sealed class SmithmagicTables
     /// <summary>Gets the characteristic each effect the client knows changes, 0 for one that changes none.</summary>
     public FrozenDictionary<int, int> EffectCharacteristics { get; }
 
-    /// <summary>Gets the characteristic each effect that adds to one or takes from it changes, and which way, as a listed object's lines are read (D605).</summary>
+    /// <summary>Gets the characteristic each effect that adds to one or takes from it changes, and which way, as a listed object's lines are read (D618).</summary>
     public FrozenDictionary<int, SignedCharacteristic> SignedEffects { get; }
 
     /// <summary>Gets the runes' items, every rune the client has, ordinary or not.</summary>

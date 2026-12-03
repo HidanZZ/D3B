@@ -11,7 +11,7 @@ using D3B.Data.Recipes;
 
 namespace D3B.App.ViewModels.Crafting;
 
-/// <summary>The craft page, a tab of the editor: an item's recipe as a tree, the cheaper of buying and crafting each ingredient, what the craft costs and earns, and what to buy (D598); or every craft the filters keep, ranked (D602); or every exo and overmage of the equipment, ranked by margin (D605).</summary>
+/// <summary>The craft page, a tab of the editor: an item's recipe as a tree, the cheaper of buying and crafting each ingredient, what the craft costs and earns, and what to buy (D611); or every craft the filters keep, ranked (D615); or every exo and overmage of the equipment, ranked by margin (D618).</summary>
 /// <remarks>
 /// <para>
 /// Each ingredient is bought in whole lots of exactly its quantity, the largest lots first (<see cref="ExactLots"/>), or
@@ -136,13 +136,13 @@ internal sealed partial class CraftViewModel : ObservableObject
     [ObservableProperty]
     public partial bool HasEstimates { get; private set; }
 
-    /// <summary>Gets the price trips the page offers: what is missing or old, every item of the recipe again, every item's sales history (D601).</summary>
+    /// <summary>Gets the price trips the page offers: what is missing or old, every item of the recipe again, every item's sales history (D614).</summary>
     public PriceFetchesViewModel Fetches { get; }
 
-    /// <summary>Gets every craft the filters keep, the page's other tab (D602).</summary>
+    /// <summary>Gets every craft the filters keep, the page's other tab (D615).</summary>
     public CraftBatchViewModel Batch { get; }
 
-    /// <summary>Gets every exo and overmage of the equipment the filters keep, the page's third tab (D605).</summary>
+    /// <summary>Gets every exo and overmage of the equipment the filters keep, the page's third tab (D618).</summary>
     public ExoRankingViewModel Exos { get; }
 
     /// <summary>Gets the tab shown: one item's craft, the batch, or the exos.</summary>

@@ -44,10 +44,11 @@ public sealed class MappingFormatTests
         (25, "5cf3f412a2cfc2c092bb138e894d8148b690e38322f20f2b853dba23890fc0d6"),
         (26, "96af24d91cb46cd8a9a6d0ba8acd84c72e835a824f44e8b3efe63b008ce3e593"),
         (27, "cb52e5145dc1adb10ae507a12182a45d7383b2e55e48d436f803d944220d60a6"),
-        (28, "2d7199de3eab47f20fac93eedf735ab59d961707a2405e0c315e772270b2e249"),
-        (29, "5851cd5590e287cc30ae40c8e59c59a882a1fd555783304eb9a9a1781223e42a"),
-        (30, "e76924d0820a0283606584a82248674f1b579ea73dd0e1c937a60a4ba7df82d3"),
-        (31, "e6282e56044948c29dc0e1ff2c3e13cd41fa2427316b9f5c57b2ec473c45ed69"),
+        (28, "91eb69e8d83da93d94f096b821f4e301d7563587173231dafae241413fc9e3b6"),
+
+        // 29 to 31: the smithmagic branch's own formats 28 to 30 (D603, D605, D607), never published, renumbered after main's 28
+        // and folded into 32, which holds them, its own 31's equipment listings (D618) and main's 28 (D594, D622).
+        (32, "04dca90321216a56787d75b50b93d7c4965fe69a23c75f198e1150a1d95e3af2"),
     ];
 
     private static string Contract()

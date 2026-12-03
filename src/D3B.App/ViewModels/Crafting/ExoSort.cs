@@ -1,6 +1,6 @@
 namespace D3B.App.ViewModels.Crafting;
 
-/// <summary>The column the exos tab sorts its rows by (D605).</summary>
+/// <summary>The column the exos tab sorts its rows by (D618).</summary>
 internal enum ExoSort
 {
     /// <summary>The margin, in kamas: the default.</summary>

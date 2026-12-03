@@ -2,7 +2,7 @@ using Avalonia.Media;
 
 namespace D3B.App.ViewModels.Farming;
 
-/// <summary>A drop of a monster the character fought: what its fights brought a fight against the forecast (D598).</summary>
+/// <summary>A drop of a monster the character fought: what its fights brought a fight against the forecast (D611).</summary>
 /// <param name="MonsterIcon">The monster's icon.</param>
 /// <param name="Monster">The monster's name.</param>
 /// <param name="ItemIcon">The item's icon.</param>

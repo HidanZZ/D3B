@@ -5,7 +5,7 @@ using D3B.Bot.Characters;
 
 namespace D3B.Bot.Fights;
 
-/// <summary>Every fight's loot of the host's characters, oldest first, kept across runs (D597).</summary>
+/// <summary>Every fight's loot of the host's characters, oldest first, kept across runs (D610).</summary>
 /// <remarks>
 /// One per host, which <see cref="Runtime.Bots"/> holds and each bot records into as its fight ends, and D3B's database keeps
 /// from one run to the next. Safe across threads: the relay's read loops record, the app reads.
@@ -25,7 +25,7 @@ public sealed class LootHistory : ILootHistory
     public event Action<CharacterKey, LootRecord>? Kept;
 
     /// <inheritdoc/>
-    [SuppressMessage("Naming", "CA1716:Identifiers should not match keywords", Justification = "The name the craft and farming pages share (D597); no Visual Basic implements it.")]
+    [SuppressMessage("Naming", "CA1716:Identifiers should not match keywords", Justification = "The name the craft and farming pages share (D610); no Visual Basic implements it.")]
     public IReadOnlyList<LootRecord> Of(CharacterKey character)
     {
         return _records.TryGetValue(character, out var records) ? records : [];

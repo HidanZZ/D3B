@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 
 namespace D3B.Bot.Market;
 
-/// <summary>The items' marketplace prices the host's bots saw, each server's apart, the freshest of each item kept (D592).</summary>
+/// <summary>The items' marketplace prices the host's bots saw, each server's apart, the freshest of each item kept (D605).</summary>
 /// <remarks>
 /// <para>
 /// Each game server has its own marketplaces, so its own prices: a price is kept by server and item. <see cref="IItemPrices"/>
@@ -74,7 +74,7 @@ public sealed class ItemPrices : IItemPrices, IItemLotPrices
         return FindLots(ServerId, itemId) is null ? null : Find(itemId)?.SeenAt;
     }
 
-    /// <summary>Finds the lots last listed of an item on a server, those of its freshest price (D597).</summary>
+    /// <summary>Finds the lots last listed of an item on a server, those of its freshest price (D610).</summary>
     /// <param name="serverId">The server.</param>
     /// <param name="itemId">The item.</param>
     /// <returns>The lots by ascending size, or null when its freshest price came with none.</returns>
@@ -87,7 +87,7 @@ public sealed class ItemPrices : IItemPrices, IItemLotPrices
     /// <summary>Takes back a price seen before, such as what the database kept, without raising <see cref="Recorded"/>.</summary>
     /// <param name="serverId">The server it was seen on.</param>
     /// <param name="price">The price.</param>
-    /// <param name="lots">The lots listed with it, by ascending size, if they were kept (D597).</param>
+    /// <param name="lots">The lots listed with it, by ascending size, if they were kept (D610).</param>
     /// <remarks>Until a character is chosen, the server of the freshest price remembered is the one given.</remarks>
     public void Remember(int serverId, ItemPrice price, IReadOnlyList<LotPrice>? lots = null)
     {
@@ -109,7 +109,7 @@ public sealed class ItemPrices : IItemPrices, IItemLotPrices
     /// <summary>Records a price a marketplace showed, unless a fresher one of the item is known there.</summary>
     /// <param name="serverId">The server it was seen on.</param>
     /// <param name="price">The price.</param>
-    /// <param name="lots">The lots listed with it, each size's cheapest, by ascending size, if known (D597).</param>
+    /// <param name="lots">The lots listed with it, each size's cheapest, by ascending size, if known (D610).</param>
     /// <returns>Whether it was kept.</returns>
     public bool Record(int serverId, ItemPrice price, IReadOnlyList<LotPrice>? lots = null)
     {

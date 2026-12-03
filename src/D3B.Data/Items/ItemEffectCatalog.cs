@@ -2,7 +2,7 @@ using MemoryPack;
 
 namespace D3B.Data.Items;
 
-/// <summary>The items' possible effects: what each piece of equipment rolls within, and each rune's bonus (D590).</summary>
+/// <summary>The items' possible effects: what each piece of equipment rolls within, and each rune's bonus (D603).</summary>
 /// <remarks>
 /// <para>
 /// The lists are sorted by item and found by binary search; an item's effects are a slice of one array (<see cref="Tables"/>).

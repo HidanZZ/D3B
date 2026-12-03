@@ -1,6 +1,6 @@
 namespace D3B.App.ViewModels.Crafting;
 
-/// <summary>What the craft page's exos tab keeps, how it reckons and how it is sorted, as the app remembers it between two starts (D605).</summary>
+/// <summary>What the craft page's exos tab keeps, how it reckons and how it is sorted, as the app remembers it between two starts (D618).</summary>
 internal sealed record ExoFilter
 {
     /// <summary>Gets the item types kept; none keeps every type.</summary>

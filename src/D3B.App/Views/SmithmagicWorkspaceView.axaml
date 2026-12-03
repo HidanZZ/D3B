@@ -204,7 +204,7 @@
             RowDefinitions="Auto,Auto"
             RowSpacing="16">
             <StackPanel Name="Main" Spacing="12">
-                <!--  No item in a workshop: what to do (D543); while a restock takes it out, where it is (D594).  -->
+                <!--  No item in a workshop: what to do (D543); while a restock takes it out, where it is (D607).  -->
                 <Border Classes="Panel" IsVisible="{Binding ShowsEmpty}">
                     <StackPanel Classes="EmptyState" Margin="0,24">
                         <TextBlock Classes="EmptyTitle" Text="{l:Tr WorkshopEmptyTitle}" />
@@ -263,7 +263,7 @@
                                         Height="18">
                                         <TextBlock FontWeight="SemiBold" Text="{Binding Badge}" />
                                     </Border>
-                                    <!--  The item's craft at the marketplace's prices, and with the runes spent (D598).  -->
+                                    <!--  The item's craft at the marketplace's prices, and with the runes spent (D611).  -->
                                     <StackPanel
                                         IsVisible="{Binding HasCraftCost}"
                                         Name="CraftCost"
@@ -325,7 +325,7 @@
                                 </Button>
                             </StackPanel>
                         </Grid>
-                        <!--  The exo aimed at against the marketplace: the cheapest object with it, the cost, the margin (D605).  -->
+                        <!--  The exo aimed at against the marketplace: the cheapest object with it, the cost, the margin (D618).  -->
                         <DockPanel
                             IsVisible="{Binding HasExoProfit}"
                             Name="ExoProfit"
@@ -589,7 +589,7 @@
                                     </ComboBox.ItemTemplate>
                                 </ComboBox>
                             </StackPanel>
-                            <!--  Empty, the craft page's chance and roll stand (D605).  -->
+                            <!--  Empty, the craft page's chance and roll stand (D618).  -->
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <TextBlock
                                     Classes="Caption Muted"
@@ -700,7 +700,7 @@
                         </StackPanel>
                     </WrapPanel>
                 </Border>
-                <!--  The restock: off unless turned on, its price rule, its spending limit, and each rune's lot and cap (D594, D596).  -->
+                <!--  The restock: off unless turned on, its price rule, its spending limit, and each rune's lot and cap (D607, D609).  -->
                 <Border
                     Classes="Panel"
                     DataContext="{Binding Setup}"
@@ -839,7 +839,7 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </StackPanel>
-                        <!--  The prices read before a run when one is missing or too old (D595).  -->
+                        <!--  The prices read before a run when one is missing or too old (D608).  -->
                         <StackPanel
                             Name="PricesOption"
                             Orientation="Horizontal"
@@ -904,7 +904,7 @@
                                 TextWrapping="Wrap"
                                 VerticalAlignment="Center" />
                         </Grid>
-                        <!--  A trip to the runes' marketplace: there, a restock's purchases, then the prices read, so far; back (D594, D595).  -->
+                        <!--  A trip to the runes' marketplace: there, a restock's purchases, then the prices read, so far; back (D607, D608).  -->
                         <StackPanel
                             IsVisible="{Binding IsRestocking}"
                             Name="RestockState"

@@ -2,7 +2,7 @@ using D3B.Data.Monsters;
 
 namespace D3B.Bot.Farming;
 
-/// <summary>The chance a fight drops an item, as the game's tables give it and the character's prospecting raises it (D598).</summary>
+/// <summary>The chance a fight drops an item, as the game's tables give it and the character's prospecting raises it (D611).</summary>
 /// <remarks>
 /// The tables give each drop a percentage by grade and a prospecting threshold. A character whose prospecting is under the
 /// threshold never gets it; else its chance is the percentage times prospecting over 100, times the bonus, at most certain.

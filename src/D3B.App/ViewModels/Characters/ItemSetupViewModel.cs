@@ -8,7 +8,7 @@ using D3B.Bot.Smithmagic;
 
 namespace D3B.App.ViewModels.Characters;
 
-/// <summary>The smithmagic setup of the item a character's workshop holds, as its workspace edits it: a row a line, the run, its exo, the line whose drop stops it, its budgets, its pace, its restock and its prices' refresh (D590, D593, D594, D595).</summary>
+/// <summary>The smithmagic setup of the item a character's workshop holds, as its workspace edits it: a row a line, the run, its exo, the line whose drop stops it, its budgets, its pace, its restock and its prices' refresh (D603, D606, D607, D608).</summary>
 /// <remarks>
 /// An item with no setup saved shows the earlier tool's defaults, and the run spends no rune until it is saved. A setup saved
 /// is read by the run before each rune: a change applies from the next one, never to the one in flight. The pace of a setup
@@ -37,7 +37,7 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     [ObservableProperty]
     public partial IReadOnlyList<SegmentViewModel> Runs { get; private set; } = [];
 
-    /// <summary>Gets what crafting the item costs at the marketplace's prices and, with the runes the run spent, what it costs in all, or nothing when it has no recipe (D598).</summary>
+    /// <summary>Gets what crafting the item costs at the marketplace's prices and, with the runes the run spent, what it costs in all, or nothing when it has no recipe (D611).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasCraftCost))]
     public partial string CraftCost { get; set; } = "";
@@ -49,7 +49,7 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     /// <summary>Gets whether the item's craft cost is said.</summary>
     public bool HasCraftCost => CraftCost.Length > 0;
 
-    /// <summary>Gets what the exo aimed at earns against the marketplace, said, or an empty text for a standard run (D605).</summary>
+    /// <summary>Gets what the exo aimed at earns against the marketplace, said, or an empty text for a standard run (D618).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasExoProfit))]
     public partial string ExoProfit { get; set; } = "";
@@ -69,11 +69,11 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     /// <summary>Gets whether what the exo earns is said.</summary>
     public bool HasExoProfit => ExoProfit.Length > 0;
 
-    /// <summary>Gets or sets the chance an exo rune takes on the item, in percent, or <see langword="null"/> for the app's (D605).</summary>
+    /// <summary>Gets or sets the chance an exo rune takes on the item, in percent, or <see langword="null"/> for the app's (D618).</summary>
     [ObservableProperty]
     public partial decimal? ExoChance { get; set; }
 
-    /// <summary>Gets or sets the least roll of a base, in percent, or <see langword="null"/> for the app's (D605).</summary>
+    /// <summary>Gets or sets the least roll of a base, in percent, or <see langword="null"/> for the app's (D618).</summary>
     [ObservableProperty]
     public partial decimal? ExoMinimumRoll { get; set; }
 
@@ -136,7 +136,7 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     [ObservableProperty]
     public partial IReadOnlyList<RestockCapViewModel> RestockCaps { get; private set; } = [];
 
-    /// <summary>Gets or sets whether a run reads its runes' prices at the runes' marketplace before starting, when one is missing or too old (D595).</summary>
+    /// <summary>Gets or sets whether a run reads its runes' prices at the runes' marketplace before starting, when one is missing or too old (D608).</summary>
     [ObservableProperty]
     public partial bool RefreshPrices { get; set; }
 

@@ -5,7 +5,7 @@ using D3B.Scripts.Unity;
 
 namespace D3B.Scripts.Extract;
 
-/// <summary>Reads the items' recipes: the item crafted, the profession, its level and the ingredients with their quantities (D597).</summary>
+/// <summary>Reads the items' recipes: the item crafted, the profession, its level and the ingredients with their quantities (D610).</summary>
 /// <remarks>
 /// A craft's cost is read off its ingredients, so a recipe of an ingredient listed twice, of quantities and ingredients that
 /// do not pair, of a quantity under 1, or of a profession the client lacks fails the extraction. Recipes crafting an item,

@@ -6,7 +6,7 @@ using D3B.Bot.Smithmagic;
 
 namespace D3B.App.ViewModels.Characters;
 
-/// <summary>A line of the item in its smithmagic setup: its picture, natural range, value now, target and whether the run ignores it, its slider's marks and the runes at hand for it (D590, D593).</summary>
+/// <summary>A line of the item in its smithmagic setup: its picture, natural range, value now, target and whether the run ignores it, its slider's marks and the runes at hand for it (D603, D606).</summary>
 internal sealed partial class RuneLineRowViewModel : ObservableObject
 {
     private readonly Action _changed;

@@ -48,7 +48,6 @@ public sealed class SettingsViewTests : IAsyncDisposable
         var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { DisableDefaults = true });
 
         builder.Services.AddSingleton(_play.Bots);
-        builder.Services.AddSingleton(_play.Bots.FightPreferences);
         builder.Services.AddSingleton(_play.World);
         builder.Services.AddSingleton(new ClientBuild(TestInstall.Version, null));
         builder.Services.AddSingleton(new ActivityCatalog([]));
@@ -146,6 +145,8 @@ public sealed class SettingsViewTests : IAsyncDisposable
         Assert.Contains("1.2 s", english);
         Assert.Contains("Server's answer", english);
         Assert.Contains("Reset all to default", english);
+        Assert.Contains("Let spectators watch the fights", english);
+        Assert.Contains("Ready as soon as placed", english);
         Assert.Contains("Record my game sessions", english);
         Assert.Contains(@"Recording now, in C:\Users\Player\AppData\Local\D3B\captures\game", english);
         Assert.Contains(@"C:\Users\Player\AppData\Local\D3B\captures\game", english);
@@ -161,6 +162,8 @@ public sealed class SettingsViewTests : IAsyncDisposable
         Assert.Contains("1,2 s", french);
         Assert.Contains("Réponse du serveur", french);
         Assert.Contains("Tout remettre par défaut", french);
+        Assert.Contains("Laisser les spectateurs regarder les combats", french);
+        Assert.Contains("Prête dès son placement fait", french);
         Assert.Contains("Au prochain démarrage", french);
         Assert.Contains("Base de données", french);
         Assert.Contains("Emplacements", french);
@@ -170,6 +173,8 @@ public sealed class SettingsViewTests : IAsyncDisposable
         Assert.Contains("Tiempo de visualización", spanish);
         Assert.Contains("1,2 s", spanish);
         Assert.Contains("Español", spanish);
+        Assert.Contains("Dejar que los espectadores vean los combates", spanish);
+        Assert.Contains("Lista en cuanto termina su colocación", spanish);
         Assert.DoesNotContain("Display time", spanish);
         Assert.DoesNotContain("Temps d'affichage", spanish);
         Assert.DoesNotContain(spanish, text => text.StartsWith('[') && text.EndsWith(']'));
@@ -233,7 +238,7 @@ public sealed class SettingsViewTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task TheFightsGroupShowsItsThreeSettingsAndTheOneTurnedOffInFrench()
+    public async Task TheFightsGroupShowsItsFourSettingsAndTheOneChangedInFrench()
     {
         using var host = TestHost();
         var runner = await TestHosts.RunningAsync(host);
@@ -252,7 +257,7 @@ public sealed class SettingsViewTests : IAsyncDisposable
                 main.Refresh();
                 main.ShowSettingsCommand.Execute(null);
                 main.Settings.ChooseCommand.Execute(SettingsSection.Bots);
-                main.Settings.FightRefusesSpectators = false;
+                main.Settings.FightSpectators = true;
                 window.Show();
                 Dispatcher.UIThread.RunJobs();
 
@@ -275,10 +280,11 @@ public sealed class SettingsViewTests : IAsyncDisposable
 
         Assert.Equal("Combats", texts[0]);
         Assert.Contains("Fermer le combat aux autres joueurs", texts);
-        Assert.Contains("Bloquer les spectateurs", texts);
+        Assert.Contains("Laisser les spectateurs regarder les combats", texts);
         Assert.Contains("Laisser rejoindre les membres du groupe", texts);
-        Assert.Equal([true, false, true], boxes);
+        Assert.Contains("Prête dès son placement fait", texts);
+        Assert.Equal([true, true, true, false], boxes);
         Assert.Equal(1, raised);
-        Assert.False(_play.Bots.FightPreferences.RefusesSpectators);
+        Assert.True(_play.Bots.Conduct.AllowsSpectators);
     }
 }

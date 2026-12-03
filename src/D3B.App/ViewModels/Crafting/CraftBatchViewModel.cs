@@ -11,7 +11,7 @@ using D3B.Data.Recipes;
 
 namespace D3B.App.ViewModels.Crafting;
 
-/// <summary>The craft page's batch: every item with a recipe the filters keep, what one craft costs and earns, and how much of it the marketplace sells, sorted by any column (D602).</summary>
+/// <summary>The craft page's batch: every item with a recipe the filters keep, what one craft costs and earns, and how much of it the marketplace sells, sorted by any column (D615).</summary>
 /// <remarks>
 /// <para>
 /// One craft of each item is costed as the item's own tab costs it (<see cref="CraftPlanner"/>), each ingredient bought in exact
@@ -121,7 +121,7 @@ internal sealed partial class CraftBatchViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsEmpty { get; private set; }
 
-    /// <summary>Gets the price trips of the batch: its items and their ingredients, every one again, the items' histories (D601).</summary>
+    /// <summary>Gets the price trips of the batch: its items and their ingredients, every one again, the items' histories (D614).</summary>
     public PriceFetchesViewModel Fetches { get; }
 
     /// <summary>Gets the filters and sort as they stand.</summary>
@@ -190,7 +190,7 @@ internal sealed partial class CraftBatchViewModel : ObservableObject
         Search = filter.Search;
         OnlyPriced = filter.OnlyPriced;
 
-        // A column the app no longer has, remembered by an earlier version, gives the default order back (D603).
+        // A column the app no longer has, remembered by an earlier version, gives the default order back (D616).
         var known = Enum.IsDefined(filter.Sort);
 
         Sort = known ? filter.Sort : CraftBatchSort.Profit;
@@ -484,7 +484,7 @@ internal sealed partial class CraftBatchViewModel : ObservableObject
         };
     }
 
-    // The trips' lists (D601): the items kept and their ingredients for the prices, the items alone for the histories.
+    // The trips' lists (D614): the items kept and their ingredients for the prices, the items alone for the histories.
     private void RefreshFetchLists(List<Line> kept)
     {
         var prices = _sources!.Prices;
@@ -507,7 +507,7 @@ internal sealed partial class CraftBatchViewModel : ObservableObject
         var old = quantities.Keys.Where(prices.IsStale).ToList();
         var unknownSales = _sources.History is not null ? kept.Where(line => line.History is null).Select(line => line.Entry.ItemId).ToList() : [];
 
-        // A trip reads each item's history right after its price (D600): an item lacking only its history is fetched too.
+        // A trip reads each item's history right after its price (D613): an item lacking only its history is fetched too.
         _needed = PriceFetchesViewModel.Ranked(missing.Concat(old).Concat(unknownSales).Distinct().Select(item => (item, ValueOf(item))));
         _all = PriceFetchesViewModel.Ranked(quantities.Keys.Select(item => (item, ValueOf(item))));
         _crafted = PriceFetchesViewModel.Ranked(crafted.Select(item => (item, ValueOf(item))));

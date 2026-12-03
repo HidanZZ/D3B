@@ -1,6 +1,6 @@
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>The characteristic an exo adds, each value its characteristic's id in the client's table (D590).</summary>
+/// <summary>The characteristic an exo adds, each value its characteristic's id in the client's table (D603).</summary>
 /// <remarks>
 /// The list of exos, data alone: a stat is one line here, its name the text <c>Exo</c> and the value's name. Its rune is the
 /// normal rune of its characteristic in the catalog, never named here. The client 3.7.14.18's tables give each: AP is

@@ -56,10 +56,10 @@ namespace D3B.Bot.Tests.Runtime;
 /// of 10 to 12 on an enemy for 3 AP at a range of 1 to 4, spell 0's punch, a sword, <see cref="SwordItemId"/>, striking
 /// earth 20 to 25 for 3 AP once a turn, the universal capture net's taming spell, <see cref="TamingSpellId"/>, 1 AP at a range
 /// of 1 to 7 once a fight, and the two effects of the tactics' tests; no breed or state. The pack's hints place a runes'
-/// marketplace on <see cref="EastMapId"/>, whose bush a test may list as it (D594), a resources' marketplace there too, whose
-/// stall a test may list as it (D597), and a smithmagic workshop there, whose bush a test may list as offering the amulets'
-/// smithmagic skill (D596); a consumables' marketplace on <see cref="MapId"/>, in front of the door to the insides, and an
-/// equipment's and a cosmetics' on <see cref="NorthMapId"/>, which a test may list on the map or one door away (D599).
+/// marketplace on <see cref="EastMapId"/>, whose bush a test may list as it (D607), a resources' marketplace there too, whose
+/// stall a test may list as it (D610), and a smithmagic workshop there, whose bush a test may list as offering the amulets'
+/// smithmagic skill (D609); a consumables' marketplace on <see cref="MapId"/>, in front of the door to the insides, and an
+/// equipment's and a cosmetics' on <see cref="NorthMapId"/>, which a test may list on the map or one door away (D612).
 /// </remarks>
 internal sealed class TestPlay : IAsyncDisposable
 {
@@ -107,8 +107,9 @@ internal sealed class TestPlay : IAsyncDisposable
     public const int Weightless = 10_967;
     public const int QuestObject = 13_052;
     public const int QuestType = 148;
+    public const int Amulet = 2_478;
 
-    // A cosmetic shield, of a type no marketplace D3B saw open lists (D599).
+    // A cosmetic shield, of a type no marketplace D3B saw open lists (D612).
     public const int CosmeticShield = 31_100;
     public const int CosmeticType = 248;
     public const int AshIconId = 38_017;
@@ -173,7 +174,7 @@ internal sealed class TestPlay : IAsyncDisposable
     public const int ConfirmReplyId = 20_904;
     public const int DungeonExitReplyId = 15_920;
 
-    // Smithmagic's item and runes, as client 3.7.14.18 numbers them (D590): an amulet rolling 16 to 20 vitality and chance and
+    // Smithmagic's item and runes, as client 3.7.14.18 numbers them (D603): an amulet rolling 16 to 20 vitality and chance and
     // 0 to 1 MP, then the vitality's, chance's and MP's runes, and the AP's, which no line of the amulet's raises.
     public const int AmuletId = 8_253;
     public const int AmuletType = 1;
@@ -191,11 +192,11 @@ internal sealed class TestPlay : IAsyncDisposable
     public const int MovementEffect = 128;
     public const int ActionEffect = 111;
 
-    // A ring of ten lines, as the Anneau du Meulou rolls them in client 3.7.14.18, each line's normal rune with it (D590).
+    // A ring of ten lines, as the Anneau du Meulou rolls them in client 3.7.14.18, each line's normal rune with it (D603).
     public const int RingId = 9_000;
     public const int RingType = 9;
 
-    // The smithmagic skill of amulets and rings, as client 3.7.14.18 has it (D596).
+    // The smithmagic skill of amulets and rings, as client 3.7.14.18 has it (D609).
     public const int JewelmagusSkillId = 168;
 
     // Another ring, of the same lines, which a ring's setup is copied to.
@@ -349,7 +350,7 @@ internal sealed class TestPlay : IAsyncDisposable
         return new TestPlay([], [], [], null, true, null, true);
     }
 
-    /// <summary>A play whose <see cref="InsideMapId"/> is left by a map action from <see cref="OtherActionCell"/> to <see cref="MapId"/>, as a marketplace's inside is (D599).</summary>
+    /// <summary>A play whose <see cref="InsideMapId"/> is left by a map action from <see cref="OtherActionCell"/> to <see cref="MapId"/>, as a marketplace's inside is (D612).</summary>
     /// <param name="observers">The observers that see the game connections too, after the bots.</param>
     public static TestPlay WithAnInsideLeft(IReadOnlyList<IGameObserver> observers)
     {
@@ -538,7 +539,7 @@ internal sealed class TestPlay : IAsyncDisposable
             writer.Add(WorldGraph.EntryName, Graph(otherZone, otherZoneIsEntered, shutMap, insideLeft));
             writer.Add(WorldAtlas.EntryName, Atlas(shutMap));
             writer.Add(BankCatalog.EntryName, new BankCatalog(new[] { new Bank(2_756, MapId) }, new[] { new Banker(BankerNpcId, 0, 0, 2) }, new[] { 64_360, ChestReplyId }));
-            writer.Add(ItemCatalog.EntryName, new ItemCatalog(((Item[])[new Item(Ash, 403, 38, 1, 5, AshIconId), new Item(Bread, 468, 33, 1, 1, 0, 12, 12), new Item(Chestnut, 404, 38, 20, 5, ChestnutIconId), new Item(Loaf, 1_737, 33, 110, 1, 0, 30, 40), new Item(WheatBag, 7_941, 100, 1, 1, 0), new Item(Weightless, 11_267, 12, 1, 0, 0), new Item(QuestObject, 13_352, QuestType, 1, 0, 0), new Item(ClassPotion, 16_147, 12, 1, 1, 0), new Item(CosmeticShield, 31_100, CosmeticType, 1, 1, 0), new Item(ActionRuneId, 1_557, RuneType, 1, 1, SmithmagicIconOf(ActionRuneId)), new Item(MovementRuneId, 1_558, RuneType, 1, 1, SmithmagicIconOf(MovementRuneId)), new Item(VitalityRuneId, 1_523, RuneType, 1, 1, SmithmagicIconOf(VitalityRuneId)), new Item(ChanceRuneId, 1_525, RuneType, 1, 1, SmithmagicIconOf(ChanceRuneId)), new Item(PaVitalityRuneId, 1_548, RuneType, 1, 1, SmithmagicIconOf(PaVitalityRuneId)), new Item(PaChanceRuneId, 1_550, RuneType, 1, 1, SmithmagicIconOf(PaChanceRuneId)), new Item(RaVitalityRuneId, 1_554, RuneType, 1, 1, SmithmagicIconOf(RaVitalityRuneId)), new Item(RaChanceRuneId, 1_556, RuneType, 1, 1, SmithmagicIconOf(RaChanceRuneId)), new Item(AmuletId, 8_253, AmuletType, 20, 3, SmithmagicIconOf(AmuletId)), new Item(RingId, 9_000, RingType, 120, 3, SmithmagicIconOf(RingId)), new Item(RingTwinId, 9_001, RingType, 110, 3, SmithmagicIconOf(RingId)), .. RingLines.Where(line => line.Rune != VitalityRuneId).Select(line => new Item(line.Rune, line.Rune, RuneType, 1, 1, SmithmagicIconOf(line.Rune))), .. RingPaRunes.Select(rune => new Item(rune.Rune, rune.Rune, RuneType, 1, 1, SmithmagicIconOf(rune.Rune)))]).OrderBy(item => item.Id).ToArray(), new[] { new ItemType(AmuletType, 1_001, 1, 0), new ItemType(RingType, 1_009, 3, 0), new ItemType(12, 1_012, 6, 1), new ItemType(33, 1_033, 6, 1), new ItemType(WoodType, 1_038, 9, 2), new ItemType(RuneType, 1_078, 9, 2), new ItemType(100, 1_100, 6, 1), new ItemType(QuestType, 1_148, 14, (int)ItemCategory.Quest), new ItemType(CosmeticType, 1_248, 22, 0) }));
+            writer.Add(ItemCatalog.EntryName, new ItemCatalog(((Item[])[new Item(Ash, 403, 38, 1, 5, AshIconId), new Item(Bread, 468, 33, 1, 1, 0, 12, 12), new Item(Chestnut, 404, 38, 20, 5, ChestnutIconId), new Item(Loaf, 1_737, 33, 110, 1, 0, 30, 40), new Item(Amulet, 2_478, AmuletType, 1, 10, 0), new Item(WheatBag, 7_941, 100, 1, 1, 0), new Item(Weightless, 11_267, 12, 1, 0, 0), new Item(QuestObject, 13_352, QuestType, 1, 0, 0), new Item(ClassPotion, 16_147, 12, 1, 1, 0), new Item(CosmeticShield, 31_100, CosmeticType, 1, 1, 0), new Item(ActionRuneId, 1_557, RuneType, 1, 1, SmithmagicIconOf(ActionRuneId)), new Item(MovementRuneId, 1_558, RuneType, 1, 1, SmithmagicIconOf(MovementRuneId)), new Item(VitalityRuneId, 1_523, RuneType, 1, 1, SmithmagicIconOf(VitalityRuneId)), new Item(ChanceRuneId, 1_525, RuneType, 1, 1, SmithmagicIconOf(ChanceRuneId)), new Item(PaVitalityRuneId, 1_548, RuneType, 1, 1, SmithmagicIconOf(PaVitalityRuneId)), new Item(PaChanceRuneId, 1_550, RuneType, 1, 1, SmithmagicIconOf(PaChanceRuneId)), new Item(RaVitalityRuneId, 1_554, RuneType, 1, 1, SmithmagicIconOf(RaVitalityRuneId)), new Item(RaChanceRuneId, 1_556, RuneType, 1, 1, SmithmagicIconOf(RaChanceRuneId)), new Item(AmuletId, 8_253, AmuletType, 20, 3, SmithmagicIconOf(AmuletId)), new Item(RingId, 9_000, RingType, 120, 3, SmithmagicIconOf(RingId)), new Item(RingTwinId, 9_001, RingType, 110, 3, SmithmagicIconOf(RingId)), .. RingLines.Where(line => line.Rune != VitalityRuneId).Select(line => new Item(line.Rune, line.Rune, RuneType, 1, 1, SmithmagicIconOf(line.Rune))), .. RingPaRunes.Select(rune => new Item(rune.Rune, rune.Rune, RuneType, 1, 1, SmithmagicIconOf(rune.Rune)))]).OrderBy(item => item.Id).ToArray(), new[] { new ItemType(AmuletType, 1_001, 1, (int)ItemCategory.Equipment), new ItemType(RingType, 1_009, 3, 0), new ItemType(12, 1_012, 6, 1), new ItemType(33, 1_033, 6, 1), new ItemType(WoodType, 1_038, 9, 2), new ItemType(RuneType, 1_078, 9, 2), new ItemType(100, 1_100, 6, 1), new ItemType(QuestType, 1_148, 14, (int)ItemCategory.Quest), new ItemType(CosmeticType, 1_248, 22, 0) }));
             writer.Add(ItemEffectCatalog.EntryName, ItemEffects());
             writer.Add(CharacteristicCatalog.EntryName, new CharacteristicCatalog(
                 new Characteristic[] { new(1, 704, 1, 1, Characteristic.NoFormula, true, false), new(10, 705, 1, 5, Characteristic.NoFormula, true, true), new(11, 701, 1, 2, Characteristic.NoFormula, true, true), new(12, 706, 1, 6, Characteristic.NoFormula, true, true), new(13, 702, 1, 3, Characteristic.NoFormula, true, true), new(14, 707, 1, 7, Characteristic.NoFormula, true, true), new(15, 708, 1, 8, Characteristic.NoFormula, true, true), new(16, 709, 1, 9, Characteristic.NoFormula, true, false), new(18, 710, 1, 10, Characteristic.NoFormula, true, false), new(19, 711, 1, 11, Characteristic.NoFormula, true, false), new(23, 703, 1, 4, Characteristic.NoFormula, true, false), new(44, 712, 1, 12, Characteristic.NoFormula, true, false), new(48, 713, 1, 13, Characteristic.NoFormula, true, false) },
@@ -595,7 +596,7 @@ internal sealed class TestPlay : IAsyncDisposable
     }
 
     // The amulet's lines and the runes' bonuses, as client 3.7.14.18 gives them: Rune Vi 5, Pa Vi 15, Ra Vi 50, Rune Cha 1,
-    // Pa Cha 3, Ra Cha 10, Rune Ga Pme and Rune Ga Pa 1 (D590).
+    // Pa Cha 3, Ra Cha 10, Rune Ga Pme and Rune Ga Pa 1 (D603).
     private static ItemEffectCatalog ItemEffects()
     {
         (int Item, (int Effect, int Least, int Most)[] Effects)[] items =

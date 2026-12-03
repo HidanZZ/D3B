@@ -2,7 +2,7 @@ using D3B.App.Controls;
 
 namespace D3B.App.ViewModels.Characters;
 
-/// <summary>What a smithmagic run did once it is over, as the workspace's card says it: why it stopped, how long it ran, its runes by kind and outcome, the kamas they cost, the runes bought, and the lines against their targets (D593, D594).</summary>
+/// <summary>What a smithmagic run did once it is over, as the workspace's card says it: why it stopped, how long it ran, its runes by kind and outcome, the kamas they cost, the runes bought, and the lines against their targets (D606, D607).</summary>
 internal sealed record SmithmagicSummaryViewModel
 {
     /// <summary>Gets why the run stopped, said.</summary>
@@ -26,7 +26,7 @@ internal sealed record SmithmagicSummaryViewModel
     /// <summary>Gets the kamas the runes cost, said, with those of no known price.</summary>
     public string Kamas { get; init; } = "";
 
-    /// <summary>Gets the runes bought, the most bought first, apart from those used (D594).</summary>
+    /// <summary>Gets the runes bought, the most bought first, apart from those used (D607).</summary>
     public IReadOnlyList<UsedRuneViewModel> Purchases { get; init; } = [];
 
     /// <summary>Gets the kamas the purchases cost, said, or nothing when the run bought none.</summary>

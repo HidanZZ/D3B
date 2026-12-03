@@ -3,7 +3,7 @@ using D3B.Bot.Market;
 
 namespace D3B.App.ViewModels.Market;
 
-/// <summary>The marketplace's prices and sales histories as the craft and farming pages read them: each lot's price, else the cheapest price of one, and their age (D598, D603).</summary>
+/// <summary>The marketplace's prices and sales histories as the craft and farming pages read them: each lot's price, else the cheapest price of one, and their age (D611, D616).</summary>
 /// <remarks>
 /// <para>
 /// The lots' own prices (<see cref="IItemLotPrices"/>) are read first. An item only <see cref="IItemPrices"/> knows gives its
@@ -12,7 +12,7 @@ namespace D3B.App.ViewModels.Market;
 /// <para>
 /// A page makes its figures and its rows again when <see cref="Version"/> moves, which it does at most once every
 /// <see cref="ShownEvery"/>: a trip records a price or a history about every half second, and a hundred items' trip drawing
-/// the craft page's batch again at each kept the app's thread busy for its whole length (D603). Once a trip is over,
+/// the craft page's batch again at each kept the app's thread busy for its whole length (D616). Once a trip is over,
 /// <see cref="Settle"/> shows what it read at once.
 /// </para>
 /// </remarks>
@@ -21,7 +21,7 @@ internal sealed class PriceBook
     /// <summary>How old a price may be before the pages call it stale and offer to fetch it again.</summary>
     public static readonly TimeSpan StaleAfter = TimeSpan.FromHours(24);
 
-    /// <summary>How long at least between two moves of <see cref="Version"/> (D603).</summary>
+    /// <summary>How long at least between two moves of <see cref="Version"/> (D616).</summary>
     public static readonly TimeSpan ShownEvery = TimeSpan.FromSeconds(3);
 
     private readonly IItemPrices? _prices;
@@ -36,8 +36,8 @@ internal sealed class PriceBook
     /// <param name="prices">The cheapest prices of one, if the host keeps them.</param>
     /// <param name="lots">The lots' prices, if the host keeps them.</param>
     /// <param name="time">The clock the ages are read on.</param>
-    /// <param name="history">The items' sales histories, if the host keeps them (D600).</param>
-    /// <param name="listings">The equipment items' objects listed, if the host keeps them (D605).</param>
+    /// <param name="history">The items' sales histories, if the host keeps them (D613).</param>
+    /// <param name="listings">The equipment items' objects listed, if the host keeps them (D618).</param>
     public PriceBook(IItemPrices? prices, IItemLotPrices? lots, TimeProvider time, IItemHistory? history = null, IItemListings? listings = null)
     {
         _prices = prices;

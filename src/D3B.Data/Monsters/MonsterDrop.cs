@@ -1,6 +1,6 @@
 namespace D3B.Data.Monsters;
 
-/// <summary>An item a monster may drop at a fight's end, from its <c>drops</c> in the client's <c>MonstersDataRoot</c> (D597).</summary>
+/// <summary>An item a monster may drop at a fight's end, from its <c>drops</c> in the client's <c>MonstersDataRoot</c> (D610).</summary>
 /// <param name="MonsterId">The monster.</param>
 /// <param name="ItemId">The item it drops.</param>
 /// <param name="PercentByGrade">The chance, in percent, that a monster of each grade drops it, before prospection: index 0 is grade 1.</param>

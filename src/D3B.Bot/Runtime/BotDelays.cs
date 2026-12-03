@@ -48,7 +48,7 @@ public sealed record BotDelays
     /// <summary>The configuration's key for <see cref="FightAction"/>.</summary>
     public const string FightActionKey = "Delays:FightAction";
 
-    /// <summary>The setting naming how fast a price trip asks the marketplaces: <c>Normal</c>, <c>Fast</c> or <c>Fastest</c> (D604).</summary>
+    /// <summary>The setting naming how fast a price trip asks the marketplaces: <c>Normal</c>, <c>Fast</c> or <c>Fastest</c> (D617).</summary>
     public const string MarketPaceKey = "Delays:MarketPace";
 
     /// <summary>Gets the delays measured, D3B's own, which are each the least.</summary>
@@ -70,7 +70,7 @@ public sealed record BotDelays
         FightAction = TimeSpan.FromSeconds(10),
     };
 
-    /// <summary>Gets the least time a price trip lets pass between two of its requests to a marketplace, whatever its pace (D604).</summary>
+    /// <summary>Gets the least time a price trip lets pass between two of its requests to a marketplace, whatever its pace (D617).</summary>
     /// <remarks>The server answered a price in 60 ms in the captures: a pace that waits less than twice that answer would ask as fast as the server answers, which no player clicking does.</remarks>
     public static TimeSpan LeastBetweenMarketRequests { get; } = TimeSpan.FromMilliseconds(120);
 
@@ -118,10 +118,10 @@ public sealed record BotDelays
     /// </remarks>
     public TimeSpan FightAction { get; init; } = TimeSpan.FromMilliseconds(300);
 
-    /// <summary>Gets how fast a price trip asks the marketplaces, the user's choice: <see cref="BetweenMarketRequests"/> follows it (D604).</summary>
+    /// <summary>Gets how fast a price trip asks the marketplaces, the user's choice: <see cref="BetweenMarketRequests"/> follows it (D617).</summary>
     public MarketPace MarketPace { get; init; } = MarketPace.Normal;
 
-    /// <summary>Gets how long a price trip lets pass between two of its requests to a marketplace, once each is answered: <see cref="BetweenSteps"/> at the normal pace, two fifths of it fast, a fifth of it fastest, never under <see cref="LeastBetweenMarketRequests"/> (D604).</summary>
+    /// <summary>Gets how long a price trip lets pass between two of its requests to a marketplace, once each is answered: <see cref="BetweenSteps"/> at the normal pace, two fifths of it fast, a fifth of it fastest, never under <see cref="LeastBetweenMarketRequests"/> (D617).</summary>
     /// <remarks>Only the price trips of the craft and farming pages read it: every other behavior, the runes' trips and the refresh of an open marketplace included, waits <see cref="BetweenSteps"/>.</remarks>
     public TimeSpan BetweenMarketRequests
     {

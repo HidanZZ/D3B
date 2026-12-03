@@ -10,7 +10,7 @@ using D3B.Protocol.Game;
 
 namespace D3B.Bot.Tests.Smithmagic;
 
-/// <summary>A run lacking a rune: stopped as before, or, its setup restocking, out to the runes' marketplace once, one lot of each rune out bought, the setup's other prices read, and back (D594, D595, D596).</summary>
+/// <summary>A run lacking a rune: stopped as before, or, its setup restocking, out to the runes' marketplace once, one lot of each rune out bought, the setup's other prices read, and back (D607, D608, D609).</summary>
 public sealed class SmithmagicRestockTests : IDisposable
 {
     private const int AmuletUid = TestRuneTrip.AmuletUid;

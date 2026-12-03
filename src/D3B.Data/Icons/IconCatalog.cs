@@ -26,7 +26,7 @@ public sealed partial class IconCatalog
     /// <summary>The name of the pack entry holding the catalog.</summary>
     public const string EntryName = "icons/catalog";
 
-    /// <summary>The name of the pack entry holding the characteristics' pictures, an <see cref="IconTable"/> keyed by the characteristic's id, apart from the catalog (D593).</summary>
+    /// <summary>The name of the pack entry holding the characteristics' pictures, an <see cref="IconTable"/> keyed by the characteristic's id, apart from the catalog (D606).</summary>
     /// <remarks>An entry of its own, so that a pack written before it reads as it did: it then has no characteristics' pictures.</remarks>
     public const string CharacteristicsEntryName = "icons/characteristics";
 

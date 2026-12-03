@@ -3,7 +3,7 @@ using D3B.Data.Recipes;
 
 namespace D3B.Bot.Crafting;
 
-/// <summary>Costs a craft: for each ingredient, the cheaper of buying it in whole lots and crafting it from its own recipe, down the tree (D598).</summary>
+/// <summary>Costs a craft: for each ingredient, the cheaper of buying it in whole lots and crafting it from its own recipe, down the tree (D611).</summary>
 /// <remarks>
 /// An ingredient is crafted when its recipe's ingredients, each had their own cheaper way, cost less than its lots; bought
 /// when its lots cost less, or when the player asked for it to be bought; missing when neither is priced. The item asked for

@@ -58,7 +58,7 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
     /// <summary>Gets the character's map.</summary>
     public MapViewModel Map { get; }
 
-    /// <summary>Gets the smithmagic workspace, which takes the map's place while the character is in a workshop (D590, D593).</summary>
+    /// <summary>Gets the smithmagic workspace, which takes the map's place while the character is in a workshop (D603, D606).</summary>
     public SmithmagicWorkspaceViewModel Workshop { get; }
 
     /// <summary>Gets the character's profile, its start on connection and who it is, which the header shows and sets as the Details do (D514).</summary>
@@ -191,7 +191,7 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
     /// <summary>Gets whether the rail lists something: nothing plays while it is empty.</summary>
     public bool HasRail => Rail.Count > 0;
 
-    /// <summary>Gets whether the character smithmagics, or is in a workshop: the tab then offers the smithmagic workspace in place of the map (D590).</summary>
+    /// <summary>Gets whether the character smithmagics, or is in a workshop: the tab then offers the smithmagic workspace in place of the map (D603).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowsWorkshop))]
     public partial bool InWorkshop { get; private set; }
@@ -229,10 +229,10 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
     public bool ShowsPlay => RunState is not RunState.Playing;
 
     /// <summary>Gets whether the header shows pause: the character plays.</summary>
-    public bool ShowsPause => RunState is RunState.Playing;
+    public bool ShowsPause => RunState is RunState.Playing or RunState.PlayedByHand;
 
     /// <summary>Gets whether the header shows stop: the character plays or is paused.</summary>
-    public bool ShowsStop => RunState is RunState.Playing or RunState.Paused;
+    public bool ShowsStop => RunState is RunState.Playing or RunState.Paused or RunState.PlayedByHand;
 
     /// <summary>Gets whether the character plays a profile, which its button opens.</summary>
     public bool HasProfile => ProfileId is not null;
@@ -246,7 +246,7 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
     /// <param name="openProfile">Opens a profile, by its id.</param>
     /// <param name="showTrace">Shows a character's trace in the bottom panel (D327).</param>
     /// <param name="toasts">What the app says briefly, which the workspace says its imports and copies with.</param>
-    /// <param name="exoDefaults">The chance and roll the workspace reckons an exo's profit with, the craft page's (D605), or <see langword="null"/> for its own.</param>
+    /// <param name="exoDefaults">The chance and roll the workspace reckons an exo's profit with, the craft page's (D618), or <see langword="null"/> for its own.</param>
     public CharacterTabViewModel(Localizer localizer, CharacterKey key, BotsViewModel bots, Action<string> openProfile, Action<CharacterKey> showTrace, Toasts? toasts = null, ExoDefaults? exoDefaults = null)
     {
         _localizer = localizer;
@@ -403,7 +403,7 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
 
     private void RefreshWorkshop(IServiceProvider? services, BotViewModel bot)
     {
-        // A price trip the workspace started takes the item out of the workshop: the workspace follows it to its end (D595).
+        // A price trip the workspace started takes the item out of the workshop: the workspace follows it to its end (D608).
         InWorkshop = bot.Bot.Activity is { IsOver: false, Activity: SmithmagicActivity } || bot.ActivityId() == SmithmagicModule.ActivityId || bot.Bot.State.Workshop is not null
             || Workshop.IsRestocking;
 

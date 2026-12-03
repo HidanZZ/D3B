@@ -3,7 +3,7 @@ using D3B.Bot.Characters;
 
 namespace D3B.App.ViewModels.Market;
 
-/// <summary>Lists the characters the craft and farming pages may read, online first (D598).</summary>
+/// <summary>Lists the characters the craft and farming pages may read, online first (D611).</summary>
 internal static class ProfitCharacters
 {
     /// <summary>The characteristic of prospecting, as the client numbers it.</summary>

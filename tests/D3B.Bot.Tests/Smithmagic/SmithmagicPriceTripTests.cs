@@ -9,7 +9,7 @@ using D3B.Protocol.Game;
 
 namespace D3B.Bot.Tests.Smithmagic;
 
-/// <summary>The runes' prices read on a trip to the nearest runes' marketplace and back: asked by the app of an idle bot, before a run's first rune when they are too old, or between two runes (D595).</summary>
+/// <summary>The runes' prices read on a trip to the nearest runes' marketplace and back: asked by the app of an idle bot, before a run's first rune when they are too old, or between two runes (D608).</summary>
 public sealed class SmithmagicPriceTripTests : IDisposable
 {
     private static readonly GameAccount _account = TestPlay.Account with { ServerId = 401 };

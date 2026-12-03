@@ -6,7 +6,7 @@ using D3B.Protocol.Game;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>Opening a smithmagic workshop and putting an item in, as the player does: back from a trip to the marketplace, or at the end of the walk to one (D594, D596).</summary>
+/// <summary>Opening a smithmagic workshop and putting an item in, as the player does: back from a trip to the marketplace, or at the end of the walk to one (D607, D609).</summary>
 /// <remarks>
 /// Measured on the first smithmagic capture of 2026-11-29: the player uses the workshop's element with its skill
 /// (<see cref="InteractiveUseRequest"/>), the server opens it (<see cref="WorkshopStartedEvent"/>), then the player puts the

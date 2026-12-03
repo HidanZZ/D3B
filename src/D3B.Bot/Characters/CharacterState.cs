@@ -25,7 +25,7 @@ public sealed record CharacterState
     /// <summary>Gets the character's name.</summary>
     public required string Name { get; init; }
 
-    /// <summary>Gets the character's level, when the character choice gave it.</summary>
+    /// <summary>Gets the character's level, when the character choice gave it, then as each fight's end gives it (D593).</summary>
     public int? Level { get; init; }
 
     /// <summary>Gets the map the character is on, once the server named it.</summary>
@@ -88,10 +88,10 @@ public sealed record CharacterState
     /// <summary>Gets the exchange between the character and another character, from its asking to its end (D442).</summary>
     public PlayerExchange? Exchange { get; init; }
 
-    /// <summary>Gets the smithmagic workshop the character is in, from the server's listing what it may use to the exchange's end (D590).</summary>
+    /// <summary>Gets the smithmagic workshop the character is in, from the server's listing what it may use to the exchange's end (D603).</summary>
     public SmithmagicWorkshop? Workshop { get; init; }
 
-    /// <summary>Gets the marketplace the character has open, from the server's opening it to the exchange's end (D592).</summary>
+    /// <summary>Gets the marketplace the character has open, from the server's opening it to the exchange's end (D605).</summary>
     public OpenMarketplace? Marketplace { get; init; }
 
     /// <summary>Gets whether the character is in a dialog with an NPC or a zaap, or an exchange with a storage, a workshop, a marketplace or an open one with another character, which a request to leave ends.</summary>

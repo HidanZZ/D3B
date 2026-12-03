@@ -2,9 +2,9 @@ using System.Collections.Concurrent;
 
 namespace D3B.Bot.Market;
 
-/// <summary>The equipment items' objects the host's bots saw listed, each server's apart, the last listing of each item kept (D605).</summary>
+/// <summary>The equipment items' objects the host's bots saw listed, each server's apart, the last listing of each item kept (D618).</summary>
 /// <remarks>
-/// A listing is kept by server and item, as a price is (D592), and <see cref="IItemListings"/> gives those of the server
+/// A listing is kept by server and item, as a price is (D605), and <see cref="IItemListings"/> gives those of the server
 /// <see cref="ItemPrices"/> gives. One per host, which <see cref="MarketObserver"/> teaches from every listing of an
 /// equipment item a marketplace sends, the player's own clicks included, and D3B's database keeps from one run to the
 /// next. Safe across threads.

@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>The items' smithmagic setups, one by item, kept as a JSON file each in a folder of the project (D590).</summary>
+/// <summary>The items' smithmagic setups, one by item, kept as a JSON file each in a folder of the project (D603).</summary>
 /// <remarks>
 /// The studio keeps the player's own work, profiles, routes and behaviors, a JSON file each in the project's folder (D296); an
 /// item's setup is the player's too, so it sits beside them, under <c>smithmagic</c>, named by the item: <c>8253.json</c>. Read
@@ -44,7 +44,7 @@ public sealed class SmithmagicSetups
         }
     }
 
-    /// <summary>Writes a setup to a file of the player's, to share it or keep it aside, as the folder keeps it (D593).</summary>
+    /// <summary>Writes a setup to a file of the player's, to share it or keep it aside, as the folder keeps it (D606).</summary>
     /// <param name="setup">The setup.</param>
     /// <param name="path">The file.</param>
     public static void Export(SmithmagicSetup setup, string path)

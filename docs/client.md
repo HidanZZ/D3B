@@ -272,9 +272,9 @@ Tables the first milestone needs, with the fields of their records:
 
 `Job.RecipesDataRoot` holds 4,743 recipes of 15 jobs on client 3.7.14.18, each keyed by the item it crafts: `resultId`,
 `resultNameId`, `resultTypeId`, `resultLevel`, `ingredientIds` and `quantities` paired one to one (24,591 ingredients, none of an
-item the items lack), `jobId` and `skillId`. The pack keeps the item, the job, the level and the ingredients (D597).
+item the items lack), `jobId` and `skillId`. The pack keeps the item, the job, the level and the ingredients (D610).
 `AuctionHousesDataRoot` holds 7 rows, `id`, `typeId` and `allowedQuantities` (1, 10, 100, 1000): no table names the item types
-a marketplace sells, which the server lists as it opens (D597).
+a marketplace sells, which the server lists as it opens (D610).
 
 What the world tables hold, as the pack keeps them (D27, D29):
 
@@ -344,7 +344,7 @@ and 2, 40 and 63 once each; `useRangeInClient` is set on 29 skills, none of the 
 is not measured.
 `elementActionId` is 1 on every harvest. `craftableItemIds` is set on 99 skills, the crafts of step 11.
 
-**Smithmagic** (measured on 3.7.14.18 for D596): six skills have `isForgemagus` set, each listing the item types it works on in
+**Smithmagic** (measured on 3.7.14.18 for D609): six skills have `isForgemagus` set, each listing the item types it works on in
 `modifiableItemTypeIds`: 113 (daggers, swords, hammers, shovels, axes, scythes, lances: types 5, 6, 7, 8, 19, 22, 271), 118
 (bows, wands, staffs: 2, 3, 4), 164 (belts, boots: 10, 11), 166 (hats, cloaks: 16, 17), 168 (amulets, rings: 1, 9) and 351
 (shields: 82); no type has two. The pack keeps them as `jobs/forgemagus`. The hints draw the smithmagic workshops with picture
@@ -492,8 +492,10 @@ tool never committed, and counted again by `scripts/extract.cs` as it writes the
 - **The keepers' replies.** Each reply id has a text of its own, so that no id and no text id is shared from keeper to
   keeper: "Donner la clef et entrer." is 91 reply ids on 65 NPCs, any "Donner … clef" 165 on 117, "Utiliser le trousseau de
   clefs." 117 on 96, the "Oui." of the 102 NPCs asking whether to use a key 265; the exits' "Sortir." 40 and "Sortir du
-  donjon." 9. The extraction keeps them by their French words: 167 replies giving a key, 118 using the keyring, 301 keepers'
-  "Oui.", and 399 exits reading "Sortir" or "Quitter", with Château Ensablé's and the Bworks' own measured. No table places an
+  donjon." 9. About fifteen keepers word it otherwise, such as the Cache de Kankreblath's "Utiliser la clef et monter." and
+  "Montrer le trousseau de clefs." (D600). The extraction keeps them by their French words: 182 replies giving a key, 126
+  using the keyring, 301 keepers' "Oui.", and 399 exits reading "Sortir" or "Quitter", with Château Ensablé's and the Bworks'
+  own measured. No table places an
   NPC on a map: the server shows them with it.
 
 ### Fights' tables
@@ -508,7 +510,7 @@ them from format 5 (D182).
 | `SpellLevelsDataRoot` | 34,320 | A level's grade, AP, ranges, critical chance, stacks, casts per turn and target, global ones, interval, initial and global cooldowns, the least level, a criterion on states, flags in 16 bits, effects and critical effects, preview zones | Every field, but the 69 levels of no spell |
 | `EffectsDataRoot` | 884 | An effect's characteristic and its operator, category, element, whether it boosts, is active and used in fights, its priority and power rate, its opposite | Those fields and its description |
 | `SpellStatesDataRoot` | 6,377 | A state's flags, effects and spell level | All but its icon |
-| `MonstersDataRoot` | 5,129 | A monster's flags, race, grades, spells and their grades, characteristic ratios, drops, sub-areas, aggression, souls | All but its looks, achievements and aggression's criterion; its `drops` and the sub-areas' monsters apart (D597) |
+| `MonstersDataRoot` | 5,129 | A monster's flags, race, grades, spells and their grades, characteristic ratios, drops, sub-areas, aggression, souls | All but its looks, achievements and aggression's criterion; its `drops` and the sub-areas' monsters apart (D610) |
 | `MonsterRacesDataRoot`, `MonsterSuperRacesDataRoot` | 265, 35 | Races and their super-races | Their names |
 | `BreedsDataRoot`, `BreedRolesDataRoot` | 19, 8 | A breed's points per characteristic, spells and roles; the roles | All but looks and descriptions |
 | `CharacteristicsDataRoot` | 123 | A characteristic's keyword, category and scaling formula | All but its asset |
@@ -518,7 +520,7 @@ them from format 5 (D182).
 | `LuaFormulasDataRoot` | 38 | Formulas in Lua: a monster's characteristics and experience by level, experience tables, a group's bonus, and others of guilds, alliances and seasons | The 4 characteristics name |
 | `SpellTypesDataRoot`, `SpellScriptsDataRoot` | 3,274, 14,934 | Spells' types, named by texts their records write as text; spells' animations | No |
 
-A monster's `drops`, measured on client 3.7.14.18 (D597): 13,567 drops of 2,348 monsters, 3,513 items, each `dropId`,
+A monster's `drops`, measured on client 3.7.14.18 (D610): 13,567 drops of 2,348 monsters, 3,513 items, each `dropId`,
 `monsterId`, `objectId`, `percentDropForGrade1` to `5` in percent, `count`, `criterions`, `hasCriterions` (8,645 set),
 `hiddenIfInvalidCriterions`, `specificDropCoefficient` (a coefficient by grade under a criterion, such as a 0.2 for `ST=2`) and
 `disableDropModificator`. No field gives a prospection threshold. `count` is 63 for 12,916 drops, 1 for 641, 2 and 100 for four

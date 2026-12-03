@@ -6,7 +6,7 @@ using Microsoft.Extensions.Time.Testing;
 
 namespace D3B.App.Tests.ViewModels.Crafting;
 
-/// <summary>The craft page's batch (D602): every craft the filters keep, costed as one item's tab costs it, sorted by any column.</summary>
+/// <summary>The craft page's batch (D615): every craft the filters keep, costed as one item's tab costs it, sorted by any column.</summary>
 public sealed class CraftBatchViewModelTests : IDisposable
 {
     private const int RoyalRing = ProfitTestData.RoyalRing;
@@ -206,7 +206,7 @@ public sealed class CraftBatchViewModelTests : IDisposable
     [Fact]
     public async Task ASortTheAppNoLongerHasGivesTheProfitOrderBack()
     {
-        // The profit a day, the eleventh column, was removed (D603): an app.json may still remember it.
+        // The profit a day, the eleventh column, was removed (D616): an app.json may still remember it.
         var (sort, ascending, shown) = await OnTheUIThreadAsync(() =>
         {
             var craft = Batch(new CraftBatchFilter { Types = [ProfitTestData.Amulet, ProfitTestData.Ring], MinLevel = 190, Sort = (CraftBatchSort)10, Ascending = true });
@@ -221,7 +221,7 @@ public sealed class CraftBatchViewModelTests : IDisposable
     [Fact]
     public async Task APriceRecordedSoonAfterAnotherShowsOnlyOnceAFewSecondsPassed()
     {
-        // A trip records a price or a history about every half second: drawing the rows again at each kept the app busy (D603).
+        // A trip records a price or a history about every half second: drawing the rows again at each kept the app busy (D616).
         var (first, held, later) = await OnTheUIThreadAsync(() =>
         {
             var craft = RingsAndAmulets();

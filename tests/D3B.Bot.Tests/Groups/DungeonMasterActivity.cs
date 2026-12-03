@@ -9,7 +9,7 @@ internal sealed class DungeonMasterActivity : BotActivity
     /// <summary>Gets or sets the dungeon the master is in, if any.</summary>
     public int? Inside { get; set; }
 
-    /// <summary>Gets or sets the items the master's profile leaves a dungeon with before its boss (D608).</summary>
+    /// <summary>Gets or sets the items the master's profile leaves a dungeon with before its boss (D621).</summary>
     public IReadOnlyList<int> LeaveItems { get; set; } = [];
 
     public override int? DungeonInside => Inside;

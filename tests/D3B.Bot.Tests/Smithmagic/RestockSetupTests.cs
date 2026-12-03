@@ -4,7 +4,7 @@ using D3B.Data.Tests;
 
 namespace D3B.Bot.Tests.Smithmagic;
 
-/// <summary>A setup's restock: off unless turned on, its caps, and the lot each rune is bought by (D594, D596).</summary>
+/// <summary>A setup's restock: off unless turned on, its caps, and the lot each rune is bought by (D607, D609).</summary>
 public sealed class RestockSetupTests : IDisposable
 {
     private readonly TemporaryDirectory _directory = new();

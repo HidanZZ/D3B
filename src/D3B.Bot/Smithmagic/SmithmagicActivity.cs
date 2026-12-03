@@ -10,7 +10,7 @@ using D3B.Protocol.Game;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>Forges the item the player put in the smithmagic workshop, one rune at a time, as the DofusFM strategy chooses them, with the item's saved setup (D590).</summary>
+/// <summary>Forges the item the player put in the smithmagic workshop, one rune at a time, as the DofusFM strategy chooses them, with the item's saved setup (D603).</summary>
 /// <remarks>
 /// <para>
 /// The player opens the workshop and puts the item in by hand; the activity plays in it as it finds it
@@ -27,31 +27,31 @@ namespace D3B.Bot.Smithmagic;
 /// exo run is done once its line is on the item; a standard run may stop once a line it watches went down.
 /// </para>
 /// <para>
-/// Its setup may also bound it (D593): a number of runes, and the kamas its runes cost at their marketplace prices
+/// Its setup may also bound it (D606): a number of runes, and the kamas its runes cost at their marketplace prices
 /// (<see cref="IItemPrices"/>), the next rune never passed when it would go past either; and its pace waits the pause between
 /// two steps once or twice more after each rune. What it did so far is its <see cref="Session"/>.
 /// </para>
 /// <para>
-/// A rune it chose and the bags lack stops it, unless the setup restocks (D594, D596): then, in one trip, it leaves the
+/// A rune it chose and the bags lack stops it, unless the setup restocks (D607, D609): then, in one trip, it leaves the
 /// workshop, buys on the nearest runes' marketplace one lot of that rune and of each other rune of the setup none of which is
 /// left, each by its own lot, within their caps and its spending limit, reads the prices of the setup's other runes, comes
 /// back once, puts the item in again and goes on (<see cref="RestockTrip"/>); any failure ends it with the reason, never a
 /// second try.
 /// </para>
 /// <para>
-/// Its prices are kept fresh by trips to the runes' marketplace that buy nothing (D595, <see cref="MarketTrip"/>): before
+/// Its prices are kept fresh by trips to the runes' marketplace that buy nothing (D608, <see cref="MarketTrip"/>): before
 /// its first rune on an item, when its setup says so and a rune of it has no price or one older than its setup allows, unless
-/// a restock is due then, whose trip reads them (D596); and between two runes, when the app asks (<see cref="RefreshPrices"/>),
+/// a restock is due then, whose trip reads them (D609); and between two runes, when the app asks (<see cref="RefreshPrices"/>),
 /// never with a rune in flight. Each comes back to the same workshop with the same item, or ends the run saying why, never a
 /// second try for the same item.
 /// </para>
 /// <para>
-/// A run started from a saved setup (D596) is given its item (<see cref="SmithmagicStart"/>): unless it is in a workshop
+/// A run started from a saved setup (D609) is given its item (<see cref="SmithmagicStart"/>): unless it is in a workshop
 /// already, the run first takes it to the nearest workshop for it and puts it in (<see cref="WorkshopJourney"/>), or ends
 /// saying why.
 /// </para>
 /// <para>
-/// An exo run is recorded in <see cref="ExoRuns"/> as it goes (D605), once its first exo rune is passed: its exo runes on one
+/// An exo run is recorded in <see cref="ExoRuns"/> as it goes (D618), once its first exo rune is passed: its exo runes on one
 /// object, the kamas its runes cost so far, and whether the exo took. A run stopped, cut or crashed is kept as it was, its
 /// exo not taken.
 /// </para>
@@ -75,15 +75,15 @@ public sealed class SmithmagicActivity : BotActivity
     private IReadOnlyCollection<int>? _pricesAsked;
     private SmithmagicStart? _start;
 
-    // The exo run of the object in the workshop, recorded as it goes (D605): its object, and the kamas spent before its first rune.
+    // The exo run of the object in the workshop, recorded as it goes (D618): its object, and the kamas spent before its first rune.
     private (ExoRun Run, int InstanceId, long KamasBefore)? _exoRun;
 
     /// <summary>Initializes a new instance of the <see cref="SmithmagicActivity"/> class.</summary>
     /// <param name="tables">The pack's tables.</param>
     /// <param name="setups">The items' saved setups.</param>
     /// <param name="prices">The marketplace's prices the bots saw, which a run's kamas are counted at, if the host keeps them.</param>
-    /// <param name="start">The item a run started from a saved setup takes to the nearest workshop for it first, if any (D596).</param>
-    /// <param name="exoRuns">The exo runs, which an exo run is recorded in as it goes, if the host keeps them (D605).</param>
+    /// <param name="start">The item a run started from a saved setup takes to the nearest workshop for it first, if any (D609).</param>
+    /// <param name="exoRuns">The exo runs, which an exo run is recorded in as it goes, if the host keeps them (D618).</param>
     public SmithmagicActivity(GameTables tables, SmithmagicSetups setups, IItemPrices? prices = null, SmithmagicStart? start = null, ExoRuns? exoRuns = null)
     {
         ArgumentNullException.ThrowIfNull(tables);
@@ -108,7 +108,7 @@ public sealed class SmithmagicActivity : BotActivity
     /// <summary>Gets how many runes the activity applied.</summary>
     public int Runes => Volatile.Read(ref _runes);
 
-    /// <summary>Gets what the run did so far: its runes, their outcomes and cost, its latest runes, and why it ended (D593).</summary>
+    /// <summary>Gets what the run did so far: its runes, their outcomes and cost, its latest runes, and why it ended (D606).</summary>
     public SmithmagicSession Session => Volatile.Read(ref _session);
 
     /// <summary>Gets whether the app asked the run for a price trip it has not made yet (<see cref="RefreshPrices"/>).</summary>
@@ -145,7 +145,7 @@ public sealed class SmithmagicActivity : BotActivity
             : [.. lines];
     }
 
-    /// <summary>Asks the run for a price trip, made between two runes before the next is chosen, never with one in flight (D595).</summary>
+    /// <summary>Asks the run for a price trip, made between two runes before the next is chosen, never with one in flight (D608).</summary>
     /// <param name="itemIds">The items whose prices are read, such as the runes of every setup.</param>
     public void RefreshPrices(IEnumerable<int> itemIds)
     {
@@ -170,11 +170,11 @@ public sealed class SmithmagicActivity : BotActivity
 
         var state = context.State;
 
-        // A price trip the app asked for is made between two runes, before the next is chosen (D595).
+        // A price trip the app asked for is made between two runes, before the next is chosen (D608).
         if (Interlocked.Exchange(ref _pricesAsked, null) is { } asked)
             return await PriceTripAsync(context, asked, (Report?.Lines ?? [], 0), cancellationToken).ConfigureAwait(false);
 
-        // Started from a saved setup, its item not in a workshop yet: the run takes it to the nearest one first, once (D596).
+        // Started from a saved setup, its item not in a workshop yet: the run takes it to the nearest one first, once (D609).
         if (Interlocked.Exchange(ref _start, null) is { } start && state.Workshop?.Item?.InstanceId != start.ItemUid)
             return await ToWorkshopAsync(context, start, cancellationToken).ConfigureAwait(false);
 
@@ -223,8 +223,8 @@ public sealed class SmithmagicActivity : BotActivity
 
         var decision = Decide(before, reading);
 
-        // Before its first rune on an item, the run reads its runes' prices once when one has none or is too old (D595); a
-        // restock due now reads them on its own trip, so that the run goes there once (D596).
+        // Before its first rune on an item, the run reads its runes' prices once when one has none or is too old (D608); a
+        // restock due now reads them on its own trip, so that the run goes there once (D609).
         if (_priced != item.InstanceId)
         {
             _priced = item.InstanceId;
@@ -238,7 +238,7 @@ public sealed class SmithmagicActivity : BotActivity
 
         switch (decision)
         {
-            // A rune lacking is bought rather than stopped on, when the setup says so (D594).
+            // A rune lacking is bought rather than stopped on, when the setup says so (D607).
             case StrategyPause { MissingRune: { } missing } when setup.Restock.Enabled:
                 return await RestockAsync(context, setup, missing, smithmagic, Shown(before, reading), cancellationToken).ConfigureAwait(false);
             case StrategyPause pause:
@@ -294,7 +294,7 @@ public sealed class SmithmagicActivity : BotActivity
 
         await context.SendAsync(new ExchangeObjectUseInWorkshopRequest { Uid = stack.Uid, Flag2 = true, Quantity = 1 }, cancellationToken).ConfigureAwait(false);
 
-        // A rune sent is never cut (D590): a stop asked meanwhile waits for its result, and takes effect before the next rune.
+        // A rune sent is never cut (D603): a stop asked meanwhile waits for its result, and takes effect before the next rune.
         if (await answered.WaitAsync(context.Delays.Answer, CancellationToken.None).ConfigureAwait(false) is null)
             throw Paused(context, Shown(before, reading), GameText.Of(SmithmagicTexts.Text("PauseNoResult")), "No forge result came for the rune.");
 
@@ -381,7 +381,7 @@ public sealed class SmithmagicActivity : BotActivity
         return setup.MaxKamas is { } kamas && Session.KamasSpent + Session.KamasBought + (price ?? 0) > kamas ? SmithmagicEnd.KamasBudget : null;
     }
 
-    // Buys a lot of the rune lacking and of the setup's other runes none of which is left, reads the prices of the setup's others, then goes on; or ends the run, saying why (D594, D595, D596).
+    // Buys a lot of the rune lacking and of the setup's other runes none of which is left, reads the prices of the setup's others, then goes on; or ends the run, saying why (D607, D608, D609).
     private async Task<bool> RestockAsync(BotContext context, SmithmagicSetup setup, int missing, SmithmagicTables smithmagic, (ImmutableArray<ActivityLine> Lines, int Pool) shown, CancellationToken cancellationToken)
     {
         // An automatic cap reads the prices known before the trip, which its own listings would otherwise raise as they are recorded.
@@ -413,7 +413,7 @@ public sealed class SmithmagicActivity : BotActivity
         return true;
     }
 
-    // Takes the item to the nearest workshop for it and puts it in, then goes on; or ends the run, saying why (D596).
+    // Takes the item to the nearest workshop for it and puts it in, then goes on; or ends the run, saying why (D609).
     private async Task<bool> ToWorkshopAsync(BotContext context, SmithmagicStart start, CancellationToken cancellationToken)
     {
         void Walking(WorkshopPhase? phase)
@@ -445,7 +445,7 @@ public sealed class SmithmagicActivity : BotActivity
         Volatile.Write(ref _session, Session.With(purchase));
     }
 
-    // Reads the prices of runes at the runes' marketplace and comes back, then goes on; or ends the run, saying why (D595).
+    // Reads the prices of runes at the runes' marketplace and comes back, then goes on; or ends the run, saying why (D608).
     private async Task<bool> PriceTripAsync(BotContext context, IReadOnlyCollection<int> runes, (ImmutableArray<ActivityLine> Lines, int Pool) shown, CancellationToken cancellationToken)
     {
         var trip = new MarketTrip(context, RuneMarketplaces.Maps(_tables), false, step => Tripping(shown, step));
@@ -569,7 +569,7 @@ public sealed class SmithmagicActivity : BotActivity
 
         var runes = _smithmagic!.Runes;
 
-        // The workshop may use the inventory's stacks, the bank's among them once the player ticked it (D590).
+        // The workshop may use the inventory's stacks, the bank's among them once the player ticked it (D603).
         var live = state.Inventory.Values.Where(stack => runes.Contains(stack.ItemId)).Select(stack => new ForgeItem { TemplateId = stack.ItemId, InstanceId = stack.Uid, Quantity = stack.Quantity }).ToList();
 
         return StrategySnapshots.Normalize(

@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace D3B.Bot.Crafting;
 
-/// <summary>The whole lots that buy exactly a quantity of an item, as the marketplace sells them (D598).</summary>
+/// <summary>The whole lots that buy exactly a quantity of an item, as the marketplace sells them (D611).</summary>
 /// <param name="Quantity">The quantity wanted.</param>
 /// <param name="Lots">The lots bought, the largest first.</param>
 public sealed record LotPlan(int Quantity, ImmutableArray<LotPurchase> Lots)

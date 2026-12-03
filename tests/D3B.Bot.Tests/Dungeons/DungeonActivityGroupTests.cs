@@ -271,7 +271,7 @@ public sealed class DungeonActivityGroupTests
     [Fact]
     public async Task SkippingTheBossADungeonAFollowerCarriesNoLeaveItemForIsLeftOutSayingWhichFollower()
     {
-        // Each member leaves the boss's room with its own item (D608): the master's potion is no follower's.
+        // Each member leaves the boss's room with its own item (D621): the master's potion is no follower's.
         await using var play = new TestPlay();
         var (master, follow, _, masterConnection) = await GroupAsync(play, followerKey: true);
 

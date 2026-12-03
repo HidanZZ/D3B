@@ -2132,17 +2132,23 @@
   <data name="SettingFightCloseDetail" xml:space="preserve">
     <value>A bot keeps other players from joining its fight. Off, it never closes it.</value>
   </data>
-  <data name="SettingFightSpectators" xml:space="preserve">
-    <value>Block spectators</value>
+  <data name="SettingFightSpectatorsRow" xml:space="preserve">
+    <value>Let spectators watch the fights</value>
   </data>
-  <data name="SettingFightSpectatorsDetail" xml:space="preserve">
-    <value>A bot keeps other players from watching its fight. Off, it leaves this option alone.</value>
+  <data name="SettingFightSpectatorsRowDetail" xml:space="preserve">
+    <value>Off, the AI refuses spectators in every fight it sets up. On, it lets them in; whether other players may join is the other rows' choice. Applies from each bot's next fight.</value>
   </data>
   <data name="SettingFightParty" xml:space="preserve">
     <value>Let party members join</value>
   </data>
   <data name="SettingFightPartyDetail" xml:space="preserve">
     <value>In a party, a bot opens its fight to the party's members only, even those D3B does not run.</value>
+  </data>
+  <data name="SettingFightReadyAtOnceRow" xml:space="preserve">
+    <value>Ready as soon as placed</value>
+  </data>
+  <data name="SettingFightReadyAtOnceRowDetail" xml:space="preserve">
+    <value>Off, the AI waits the fight's pace before saying it is ready, as before its other actions. On, it says it is ready as soon as its placement is done. Applies from each bot's next fight.</value>
   </data>
   <data name="GroupBotDelays" xml:space="preserve">
     <value>Bots' minimum delays</value>
@@ -4798,7 +4804,7 @@
 Chance of a drop = min(100 %, rate at the grade × prospecting / 100 × (1 + bonus / 100)), nothing under the drop's prospecting threshold.
 Expected over N fights = N × chance, at most N × the most a fight drops.
 Worth = expected × the price of one on the marketplace.
-The rate is the average of the drop's grades unless a grade is chosen (D598).</value>
+The rate is the average of the drop's grades unless a grade is chosen (D611).</value>
   </data>
   <data name="FarmingPerHourTip" xml:space="preserve">
     <value>The worth divided by the hours the fights take, at the character's average fight</value>

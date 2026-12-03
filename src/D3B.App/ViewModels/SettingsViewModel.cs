@@ -25,7 +25,7 @@ namespace D3B.App.ViewModels;
 /// <para>
 /// The settings are the machine's, not a profile's, kept in the app's own file (<see cref="AppPreferences"/>) as the
 /// host's configuration names them, which the app gives the host as it starts. The bots' delays apply at once, to every
-/// bot's next wait, the price trips' pace to the next trip (D604) and the fights' options to the next placement (D607); the relay's and the captures from the host's next
+/// bot's next wait, the price trips' pace to the next trip (D617) and the fights' conduct to each bot's next fight (D596, D622); the relay's and the captures from the host's next
 /// start, the relay being built once.
 /// </para>
 /// <para>
@@ -53,8 +53,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
     private BotDelays _delays;
     private BankingPreferences? _bankingLive;
     private bool _bankingChanged;
-    private FightPreferences? _fightsLive;
-    private bool _fightsChanged;
+    private bool _conductChanged;
     private RelayTimeouts _timeouts;
     private Bots? _bots;
     private decimal _keptDays = DefaultCaptureDays;
@@ -90,7 +89,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
     /// <summary>Gets the relay's timeouts, which apply from the host's next start.</summary>
     public IReadOnlyList<DelayViewModel> RelayWaits { get; }
 
-    /// <summary>Gets the row of how fast the price trips ask the marketplaces (D604).</summary>
+    /// <summary>Gets the row of how fast the price trips ask the marketplaces (D617).</summary>
     public SettingsRowViewModel MarketPaceRow { get; }
 
     /// <summary>Gets the row of the share of pods at which the bots bank (D405).</summary>
@@ -99,20 +98,23 @@ internal sealed partial class SettingsViewModel : ObservableObject
     /// <summary>Gets the row of whether the bots take a zaap to the bank (D405).</summary>
     public SettingsRowViewModel BankZaapsRow { get; }
 
-    /// <summary>Gets the row of whether the bots close their fights to other players (D607).</summary>
-    public SettingsRowViewModel FightCloseRow { get; }
-
-    /// <summary>Gets the row of whether the bots refuse spectators in their fights (D607).</summary>
-    public SettingsRowViewModel FightSpectatorsRow { get; }
-
-    /// <summary>Gets the row of whether a bot in an in-game party leaves its fights open to the party's members (D607).</summary>
-    public SettingsRowViewModel FightPartyRow { get; }
-
     /// <summary>Gets the least share of pods the bots may bank at, for the box.</summary>
     public decimal BankFullAtMinimum { get; } = BankingPreferences.LeastFullAt;
 
     /// <summary>Gets the most share of pods the bots may bank at, for the box.</summary>
     public decimal BankFullAtMaximum { get; } = BankingPreferences.MostFullAt;
+
+    /// <summary>Gets the row of whether the bots close their fights to other players (D620).</summary>
+    public SettingsRowViewModel FightCloseRow { get; }
+
+    /// <summary>Gets the row of whether the AI lets spectators watch the fights it sets up (D590).</summary>
+    public SettingsRowViewModel FightSpectatorsRow { get; }
+
+    /// <summary>Gets the row of whether a bot in an in-game party leaves its fights open to the party's members (D620).</summary>
+    public SettingsRowViewModel FightPartyRow { get; }
+
+    /// <summary>Gets the row of whether the AI says it is ready as soon as it is placed (D590).</summary>
+    public SettingsRowViewModel FightReadyAtOnceRow { get; }
 
     /// <summary>Gets the row of the captures.</summary>
     public SettingsRowViewModel Captures { get; }
@@ -220,35 +222,36 @@ internal sealed partial class SettingsViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ResetBankZaapsCommand))]
     public partial bool BankUseZaaps { get; set; } = true;
 
-    /// <summary>Gets or sets whether the bots close their fights to other players (D607).</summary>
+    /// <summary>Gets or sets whether the bots close their fights to other players, from each bot's next fight (D620, D622).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsFightCloseOff))]
     [NotifyCanExecuteChangedFor(nameof(ResetFightCloseCommand))]
     public partial bool FightCloses { get; set; } = true;
 
-    /// <summary>Gets or sets whether the bots refuse spectators in their fights (D607).</summary>
+    /// <summary>Gets or sets whether the AI lets spectators watch the fights it sets up, from each bot's next fight (D590, D622).</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsFightSpectatorsOff))]
     [NotifyCanExecuteChangedFor(nameof(ResetFightSpectatorsCommand))]
-    public partial bool FightRefusesSpectators { get; set; } = true;
+    public partial bool FightSpectators { get; set; }
 
-    /// <summary>Gets or sets whether a bot in an in-game party leaves its fights open to the party's members, locked to the party (D607).</summary>
+    /// <summary>Gets or sets whether a bot in an in-game party leaves its fights open to the party's members, locked to the party (D620, D622).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsFightPartyOff))]
     [NotifyCanExecuteChangedFor(nameof(ResetFightPartyCommand))]
     public partial bool FightOpensToParty { get; set; } = true;
 
+    /// <summary>Gets or sets whether the AI says it is ready as soon as it is placed, from each bot's next fight (D590).</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ResetFightReadyAtOnceCommand))]
+    public partial bool FightReadyAtOnce { get; set; }
+
     /// <summary>Gets whether the bots leave their fights open to other players, which is not the default.</summary>
     public bool IsFightCloseOff => !FightCloses;
-
-    /// <summary>Gets whether the bots leave spectators alone, which is not the default.</summary>
-    public bool IsFightSpectatorsOff => !FightRefusesSpectators;
 
     /// <summary>Gets whether a bot in a party closes its fights as one alone, which is not the default.</summary>
     public bool IsFightPartyOff => !FightOpensToParty;
 
     /// <summary>Gets whether the search keeps a row of the fights' group.</summary>
-    public bool IsFightsShown => FightCloseRow.IsShown || FightSpectatorsRow.IsShown || FightPartyRow.IsShown;
+    public bool IsFightsShown => FightCloseRow.IsShown || FightSpectatorsRow.IsShown || FightPartyRow.IsShown || FightReadyAtOnceRow.IsShown;
 
     /// <summary>Gets whether the share of pods differs from its default.</summary>
     public bool IsBankFullAtChanged => BankFullAt is { } share && share != BankingPreferences.DefaultFullAt;
@@ -286,7 +289,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsSpanish { get; private set; }
 
-    /// <summary>Gets the price trips' paces, as segments, the one chosen selected (D604).</summary>
+    /// <summary>Gets the price trips' paces, as segments, the one chosen selected (D617).</summary>
     [ObservableProperty]
     public partial IReadOnlyList<SegmentViewModel> MarketPaces { get; private set; } = [];
 
@@ -373,11 +376,12 @@ internal sealed partial class SettingsViewModel : ObservableObject
         BankFullAt = banking.FullAt;
         BankUseZaaps = banking.UseZaaps;
 
-        var fights = Stored(() => FightPreferences.Read(stored), new FightPreferences());
+        var conduct = Stored(() => FightConduct.Read(stored), FightConduct.Default);
 
-        FightCloses = fights.Closes;
-        FightRefusesSpectators = fights.RefusesSpectators;
-        FightOpensToParty = fights.OpensToParty;
+        FightCloses = conduct.Closes;
+        FightSpectators = conduct.AllowsSpectators;
+        FightOpensToParty = conduct.OpensToParty;
+        FightReadyAtOnce = conduct.ReadiesAtOnce;
         _storedCaptures = stored[RelaySettings.CapturesDirectoryKey];
         _storedClientFolder = stored[ClientLocator.ConfigurationKey];
         IsClientFolderChosen = !string.IsNullOrWhiteSpace(_storedClientFolder);
@@ -398,8 +402,9 @@ internal sealed partial class SettingsViewModel : ObservableObject
         BankFullAtRow = new SettingsRowViewModel(localizer, "SettingBankFullAtRow");
         BankZaapsRow = new SettingsRowViewModel(localizer, "SettingBankZaapsRow");
         FightCloseRow = new SettingsRowViewModel(localizer, "SettingFightClose");
-        FightSpectatorsRow = new SettingsRowViewModel(localizer, "SettingFightSpectators");
+        FightSpectatorsRow = new SettingsRowViewModel(localizer, "SettingFightSpectatorsRow");
         FightPartyRow = new SettingsRowViewModel(localizer, "SettingFightParty");
+        FightReadyAtOnceRow = new SettingsRowViewModel(localizer, "SettingFightReadyAtOnceRow");
         Captures = new SettingsRowViewModel(localizer, "SettingCapturesRow");
         CapturesFolder = new SettingsRowViewModel(localizer, "SettingCapturesFolder", hasDetail: false);
         CaptureDaysRow = new SettingsRowViewModel(localizer, "SettingCaptureDaysRow");
@@ -471,9 +476,6 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
         if (_bankingLive is null && services?.GetService<BankingPreferences>() is { } banking)
             AttachBanking(banking);
-
-        if (_fightsLive is null && services?.GetService<FightPreferences>() is { } fights)
-            AttachFights(fights);
 
         var relay = services?.GetService<RelaySettings>();
 
@@ -567,7 +569,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
     private IEnumerable<SettingsRowViewModel> Rows()
     {
-        return [MarketPaceRow, BankFullAtRow, BankZaapsRow, FightCloseRow, FightSpectatorsRow, FightPartyRow, Captures, CaptureDaysRow, CaptureMegabytesRow, CapturesFolder, Language, Layout, AdvancedToolsRow, Project, Database, ClientFolder, ClientData, Preferences, Version, Licences];
+        return [MarketPaceRow, BankFullAtRow, BankZaapsRow, FightCloseRow, FightSpectatorsRow, FightPartyRow, FightReadyAtOnceRow, Captures, CaptureDaysRow, CaptureMegabytesRow, CapturesFolder, Language, Layout, AdvancedToolsRow, Project, Database, ClientFolder, ClientData, Preferences, Version, Licences];
     }
 
     private void Select(SettingsSectionViewModel section)
@@ -605,7 +607,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
     private void MarkChanges()
     {
-        Bots.HasChanges = Display.IsRaised || HasRaisedDelays || IsBankFullAtChanged || !BankUseZaaps || IsFightCloseOff || IsFightSpectatorsOff || IsFightPartyOff || IsMarketPaceChanged;
+        Bots.HasChanges = Display.IsRaised || HasRaisedDelays || IsBankFullAtChanged || !BankUseZaaps || IsFightCloseOff || FightSpectators || IsFightPartyOff || FightReadyAtOnce || IsMarketPaceChanged;
         Advanced.HasChanges = IsCapturesOff || IsCaptureDaysChanged || IsCaptureMegabytesChanged;
         Files.HasChanges = IsClientFolderChosen;
     }
@@ -627,6 +629,23 @@ internal sealed partial class SettingsViewModel : ObservableObject
             _delays = bots.Delays;
 
         _bots = bots;
+
+        // The same for the AI's conduct in fights (D596).
+        if (_conductChanged)
+        {
+            bots.Conduct = Conduct();
+        }
+        else
+        {
+            var remembered = _remembers;
+
+            _remembers = false;
+            FightCloses = bots.Conduct.Closes;
+            FightSpectators = bots.Conduct.AllowsSpectators;
+            FightOpensToParty = bots.Conduct.OpensToParty;
+            FightReadyAtOnce = bots.Conduct.ReadiesAtOnce;
+            _remembers = remembered;
+        }
 
         foreach (var delay in BotWaits.Prepend(Display))
             delay.Reread();
@@ -713,45 +732,26 @@ internal sealed partial class SettingsViewModel : ObservableObject
         MarkChanges();
     }
 
-    private void AttachFights(FightPreferences live)
+    private FightConduct Conduct()
     {
-        // Changed while the host got ready, the tab's settings win; else the bots', which its command line may have set.
-        _fightsLive = live;
-
-        if (_fightsChanged)
-        {
-            UseFights();
-
-            return;
-        }
-
-        var remembered = _remembers;
-
-        _remembers = false;
-        FightCloses = live.Closes;
-        FightRefusesSpectators = live.RefusesSpectators;
-        FightOpensToParty = live.OpensToParty;
-        _remembers = remembered;
-        MarkChanges();
+        return new FightConduct { Closes = FightCloses, AllowsSpectators = FightSpectators, OpensToParty = FightOpensToParty, ReadiesAtOnce = FightReadyAtOnce };
     }
 
-    private void UseFights()
+    // Each bot reads the conduct as its next fight's placement starts: one already placing keeps the one it read (D596). Only
+    // the box's own key is remembered, so that what the host's command line set for the others is not kept for its next starts.
+    private void UseConduct(string key)
     {
         if (!_remembers)
             return;
 
-        var fights = new FightPreferences { Closes = FightCloses, RefusesSpectators = FightRefusesSpectators, OpensToParty = FightOpensToParty };
+        var conduct = Conduct();
 
-        _fightsChanged = true;
+        _conductChanged = true;
 
-        if (_fightsLive is { } live)
-        {
-            live.Closes = fights.Closes;
-            live.RefusesSpectators = fights.RefusesSpectators;
-            live.OpensToParty = fights.OpensToParty;
-        }
+        if (_bots is { } bots)
+            bots.Conduct = conduct;
 
-        _preferences?.RememberHost(fights.ToConfiguration());
+        _preferences?.RememberHost(new Dictionary<string, string?> { [key] = conduct.ToConfiguration()[key] });
         MarkChanges();
     }
 
@@ -777,17 +777,22 @@ internal sealed partial class SettingsViewModel : ObservableObject
 
     partial void OnFightClosesChanged(bool value)
     {
-        UseFights();
+        UseConduct(FightConduct.ClosesKey);
     }
 
-    partial void OnFightRefusesSpectatorsChanged(bool value)
+    partial void OnFightSpectatorsChanged(bool value)
     {
-        UseFights();
+        UseConduct(FightConduct.SpectatorsKey);
     }
 
     partial void OnFightOpensToPartyChanged(bool value)
     {
-        UseFights();
+        UseConduct(FightConduct.OpensToPartyKey);
+    }
+
+    partial void OnFightReadyAtOnceChanged(bool value)
+    {
+        UseConduct(FightConduct.ReadyAtOnceKey);
     }
 
     partial void OnFilterChanged(string value)
@@ -900,16 +905,22 @@ internal sealed partial class SettingsViewModel : ObservableObject
         FightCloses = true;
     }
 
-    [RelayCommand(CanExecute = nameof(IsFightSpectatorsOff))]
+    [RelayCommand(CanExecute = nameof(FightSpectators))]
     private void ResetFightSpectators()
     {
-        FightRefusesSpectators = true;
+        FightSpectators = false;
     }
 
     [RelayCommand(CanExecute = nameof(IsFightPartyOff))]
     private void ResetFightParty()
     {
         FightOpensToParty = true;
+    }
+
+    [RelayCommand(CanExecute = nameof(FightReadyAtOnce))]
+    private void ResetFightReadyAtOnce()
+    {
+        FightReadyAtOnce = false;
     }
 
     [RelayCommand(CanExecute = nameof(IsCapturesOff))]

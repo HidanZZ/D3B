@@ -168,21 +168,34 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [The app's 1.2.0 (D585)](d585-release-1-2-0.md): 1 decision, 2 KB.
 - [The automatic place, the resources no bot saw (D586)](d586-unseen-resources-count.md): 1 decision, 4 KB.
 - [The harvest hurries rather than wait (D587)](d587-harvest-hurries.md): 1 decision, 3 KB.
-- [Smithmagic (D590)](d590-smithmagic.md): 1 decision, 5 KB.
-- [Smithmagic's item setups (D591)](d591-smithmagic-item-setups.md): 1 decision, 3 KB.
-- [The marketplaces' prices (D592)](d592-marketplace-prices.md): 1 decision, 4 KB.
-- [Smithmagic's workspace (D593)](d593-smithmagic-workspace.md): 1 decision, 5 KB.
-- [Smithmagic's restock (D594)](d594-smithmagic-restock.md): 1 decision, 6 KB.
-- [Smithmagic's price trips (D595)](d595-smithmagic-price-trips.md): 1 decision, 5 KB.
-- [Smithmagic's restock by lots, and runs started from a saved setup (D596)](d596-smithmagic-restock-lots-and-start.md): 1 decision, 7 KB.
-- [The data and prices of crafting and farming (D597)](d597-craft-and-farming-data.md): 1 decision, 5 KB.
-- [The craft and farming pages (D598)](d598-craft-and-farming-pages.md): 1 decision, 5 KB.
-- [The price trip's stops (D599)](d599-price-trip-stops.md): 1 decision, 4 KB.
-- [The marketplace's sales volume (D600)](d600-market-sales-volume.md): 1 decision, 4 KB.
-- [The price trips' three ways (D601)](d601-price-fetch-modes.md): 1 decision, 3 KB.
-- [The craft page's batch (D602 to D603)](d602-craft-batch.md): 2 decisions, 7 KB.
-- [The price trips' pace (D604)](d604-price-trip-pace.md): 1 decision, 4 KB.
-- [The exo profit (D605)](d605-exo-profit.md): 1 decision, 5 KB.
-- [Crowded dungeon rooms (D606)](d606-crowded-dungeon-rooms.md): 1 decision, 4 KB.
-- [The fight's options in a party (D607)](d607-fight-options-party.md): 1 decision, 4 KB.
-- [A dungeon left before its boss (D608)](d608-dungeon-boss-skip.md): 1 decision, 4 KB.
+- [Spectators and the readiness, the host's choice (D590)](d590-fight-conduct.md): 1 decision, 3 KB.
+- [The equipment kept out of the bank (D592)](d592-keep-equipment.md): 1 decision, 3 KB.
+- [The character's level after each fight (D593)](d593-level-after-fight.md): 1 decision, 2 KB.
+- [A follower the server did not join, mapping format 28 (D594)](d594-follower-joins-by-masters-fight.md): 1 decision, 4 KB.
+- [The app's 1.3.0 (D595)](d595-release-1-3-0.md): 1 decision, 2 KB.
+- [The fight conduct in the app's settings (D596)](d596-fight-conduct-settings.md): 1 decision, 2 KB.
+- [The 1.3.0 holds the fight conduct's settings (D597)](d597-release-1-3-0-fight-conduct.md): 1 decision, 2 KB.
+- [The dungeon's boss room and its exit, again (D598)](d598-dungeon-boss-room.md): 1 decision, 3 KB.
+- [The harvest's current tier alone (D599)](d599-harvest-current-tier.md): 1 decision, 4 KB.
+- [The keepers' other wordings (D600)](d600-keeper-wordings.md): 1 decision, 3 KB.
+- [A master played by hand still leads (D601)](d601-follow-hand-played-master.md): 1 decision, 3 KB.
+- [The app's 1.4.0 (D602)](d602-release-1-4-0.md): 1 decision, 3 KB.
+- [Smithmagic (D603)](d603-smithmagic.md): 1 decision, 5 KB.
+- [Smithmagic's item setups (D604)](d604-smithmagic-item-setups.md): 1 decision, 3 KB.
+- [The marketplaces' prices (D605)](d605-marketplace-prices.md): 1 decision, 4 KB.
+- [Smithmagic's workspace (D606)](d606-smithmagic-workspace.md): 1 decision, 5 KB.
+- [Smithmagic's restock (D607)](d607-smithmagic-restock.md): 1 decision, 6 KB.
+- [Smithmagic's price trips (D608)](d608-smithmagic-price-trips.md): 1 decision, 5 KB.
+- [Smithmagic's restock by lots, and runs started from a saved setup (D609)](d609-smithmagic-restock-lots-and-start.md): 1 decision, 7 KB.
+- [The data and prices of crafting and farming (D610)](d610-craft-and-farming-data.md): 1 decision, 5 KB.
+- [The craft and farming pages (D611)](d611-craft-and-farming-pages.md): 1 decision, 5 KB.
+- [The price trip's stops (D612)](d612-price-trip-stops.md): 1 decision, 4 KB.
+- [The marketplace's sales volume (D613)](d613-market-sales-volume.md): 1 decision, 4 KB.
+- [The price trips' three ways (D614)](d614-price-fetch-modes.md): 1 decision, 3 KB.
+- [The craft page's batch (D615 to D616)](d615-craft-batch.md): 2 decisions, 7 KB.
+- [The price trips' pace (D617)](d617-price-trip-pace.md): 1 decision, 4 KB.
+- [The exo profit (D618)](d618-exo-profit.md): 1 decision, 5 KB.
+- [Crowded dungeon rooms (D619)](d619-crowded-dungeon-rooms.md): 1 decision, 4 KB.
+- [The fight's options in a party (D620)](d620-fight-options-party.md): 1 decision, 4 KB.
+- [A dungeon left before its boss (D621)](d621-dungeon-boss-skip.md): 1 decision, 4 KB.
+- [Main's 1.4.0 merged (D622)](d622-merge-main-1-4-0.md): 1 decision, 5 KB.

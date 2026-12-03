@@ -95,6 +95,12 @@
   <data name="DepositAll" xml:space="preserve">
     <value>Everything but what is worn</value>
   </data>
+  <data name="KeepEquipment" xml:space="preserve">
+    <value>Keep equipment</value>
+  </data>
+  <data name="KeepEquipmentHelp" xml:space="preserve">
+    <value>On, the character never puts equipment in the bank or the guild's chest: amulets to shields, weapons, pets and mounts, Dofus and trophies, whatever it deposits. In a group, its followers keep theirs too. Bags full of it stop the profile.</value>
+  </data>
   <data name="RuleWhat" xml:space="preserve">
     <value>Choose resources.</value>
   </data>
@@ -208,6 +214,9 @@
   </data>
   <data name="FailStillFullAll" xml:space="preserve">
     <value>Still full once banked, {0} of {1} pods: what is worn weighs more than the {2}% share. Raise it.</value>
+  </data>
+  <data name="FailStillFullEquipment" xml:space="preserve">
+    <value>Still full once banked, {0} of {1} pods: the equipment the profile keeps fills the bags. Take it out, or turn off Keep equipment.</value>
   </data>
   <data name="IsolatedMaps" xml:space="preserve">
     <value>Isolated maps</value>
@@ -386,6 +395,12 @@
   <data name="OrderHelp" xml:space="preserve">
     <value>On each map; the map\'s other resources follow. In turn: the profession harvested least lately first, and the zones the activity chooses are shared between the professions.</value>
   </data>
+  <data name="CurrentTierOnly" xml:space="preserve">
+    <value>Current tier and up only</value>
+  </data>
+  <data name="CurrentTierOnlyHelp" xml:space="preserve">
+    <value>Each profession harvests only its resources of the highest level its own reaches, and above, following its level as it rises, so that the character goes where its best ones grow. Base's resources are all kept.</value>
+  </data>
   <data name="OrderNearest" xml:space="preserve">
     <value>Nearest first</value>
   </data>
@@ -412,6 +427,12 @@
   </data>
   <data name="SafeLevelHelp" xml:space="preserve">
     <value>Leaves out the sub-areas above the character's level, whose monsters would attack it.</value>
+  </data>
+  <data name="SafeJourneys" xml:space="preserve">
+    <value>Safe journeys</value>
+  </data>
+  <data name="SafeJourneysHelp" xml:space="preserve">
+    <value>Its journeys go round the sub-areas above the character's level and the maps a group beat it on, crossing them only when no other way leads, but for the place harvested.</value>
   </data>
   <data name="Rotation" xml:space="preserve">
     <value>Sub-areas in rotation</value>

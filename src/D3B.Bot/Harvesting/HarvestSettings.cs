@@ -17,6 +17,10 @@ public sealed class HarvestSettings
     /// <summary>Gets or sets which resource of a map is harvested first by profession.</summary>
     public HarvestOrder Order { get; set; } = HarvestOrder.Nearest;
 
+    /// <summary>Gets or sets whether each profession harvests by profession only its current tier and up, its resources below the highest level its level reaches left as if left out, its levels weighed as they rise (D599).</summary>
+    /// <remarks>Off by default, so that a profile stored before harvests as it did; <c>Base</c>'s resources have no tier (<see cref="HarvestTiers"/>).</remarks>
+    public bool CurrentTierOnly { get; set; }
+
     /// <summary>Gets or sets the resources to harvest as a list, by their items' ids, of any profession, the first harvested first on each map.</summary>
     public IReadOnlyList<int> Resources { get; set; } = [];
 
@@ -28,6 +32,9 @@ public sealed class HarvestSettings
 
     /// <summary>Gets or sets whether the place the activity chooses is never above the character's level, so that its monsters do not overwhelm it.</summary>
     public bool SafeLevel { get; set; } = true;
+
+    /// <summary>Gets or sets whether the activity's journeys, to its place, through its tours, to the bank and back, go round the maps of the sub-areas above the character's level and those a group beat it on, crossing the fewest when no other way leads, but for the place's own (D599).</summary>
+    public bool SafeJourneys { get; set; } = true;
 
     /// <summary>Gets or sets the zone of the project to harvest in, by its id, when <see cref="Place"/> is <see cref="HarvestPlace.Zone"/> (D415).</summary>
     public string Zone { get; set; } = "";
@@ -56,6 +63,10 @@ public sealed class HarvestSettings
 
     /// <summary>Gets or sets what goes to the bank.</summary>
     public HarvestDeposit Deposit { get; set; } = HarvestDeposit.Harvest;
+
+    /// <summary>Gets or sets whether the character keeps the equipment it carries and does not wear through every banking, whatever goes to the bank: amulets to shields, weapons, pets and mounts, Dofus and trophies (D592).</summary>
+    /// <remarks>On by default, the owner's choice; a profile stored before reads it on. At a master's group's bank, its followers keep theirs too.</remarks>
+    public bool KeepEquipment { get; set; } = true;
 
     /// <summary>Gets or sets where what goes to the bank is deposited (D147).</summary>
     public HarvestDepositPlace DepositTo { get; set; } = HarvestDepositPlace.OwnChest;

@@ -1,7 +1,7 @@
 using System.Collections.Immutable;
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>The lines smithmagic works on, from an item's natural ranges and what the player asks of each (D590).</summary>
+/// <summary>The lines smithmagic works on, from an item's natural ranges and what the player asks of each (D603).</summary>
 /// <remarks>Ported from the owner's earlier tool, <c>build_line_plans</c>.</remarks>
 public static class LinePlans
 {

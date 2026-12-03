@@ -1,6 +1,6 @@
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>What smithmagic does of one line of an item (D590): the value it raises it to, or none when the player ignores it.</summary>
+/// <summary>What smithmagic does of one line of an item (D603): the value it raises it to, or none when the player ignores it.</summary>
 /// <remarks>An item's setup holds a list of them, a line each, in the item's order (<see cref="SmithmagicSetup"/>).</remarks>
 public sealed record RuneLine
 {

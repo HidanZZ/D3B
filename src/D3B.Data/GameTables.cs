@@ -55,7 +55,7 @@ public sealed class GameTables
     /// <exception cref="PackFormatException">Their entry is damaged.</exception>
     public WeaponCatalog Weapons => _weapons.Value;
 
-    /// <summary>Gets the items' possible effects: equipment's lines and runes' bonuses (D590).</summary>
+    /// <summary>Gets the items' possible effects: equipment's lines and runes' bonuses (D603).</summary>
     /// <exception cref="KeyNotFoundException">The pack holds no items' effects.</exception>
     /// <exception cref="PackFormatException">Their entry is damaged.</exception>
     public ItemEffectCatalog ItemEffects => _itemEffects.Value;
@@ -65,22 +65,22 @@ public sealed class GameTables
     /// <exception cref="PackFormatException">Their entry is damaged.</exception>
     public JobCatalog Jobs => _jobs.Value;
 
-    /// <summary>Gets which smithmagic skill works on each item type (D596).</summary>
+    /// <summary>Gets which smithmagic skill works on each item type (D609).</summary>
     /// <exception cref="KeyNotFoundException">The pack holds none: it was written before them.</exception>
     /// <exception cref="PackFormatException">Their entry is damaged.</exception>
     public ForgemagusCatalog Forgemagus => _forgemagus.Value;
 
-    /// <summary>Gets the items' recipes (D597).</summary>
+    /// <summary>Gets the items' recipes (D610).</summary>
     /// <exception cref="KeyNotFoundException">The pack holds none: it was written before them.</exception>
     /// <exception cref="PackFormatException">Their entry is damaged.</exception>
     public RecipeCatalog Recipes => _recipes.Value;
 
-    /// <summary>Gets what the monsters drop (D597).</summary>
+    /// <summary>Gets what the monsters drop (D610).</summary>
     /// <exception cref="KeyNotFoundException">The pack holds none: it was written before them.</exception>
     /// <exception cref="PackFormatException">Their entry is damaged.</exception>
     public MonsterDropCatalog MonsterDrops => _monsterDrops.Value;
 
-    /// <summary>Gets the monsters of each sub-area and the sub-areas of each monster, as the monsters list them (D597).</summary>
+    /// <summary>Gets the monsters of each sub-area and the sub-areas of each monster, as the monsters list them (D610).</summary>
     /// <exception cref="KeyNotFoundException">The pack holds none: it was written before them.</exception>
     /// <exception cref="PackFormatException">Their entry is damaged.</exception>
     public SubAreaMonsters SubAreaMonsters => _subAreaMonsters.Value;
@@ -105,7 +105,7 @@ public sealed class GameTables
     /// <exception cref="PackFormatException">Their entry is damaged.</exception>
     public IconCatalog Icons => _icons.Value;
 
-    /// <summary>Gets the characteristics' coloured pictures, 32 pixels square, keyed by the characteristic's id (D593).</summary>
+    /// <summary>Gets the characteristics' coloured pictures, 32 pixels square, keyed by the characteristic's id (D606).</summary>
     /// <exception cref="KeyNotFoundException">The pack holds none: it was written before them.</exception>
     /// <exception cref="PackFormatException">Their entry is damaged.</exception>
     public IconTable CharacteristicIcons => _characteristicIcons.Value;

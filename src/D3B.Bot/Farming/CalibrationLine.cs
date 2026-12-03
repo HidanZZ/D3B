@@ -1,6 +1,6 @@
 namespace D3B.Bot.Farming;
 
-/// <summary>A drop of a monster the character fought: what its fights brought against what the forecast says (D598).</summary>
+/// <summary>A drop of a monster the character fought: what its fights brought against what the forecast says (D611).</summary>
 /// <param name="MonsterId">The monster.</param>
 /// <param name="ItemId">The item it drops.</param>
 /// <param name="Fights">How many of the character's fights held the monster.</param>

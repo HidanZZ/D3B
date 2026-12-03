@@ -64,16 +64,14 @@ public static class FightPlay
     /// <param name="tactics">The fight's AI.</param>
     /// <param name="searches">The threads its searches run on, off the thread pool (D508).</param>
     /// <param name="tables">The pack's game tables.</param>
-    /// <param name="preferences">Which of its team's options the AI sets (D607).</param>
     /// <param name="cancellationToken">The behavior's token.</param>
     /// <returns>How the fight ended for the character, once the server said; null when it ended unsaid.</returns>
-    public static async Task<FightEnd?> PlayAsync(BotContext context, FightTactics tactics, FightSearches searches, GameTables tables, FightPreferences preferences, CancellationToken cancellationToken)
+    public static async Task<FightEnd?> PlayAsync(BotContext context, FightTactics tactics, FightSearches searches, GameTables tables, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(tactics);
         ArgumentNullException.ThrowIfNull(searches);
         ArgumentNullException.ThrowIfNull(tables);
-        ArgumentNullException.ThrowIfNull(preferences);
 
         var self = context.State.Key.CharacterId;
         var mule = context.Actor.Activity is { IsOver: false, Activity: { FightsItsFights: true, FightsAsMule: true } };
@@ -135,7 +133,7 @@ public static class FightPlay
 
                     // Placed once a fight when its readiness is the game's (D477), as it says nothing the server answers.
                     if (!fight.IsReady && context.Actor.Team?.IsPlaced != true)
-                        await PlaceAsync(context, tactics, searches, tables, map, weights, preferences, cancellationToken).ConfigureAwait(false);
+                        await PlaceAsync(context, tactics, searches, tables, map, weights, cancellationToken).ConfigureAwait(false);
 
                     await context.WaitUntilAsync(next => next.Fight is not { Phase: FightPhase.Placement }, _placementWait, cancellationToken).ConfigureAwait(false);
 
@@ -246,33 +244,34 @@ public static class FightPlay
         return role is not FightRole.Follows && playing == character;
     }
 
-    /// <summary>Gets the options of its team the AI wants set as it places the character, in the order it toggles them (D216, D471, D607).</summary>
+    /// <summary>Gets the options of its team the AI wants set as it places the character, in the order it toggles them (D216, D471, D590, D620, D622).</summary>
     /// <param name="role">The character's role in its group's fight.</param>
     /// <param name="state">The character's state, its in-game party among it.</param>
-    /// <param name="preferences">Which options the settings let the AI set.</param>
+    /// <param name="conduct">How the host's settings have the AI set up its fights.</param>
     /// <returns>Each option and whether it is wanted on; none for a follower in its master's fight, whose options are its master's.</returns>
-    internal static IReadOnlyList<(FightOption Option, bool On)> OptionsOf(FightRole role, CharacterState state, FightPreferences preferences)
+    internal static IReadOnlyList<(FightOption Option, bool On)> OptionsOf(FightRole role, CharacterState state, FightConduct conduct)
     {
         if (role is FightRole.Follows)
             return [];
 
-        // The owner's report of 2026-12-03 (D607): a player's character in the bot's in-game party, not run by D3B, could not
+        // The owner's report of 2026-12-03 (D620): a player's character in the bot's in-game party, not run by D3B, could not
         // join the fight the bot closed. Locked to the party instead, it keeps strangers out and lets the party in.
-        var party = role is FightRole.Alone && preferences.OpensToParty && state.Party?.Members.Any(member => member != state.Key.CharacterId) == true;
+        var party = role is FightRole.Alone && conduct.OpensToParty && state.Party?.Members.Any(member => member != state.Key.CharacterId) == true;
         var options = new List<(FightOption Option, bool On)>(3);
 
-        // The owner's ask (D203, D216): closed to other players first, then to spectators. A fight left to a party is opened
-        // when the server kept it closed from the last (D471).
+        // The owner's ask (D203, D216): closed to other players first, then to spectators. A master's is left to its party,
+        // which the server locks it to (D431, D435), as is one left to an in-game party, each opened when the server kept it
+        // closed from the last (D471).
         if (role is FightRole.Leads || party)
             options.Add((FightOption.Closed, false));
-        else if (preferences.Closes)
+        else if (conduct.Closes)
             options.Add((FightOption.Closed, true));
 
         if (party)
             options.Add((FightOption.PartyOnly, true));
 
-        if (preferences.RefusesSpectators)
-            options.Add((FightOption.NoSpectators, true));
+        // Spectators refused unless the host lets them in, a fight the server kept refusing them opened to them (D590).
+        options.Add((FightOption.NoSpectators, !conduct.AllowsSpectators));
 
         return options;
     }
@@ -320,6 +319,11 @@ public static class FightPlay
         return state.Fight is not { Phase: not FightPhase.Ended };
     }
 
+    private static bool StillPlacing(BotContext context)
+    {
+        return context.State.Fight is { Phase: not FightPhase.Ended } fight && Placing(fight);
+    }
+
     private static async Task<bool> PacedAsync(BotContext context, Func<FightState, bool> still, CancellationToken cancellationToken)
     {
         // The player's pace, so that the player sees each action (D202). Measured live (D203): a fight may end meanwhile, the
@@ -330,7 +334,7 @@ public static class FightPlay
         return context.State.Fight is { Phase: not FightPhase.Ended } fight && still(fight);
     }
 
-    private static async Task PlaceAsync(BotContext context, FightTactics tactics, FightSearches searches, GameTables tables, FightMap map, TacticWeights weights, FightPreferences preferences, CancellationToken cancellationToken)
+    private static async Task PlaceAsync(BotContext context, FightTactics tactics, FightSearches searches, GameTables tables, FightMap map, TacticWeights weights, CancellationToken cancellationToken)
     {
         var self = context.State.Key.CharacterId;
 
@@ -338,10 +342,11 @@ public static class FightPlay
             return;
 
         var role = context.Actor.Team?.Role ?? FightRole.Alone;
+        var conduct = context.Actor.ConductOf();
 
         // Measured on the owner's game of 2026-11-20 (D471): a toggle, each; the server keeps a team's options from one fight of
         // its leader to the next, showing them as the placement starts, so that only those not yet as wanted are toggled.
-        foreach (var (option, on) in OptionsOf(role, context.State, preferences))
+        foreach (var (option, on) in OptionsOf(role, context.State, conduct))
         {
             // Read again after the pace: a toggle flips the option, and the server shows the options after the placement's cells,
             // measured, so that one not yet shown may come meanwhile.
@@ -391,7 +396,8 @@ public static class FightPlay
         if (role is FightRole.Leads && context.Actor.Team is { } team)
             await team.PlacedAsync(context, _placementWait, cancellationToken).ConfigureAwait(false);
 
-        if (!await PacedAsync(context, Placing, cancellationToken).ConfigureAwait(false))
+        // The host may leave the pace out here (D590): the server answered the placement before, and the readiness draws nothing.
+        if (!(conduct.ReadiesAtOnce ? StillPlacing(context) : await PacedAsync(context, Placing, cancellationToken).ConfigureAwait(false)))
             return;
 
         var ready = context.Expect((side, _, state) => side is RelayDirection.FromServer && state.Fight is { IsReady: true } or not { Phase: FightPhase.Placement });

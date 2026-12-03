@@ -8,9 +8,9 @@ using Microsoft.Extensions.Logging;
 
 namespace D3B.Storage.Market;
 
-/// <summary>Keeps the items' sales histories the host's bots read, by server and item, so that the next run knows them from its start (D600).</summary>
+/// <summary>Keeps the items' sales histories the host's bots read, by server and item, so that the next run knows them from its start (D613).</summary>
 /// <remarks>
-/// As the prices are kept (D592): read back before the host starts, a history recorded on a relay's read loop queued and
+/// As the prices are kept (D605): read back before the host starts, a history recorded on a relay's read loop queued and
 /// written by the recorder's own loop with what the host knows of it then, replacing the item's. A write that fails is
 /// logged, and the bots go on knowing it until the host stops.
 /// </remarks>

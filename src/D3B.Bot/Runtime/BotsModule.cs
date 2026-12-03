@@ -47,12 +47,10 @@ public sealed class BotsModule : IModule
 
         // Read as the module is built, so that a delay below its measured value stops the host before it starts (D151).
         var delays = BotDelays.Read(bot.Configuration);
+        var conduct = FightConduct.Read(bot.Configuration);
 
         // Read as the module is built too: a share out of its bounds stops the host before it starts (D405).
         bot.Services.AddSingleton(BankingPreferences.Read(bot.Configuration));
-
-        // Read as the module is built too: a value that is not a boolean stops the host before it starts (D607).
-        bot.Services.AddSingleton(FightPreferences.Read(bot.Configuration));
 
         bot.Services.AddSingleton(services => new Bots(
             services.GetRequiredService<GameMaps>(),
@@ -63,14 +61,16 @@ public sealed class BotsModule : IModule
         {
             Delays = delays,
             Loot = services.GetRequiredService<LootHistory>(),
-            FightPreferences = services.GetRequiredService<FightPreferences>(),
+
+            // Read as the module is built too: a value that is not true or false stops the host before it starts (D590).
+            Conduct = conduct,
 
             // Measuring the AI on fights the player starts, through D3B.Host, which has no card to switch it on (D198, D244).
             FightsAlone = bot.Configuration.GetValue<bool>("Fights:Alone"),
         });
         bot.Services.AddSingleton<IGameObserver>(services => services.GetRequiredService<Bots>());
 
-        // Every bot records its fights' loot there; the storage module keeps it, and a test's host without one gets it empty (D597).
+        // Every bot records its fights' loot there; the storage module keeps it, and a test's host without one gets it empty (D610).
         bot.Services.TryAddSingleton<LootHistory>();
         bot.Services.TryAddSingleton<ILootHistory>(services => services.GetRequiredService<LootHistory>());
 

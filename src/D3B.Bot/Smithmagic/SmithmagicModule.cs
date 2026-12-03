@@ -6,11 +6,11 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>Smithmagic: the activity that forges, rune after rune, the item the player put in the workshop (D590).</summary>
+/// <summary>Smithmagic: the activity that forges, rune after rune, the item the player put in the workshop (D603).</summary>
 /// <remarks>
 /// Registers <see cref="SmithmagicActivity"/> as <c>smithmagic</c>, a profile with no setting: what it does of an item is the
 /// item's setup, saved once for every item of its kind (<see cref="SmithmagicSetups"/>), which the studio's module registers in
-/// the project's folder, and <see cref="ExoRuns"/>, which its exo runs are recorded in and D3B's database keeps (D605).
+/// the project's folder, and <see cref="ExoRuns"/>, which its exo runs are recorded in and D3B's database keeps (D618).
 /// Requires the bots module.
 /// </remarks>
 public sealed class SmithmagicModule : IModule

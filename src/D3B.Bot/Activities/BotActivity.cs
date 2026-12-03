@@ -3,6 +3,7 @@ using D3B.Bot.Characters;
 using D3B.Bot.Fights;
 using D3B.Bot.Localization;
 using D3B.Bot.Runtime;
+using D3B.Engine.World;
 
 namespace D3B.Bot.Activities;
 
@@ -53,6 +54,15 @@ public abstract class BotActivity
     /// <remarks>As its other journeys by default; a master's group goes to the bank by it (D442).</remarks>
     public virtual bool BanksByTeleport => UsesTeleports;
 
+    /// <summary>Gets the rules the activity's journeys follow, its banking's included, from those the character's state gives: such as the maps they go round (D599).</summary>
+    /// <param name="rules">The rules the character's state gives.</param>
+    /// <param name="state">The character's state.</param>
+    /// <returns>The rules; those given by default, as before.</returns>
+    public virtual WorldPathRules JourneyRules(WorldPathRules rules, CharacterState state)
+    {
+        return rules;
+    }
+
     /// <summary>Gets whether the AI plays the fights that cut the activity's steps, then the activity answers them once over (D198, D202).</summary>
     /// <remarks>None by default: the player plays them, as before step 9, unless the bot's switch has the AI play every fight.</remarks>
     public virtual bool FightsItsFights => false;
@@ -89,7 +99,7 @@ public abstract class BotActivity
     /// <remarks>Read from another thread than the activity's while it runs. None by default, and outside a dungeon.</remarks>
     public virtual int? DungeonInside => null;
 
-    /// <summary>Gets the items, the first carried used first, the character leaves a dungeon with from its boss's room, the boss not fought, which its followers leave with too, each its own (D608).</summary>
+    /// <summary>Gets the items, the first carried used first, the character leaves a dungeon with from its boss's room, the boss not fought, which its followers leave with too, each its own (D621).</summary>
     /// <remarks>Read from another thread than the activity's while it runs. None by default: the boss is fought, and the exit's NPC lets the character out.</remarks>
     public virtual IReadOnlyList<int> DungeonLeaveItems => [];
 
@@ -97,7 +107,7 @@ public abstract class BotActivity
     /// <remarks>No by default: the group banks at the share of pods the activity watches, if any (D442).</remarks>
     public virtual bool BanksTheGroup => false;
 
-    /// <summary>Gets whether the activity plays in the dialog or exchange the player left open as it starts, such as the smithmagic workshop, which its run then does not leave (D590).</summary>
+    /// <summary>Gets whether the activity plays in the dialog or exchange the player left open as it starts, such as the smithmagic workshop, which its run then does not leave (D603).</summary>
     /// <remarks>No by default: a run leaves at once what it finds open, no step of its own having opened it (D573).</remarks>
     public virtual bool PlaysInOpenDialog => false;
 

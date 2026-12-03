@@ -22,7 +22,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace D3B.App.ViewModels.Characters;
 
-/// <summary>The smithmagic workspace of a character's tab, in place of its map while it is in a workshop: the item's setup, the run as it goes, what it costs and buys, its summary once over, and the setups saved (D590, D591, D593, D594, D595).</summary>
+/// <summary>The smithmagic workspace of a character's tab, in place of its map while it is in a workshop: the item's setup, the run as it goes, what it costs and buys, its summary once over, and the setups saved (D603, D604, D606, D607, D608).</summary>
 /// <remarks>
 /// <para>
 /// Read with the character's tab every 250 ms. The setup is made again only when another item, or the language, came; one
@@ -157,11 +157,11 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     [ObservableProperty]
     public partial string RefreshPricesTip { get; private set; } = "";
 
-    /// <summary>Gets the refresh's label: in the marketplace open, or by a trip to one (D595).</summary>
+    /// <summary>Gets the refresh's label: in the marketplace open, or by a trip to one (D608).</summary>
     [ObservableProperty]
     public partial string RefreshPricesLabel { get; private set; } = "";
 
-    /// <summary>Gets how old the oldest price of the setup's runes is, said, if one is known (D595).</summary>
+    /// <summary>Gets how old the oldest price of the setup's runes is, said, if one is known (D608).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasPriceAge))]
     public partial string PriceAge { get; private set; } = "";
@@ -174,7 +174,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     [ObservableProperty]
     public partial string AwayText { get; private set; } = "";
 
-    /// <summary>Gets the kamas the run's purchases cost, said, apart from the runes used (D594).</summary>
+    /// <summary>Gets the kamas the run's purchases cost, said, apart from the runes used (D607).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasBought))]
     public partial string Bought { get; private set; } = "";
@@ -251,7 +251,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     /// <param name="localizer">The app's texts.</param>
     /// <param name="key">The character.</param>
     /// <param name="toasts">What the app says briefly, if it says.</param>
-    /// <param name="exoDefaults">The chance and roll an exo's profit is reckoned with, the craft page's (D605), or <see langword="null"/> for the defaults.</param>
+    /// <param name="exoDefaults">The chance and roll an exo's profit is reckoned with, the craft page's (D618), or <see langword="null"/> for the defaults.</param>
     public SmithmagicWorkspaceViewModel(Localizer localizer, CharacterKey key, Toasts? toasts, ExoDefaults? exoDefaults = null)
     {
         _localizer = localizer;
@@ -515,7 +515,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         };
     }
 
-    // Whether a run of a saved setup may start: the character idle, connected, not fighting, not taken over, running nothing (D596).
+    // Whether a run of a saved setup may start: the character idle, connected, not fighting, not taken over, running nothing (D609).
     private void AllowStart(BotActor bot)
     {
         var block = !bot.IsConnected ? "SetupStartOffline"
@@ -528,7 +528,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
             saved.Allow(block is null, block is null ? _localizer.Format("SetupStartTip", saved.Name) : _localizer[block]);
     }
 
-    // Starts a run of a saved setup on the first of its item in the bags, or the one in the workshop, which the run takes to the nearest workshop for it (D596).
+    // Starts a run of a saved setup on the first of its item in the bags, or the one in the workshop, which the run takes to the nearest workshop for it (D609).
     private void StartSaved(SmithmagicSetup setup, string name)
     {
         if (_bot is not { } bot || _tables is null || _setups is null)
@@ -641,7 +641,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         }
     }
 
-    // The walk of a run started from a saved setup to a workshop for its item, step by step (D596).
+    // The walk of a run started from a saved setup to a workshop for its item, step by step (D609).
     private void RefreshWalk(WorkshopPhase phase)
     {
         var at = (int)phase;
@@ -857,7 +857,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         PriceAge = known.MinBy(price => price.SeenAt) is { } oldest ? _localizer.Format("PricesOldest", Ago.Of(_localizer, "PriceSeen", oldest.SeenAt, now)) : "";
     }
 
-    // The item's own craft at the marketplace's prices, small in the header, and with the runes the run spent (D598).
+    // The item's own craft at the marketplace's prices, small in the header, and with the runes the run spent (D611).
     private void RefreshCraftCost()
     {
         if (Setup is not { } setup)
@@ -879,7 +879,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         setup.CraftCostTip = _localizer["WorkshopCraftCostTip"];
     }
 
-    // The exo aimed at against the marketplace, beside the craft (D605): the cheapest object with it, what making it costs,
+    // The exo aimed at against the marketplace, beside the craft (D618): the cheapest object with it, what making it costs,
     // the margin, the base's roll and how old the listing is.
     private void RefreshExoProfit()
     {
@@ -972,7 +972,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
 
         var runes = RunesToPrice();
 
-        // In the marketplace open, at once; in a run, between two runes; else by a trip to the nearest one and back (D595).
+        // In the marketplace open, at once; in a run, between two runes; else by a trip to the nearest one and back (D608).
         if (InPlace(bot) && _market is not null)
         {
             try

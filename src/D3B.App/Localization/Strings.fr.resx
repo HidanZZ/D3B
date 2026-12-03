@@ -2132,17 +2132,23 @@
   <data name="SettingFightCloseDetail" xml:space="preserve">
     <value>Un bot empêche les autres joueurs de rejoindre son combat. Désactivé, il ne le ferme jamais.</value>
   </data>
-  <data name="SettingFightSpectators" xml:space="preserve">
-    <value>Bloquer les spectateurs</value>
+  <data name="SettingFightSpectatorsRow" xml:space="preserve">
+    <value>Laisser les spectateurs regarder les combats</value>
   </data>
-  <data name="SettingFightSpectatorsDetail" xml:space="preserve">
-    <value>Un bot empêche les autres joueurs de regarder son combat. Désactivé, il n'y touche pas.</value>
+  <data name="SettingFightSpectatorsRowDetail" xml:space="preserve">
+    <value>Désactivé, l'IA refuse les spectateurs dans chaque combat qu'elle prépare. Activé, elle les laisse entrer ; qui peut rejoindre le combat, les autres lignes le disent. S'applique dès le prochain combat de chaque bot.</value>
   </data>
   <data name="SettingFightParty" xml:space="preserve">
     <value>Laisser rejoindre les membres du groupe</value>
   </data>
   <data name="SettingFightPartyDetail" xml:space="preserve">
     <value>En groupe, un bot ouvre son combat aux seuls membres du groupe, même ceux que D3B ne joue pas.</value>
+  </data>
+  <data name="SettingFightReadyAtOnceRow" xml:space="preserve">
+    <value>Prête dès son placement fait</value>
+  </data>
+  <data name="SettingFightReadyAtOnceRowDetail" xml:space="preserve">
+    <value>Désactivé, l'IA attend le rythme du combat avant de se dire prête, comme avant ses autres actions. Activé, elle se dit prête dès que son placement est fait. S'applique dès le prochain combat de chaque bot.</value>
   </data>
   <data name="GroupBotDelays" xml:space="preserve">
     <value>Délais minimums des bots</value>
@@ -4798,7 +4804,7 @@
 Chance d'un butin = min(100 %, taux au grade × prospection / 100 × (1 + bonus / 100)), rien sous le seuil de prospection du butin.
 Attendu sur N combats = N × chance, au plus N × le maximum par combat.
 Valeur = attendu × le prix d'un exemplaire à l'HDV.
-Le taux est la moyenne des grades du butin, sauf si un grade est choisi (D598).</value>
+Le taux est la moyenne des grades du butin, sauf si un grade est choisi (D611).</value>
   </data>
   <data name="FarmingPerHourTip" xml:space="preserve">
     <value>La valeur divisée par les heures que prennent les combats, au combat moyen du personnage</value>

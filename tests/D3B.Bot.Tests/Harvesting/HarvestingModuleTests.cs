@@ -33,6 +33,8 @@ public sealed class HarvestingModuleTests
         Assert.Equal(ChallengeReward.Drop, read.ChallengeReward);
         // Stored before D466, the profile plays for the easy challenges.
         Assert.Equal(ChallengePlay.Easy, read.Challenges);
+        // Stored before D599, its journeys are safe.
+        Assert.True(read.SafeJourneys);
         Assert.Equal(HarvestPlace.Chosen, read.Place);
         Assert.Equal(0, read.Area);
         Assert.Equal(HarvestDepositPlace.GuildChest, read.DepositTo);
@@ -53,11 +55,24 @@ public sealed class HarvestingModuleTests
         var settings = Harvest().Settings.All;
 
         Assert.Equal(
-            ["AfterFight", "AfterLostFight", "Excluded", "Food", "FullAt", "IsolatedMaps", "Order", "OwnBanking", "RestartAfterFailure", "Rotation", "SafeLevel", "UseZaaps", "ZaapSaving"],
+            ["AfterFight", "AfterLostFight", "CurrentTierOnly", "Excluded", "Food", "FullAt", "IsolatedMaps", "Order", "OwnBanking", "RestartAfterFailure", "Rotation", "SafeJourneys", "SafeLevel", "UseZaaps", "ZaapSaving"],
             [.. settings.Where(setting => setting.IsAdvanced).Select(setting => setting.Key).Order()]);
         Assert.Equal(
-            ["AiFights", "Area", "ChallengeReward", "Challenges", "Deposit", "DepositTo", "Heal", "HealBelow", "Jobs", "Mode", "Mule", "OpenBags", "Place", "Resources", "SubAreas", "Zone"],
+            ["AiFights", "Area", "ChallengeReward", "Challenges", "Deposit", "DepositTo", "Heal", "HealBelow", "Jobs", "KeepEquipment", "Mode", "Mule", "OpenBags", "Place", "Resources", "SubAreas", "Zone"],
             [.. settings.Where(setting => !setting.IsAdvanced).Select(setting => setting.Key).Order()]);
+    }
+
+    [Fact]
+    public void TheCurrentTierAloneIsOffForAProfileOfBeforeAndStoredUnderItsName()
+    {
+        var settings = Harvest().Settings;
+        var before = Assert.IsType<HarvestSettings>(settings.Read("""{"Mode":"ByProfession","Jobs":[2]}""").Settings);
+        var tiered = Assert.IsType<HarvestSettings>(settings.Read("""{"Mode":"ByProfession","Jobs":[2],"CurrentTierOnly":true}""").Settings);
+
+        Assert.False(before.CurrentTierOnly);
+        Assert.True(tiered.CurrentTierOnly);
+        Assert.Contains("\"CurrentTierOnly\":true", settings.Write(tiered).Replace(" ", ""));
+        Assert.Contains(settings.All, setting => setting.Key == nameof(HarvestSettings.CurrentTierOnly) && setting.Section?.In(CultureInfo.InvariantCulture) == "What");
     }
 
     [Fact]
@@ -135,6 +150,15 @@ public sealed class HarvestingModuleTests
         var read = Assert.IsType<HarvestSettings>(Harvest().Settings.Read("""{ "Mode": "ByProfession", "Jobs": [2], "Order": "HighestLevel", "Place": "Automatic" }""").Settings);
 
         Assert.Equal((10, HarvestOrder.HighestLevel), (read.Rotation, read.Order));
+    }
+
+    [Fact]
+    public void AProfileStoredBeforeItKeepsTheEquipment()
+    {
+        // The owner's default (D592).
+        var read = Assert.IsType<HarvestSettings>(Harvest().Settings.Read("""{ "Mode": "ByProfession", "Jobs": [2], "Deposit": "AllButWorn" }""").Settings);
+
+        Assert.True(read.KeepEquipment);
     }
 
     [Fact]

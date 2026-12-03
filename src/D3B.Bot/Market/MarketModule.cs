@@ -7,11 +7,11 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace D3B.Bot.Market;
 
-/// <summary>The marketplaces' prices: those every marketplace browsed through D3B lists, kept by server with each lot's, and the items' sales histories, the refresh of a list of items in the one a character has open, and the trips to the runes' marketplace, or to every kind a list of items needs, to refresh them (D592, D595, D597, D600).</summary>
+/// <summary>The marketplaces' prices: those every marketplace browsed through D3B lists, kept by server with each lot's, and the items' sales histories, the refresh of a list of items in the one a character has open, and the trips to the runes' marketplace, or to every kind a list of items needs, to refresh them (D605, D608, D610, D613).</summary>
 /// <remarks>
 /// Registers <see cref="ItemPrices"/>, given as <see cref="IItemPrices"/> and <see cref="IItemLotPrices"/>, and
 /// <see cref="ItemHistories"/>, given as <see cref="IItemHistory"/>, and <see cref="ItemListings"/>, given as
-/// <see cref="IItemListings"/> (D605), which D3B's database keeps, the observer that records
+/// <see cref="IItemListings"/> (D618), which D3B's database keeps, the observer that records
 /// what the marketplaces list and their histories, and <see cref="IMarketRefresh"/>, <see cref="IPriceTrips"/> and
 /// <see cref="IItemPriceTrips"/>, which the app asks. Requires the bots module.
 /// </remarks>

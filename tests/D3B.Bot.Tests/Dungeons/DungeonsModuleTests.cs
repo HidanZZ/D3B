@@ -40,6 +40,16 @@ public sealed class DungeonsModuleTests
     }
 
     [Fact]
+    public void ADungeonsProfileKeepsItsEquipmentUnlessItSaysOtherwise()
+    {
+        // The owner's choice (D592): a flag, on by default, a profile stored before included.
+        var settings = Dungeons().Settings;
+
+        Assert.Equal(SettingKind.Flag, Assert.Single(settings.All, setting => setting.Key == nameof(DungeonSettings.KeepEquipment)).Kind);
+        Assert.True(Assert.IsType<DungeonSettings>(settings.Read("""{ "Dungeons": [1] }""").Settings).KeepEquipment);
+    }
+
+    [Fact]
     public void AProfileThatListsNoDungeonBreaksItsRule()
     {
         var settings = Dungeons().Settings;
@@ -51,7 +61,7 @@ public sealed class DungeonsModuleTests
     [Fact]
     public void ADungeonsProfileMaySkipTheBossLeavingWithTeleportPotionsShownOnlyThen()
     {
-        // D608: off by default; the recall potion and its bound one picked among the teleport potions, at least one when on.
+        // D621: off by default; the recall potion and its bound one picked among the teleport potions, at least one when on.
         var settings = Dungeons().Settings;
         var leave = Assert.Single(settings.All, setting => setting.Key == nameof(DungeonSettings.LeaveItems));
 

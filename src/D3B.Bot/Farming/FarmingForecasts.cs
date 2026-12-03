@@ -2,7 +2,7 @@ using D3B.Data.Monsters;
 
 namespace D3B.Bot.Farming;
 
-/// <summary>Ranks the monsters by what fighting them brings, each fight against a group holding exactly one of them (D598).</summary>
+/// <summary>Ranks the monsters by what fighting them brings, each fight against a group holding exactly one of them (D611).</summary>
 /// <remarks>
 /// No group is drawn at random: a fight is one of the monster, so that a drop of chance p comes p × N times over N fights.
 /// The value is that count times the marketplace's price of one; the ranking the value, then the monster's id.

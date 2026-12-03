@@ -889,7 +889,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource PausedEdgeColor}" />
     </Style>
 
-    <!--  The craft and farming pages' tables (D598): a heading pressed to sort by its column, rows lit on hover, figures aligned.  -->
+    <!--  The craft and farming pages' tables (D611): a heading pressed to sort by its column, rows lit on hover, figures aligned.  -->
     <Style Selector="Button.ColumnHead">
         <Setter Property="Theme" Value="{DynamicResource StudioButton}" />
         <Setter Property="Background" Value="{DynamicResource ClearColor}" />
@@ -977,7 +977,7 @@
     <Style Selector="TextBlock.Stale">
         <Setter Property="Foreground" Value="{DynamicResource WarningTextColor}" />
     </Style>
-    <!--  A split button: its action, then the arrow opening its other actions, joined on one border (D601).  -->
+    <!--  A split button: its action, then the arrow opening its other actions, joined on one border (D614).  -->
     <Style Selector="Button.SplitStart">
         <Setter Property="CornerRadius" Value="6,0,0,6" />
     </Style>

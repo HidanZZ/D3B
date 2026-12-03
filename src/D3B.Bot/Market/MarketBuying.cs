@@ -6,7 +6,7 @@ using D3B.Protocol.Game;
 
 namespace D3B.Bot.Market;
 
-/// <summary>Buying on a marketplace: opening one, listing an item's lots, buying a lot only at the price just listed and within its caps, and leaving it (D594).</summary>
+/// <summary>Buying on a marketplace: opening one, listing an item's lots, buying a lot only at the price just listed and within its caps, and leaving it (D607).</summary>
 /// <remarks>
 /// <para>
 /// Measured on the owner's capture of 2026-11-29, client 3.7.14.18: the client follows the item clicked

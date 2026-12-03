@@ -1,6 +1,6 @@
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>A rune to apply, and why (D590).</summary>
+/// <summary>A rune to apply, and why (D603).</summary>
 public sealed record StrategyAction : StrategyDecision
 {
     /// <summary>Gets the snapshot the rune was chosen from.</summary>

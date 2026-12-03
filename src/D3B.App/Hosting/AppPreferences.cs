@@ -45,10 +45,10 @@ internal sealed class AppPreferences
     /// <summary>Gets whether the player has read that the game sessions are recorded on this machine (D409).</summary>
     public bool CapturesNoticeSeen { get; private set; }
 
-    /// <summary>Gets the craft page's batch filters and sort (D602), or <see langword="null"/> for the defaults.</summary>
+    /// <summary>Gets the craft page's batch filters and sort (D615), or <see langword="null"/> for the defaults.</summary>
     public CraftBatchFilter? CraftBatch { get; private set; }
 
-    /// <summary>Gets the craft page's exos filters, reckoning and sort (D605), or <see langword="null"/> for the defaults.</summary>
+    /// <summary>Gets the craft page's exos filters, reckoning and sort (D618), or <see langword="null"/> for the defaults.</summary>
     public ExoFilter? ExoRanking { get; private set; }
 
     /// <summary>Gets whether the Library shows the project in its folders rather than by kind (D515).</summary>
@@ -140,7 +140,7 @@ internal sealed class AppPreferences
         Save();
     }
 
-    /// <summary>Remembers the craft page's batch filters and sort (D602).</summary>
+    /// <summary>Remembers the craft page's batch filters and sort (D615).</summary>
     /// <param name="filter">The filters and sort.</param>
     public void RememberCraftBatch(CraftBatchFilter filter)
     {
@@ -154,7 +154,7 @@ internal sealed class AppPreferences
         Save();
     }
 
-    /// <summary>Remembers the craft page's exos filters, reckoning and sort (D605).</summary>
+    /// <summary>Remembers the craft page's exos filters, reckoning and sort (D618).</summary>
     /// <param name="filter">The filters, reckoning and sort.</param>
     public void RememberExoRanking(ExoFilter filter)
     {

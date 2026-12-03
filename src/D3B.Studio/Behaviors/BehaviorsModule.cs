@@ -40,7 +40,7 @@ public sealed class BehaviorsModule : IModule
         services.AddSingleton<IPlaceZones>(provider => new ProjectZones(provider.GetRequiredService<AssetLibrary>(), () => provider.GetRequiredService<GameWorld>().Atlas));
         services.AddSingleton<IHostPreparation, AssetPreparation>();
 
-        // The items' smithmagic setups are the player's own work, beside the profiles (D590).
+        // The items' smithmagic setups are the player's own work, beside the profiles (D603).
         services.TryAddSingleton(_ => new SmithmagicSetups(System.IO.Path.Combine(settings.Path, "smithmagic")));
         CoreNodes.Register(services);
         RouteActions.Register(services);

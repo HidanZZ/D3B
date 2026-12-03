@@ -88,7 +88,7 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         builder.Services.AddSingleton<IMarketRefresh>(_market);
         builder.Services.AddSingleton<IPriceTrips>(new PriceTrips(_play.Bots, _play.Tables));
 
-        // The equipment's listings the marketplace's observer keeps (D605), which the workspace prices an exo against.
+        // The equipment's listings the marketplace's observer keeps (D618), which the workspace prices an exo against.
         if (listings)
             builder.Services.AddSingleton<IItemListings>(services => services.GetRequiredService<ItemListings>());
 
@@ -633,7 +633,7 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         foreach (var (rune, price) in new[] { (TestPlay.VitalityRuneId, 310L), (TestPlay.PaVitalityRuneId, 1_000L), (TestPlay.RaVitalityRuneId, 9_800L), (TestPlay.ChanceRuneId, 120L), (TestPlay.PaChanceRuneId, 640L), (TestPlay.RaChanceRuneId, 2_300L) })
             _prices.Set(rune, price, _play.Time.GetUtcNow().AddHours(-1));
 
-        // The prices are fresh but the movement rune's, which the run's own trip would read first: that trip is another test's (D595).
+        // The prices are fresh but the movement rune's, which the run's own trip would read first: that trip is another test's (D608).
         setups.Save(new SmithmagicSetup { ItemId = TestPlay.AmuletId, Lines = [new() { Characteristic = 11, Floor = 20 }, new() { Characteristic = 13, Floor = 20 }], RefreshPrices = false });
 
         RestockSetup? saved = null;

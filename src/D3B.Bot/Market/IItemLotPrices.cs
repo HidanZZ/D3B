@@ -1,6 +1,6 @@
 namespace D3B.Bot.Market;
 
-/// <summary>The lots the marketplaces last listed of each item, each size's cheapest, of the server <see cref="IItemPrices"/> gives (D597).</summary>
+/// <summary>The lots the marketplaces last listed of each item, each size's cheapest, of the server <see cref="IItemPrices"/> gives (D610).</summary>
 public interface IItemLotPrices
 {
     /// <summary>Gets the lots last listed of an item.</summary>

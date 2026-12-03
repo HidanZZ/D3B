@@ -2,7 +2,7 @@ using System.Collections.Frozen;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>The DofusFM strategy: a greedy choice of the next rune, and its exo (D590).</summary>
+/// <summary>The DofusFM strategy: a greedy choice of the next rune, and its exo (D603).</summary>
 /// <remarks>
 /// Ported from the owner's earlier tool, <c>choose_dofusfm_action</c> and <c>choose_dofusfm_exo_action</c>, which rebuilt
 /// DofusFM's choice from its code: an overmage is paid for first, then the goals are raised in the order of their completion,

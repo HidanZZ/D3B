@@ -1,6 +1,6 @@
 namespace D3B.Bot.Crafting;
 
-/// <summary>How an item of a recipe is had, the cheaper way the prices known allow (D598).</summary>
+/// <summary>How an item of a recipe is had, the cheaper way the prices known allow (D611).</summary>
 public enum CraftChoice
 {
     /// <summary>Bought on the marketplace in whole lots.</summary>

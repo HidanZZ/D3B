@@ -8,7 +8,7 @@ using Google.Protobuf;
 namespace D3B.Bot.Tests.Smithmagic;
 
 /// <summary>
-/// The server's side of a trip to the runes' marketplace (D594, D595): the amulet in the workshop, the tree of
+/// The server's side of a trip to the runes' marketplace (D607, D608): the amulet in the workshop, the tree of
 /// <see cref="TestPlay.MapId"/>; the walks walked, the maps entered, the marketplace, the bush of <see cref="TestPlay.EastMapId"/>,
 /// opened, its listings answered, and the workshop opened again.
 /// </summary>

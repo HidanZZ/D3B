@@ -309,7 +309,7 @@ it grows. A client update before a session gets Q10's session first.
 - Many accounts in one host, each through its own official client (D23), a group with a master and followers.
 - Designed on 2026-11-18, every choice the owner's (D429 to D434): a follower plays a "Follow" profile naming its master
   (D430); the party is the bot's, the game's own following, joining and readiness off, a fight joined by request and
-  locked to the party (D431); the group moves in a chain and waits for anyone missing (D432); a full member takes the
+  locked to the party (D431); the group moves in a chain and waits for anyone missing (D432), but for a master the player plays by hand, which it follows (D601); a full member takes the
   group to the master's bank, the followers exchanging with the master (D433); the AI unchanged, then measured (D434).
 
 | Session | Content | Status |
@@ -318,7 +318,7 @@ it grows. A client update before a session gets Q10's session first.
 | 10b | The party by the bot (invitations sent and accepted, others refused, the game's options turned off, again after a new connection) and the "Follow" activity, its master a setting of the profile; the group moving in a chain, the master waiting for its followers after each map change, the whole group waiting for a member missing, the card saying for whom (D430 to D432). | Done on 2026-11-18 in code and tests (D437): every profile leads through the master's gate, which invites and waits for its followers on its map and in its party; "Follow", its master a character of the accounts page; each follower in its own haven bag as the master is in his; not measured in game; seen too slow in game on 2026-11-18, the followers now copy their master's walks in real time and the master no longer waits after a map change (D447) |
 | 10c | The group's fights: a follower joining its master's fight by request, placed by the AI and ready; the master locking to the party, ready once its followers are placed; after a lost fight, the chain gathered again; the group's bank, a full member taking it to the master's bank and the followers exchanging with the master (D433, D434); the master attacking once every member's life is over its share. | In three pull requests (D440), measured in game with 10b at the very end, the owner's choice. 10c1, the fights, done on 2026-11-18 in code and tests (D440), seen in game the same night: the followers paused by their client's own "not ready", fixed (D445): the follower joins by request, the master's fight left to the party, the master ready once its followers are placed, the chain gathered after a lost fight; 10c2, the life before an attack, done on 2026-11-18 in code and tests (D441): the master's gate waits, before any action, for each follower's life over its profile's share, the follower eating what only heals, else regenerating; 10c3, the bank, done on 2026-11-18 in code and tests (D442): a full member takes the group to the bank, each follower gives the master what it carries by an exchange, the master deposits it with its own loot, mapping format 20; not measured in game. The follower's whole stacks in one request, done on 2026-11-21 in code and tests (D482), the client measured moving many at once in an exchange with a player |
 | 10d | Measured in game on the owner's characters, two then three, each in its own client: the party, the chain, the fights, the bank, a disconnection; the group's fights captured and the AI corrected from them (D434). | In progress: the enemies' target in the group's reply (D467); the party formed by hand kept and the fight's lock kept by the server undone, the owner's report (D471); the AI corrected from the owner's run of 2026-11-20 (D470, D472); a follower joining once the server listed its master's fight open (D475); the captures of 20 and 21 November audited, the server's cooldowns merged (D480); next, the allies' spells and turns in the reply, the group's threat, the measure in game |
-| 10e | The game's own following for a group whose accounts are all subscribed, its followers of level 10 or more and its master leading the party: the three options on, the master's "follow me", the bot watching each follower and turning them on again (D476), mapping format 24; the followers not paused by their clients' walks, their readiness left to the server (D477) | Done on the fake game, to measure in game across maps, a door and a zaap |
+| 10e | The game's own following for a group whose accounts are all subscribed, its followers of level 10 or more and its master leading the party: the three options on, the master's "follow me", the bot watching each follower and turning them on again (D476), mapping format 24; the followers not paused by their clients' walks, their readiness left to the server (D477); a follower the server did not join joining its master's fight by the master's own fight number, mapping format 28 (D594) | Done on the fake game, to measure in game across maps, a door and a zaap; D594 from the owner's run of 2026-11-29, to see in game |
 | 10f | A group's placement by the turn order: each character weighs only the threat of the enemies playing before its first turn (D478), checked with `scripts/fights.cs --turns` on the 07:46 UTC game | Done, to see in game on placement cells within the enemies' first reach |
 | 10g | The fight's turns faster, the owner's report from game of 2026-11-21: the pace before each action 0.3 s instead of 0.8 s, none before the turn's end (D479), measured on the day's captures (a turn 3.7 to 5.2 s halfway for 2 to 3.5 actions) | Done on the fake game, to see in game: a turn of three actions about 1.5 s shorter |
 | 10h | A character no longer striking its allies, the owner's report from the group games of 2026-11-20 and 21: a blow on an ally costs what it takes, and a push a fighter stops strikes that fighter with half its own damage (D485), measured with `scripts/fights.cs --live` and `--turns` on the three runs' captures (the plans' blows on the other characters 12,035 to 2,581 in 6,074 turns) | Done in code and tests, to see in game in a group run |
@@ -372,43 +372,46 @@ follower) on the same map, the capture of every connection on; a capture's conte
 
 ## Outside the steps
 
-- **Smithmagic** (D590), the owner's ask of 2026-11-29: the DofusFM strategy of his earlier tool, its runs standard and exo, in the
+- **Smithmagic** (D603), the owner's ask of 2026-11-29: the DofusFM strategy of his earlier tool, its runs standard and exo, in the
   workshop the player opened; made in code and tests on the fake game. Left for later: the strict chooser, experience, prices, logs,
   crafting and the walk to a workshop.
-- **The marketplaces' prices** (D592), with smithmagic's workspace: every price a marketplace lists through D3B kept by server and
+- **The marketplaces' prices** (D605), with smithmagic's workspace: every price a marketplace lists through D3B kept by server and
   item, and the refresh of a list of items in a character's open marketplace; made in code and tests on the fake game, its
   messages measured on a capture. Left for later: the history kept, the sellers' side, prices of equipment by their effects.
-- **Smithmagic's restock** (D594): a run lacking a rune buys it and its other runes running low on the nearest runes'
+- **Smithmagic's restock** (D607): a run lacking a rune buys it and its other runes running low on the nearest runes'
   marketplace, off by default, at the price listed just before, within caps and a spending limit, then comes back to the same
   workshop; made in code and tests on the fake game, the purchase measured on a capture. Left for later: a run of it in game.
-- **Smithmagic's price trips** (D595): the runes' prices refreshed by a trip to the nearest runes' marketplace and back, from the
+- **Smithmagic's price trips** (D608): the runes' prices refreshed by a trip to the nearest runes' marketplace and back, from the
   button anywhere, before a run whose prices are too old, between two runes when asked, and at every restock; made in code and
   tests on the fake game. Left for later: a run of it in game.
-- **Smithmagic's restock by lots, and start from a saved setup** (D596): a restock only once a rune is out, one lot of its own
+- **Smithmagic's restock by lots, and start from a saved setup** (D609): a restock only once a rune is out, one lot of its own
   size (1, 10 or 100) of each rune of the setup that is out, bought in one trip with the prices; a saved setup started anywhere,
   the item taken to the nearest workshop for it; made in code and tests on the fake game, the forgemagus skills and workshops
   measured on the client and the captures. Left for later: a run of it in game.
-- **The craft and farming pages** (D598): a recipe's cost in exact lots, buy or craft down the tree, profit and the shopping
+- **The craft and farming pages** (D611): a recipe's cost in exact lots, buy or craft down the tree, profit and the shopping
   list; the monsters ranked by their drops' worth over N fights of one of them, the resources and the fights against the
   forecast; made in code and headless drawings. Left for later: the pages run on the client's data and in the running app.
-- **The marketplace's sales volume** (D600): every item's sales history kept by server, asked on price trips, and the farming
+- **The marketplace's sales volume** (D613): every item's sales history kept by server, asked on price trips, and the farming
   page's sales a day and days to sell, flagged past a week; made in code, tests on the fake game and headless drawings. Left
   for later: a trip asking histories in game.
-- **The price trips' three ways** (D601): « Fetch prices », « Fetch all (ignore the cache) » and « Fetch sales histories » on the
-  craft and farming pages, the most valuable first, every item on one trip since D604; made in code, tests on the fake game and headless
+- **The price trips' three ways** (D614): « Fetch prices », « Fetch all (ignore the cache) » and « Fetch sales histories » on the
+  craft and farming pages, the most valuable first, every item on one trip since D617; made in code, tests on the fake game and headless
   drawings. Left for later: a forced and a history-only trip in game.
-- **The craft page's batch** (D602): every craft the filters keep, its cost, sale price, profit, margin and sales,
+- **The craft page's batch** (D615): every craft the filters keep, its cost, sale price, profit, margin and sales,
   sortable by any column; made in code, tests on the test's fixture and headless drawings, timed on the client's catalog. Left
   for later: the tab in the running app on real prices and histories.
-- **The price trips' pace** (D604): no cap a press, a pace chosen in the settings (normal, fast, very fast, 120 ms the least)
+- **The price trips' pace** (D617): no cap a press, a pace chosen in the settings (normal, fast, very fast, 120 ms the least)
   and a stop that brings the character back; made in code, tests on the fake game and headless. Left for later: the faster
   paces in game.
-- **The exo profit** (D605): the equipment's listings read and kept, the « Exos » tab of the craft page and the workspace's
+- **The exo profit** (D618): the equipment's listings read and kept, the « Exos » tab of the craft page and the workspace's
   margin of an exo setup, the chance measured by the player's runs; made in code, tests on the fake game and headless drawings.
   Left for later: the tab in the running app on real listings, the exo chance and the tax measured.
-- **The fight's options in a party** (D607): a bot's fight locked to its in-game party rather than closed, and three settings
+- **The fight's options in a party** (D620): a bot's fight locked to its in-game party rather than closed, and three settings
   for every bot (close, spectators, the party); made in code, tests on the fake game and headless. Left for later: the friend
   joining in game.
+- **Main's 1.4.0 merged** (D622): main's D590 to D602 kept, the branch's decisions renumbered D603 to D621; one « Combats »
+  group of four settings (close, spectators, the party, the readiness); main's rooms attacked again given way to the crowded
+  rooms' tries; mapping format 32 and pack format 17. Left for later: both published on `client-3.7.14.18`.
 - The project's Claude Code setup: `.claude/`, its hooks tested in `tests/D3B.Hooks.Tests`, and `CLAUDE.md`'s rewrite, done on
   2026-11-09 (D398).
 - **Bug reports with the player's capture** (D409 to D411), designed on 2026-11-09 and to do, in five sessions of their own, before
@@ -516,6 +519,24 @@ follower) on the same map, the capture of every connection on; a capture's conte
   stay out of the zone's next tours until a level, the subscription or the zaaps known change; since D581 through the activity's
   restarts too, and the map an aggression was lost on stays out until the character is within 20 levels of its highest monster, the owner's choice (D582). Left: seen in game; the automatic
   place weighing a sub-area by the maps the character reaches (status.md).
+- **A master played by hand still leads** (D601), a user's ask for main's last release, the owner's default, made in code and
+  tests: the player's hand on a master no longer holds its followers, which copy its walks, change maps after it, join its
+  fights and go to the door of the dungeon whose room it stands in; the app still offers its pause, which holds the group as
+  before (D432). Left: seen in game.
+- **The keepers' other wordings** (D600), a user's report of 2026-11-30 (the keeper of the Cache de Kankreblath "gives an
+  error"), measured on its capture and the client's npcs table, made in the extraction: about fifteen keepers enter with a key
+  or the keyring in words the pack did not list, so the bot chose no reply and shut the dungeon; the pack of 3.7.14.18,
+  extracted again, goes out as format 16. Left: `data-16.pack` published on `client-3.7.14.18` before the app's next release;
+  seen in game.
+- **The harvest's safe journeys** (D599), the owner's ask of 2026-11-30 (the harvest of "Balanced jobs" never attacked, on its
+  place or on its way), measured on the pack of 3.7.14.18 and the world graph, made in code and tests: the client's aggression
+  fields tell no aggressive group from another, so the harvest's journeys go round the sub-areas above the character's level and
+  the maps lost to a group, crossing the fewest when no other way leads, a setting on by default. Left: seen in game; which maps
+  hold aggressive groups, learned in game.
+- **The equipment kept out of the bank** (D592), the owner's ask of 2026-11-30, made in code and tests: the hunt, the harvest and
+  the dungeons keep the gear the character does not wear out of the bank and the guild's chest, whatever they deposit, and a group's
+  followers keep theirs, as a profile's « Garder l'équipement », on by default, says; the transfer is left as it is. Left: seen in
+  game.
 - **The harvest hurries rather than wait** (D587), the owner's report of 2026-11-28 (the Forgelance miner stopping too often),
   measured on its journals and `d3b.db`, made in code and tests: the bound from below stays within a quarter over the shortest time
   known, a map found still growing waits a quarter of it, and a rotation that would wait goes to the maps whose shortest time is

@@ -1,6 +1,6 @@
 namespace D3B.Bot.Market;
 
-/// <summary>What a purchase on the marketplace did: how it ended, the lot, its price, the kamas it cost and how many came (D594).</summary>
+/// <summary>What a purchase on the marketplace did: how it ended, the lot, its price, the kamas it cost and how many came (D607).</summary>
 /// <param name="Outcome">How it ended.</param>
 /// <param name="ItemId">The item.</param>
 /// <param name="LotSize">The lot's size.</param>

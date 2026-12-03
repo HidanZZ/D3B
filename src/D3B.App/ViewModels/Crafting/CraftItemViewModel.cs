@@ -4,7 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace D3B.App.ViewModels.Crafting;
 
-/// <summary>An item with a recipe, as the craft page's search finds it (D598).</summary>
+/// <summary>An item with a recipe, as the craft page's search finds it (D611).</summary>
 internal sealed partial class CraftItemViewModel : ObservableObject
 {
     private readonly Action<CraftItemViewModel> _select;

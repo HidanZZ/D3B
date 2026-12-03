@@ -1132,7 +1132,9 @@ never committed that print counts and the client's ids, never an actor's id or n
 - **Aggressions.** No capture holds a fight that began without an attack or a harvest's end but one, rejoined on a new
   connection. `aggressiveZoneSize` is 0 on 882 of the 5,129 monsters and 3 on 4,220; of the 4,247 others,
   `aggressiveLevelDiff` is 50 on 4,192 and `aggressiveAttackDelay` 10,000 on 4,236: defaults, which say nothing of which
-  groups attack.
+  groups attack. Measured again on 3.7.14.18's pack (D599): 4,190 of 5,135 monsters carry 3, 50 and 10,000, Astrub's Pious as
+  the Kanigs of the Dents de Pierre, of level 150 to 158, that attacked and beat a character of level 83 31 times (D582); the
+  few others are guards, sea monsters and quest guardians, a difference of 0 or -200.
 - **The Souterrains** (D264), sub-area 29, are 12 undergrounds apart through their own maps, 56 maps of the graph: the
   main part, 12 maps, holds no ore; the 22 maps iron's graphic 1081 is drawn on lie in 5 others, all isolated (D149).
   The Huppermage of 9g5, a miner of 4, went through 6 maps of the main part. Graphic 1081 is drawn on 70 maps.
@@ -1507,6 +1509,14 @@ failure; without the captures, the pins and the structure pair the same.
     and each follower was on its master's map within a second.
   - **Mapped** (D476): those requests and the leader's, the answers to following and stopping, and the words that a member
     follows or stopped. Format 24, every readable field paired; the leader's place and the flag passed on are not.
+  - **A follower not joined** (D594), on the owner's run of 2026-11-29, eight connections of 16:59 UTC through the app, a
+    master and seven mules the game followed: in the last of 17 fights, attacked a second after the master changed maps,
+    the server joined six followers in the millisecond the fight showed on their map and not the seventh, whose walk on
+    that new map it had refused 0.26 s before. No member was told of the fight then, nor in any of the 129 captures of
+    3.7.14.18; the seventh saw the fight on its map and stayed out of it.
+  - **The fight's number** (D594), compared on the machine over those 129 captures and never written down: the fight's
+    start (`FightStartingEvent`) carries it in its field 7, equal to the number each of its option updates carries, in each
+    of 3,683 fights, and to the fight each of the 9 joins sent named. Mapped in format 28.
 - **The exchange's readiness** (D458), on the owner's test of 2026-11-19: a follower moving 67 stacks one by one, each after
   the client's display time, took 39 s. A readiness sent 0.5 s after the exchange's last change was never answered, twice;
   every one sent 3.5 to 4 s after was answered 28 ms later, and the master's, sent 60 ms after its follower's, was taken.
@@ -1685,7 +1695,7 @@ every request the player's client's.
   client choosing (317 choices).
 - **Not measured.** A character alone, a lost fight inside, the dungeon's save ("Reprendre …", "Retourner dans cette salle."),
   a refusal for the level or the party's size, and the keyring's weekly charge.
-- **Leaving before the boss** (D608), measured on all the owner's captures to 3 December 2026 (client 3.7.14.18): the rooms of
+- **Leaving before the boss** (D621), measured on all the owner's captures to 3 December 2026 (client 3.7.14.18): the rooms of
   dungeon 36, the Sapik's (66585088, 66586112, 66587136, 66588160, 66589184), and of dungeon 37 show no NPC and no interactive
   element, so no reply nor element leaves a room; dungeon 36's exit NPC 795 stands on 66590208, after the boss. Each room's
   fight is on the map of its id plus 4 (66589188 for 66589184), and its win moves the character to the next room. Room
@@ -1756,7 +1766,7 @@ field; the first is never set), the stack taken in part as it now is (`StorageOb
 
 ## The game, at the marketplace
 
-Measured on 2026-11-29 for the marketplaces' prices (D592): the owner's capture of 21:25 local, client 3.7.14.18, read with
+Measured on 2026-11-29 for the marketplaces' prices (D605): the owner's capture of 21:25 local, client 3.7.14.18, read with
 `scripts/capture.cs --messages` and `--frames` through schema 1, and a decoder never committed that printed only ids, numbers and the
 history's times. The runes' marketplace, then the resources'; 25 items asked, one history, three purchases.
 
@@ -1766,26 +1776,26 @@ history's times. The runes' marketplace, then the resources'; 25 items asked, on
 | Picks a type in the list | A request of the type and a flag (`kcp`, not read) | The type's items, by id (`kbj`, not read) |
 | Clicks an item | `MarketItemPricesRequest`: the item shown no longer followed, then the item clicked followed, in the same millisecond | 60 ms later, `MarketItemPricesEvent` for each: the stop with no offer, the item with one offer listing the cheapest price of each lot, 0 for a lot nobody sells |
 | Opens an item's history | `MarketItemHistoryRequest` | `MarketItemHistoryEvent`: 21 hours and 30 days, each an average price of one, the item, its time in ISO 8601 and the quantity sold |
-| Buys a lot | `MarketBuyRequest` (D594): the lot's size (1, then 10 twice), the offer's id its listing gave (`MarketOffer.uid`), the lot's price it listed | 60 to 77 ms later, in one millisecond: `MarketOfferUpdatedEvent` (the offer as it now is), `KamasUpdateEvent` (less by the lot's price exactly), the stack added to (`ObjectQuantityEvent`), the weight, text 252, then `MarketBuyResultEvent` (the offer, true) |
+| Buys a lot | `MarketBuyRequest` (D607): the lot's size (1, then 10 twice), the offer's id its listing gave (`MarketOffer.uid`), the lot's price it listed | 60 to 77 ms later, in one millisecond: `MarketOfferUpdatedEvent` (the offer as it now is), `KamasUpdateEvent` (less by the lot's price exactly), the stack added to (`ObjectQuantityEvent`), the weight, text 252, then `MarketBuyResultEvent` (the offer, true) |
 | Closes it | `DialogLeaveRequest` | `ExchangeLeaveEvent`, then the inventory, whole |
 
-The purchases were read again for D594 with a decoder never committed, printing ids and numbers only. The runes' marketplace
+The purchases were read again for D607 with a decoder never committed, printing ids and numbers only. The runes' marketplace
 opened was on map 212601859, listed by the map's information as interactive 318 offering skill 355, its use answered by an
 `InteractiveUsedEvent` of no duration and `MarketBuyerStartedEvent` in the same millisecond; the client's hints place a runes'
 marketplace (category 2, picture 220) on that map and four others. `MarketOfferUpdatedEvent` also came once with no purchase, for the
 item followed then. The client sends `itq` after the marketplace opens, as after a workshop opens, which D3B does not send.
 
-An equipment's listing gives each object apart (D605), read again from the owner's 15 captures of 3.7.14.18 with a decoder
+An equipment's listing gives each object apart (D618), read again from the owner's 15 captures of 3.7.14.18 with a decoder
 never committed printing counts and ids only: 3,502 equipment offers of 161 items, 1,459 with an exo. Each `MarketOffer` gives
 its item type (field 4) and its effects (field 5), the inventory's `ObjectEffect`; most are a number, some another field of
 the oneof (a date, a weapon's damage), which D3B leaves out.
 
-The item types each marketplace opens with were read again for D597 from the owner's captures of 2026-11-29 and 2026-11-30, with a
+The item types each marketplace opens with were read again for D610 from the owner's captures of 2026-11-29 and 2026-11-30, with a
 decoder never committed printing ids only: the runes' 8 (26, 78, 189, 211, 233, 258, 335, 336), the resources' 68 and the
 equipment's 31, the same at every opening of each. The client's hints draw seven kinds of marketplace, each its own picture, and
 its interactives name each its own element; the consumables', creatures', souls' and cosmetics' were never opened.
 
-The history was read again for D600 with a decoder never committed, printing item ids, times, prices and quantities only, on
+The history was read again for D613 with a decoder never committed, printing item ids, times, prices and quantities only, on
 the same capture of 2026-11-29 (the only one of the captures of 2026-11-29 and 2026-11-30 that opens a history; their name's time
 is UTC). The player clicked a rune (`MarketItemPricesRequest`, followed), bought two lots of it, then opened its history 1.8 s
 after the second purchase, the rune still followed; the client stopped following it 4.4 s after the answer. Whether the server answers a history

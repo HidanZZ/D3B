@@ -3,7 +3,7 @@ using D3B.Bot.Smithmagic;
 
 namespace D3B.App.ViewModels.Characters;
 
-/// <summary>A rune the run passed lately, as the smithmagic workspace lists them: the rune and its picture, its line, how the line moved, how it went and what it cost (D590, D593).</summary>
+/// <summary>A rune the run passed lately, as the smithmagic workspace lists them: the rune and its picture, its line, how the line moved, how it went and what it cost (D603, D606).</summary>
 /// <param name="Icon">The rune's picture, if the pack holds it.</param>
 /// <param name="Rune">The rune's name.</param>
 /// <param name="Line">The line's name.</param>

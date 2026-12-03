@@ -5,7 +5,7 @@ namespace D3B.Data.Items;
 /// <summary>One of an item's possible effects, from the client's <c>possibleEffects</c>: a characteristic it gives, rolled within its dice, or a rune's bonus.</summary>
 /// <remarks>
 /// The effect is an effect of <see cref="Effects.EffectCatalog"/>, which names the characteristic it changes and its power
-/// rate, what a smithmagic rune weighs by (D590). A line rolled within a range writes its least as <see cref="DiceNum"/> and its
+/// rate, what a smithmagic rune weighs by (D603). A line rolled within a range writes its least as <see cref="DiceNum"/> and its
 /// most as <see cref="DiceSide"/>; a single value is <see cref="DiceNum"/> with <see cref="DiceSide"/> 0. Unmanaged and packed,
 /// as <see cref="Item"/>.
 /// </remarks>

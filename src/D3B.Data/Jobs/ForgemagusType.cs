@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace D3B.Data.Jobs;
 
-/// <summary>An item type a smithmagic skill works on, from the client's <c>SkillsDataRoot</c>: a skill whose <c>isForgemagus</c> is set lists it in <c>modifiableItemTypeIds</c> (D596).</summary>
+/// <summary>An item type a smithmagic skill works on, from the client's <c>SkillsDataRoot</c>: a skill whose <c>isForgemagus</c> is set lists it in <c>modifiableItemTypeIds</c> (D609).</summary>
 /// <remarks>Unmanaged and packed, as <see cref="Skill"/>: MemoryPack copies an array of it as raw bytes.</remarks>
 [StructLayout(LayoutKind.Sequential, Pack = 1)]
 public readonly struct ForgemagusType

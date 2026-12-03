@@ -65,6 +65,10 @@ public sealed class HarvestingModule : IModule
             .Help(HarvestTexts.Text("OrderHelp"))
             .Advanced()
             .VisibleWhen(s => s.Mode is HarvestMode.ByProfession);
+        settings.Flag(s => s.CurrentTierOnly, HarvestTexts.Text("CurrentTierOnly"))
+            .Help(HarvestTexts.Text("CurrentTierOnlyHelp"))
+            .Advanced()
+            .VisibleWhen(s => s.Mode is HarvestMode.ByProfession);
         settings.Resources(s => s.Resources, HarvestTexts.Text("Resources"))
             .Ordered()
             .Help(HarvestTexts.Text("ResourcesHelp"))
@@ -93,6 +97,7 @@ public sealed class HarvestingModule : IModule
             .Help(HarvestTexts.Text("ZoneHelp"))
             .VisibleWhen(s => s.Place is HarvestPlace.Zone);
         settings.Flag(s => s.IsolatedMaps, HarvestTexts.Text("IsolatedMaps")).Help(HarvestTexts.Text("IsolatedMapsHelp")).Advanced();
+        settings.Flag(s => s.SafeJourneys, HarvestTexts.Text("SafeJourneys")).Help(HarvestTexts.Text("SafeJourneysHelp")).Advanced();
         settings.Flag(s => s.UseZaaps, HarvestTexts.Text("UseZaaps")).Help(HarvestTexts.Text("UseZaapsHelp")).Advanced();
         settings.Number(s => s.ZaapSaving, HarvestTexts.Text("ZaapSaving"), 1, 30)
             .Unit(HarvestTexts.Text("ZaapSavingUnit"))
@@ -112,6 +117,9 @@ public sealed class HarvestingModule : IModule
             .Advanced()
             .VisibleWhen(s => s.OwnBanking && s.DepositTo is not HarvestDepositPlace.GoOnFull);
         settings.Choice(s => s.Deposit, HarvestTexts.Text("Deposit"), deposit => HarvestTexts.Text(deposit is HarvestDeposit.Harvest ? "DepositHarvest" : "DepositAll"))
+            .VisibleWhen(s => s.DepositTo is not HarvestDepositPlace.GoOnFull);
+        settings.Flag(s => s.KeepEquipment, HarvestTexts.Text("KeepEquipment"))
+            .Help(HarvestTexts.Text("KeepEquipmentHelp"))
             .VisibleWhen(s => s.DepositTo is not HarvestDepositPlace.GoOnFull);
 
         settings.Section(HarvestTexts.Text("SectionCare"));

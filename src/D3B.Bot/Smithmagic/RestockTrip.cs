@@ -5,7 +5,7 @@ using D3B.Data;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>A restock's trip: out of the workshop, to the nearest runes' marketplace, a lot of each rune out bought and every price of the setup read, back once, the item in again (D594, D595, D596).</summary>
+/// <summary>A restock's trip: out of the workshop, to the nearest runes' marketplace, a lot of each rune out bought and every price of the setup read, back once, the item in again (D607, D608, D609).</summary>
 /// <remarks>
 /// <para>
 /// The trip is one <see cref="MarketTrip"/>, which remembers the workshop, does not leave when it could not come back or reach

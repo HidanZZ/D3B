@@ -20,7 +20,7 @@ namespace D3B.Scripts.Extract;
 /// </para>
 /// <para>
 /// Every item's possible effects are kept apart, their effect and dice alone: equipment's lines and runes' bonuses, which
-/// smithmagic reads (D590). The other fields of an item's effect are left out.
+/// smithmagic reads (D603). The other fields of an item's effect are left out.
 /// </para>
 /// </remarks>
 internal static class ItemsExtractor

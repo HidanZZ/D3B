@@ -114,7 +114,7 @@ internal static class WorldExtractor
         }
     }
 
-    /// <summary>Gets the monsters of each sub-area from the atlas, by sub-area and by monster, for the pages that ask where a monster lives (D597).</summary>
+    /// <summary>Gets the monsters of each sub-area from the atlas, by sub-area and by monster, for the pages that ask where a monster lives (D610).</summary>
     /// <remarks>The sub-areas' own lists, as a hunt reads them: the monsters of events and quests only their own <c>subareas</c> name stay out.</remarks>
     public static SubAreaMonsters ReadSubAreaMonsters(WorldAtlas atlas, IReadOnlySet<(int SubAreaId, int MonsterId)> monsterSubAreas)
     {

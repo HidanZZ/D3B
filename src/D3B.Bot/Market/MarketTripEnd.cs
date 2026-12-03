@@ -1,6 +1,6 @@
 namespace D3B.Bot.Market;
 
-/// <summary>Why a trip to a marketplace ended before it was back where it started (D595, D597); a trip of several stops skips a marketplace that fails instead (<see cref="MarketStopEnd"/>, D599).</summary>
+/// <summary>Why a trip to a marketplace ended before it was back where it started (D608, D610); a trip of several stops skips a marketplace that fails instead (<see cref="MarketStopEnd"/>, D612).</summary>
 public enum MarketTripEnd
 {
     /// <summary>The workshop's element is not on the map: the trip could not come back to it, so it did not leave.</summary>

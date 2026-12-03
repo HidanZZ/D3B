@@ -85,7 +85,7 @@ public sealed class PlayerActionsTests
     [Fact]
     public void LeavingAMarketplaceOrBrowsingItIsNotThePlayersTakingOver()
     {
-        // D592: the bot asks a marketplace for prices only while it stays open, and stops as the player closes it.
+        // D605: the bot asks a marketplace for prices only while it stays open, and stops as the player closes it.
         var marketplace = _state with { Marketplace = new OpenMarketplace(true, [1, 10, 100, 1000], [78]) };
 
         Assert.False(PlayerActions.Starts(marketplace, new DialogLeaveRequest()));

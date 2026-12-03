@@ -1,6 +1,6 @@
 namespace D3B.Bot.Market;
 
-/// <summary>Where a trip to the runes' marketplace stands (D594, D595).</summary>
+/// <summary>Where a trip to the runes' marketplace stands (D607, D608).</summary>
 public enum MarketTripPhase
 {
     /// <summary>The character leaves the workshop, its item back in the bags, or the dialog it was in.</summary>

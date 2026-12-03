@@ -2,7 +2,7 @@ using D3B.Bot.Market;
 
 namespace D3B.Bot.Tests.Market;
 
-/// <summary>What an item's sales history says of the marketplace's volume and prices (D600).</summary>
+/// <summary>What an item's sales history says of the marketplace's volume and prices (D613).</summary>
 public sealed class ItemHistoryTests
 {
     // Read at noon UTC: today is half gone, so that the month's average divides by 29.5 days and the week's by 6.5.
@@ -37,7 +37,7 @@ public sealed class ItemHistoryTests
     [Fact]
     public void TheSalesOfAWindowAreTheDaysItHolds()
     {
-        // The craft page's batch says the counts themselves (D602): the month's 3 050, the week's 1 050.
+        // The craft page's batch says the counts themselves (D615): the month's 3 050, the week's 1 050.
         Assert.Equal((3_050, 1_050), (_history.Sold(ItemHistory.Month), _history.Sold(ItemHistory.Week)));
     }
 

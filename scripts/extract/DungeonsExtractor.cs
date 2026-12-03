@@ -11,7 +11,7 @@ namespace D3B.Scripts.Extract;
 /// one text each: no id and no text id is shared from keeper to keeper, so they are found by their French words, as the
 /// bankers' are (D80). A keeper is an NPC offering a reply that gives a key or uses the keyring; its confirmation is its
 /// "Oui."; an exit reads "Sortir" or "Quitter". Three exits measured in the captures read otherwise and are kept by id,
-/// when the client holds them (D522, D606).
+/// when the client holds them (D522, D619).
 /// </para>
 /// <para>
 /// The extraction fails when the table is empty, a dungeon names an entrance of no map, or no keeper is found, so that a
@@ -20,14 +20,38 @@ namespace D3B.Scripts.Extract;
 /// </remarks>
 internal static class DungeonsExtractor
 {
-    private const string KeyringReply = "Utiliser le trousseau de clefs";
     private const string Confirmation = "Oui.";
 
+    // Measured whole: the same words begin a quest's reply that shows the keyring to enter a church.
+    private const string KeyringShown = "Montrer le trousseau de clefs.";
+
     // Measured on the owner's captures of 21 and 24 November 2026: the exits of Château Ensablé and of the Bworks; of
-    // 3 December 2026 (D606): the Christmas dungeon's exit NPC once offering only « Prendre l'Étoile du Sapik et sortir. ».
+    // 3 December 2026 (D619): the Christmas dungeon's exit NPC once offering only « Prendre l'Étoile du Sapik et sortir. ».
     private static readonly int[] _measuredExits = [2_945, 11_563, 55_364];
 
     private static readonly string[] _tables = ["dungeons", "subareas", "npcs"];
+
+    // The keepers' other ways of entering with a key or the keyring, read in the npcs table of client 3.7.14.18 (D600): the keeper
+    // of the Cache de Kankreblath says "Utiliser la clef et monter." and "Montrer le trousseau de clefs.". A reply needing more
+    // than the key or the keyring alone, such as feathers or both the keyring and a key, or starting a fight, is left out.
+    private static readonly string[] _keyBeginnings =
+    [
+        "Utiliser la clef",
+        "Présenter la clef",
+        "Passer grâce à la clef",
+        "Accepter et entrer avec la clef",
+        "Accepter et utiliser la clef",
+        "Confirmer l'utilisation d'une clef",
+    ];
+
+    private static readonly string[] _keyringBeginnings =
+    [
+        "Utiliser le trousseau de clefs",
+        "Utiliser uniquement le trousseau",
+        "Accepter et utiliser le trousseau",
+        "Accepter et entrer avec le trousseau",
+        "Confirmer l'utilisation du trousseau",
+    ];
 
     public static IReadOnlyList<string> Inputs(ClientInstall client)
     {
@@ -161,7 +185,7 @@ internal static class DungeonsExtractor
                     keys.Add(values[0]);
                     keeper = true;
                 }
-                else if (text.StartsWith(KeyringReply, StringComparison.Ordinal))
+                else if (IsKeyringReply(text))
                 {
                     keyrings.Add(values[0]);
                     keeper = true;
@@ -189,9 +213,15 @@ internal static class DungeonsExtractor
         return ([.. keys], [.. keyrings], [.. confirmations], [.. exits]);
     }
 
-    // "Donner la clef et entrer." and the keepers' other ways of giving it, all of which begin so.
+    // "Donner la clef et entrer." and the keepers' other ways of giving it, most of which begin so.
     private static bool IsKeyReply(string text)
     {
-        return text.StartsWith("Donner ", StringComparison.Ordinal) && text.Contains("clef", StringComparison.OrdinalIgnoreCase);
+        return (text.StartsWith("Donner ", StringComparison.Ordinal) && text.Contains("clef", StringComparison.OrdinalIgnoreCase))
+            || _keyBeginnings.Any(beginning => text.StartsWith(beginning, StringComparison.Ordinal));
+    }
+
+    private static bool IsKeyringReply(string text)
+    {
+        return text == KeyringShown || _keyringBeginnings.Any(beginning => text.StartsWith(beginning, StringComparison.Ordinal));
     }
 }

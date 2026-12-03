@@ -1,6 +1,6 @@
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>Why a smithmagic run ended, as its summary says it (D593).</summary>
+/// <summary>Why a smithmagic run ended, as its summary says it (D606).</summary>
 /// <remarks>A run the player stopped, or that the connection or a fight ended, has none: the run's own outcome says it.</remarks>
 public enum SmithmagicEnd
 {
@@ -22,12 +22,12 @@ public enum SmithmagicEnd
     /// <summary>The workshop was not as the run expected, and it stopped, fail-closed.</summary>
     Paused,
 
-    /// <summary>A rune lacked, and its restock ended the run: <see cref="SmithmagicSession.RestockEnd"/> says why (D594).</summary>
+    /// <summary>A rune lacked, and its restock ended the run: <see cref="SmithmagicSession.RestockEnd"/> says why (D607).</summary>
     Restock,
 
-    /// <summary>The run went to read its runes' prices, and the trip ended it: <see cref="SmithmagicSession.PricesEnd"/> says why (D595).</summary>
+    /// <summary>The run went to read its runes' prices, and the trip ended it: <see cref="SmithmagicSession.PricesEnd"/> says why (D608).</summary>
     Prices,
 
-    /// <summary>The run, started from a saved setup, went to a workshop for its item, and the walk ended it: <see cref="SmithmagicSession.WorkshopEnd"/> says why (D596).</summary>
+    /// <summary>The run, started from a saved setup, went to a workshop for its item, and the walk ended it: <see cref="SmithmagicSession.WorkshopEnd"/> says why (D609).</summary>
     Workshop,
 }

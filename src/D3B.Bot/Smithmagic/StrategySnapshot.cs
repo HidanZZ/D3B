@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>The workshop as the strategy reads it: the item, its magic pool in hundredths, its lines' values and the runes at hand (D590).</summary>
+/// <summary>The workshop as the strategy reads it: the item, its magic pool in hundredths, its lines' values and the runes at hand (D603).</summary>
 public sealed record StrategySnapshot
 {
     /// <summary>Gets the item, by its identifier in the client's table.</summary>

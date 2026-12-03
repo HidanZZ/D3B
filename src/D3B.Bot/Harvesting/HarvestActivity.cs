@@ -13,6 +13,7 @@ using D3B.Data.Jobs;
 using D3B.Data.Maps;
 using D3B.Data.World;
 using D3B.Engine.Maps;
+using D3B.Engine.World;
 using D3B.Protocol.Game;
 
 namespace D3B.Bot.Harvesting;
@@ -99,6 +100,7 @@ public sealed class HarvestActivity : BotActivity
     private int? _fightItem;
     private bool _regaining;
     private bool _lengthened;
+    private (int Level, FrozenSet<int> SubAreas)? _above;
 
     private HarvestZone? Zone => _current?.Zone;
 
@@ -226,7 +228,7 @@ public sealed class HarvestActivity : BotActivity
 
     private static bool HasWanted(HarvestZone zone, CharacterState state)
     {
-        return state.Elements.Values.Any(element => element.EnabledSkills.Any(skill => zone.Targets.TryGetValue(skill.SkillId, out var target) && LevelOf(state, target.JobId) >= target.Level));
+        return state.Elements.Values.Any(element => element.EnabledSkills.Any(skill => zone.CanUse(skill.SkillId, job => LevelOf(state, job))));
     }
 
     private static void Leave(HarvestTour tour, long mapId, bool inZone)
@@ -314,6 +316,49 @@ public sealed class HarvestActivity : BotActivity
     }
 
     /// <inheritdoc/>
+    /// <remarks>
+    /// The owner's ask (D599): with <see cref="HarvestSettings.SafeJourneys"/>, the journeys go round the sub-areas above the
+    /// character's level, as <see cref="HarvestSettings.SafeLevel"/> keeps the place out of them, and the maps a group beat it on
+    /// (D582). The client's data does not tell an aggressive group from another (client.md), so a sub-area's level stands for its
+    /// monsters'. The sub-areas of the place harvested are the profile's own choice, gone through whatever their level.
+    /// </remarks>
+    public override WorldPathRules JourneyRules(WorldPathRules rules, CharacterState state)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        ArgumentNullException.ThrowIfNull(state);
+
+        if (!_settings.SafeJourneys)
+            return rules;
+
+        var above = AboveLevel(state.Level ?? 0);
+        var place = _rotation.SelectMany(zone => zone.Zone.SubAreas).Where(above.Contains).ToHashSet();
+
+        return rules with { AvoidedSubAreas = place.Count is 0 ? above : above.Except(place).ToFrozenSet(), AvoidedMaps = _shut.LostMaps() };
+    }
+
+    // The sub-areas above a level, none for a level unknown, kept until the level changes: journeys ask at every map change.
+    private FrozenSet<int> AboveLevel(int level)
+    {
+        if (level <= 0)
+            return FrozenSet<int>.Empty;
+
+        if (_above is { } known && known.Level == level)
+            return known.SubAreas;
+
+        var above = new HashSet<int>();
+
+        foreach (var subArea in _atlas.SubAreas.Span)
+        {
+            if (subArea.Level > level)
+                above.Add(subArea.Id);
+        }
+
+        _above = (level, above.ToFrozenSet());
+
+        return _above.Value.SubAreas;
+    }
+
+    /// <inheritdoc/>
     /// <remarks>Never going on full (D578): the character harvests over its pods.</remarks>
     public override bool IsFull(CharacterState state)
     {
@@ -327,7 +372,16 @@ public sealed class HarvestActivity : BotActivity
     {
         ArgumentNullException.ThrowIfNull(stack);
 
-        return (_settings.Deposit is HarvestDeposit.AllButWorn || DepositedItems().Contains(stack.ItemId)) && _tables.Items.IsDeposited(stack.ItemId);
+        return (_settings.Deposit is HarvestDeposit.AllButWorn || DepositedItems().Contains(stack.ItemId)) && _tables.Items.IsDeposited(stack.ItemId) && !Keeps(stack);
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>The equipment it does not wear, when the profile keeps it (D592): neither the bank nor the guild's chest gets it.</remarks>
+    public override bool Keeps(InventoryItem stack)
+    {
+        ArgumentNullException.ThrowIfNull(stack);
+
+        return _settings.KeepEquipment && _tables.Items.IsEquipment(stack.ItemId);
     }
 
     /// <inheritdoc/>
@@ -480,10 +534,18 @@ public sealed class HarvestActivity : BotActivity
 
     private ActivityException StillFull(CharacterState state)
     {
-        var key = _settings.Deposit is HarvestDeposit.Harvest ? "FailStillFullHarvest" : "FailStillFullAll";
+        var key = FullOfKept(state) ? "FailStillFullEquipment" : _settings.Deposit is HarvestDeposit.Harvest ? "FailStillFullHarvest" : "FailStillFullAll";
         var reason = GameText.Of(HarvestTexts.Text(key), GameTextValue.Number(state.Weight), GameTextValue.Number(state.MaxWeight), GameTextValue.Number(FullAt));
 
         return new ActivityException($"The character is still full once banked, {state.Weight} of {state.MaxWeight} pods.", reason) { IsFinal = true };
+    }
+
+    // Whether the character would no longer be full without the equipment its profile keeps (D592), which the player alone takes out.
+    private bool FullOfKept(CharacterState state)
+    {
+        var kept = state.Inventory.Values.Where(stack => !stack.IsWorn && Keeps(stack)).Sum(stack => (_tables.Items.TryGetItem(stack.ItemId, out var item) ? item.Weight : 0) * (long)stack.Quantity);
+
+        return kept > 0 && (state.Weight - kept) * 100L < (long)FullAt * state.MaxWeight;
     }
 
     // The bank took what it may, or none of what the guild's chest left while the bags are no longer full: the unloading did what
@@ -621,7 +683,7 @@ public sealed class HarvestActivity : BotActivity
         var state = context.State;
         var levels = state.Jobs.Values.ToDictionary(job => job.JobId, job => job.Level);
 
-        return AutomaticPlace.Reckon(HarvestZone.TargetsOf(_settings, _tables.Jobs).Values, state.Level ?? 0, levels, _settings.SafeLevel, _settings.IsolatedMaps, _atlas, _graph, _places, _graphics);
+        return AutomaticPlace.Reckon(HarvestZone.TargetsOf(_settings, _tables.Jobs).Values, state.Level ?? 0, levels, _settings.SafeLevel, _settings.IsolatedMaps, _atlas, _graph, _places, _graphics, CurrentTierOnly());
     }
 
     // Every zone of the rotation would wait, even hurried: the next richest sub-areas it lacks lengthen it, once a run, so that the
@@ -656,6 +718,11 @@ public sealed class HarvestActivity : BotActivity
             BotLog.RotationLengthened(context.Log, context.State.Key.CharacterId, added.Count, added);
 
         return added.Count > 0;
+    }
+
+    private bool CurrentTierOnly()
+    {
+        return _settings.Mode is HarvestMode.ByProfession && _settings.CurrentTierOnly;
     }
 
     private FrozenSet<int> DepositedItems()
@@ -785,12 +852,16 @@ public sealed class HarvestActivity : BotActivity
 
     private List<(int ElementId, HarvestTarget Target)> Candidates(BotContext context, HarvestZone zone, CharacterState state)
     {
-        return MapHarvest.Candidates(context, TargetsOf(zone), state, _skipped);
+        return MapHarvest.Candidates(context, TargetsOf(zone, state), state, _skipped);
     }
 
-    private FrozenDictionary<int, HarvestTarget> TargetsOf(HarvestZone zone)
+    // The zone's skills in the activity's order, those below their professions' current tiers at the character's levels now left
+    // out (D599), so that neither the map nor a journey stops for one.
+    private FrozenDictionary<int, HarvestTarget> TargetsOf(HarvestZone zone, CharacterState state)
     {
-        return _settings.Mode is HarvestMode.ByProfession && _settings.Order is HarvestOrder.Balanced ? _balance.Prioritise(zone.Targets) : zone.Targets;
+        var targets = _settings.Mode is HarvestMode.ByProfession && _settings.Order is HarvestOrder.Balanced ? _balance.Prioritise(zone.Targets) : zone.Targets;
+
+        return zone.Floor(targets, job => LevelOf(state, job));
     }
 
     private async Task GoOnAsync(BotContext context, HarvestRotationZone current, CancellationToken cancellationToken)
@@ -829,7 +900,7 @@ public sealed class HarvestActivity : BotActivity
         // information, with a list of its own, so that nothing is left skipped for the map the character stands on.
         bool Harvestable(CharacterState crossed)
         {
-            if (crossed.MapId is not { } crossedId || _shut.IsLost(crossedId) || MapHarvest.Candidates(context, TargetsOf(zone), crossed, [.. tour.ElementsLeftOn(crossedId)]).Count is 0)
+            if (crossed.MapId is not { } crossedId || _shut.IsLost(crossedId) || MapHarvest.Candidates(context, TargetsOf(zone, crossed), crossed, [.. tour.ElementsLeftOn(crossedId)]).Count is 0)
                 return false;
 
             // Out of the zone, a map crossed already in this tour is harvested again only where the journey stopped for it.
@@ -842,7 +913,7 @@ public sealed class HarvestActivity : BotActivity
         // The map the journey is about to leave holds a wanted element that grew back since the character came: it stays for it (D495).
         bool Regrown(CharacterState came, CharacterState now)
         {
-            if (!MapHarvest.Regrown(context, TargetsOf(zone), came, now))
+            if (!MapHarvest.Regrown(context, TargetsOf(zone, now), came, now))
                 return false;
 
             _regrownOn = now.MapId;
@@ -1038,7 +1109,7 @@ public sealed class HarvestActivity : BotActivity
         if (state.MapId is not { } mapId || VertexOf(context, state) is not { } here)
             return;
 
-        foreach (var other in MapHarvest.OtherZones(context, TargetsOf(zone), state))
+        foreach (var other in MapHarvest.OtherZones(context, TargetsOf(zone, state), state))
         {
             if (!_graph.TryGetVertex(mapId, other, out var vertex))
             {
@@ -1068,7 +1139,7 @@ public sealed class HarvestActivity : BotActivity
     {
         var state = context.State;
 
-        if (VertexOf(context, state) is not { } here || MapHarvest.OtherLevel(context, TargetsOf(zone), state) is not { } level)
+        if (VertexOf(context, state) is not { } here || MapHarvest.OtherLevel(context, TargetsOf(zone, state), state) is not { } level)
             return;
 
         // The way back onto the map is one more change: the detour costs no more than a zone's (D425).

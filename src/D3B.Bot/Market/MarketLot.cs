@@ -1,6 +1,6 @@
 namespace D3B.Bot.Market;
 
-/// <summary>A lot the open marketplace sells of an item: the cheapest offer's for that size, its price and the offer a purchase names (D594).</summary>
+/// <summary>A lot the open marketplace sells of an item: the cheapest offer's for that size, its price and the offer a purchase names (D607).</summary>
 /// <param name="Size">The lot's size: 1, 10, 100 or 1000.</param>
 /// <param name="Price">The lot's price, in kamas.</param>
 /// <param name="Uid">The offer's own id.</param>

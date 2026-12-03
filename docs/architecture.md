@@ -108,7 +108,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   message of its character's game connection, both sides, from the relay's read loops; the loop turns each into the next
   state and tries it on the behaviors' expectations. Commands from the app come at step 5.
 - **The state**, `CharacterState` in `D3B.Bot.Characters`: an immutable snapshot of what the server said of the
-  character, its name and level, map, sub-area, cell and the path it walks, the map's own interactive elements and the
+  character, its name and level, the level again at each fight's end (D593), map, sub-area, cell and the path it walks, the map's own interactive elements and the
   use the character is in (D75), the map's NPCs, the dialog with one and the exchange with the storage (D80), the zaaps
   it knows, a zaap's dialog with its costs and the haven bag it is in (D83), the map's monster groups, each its cell and
   its monsters at their grades and levels (`MonsterGroups`, `MapMonsterGroup`, D239), whether it fights (D88), whether the server
@@ -178,7 +178,9 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   on the zaaps it knows and the kamas it carries (`WorldTravel.RulesOf`, D83), none when the running activity takes no zaap
   (`BotActivity.UsesTeleports`, the profile's `UseZaaps`, D436). A teleport counts as as many map changes as
   the running activity says (`BotActivity.TeleportChanges`, `WorldPathRules.TeleportChanges`), so that a zaap is taken only
-  when it saves that many, and never on a tie with a walk (D167). A journey may also seek zones of maps, vertices of the world graph
+  when it saves that many, and never on a tie with a walk (D167). The running activity may amend the rules of all its journeys, its
+  banking's too (`BotActivity.JourneyRules`, through `BotContext.JourneyRules`), such as the harvest's safe journeys going round
+  sub-areas and maps (D599). A journey may also seek zones of maps, vertices of the world graph
   (`TravelAsync(maps, zones, ...)`, D425): the character has arrived when its vertex, found from its cell, is one of them, so another zone
   of its own map is reached by leaving the map and coming back. An activity may also end a journey on the map it is about to leave,
   asked at the walk's end with the state the character came onto it with and the state now (`stayOn`, D495).
@@ -187,7 +189,10 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   kamas by another, and leaves. A journey there that says no path while a way to a bank leads from where the character
   stands, a way that failed on it left out, is not travelled, not without a bank, so the caller tries again (D517).
   The activities' deposits, a group master's too, leave out a quest's objects, which neither the bank nor the guild's chest
-  takes, and what weighs nothing (`StoredItems.IsDeposited`, D568). `BankDirectory`, one per host and shared by its bots, holds the banks' insides
+  takes, and what weighs nothing (`StoredItems.IsDeposited`, D568). The hunt's, the harvest's and the dungeons' also leave out the
+  equipment the character does not wear while their profile keeps it (`KeepEquipment`, on by default; `StoredItems.IsEquipment`, the
+  inventory's equipment tab), which their `Keeps` says, so that a master's group's bank leaves it with every member too (D592); the
+  transfer between the bank and the guild's chest does not ask. `BankDirectory`, one per host and shared by its bots, holds the banks' insides
   (`WorldInsides`), the bankers and their replies, the insides the server showed holding no banker, and the maps where a
   banker's question offered none of the bank's replies, refused for the run (D251). Walking, using,
   changing maps and travelling answer `Busy` during a dialog or an exchange, which the server refuses a walk during.
@@ -308,6 +313,10 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   (`AutomaticPlace.UnseenShare`, `MostListed`), until a bot sees it (`HarvestPlace`, `AutomaticPlace`, D166, D264, D586), its name before
   the tour on the card; a zaap only when it saves the profile's number of maps, 5 by default (`HarvestSettings.ZaapSaving`,
   D167), and none on any journey when the profile takes none (`HarvestSettings.UseZaaps`, D436). The module reads a profile stored before as it harvested, and gives six presets (D168).
+  By profession, a profile may take only each profession's current tier and up, the highest level of the resources asked for
+  that its level reaches (`HarvestSettings.CurrentTierOnly`, `HarvestTiers`, D599): the zone floors its skills at the levels of
+  each step (`HarvestZone.Floor`, `CanUse`, `Foresee`, `WantedAt`), so that the map, the journey, the tour and the automatic place
+  leave the outgrown ones out, a level gained dropping the tier below at the next step.
 - **Harvesting, rotating** (D391): a place the activity chooses is several sub-areas in turn, not one (`HarvestSettings.Rotation`, 10
   by default). `AutomaticPlace.Reckon` ranks the sub-areas and gives each profession's top, the sub-area drawing its highest-level
   resource on the most maps, one no bot saw reckoned on its lists (D586); `PlaceRotation.Draw`, shared with the fight, draws the rotation from the ten richest the character
@@ -386,13 +395,13 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   lose (`TacticWeights.Prudent`, D198), beside allies of its group fearing the enemies' threat less (`TacticWeights.Group`,
   D454, its next turn weighed as alone, D460, an ally a bot of the host fighting as a mule counted as none, its blows out of the odds too
   (`IFightTeam.FightsAsMule`, `ImaginedFight.Without`, D579), closes the fight and blocks spectators (D216), or, in an in-game
-  party with another member, any player's, leaves it open, locks it to the party and blocks spectators (`FightPlay.OptionsOf`,
-  D607), each of the three as the host's settings allow (`FightPreferences`, `Fights:Close`, `Fights:RefuseSpectators` and
-  `Fights:OpenToParty`, all on by default), sets the challenges' bonus the
+  party with another member, any player's, leaves it open and locks it to the party (`FightPlay.OptionsOf`, D620), as the host's
+  settings allow (`FightConduct`, D590, D596, D622: `Fights:Close` and `Fights:OpenToParty` on by default, `Fights:Spectators`
+  off, which lets spectators in when on), sets the challenges' bonus the
   activity's profile asks once the server answered the client's own (`BotActivity.ChallengeReward`, D438; a follower its master's,
   D446), places the character
   (`FightTactics.Place`, the threat there only that of the enemies the server's turn order lists before its first turn,
-  D478) and says it is ready; each turn it plans (`FightTactics.Plan`) from the fight as the AI imagines
+  D478) and says it is ready, after the fight's pace unless the host's `Fights:ReadyAtOnce` leaves it out (D590); each turn it plans (`FightTactics.Plan`) from the fight as the AI imagines
   it (`ImaginedFights`, `CharacterSpells`), its sword's blow among its casts (D220), sends the plan's first walk or cast,
   waits for the server's answer and the client's acknowledgement, plans again, the states it began the turn with held by
   every plan of the turn (`FightKnowledge.TurnStates`, D503), and ends its turn as soon as the plan is
@@ -434,12 +443,17 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   the world's paths, whatever the others' order, a whole journey only when its master is more than one change away
   (D456), a step aside after three changes failed in a row by a way of one (`MapWalk.StepAsideAsync`, D464), each in its own haven bag as the master is in his
   (`GroupChain.Together`); the master's party's order (`GroupChain.Order`) is only the card's and the bank's (D442). A wait reads the bots it waits on before
-  deciding (`BotSeen`), so that no change made between the decision and the wait is missed (`GroupWaits`). In a fight
+  deciding (`BotSeen`), so that no change made between the decision and the wait is missed (`GroupWaits`). A master the player
+  plays by hand (`BotActor.IsPlayedByHand`, set by the player's first request and cleared by the app's pause or the resuming)
+  still leads (`BotSeen.Leads`, D601): its followers copy its walks, change maps after it, join its fights and enter the
+  dungeon whose room it stands in, or the follower's own on the map the boss's win leads to; a master the app paused, or
+  disconnected, holds them where they stand (D432), and the app offers that pause on a character played by hand
+  (`RunState.PlayedByHand`). In a fight
   (D440), each bot has a part too (`IFightTeam`, `BotActor.Team`, `GroupFight`), which the AI asks during the placement
   (`FightPlay`), from the fight itself: a master with followers, or whose fight the server locked to its party, refuses
   spectators only, opens a fight the server kept closed from its last (D471), each option toggled only when the fight
   shows it otherwise, and says it is ready once each follower on its map is placed; a follower in its master's fight sets
-  no option, and any other fight is closed and refused to spectators as one alone, or locked to its in-game party (D607). The follower joins its master's fight by request
+  no option, and any other fight is closed and refused to spectators as one alone, or locked to its in-game party (D620). The follower joins its master's fight by request
   (`FightJoinRequest`) as its party is told of it on its map, its master's own state saying the fight is in its placement
   and open (`FightState.IsOpen`): its options listed, after the placement's cells, and the one that closes it off (D475).
   Before any action (D441), the gate waits too for each follower's life over the share the master's profile heals under
@@ -449,7 +463,9 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   it to its leader's fights and sets it ready. The follower then copies no walk while it follows, asks to follow again on its master's map
   while it does not (`CharacterParty.FollowsLeader`, from the server's answers and words), goes by its own paths once the
   game did not bring it to its master's new map within 10 s, and joins by request a fight the server did not join it to
-  within 1 s, its options turned on again; the master's gate asks its members to follow it while one with it does not.
+  within 1 s, its options turned on again: the server tells no member of such a fight, so the follower finds it in its
+  master's own state, its number read at the fight's start (`FightState.FightId`) and the map it began on, before any
+  word of the party (D594); the master's gate asks its members to follow it while one with it does not.
   Its client's walks and map changes, out of a fight, are not the player's while it follows (`PlayerActions`, D477), and in
   its master's fight it places itself once and leaves its readiness to the server (`IFightTeam.LeavesReadyToTheGame`,
   `IsPlaced`): the master waits for it placed, its being placed waking that wait (`GroupDirectory.Touch`).
@@ -468,7 +484,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   A master in a dungeon says which (`BotActivity.DungeonInside`): the follower goes to its door and talks to its keeper with
   its own key or keyring, waits there without one or turned away, and inside a dungeon its master left talks to the exit's NPC
   of its map (D528, `DungeonDoors`, shared with the dungeon's own activity), or in a room of one its master's profile leaves
-  before the boss uses its own item of `BotActivity.DungeonLeaveItems` (D608, `DungeonLeave`). The other way, a master gives a follower what it
+  before the boss uses its own item of `BotActivity.DungeonLeaveItems` (D621, `DungeonLeave`). The other way, a master gives a follower what it
   lacks by an exchange the follower asks once a round (`GroupDirectory.Hand`, `GroupHanding`), the master moving its stacks in
   and saying it is ready first (`GroupHand`), such as a dungeon's key at the door (D569).
 - **Fighting** (D236, D241, D245 to D249, D259), in `D3B.Bot.Fighting`, registered by `FightingModule`: `FightActivity`, its
@@ -513,12 +529,14 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   one lets it in, each reply chosen among those the question offers (`NpcTalk`'s chooser, D522): the keyring's first, then the
   key's, then the keeper's confirmation. In a room, its information come and a group shown within 5 s, it regenerates to the
   profile's share of life, then fights the room's groups through `MapFight`, the AI playing each, and the server's move after a
-  win makes the next step the next room's (D525); a room is won by a fight won in it, or with no group it can attack; a group
-  still shown that could not be attacked, as other players attacking it at once leave the walk unconfirmed or the attack
-  unanswered, keeps the room unwon and is tried again every 5 s, 12 times at most, a note in the journal each time (D606). From a
-  won room the server did not leave the nearest room not won in the run is travelled to through the graph. A fight lost leaves
-  the dungeon for the run. With every room won, or on the map of the dungeon's sub-area the boss's win leads to, it talks to the NPCs there until one lets it out by a reply of the pack's exits,
-  and counts the run (D526), done once the profile's `Runs` are. A profile that skips the boss (`SkipBoss`, D608) leaves a
+  win makes the next step the next room's (D525); a room is won by a fight won in it, or with no group it can attack. A held
+  walk is let go of before each attack (D598); a group still shown that could not be attacked, as other players attacking it at
+  once leave the walk unconfirmed or the attack unanswered, keeps the room unwon and is tried again every 5 s, 12 times at most,
+  a note in the journal each time, the run then failing (D598, D619). From a won room the server did not leave the nearest room
+  not won in the run is travelled to through the graph. A fight lost leaves the dungeon for the run. With every room won, or on
+  the map of the dungeon's sub-area the boss's win leads to, which an activity begun there knows by an NPC shown (D598), it talks
+  to the NPCs there until one lets it out by a reply of the pack's exits,
+  and counts the run (D526), done once the profile's `Runs` are. A profile that skips the boss (`SkipBoss`, D621) leaves a
   dungeon whose table names a boss from the room whose group holds it, with the first of its `LeaveItems` the character carries
   (`DungeonLeave`), the run counted as by the exit; it enters no such dungeon without one, nor its followers. Out of every dungeon it banks the loot of its fights, keys and
   the keyring kept, once its weight and the most a run of the next dungeon brought reach the banking share (D527); never inside.
@@ -589,75 +607,75 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   `Delays:Answer`, `Delays:WalkArrival`, `Delays:WalkStep`, `Delays:Placed`, `Delays:UseEnd`, `Delays:BankFollow`,
   `Delays:Recovery`), and one below its measured value stops it, saying which. An activity's own delays stay its own,
   such as `HarvestActivity`'s.
-- **Smithmagic** (D590), in `D3B.Bot.Smithmagic`: `SmithmagicActivity` plays in the workshop the player opened, its item put in by
+- **Smithmagic** (D603), in `D3B.Bot.Smithmagic`: `SmithmagicActivity` plays in the workshop the player opened, its item put in by
   hand (`BotActivity.PlaysInOpenDialog`, which the run's start then does not leave), and applies one rune a step, as the DofusFM
   strategy chooses it (`DofusFm`, `RuneCatalog`, `LinePlans`, `StrategySnapshots`, `ResultClassifier`, pure, ported from the owner's
   earlier tool with its tests), with the setup saved for the item's kind (`SmithmagicSetups`, a JSON file each in the project's
-  `smithmagic` folder, D591), waiting with no rune spent while none is. The workshop is `CharacterState.Workshop` (`SmithmagicWorkshop`), its runes the inventory's stacks;
+  `smithmagic` folder, D604), waiting with no rune spent while none is. The workshop is `CharacterState.Workshop` (`SmithmagicWorkshop`), its runes the inventory's stacks;
   a rune sent is never cut by a stop; anything it does not understand ends it, final. Its lines show in the report
   (`ActivityReport.Lines`) and, kept once over, on the character's tab. A setup may bound its run by runes and by kamas at
   the marketplace's prices (`IItemPrices`, the rune that would go past either never passed) and pace it x1 to x3, x3 D3B's
   own pause between steps and the slower ones that pause again once or twice (`SmithmagicActivity.PauseOf`); what the run
   did, its runes by item and outcome, their kamas, its last runes and pools and why it ended, is its `SmithmagicSession`,
-  replaced whole after each rune (D593).
-- **The marketplaces' prices** (D592), in `D3B.Bot.Market`, registered by `MarketModule`: `MarketObserver`, a game observer,
+  replaced whole after each rune (D606).
+- **The marketplaces' prices** (D605), in `D3B.Bot.Market`, registered by `MarketModule`: `MarketObserver`, a game observer,
   records every item's offers a marketplace lists through D3B, the player's browsing included, as its cheapest price of one and
   the lot it comes from (`MarketPrices.Cheapest`), into `ItemPrices`, by game server (`GameAccount.ServerId`, from the connection
   phase's selection) and item, the fresher kept. `IItemPrices` gives the prices of one server: the one a character was last
   chosen on, else the freshest's. `IMarketRefresh` asks the marketplace a character has open to buy from
   (`CharacterState.Marketplace`, `OpenMarketplace`) for a list of items, a behavior of its bot: one request, its answer awaited
   at most `Delays:Answer`, then `Delays:BetweenSteps`, until the list ends or the marketplace closes; the player closing it
-  is not the player's hand. `MarketBuying` (D594) opens a marketplace by its element, lists an item's lots and buys one lot
+  is not the player's hand. `MarketBuying` (D607) opens a marketplace by its element, lists an item's lots and buys one lot
   (`BuyAsync`) only at the price listed just before, within a price of one, the kamas left to spend, the purse and the pods,
   waiting for the result and the kamas; `RuneMarketplaces` places the runes' marketplaces from the pack's hints and finds the one
-  of the map by its interactive. `MarketTrip` (D595), within a behavior, goes to the nearest runes' marketplace and back: it
+  of the map by its interactive. `MarketTrip` (D608), within a behavior, goes to the nearest runes' marketplace and back: it
   remembers the map it started on and, from a workshop with an item in it, the workshop's element and the item, leaves only when
   it can come back and reach a marketplace (zaaps as banking allows them), makes its caller's purchases if any, reads each other
   price as `IMarketRefresh` does, and comes back, the same item put in the same workshop; it tells its step (`MarketTripStep`)
   and ends at the first failure (`MarketTripEnd`); on a trip of several stops it skips a marketplace that fails instead, saying
-  why (`MarketStopSkip`, `MarketStopEnd`, D599), and seeks each marketplace on its hint's map then in the insides one door away
+  why (`MarketStopSkip`, `MarketStopEnd`, D612), and seeks each marketplace on its hint's map then in the insides one door away
   (`WorldInsides`), every wait bounded by `Delays:Answer`. `IPriceTrips` (`PriceTrips`) sends an idle bot on it for a list of
   items and says why one cannot go (`PriceTripBlock`: disconnected, fighting, taken over, busy, no marketplace in the pack).
-  `Marketplaces` (D597) places the seven kinds of marketplace (`MarketplaceKind`) from the hints' pictures, finds each by its
-  interactive, and gives the kind that sells an item type by the lists of the four kinds the captures opened (D599); the three
+  `Marketplaces` (D610) places the seven kinds of marketplace (`MarketplaceKind`) from the hints' pictures, finds each by its
+  interactive, and gives the kind that sells an item type by the lists of the four kinds the captures opened (D612); the three
   others are never routed to. `IItemPriceTrips` (`ItemPriceTrips`) groups any items by kind and makes one `MarketTrip` of a stop
   a kind (`MarketStop`), each time to the nearest kind not yet visited, the items of a type the opened marketplace does not sell
   left out, back once; it gives the prices read, the stops skipped and the items no kind sells (`ItemPriceFetch`), and says why
   it cannot go, in the app's language (`MarketTexts`). `IItemLotPrices`, `ItemPrices` too, gives
   each lot size's cheapest offer of an item's last listing (`MarketPrices.Lots`, `LotPrice`), kept with its price. The same
-  observer records every sales history a marketplace gives (D600, `MarketPrices.History`) into `ItemHistories`
+  observer records every sales history a marketplace gives (D613, `MarketPrices.History`) into `ItemHistories`
   (`IItemHistory`), by server and the item last asked on the connection, the latest replacing the item's: the hours of the last
   day and the days of the last month (`ItemHistory`, `MarketSale`), with the sales over 24 hours, a day over 7 and 30 days, the
   average prices and the days to sell a count. `ItemPriceTrips` asks each item's history right after its price, the item still
-  followed, unless one younger than 6 hours is known on the bot's server (`HistoryFreshFor`); an `ItemFetchMode` (D601) asks
+  followed, unless one younger than 6 hours is known on the bot's server (`HistoryFreshFor`); an `ItemFetchMode` (D614) asks
   both whatever their age (`PricesForced`) or the history alone whatever its age (`Histories`), still following each item.
-  Its trip waits between two requests `BotDelays.BetweenMarketRequests` (D604), read as it leaves: `BetweenSteps` at the
+  Its trip waits between two requests `BotDelays.BetweenMarketRequests` (D617), read as it leaves: `BetweenSteps` at the
   normal pace of `Delays:MarketPace`, two fifths of it fast, a fifth of it very fast, never under 120 ms; every other
   behavior keeps `BetweenSteps`. `DurationOf` says about how long some items take at that pace; the token `FetchAsync` takes
   ends the reading, the character leaving the marketplace and coming back with what it read.
-  The same observer records the objects of an equipment's listing (D605, `MarketPrices.Listing`) into `ItemListings`
+  The same observer records the objects of an equipment's listing (D618, `MarketPrices.Listing`) into `ItemListings`
   (`IItemListings`), by server and item, the latest replacing the item's: each object's uid, cheapest price of one and its
   effects of a number (`ItemListing`, `ListedObject`, `ListedEffect`), for the equipment's marketplaces only.
-- **The fights' loot** (D597), in `D3B.Bot.Fights`: at each fight's end a bot records into the host's `LootHistory`
+- **The fights' loot** (D610), in `D3B.Bot.Fights`: at each fight's end a bot records into the host's `LootHistory`
   (`ILootHistory`, `Bots.Loot`) a `LootRecord`: the map, the enemy team's monsters but their summons, the items won, the
   fight's duration from its start, and the character's own prospecting.
-- **Smithmagic's restock** (D594, D596): a setup may restock (`RestockSetup`, off by default). A rune DofusFM chooses and no stack
+- **Smithmagic's restock** (D607, D609): a setup may restock (`RestockSetup`, off by default). A rune DofusFM chooses and no stack
   holds (`StrategyPause.MissingRune`) then sends the run on one `MarketTrip` that buys (`RestockTrip`): the rune lacking and each
   rune of the setup none of which is left, one lot each of its own size (`RestockSetup.Lots`, 1, 10 or 100, 10 by default), then
-  every other rune of the setup read (D595), then back once; the session keeps the purchases apart
+  every other rune of the setup read (D608), then back once; the session keeps the purchases apart
   (`SmithmagicSession.Purchases`, `KamasBought`) and the trip's step (`Trip`), and a failure ends the run with its reason
   (`RestockEnd`).
-- **Smithmagic's price trips** (D595): a setup refreshes its prices before a run (`RefreshPrices`, on by default, older than
+- **Smithmagic's price trips** (D608): a setup refreshes its prices before a run (`RefreshPrices`, on by default, older than
   `PricesMaxHours`, 12): the first step on an item makes a `MarketTrip` that buys nothing when a rune of the setup
   (`SmithmagicSetup.RunesOf`) has no price or an older one, once an item, unless a restock is due then, whose trip reads them
-  (D596). `SmithmagicActivity.RefreshPrices` asks the run for one between two runes, made at its next step. A failure ends the
+  (D609). `SmithmagicActivity.RefreshPrices` asks the run for one between two runes, made at its next step. A failure ends the
   run (`SmithmagicEnd.Prices`, `SmithmagicSession.PricesEnd`).
-- **Smithmagic started from a saved setup** (D596): `SmithmagicWorkshops` gives an item's smithmagic skill from the pack's
+- **Smithmagic started from a saved setup** (D609): `SmithmagicWorkshops` gives an item's smithmagic skill from the pack's
   `jobs/forgemagus` entry (`ForgemagusCatalog`, by item type) and the workshops' maps, the insides behind the hints of picture
   308. A run given a `SmithmagicStart` first walks its item there (`WorkshopJourney`): the nearest workshop offering the skill,
   its element used and the item put in (`WorkshopEntry`, which `MarketTrip`'s return shares); a failure ends the run
   (`SmithmagicEnd.Workshop`, `SmithmagicSession.WorkshopEnd`). The workspace's saved setups start it.
-- **The exo profit** (D605): `ExoListing` reads an item's listing against its lines (`SmithmagicTables.RangesOf`,
+- **The exo profit** (D618): `ExoListing` reads an item's listing against its lines (`SmithmagicTables.RangesOf`,
   `SignedEffects`): each object's roll, exos and overmages, the cheapest object with a stat and the cheapest base of no exo
   rolled at least as asked. `ExoQuote` prices one: cost = base + 1/p × (the stat's rune + the weight it takes back at the
   lines' cheapest price per weight), margin = the cheapest with it less the cost, the marketplace's tax not counted.
@@ -732,7 +750,7 @@ Built in session 3b (D35 to D38): the relay of the connection phase, in `D3B.Net
   in its `game` directory, with the messages the game's frames carry), pairs every readable message and enum with its
   counterpart (`ProtocolMatcher`: pins, anchors, fields, then structural scores; `google.protobuf.Any` is its own
   counterpart), audits the result (`ContractAudit`, which counts what partial messages leave out apart from its notes),
-  and writes it beside the pack, `mapping-27.binpb` (`MappingFile`, D342, D383), only when it holds. For what is left open it
+  and writes it beside the pack, `mapping-28.binpb` (`MappingFile`, D342, D383), only when it holds. For what is left open it
   lists the build's messages that fit, which the maintainer pins (D54). The mapping records the schema's SHA-256 and the
   readable protocol's digest (`ProtocolDigest`); `MappingFile.FormatVersion` changes with `mapping.proto` or that
   digest.
@@ -803,16 +821,16 @@ Built in session 3b (D35 to D38): the relay of the connection phase, in `D3B.Net
   release `report-channel`, read when a report is sent and kept in memory, or `D3B_REPORT_WEBHOOK`; `ReportWebhook` accepts only a
   Discord webhook URL and hides its token when printed. `scripts/release.cs --report-webhook <file>` publishes the asset, replacing it
   when the webhook is revoked. The URL is in no tracked file.
-- Smithmagic's messages (D590, D591): `WorkshopStartedEvent`, `ExchangeObjectUseInWorkshopRequest`, `SmithmagicResultEvent`, `ExchangeObjectRemovedEvent` and an
+- Smithmagic's messages (D603, D604): `WorkshopStartedEvent`, `ExchangeObjectUseInWorkshopRequest`, `SmithmagicResultEvent`, `ExchangeObjectRemovedEvent` and an
   object's effects (`ObjectItem.effects`, `ObjectEffect`), measured on the owner's capture of 2026-11-29 and pinned for 3.7.14.18,
-  mapping format 28. A rune the player applies is the player's hand (`PlayerActions`); an item put in or taken out is not.
-- The marketplaces' messages (D592): `MarketBuyerStartedEvent`, `MarketSellerStartedEvent`, `MarketDescriptor`,
+  mapping format 29. A rune the player applies is the player's hand (`PlayerActions`); an item put in or taken out is not.
+- The marketplaces' messages (D605): `MarketBuyerStartedEvent`, `MarketSellerStartedEvent`, `MarketDescriptor`,
   `MarketItemPricesRequest`, `MarketItemPricesEvent`, `MarketOffer`, and the history's `MarketItemHistoryRequest`,
   `MarketItemHistoryEvent` and `MarketSales`, which no step reads yet, measured on the owner's capture of 2026-11-29 and pinned
-  for 3.7.14.18, mapping format 29. The connection phase's selection names the server a game connection plays on
-  (`GameAccount.ServerId`). A purchase (D594): `MarketBuyRequest`, `MarketOfferUpdatedEvent`, `MarketBuyResultEvent` and the
-  offer's id (`MarketOffer.uid`), measured on the same capture and pinned, mapping format 30. An equipment's offer also gives
-  its type and its objects' effects (`MarketOffer.item_type`, `effects`, the inventory's `ObjectEffect`, D605), mapping format 31.
+  for 3.7.14.18, mapping format 30. The connection phase's selection names the server a game connection plays on
+  (`GameAccount.ServerId`). A purchase (D607): `MarketBuyRequest`, `MarketOfferUpdatedEvent`, `MarketBuyResultEvent` and the
+  offer's id (`MarketOffer.uid`), measured on the same capture and pinned, mapping format 31. An equipment's offer also gives
+  its type and its objects' effects (`MarketOffer.item_type`, `effects`, the inventory's `ObjectEffect`, D618), mapping format 32.
 
 ## Game data
 
@@ -829,7 +847,7 @@ Built at step 2 (D24 to D33):
   `PackWriter` writes it, compressing several entries at once in a deterministic order (D28). `GamePack` opens it by
   reading the index, then reads each entry when asked, from any thread. `PackCache` keeps the entries last read within
   a budget. A test fails when the serialized layout changes without a new `GamePack.FormatVersion`.
-- A pack of format 15 holds (D27, D29, D139, D182, D219, D237, D238, D257, D265, D343, D369, D385, D414, D466, D520, D554):
+- A pack of format 17 holds (D27, D29, D139, D182, D219, D237, D238, D257, D265, D343, D369, D385, D414, D466, D520, D554, D600, D622):
   - every map as its own entry, its neighbours, cells and interactive elements with their graphics (`MapData`), read
     through a `PackCache` by `GameMaps`;
   - the client's world graph, a vertex per zone of a map and transitions between them (`WorldGraph`), and the atlas
@@ -846,12 +864,12 @@ Built at step 2 (D24 to D33):
     client's BC7 textures by the extraction tool (`IconCatalog`, each `IconTable` its size, D135 to D137, D237, D238),
     read once by `GameTables`; and from format 9 the classes' heads, 64, for each breed and sex (`IconCatalog.HeadOf`),
     and the client's white glyphs D3B tints for the game's concepts, 64, from its DXT5 textures, keyed by `GameGlyph`
-    (D343); and in an entry of its own, `icons/characteristics` (`GameTables.CharacteristicIcons`, D593), the
+    (D343); and in an entry of its own, `icons/characteristics` (`GameTables.CharacteristicIcons`, D606), the
     characteristics' coloured pictures, the DXT5 sprites the characteristics' table names, halved to 32 and keyed by the
     characteristic, which a pack written before lacks with no format bump;
     the app draws no spell's icon since the strategies went (D244);
   - in entries of their own a pack written before lacks with no format bump, each `GameTables` throwing
-    `KeyNotFoundException` then (D597): `recipes/catalog`, the items' recipes by the item crafted, job, level and ingredients
+    `KeyNotFoundException` then (D610): `recipes/catalog`, the items' recipes by the item crafted, job, level and ingredients
     (`RecipeCatalog`); `monsters/drops`, each monster's drops, a chance a grade, the count and whether a criterion holds them,
     found by monster and by item (`MonsterDropCatalog`); and `monsters/subareas`, the sub-areas' own monsters found both ways
     (`SubAreaMonsters`);
@@ -897,7 +915,7 @@ Built at step 2 (D24 to D33):
   downloaded. With no pack for the installed build, the host does not start: it says which build lacks one and how to
   extract it, names that build to the app (`BotHostStart.MissingBuild`), and exits with code 1. The pack of another build
   is never used.
-- Items' possible effects (D590), pack format 16: `ItemEffectCatalog` (`items/effects`), every item's `possibleEffects`, effect and
+- Items' possible effects (D603), pack format 17: `ItemEffectCatalog` (`items/effects`), every item's `possibleEffects`, effect and
   dice, which smithmagic reads equipment's lines and runes' bonuses from (`SmithmagicTables`).
 
 ## Desktop app
@@ -1173,7 +1191,8 @@ bottom panel and the Details hidden until needed.
 - **The settings** (D329, D354, `SettingsViewModel`, `D3B.App.ViewModels.AppSettings`, `SettingsView`): a tab of the
   editor, the activity bar's gear, Ctrl , or a setting found. Sections on the left under a search, in a player's order since D516 (General, Bots, Files, Advanced, About): Bots, the client's display
   time and every delay, the bots' at once (`Bots.Delays`), the relay's from the next start, the host's raised ones once
-  it runs; Advanced (Network before D516), the captures from the next start and their folder, and the advanced tools (D513); General
+  it runs, the banking (D405) and the AI's conduct in fights, spectators and readiness, from each bot's next fight
+  (`Bots.Conduct`, D596); Advanced (Network before D516), the captures from the next start and their folder, and the advanced tools (D513); General
   (Appearance before D516), the language and the layout given back; Files, the project, the database, the game's folder, chosen from the next start or the launcher's (D502), the client's data and `app.json`, copied or opened; About, the version, the
   client build, the update (D173) and the licences. A value changed shows a bar and an arrow giving its default back.
 - **The modules' pages** (D333): in the editor's tabs, opened from the View menu or the search. A module's page
@@ -1221,7 +1240,7 @@ bottom panel and the Details hidden until needed.
   `CapturesNoticeViewModel` until then, and the Advanced settings say the same always (Network before D516). The app reads the
   file before the host, which starts with them (`HostRunner`, `BotHost.CreateBuilder(args, settings)`), its own
   configuration and command line winning over them.
-- Smithmagic (D590, D591, D593): the profile has no setting. While the character smithmagics or is in a workshop, the
+- Smithmagic (D603, D604, D606): the profile has no setting. While the character smithmagics or is in a workshop, the
   character's tab shows the smithmagic workspace (`SmithmagicWorkspaceView`, `SmithmagicWorkspaceViewModel`) in the map's
   place, a Workshop | Map switch under it bringing the map back until the workshop closes. The workspace edits the setup of
   the item the workshop holds (`ItemSetupViewModel`: a row a line with the characteristic's picture, its value now and range,
@@ -1231,23 +1250,23 @@ bottom panel and the Details hidden until needed.
   minute, its outcomes, the magic pool's sparkline, its last runes with their move and cost), counts its kamas at the
   marketplace's prices with « Refresh rune prices », sums it up once over,
   and lists the setups saved, searched, each to copy to an item of its type, export, import or delete. Below 860 pixels the
-  run's column goes under the setup. A run that ends of itself is toasted as such. The Restock section (D594) turns the restock on and sets its
+  run's column goes under the setup. A run that ends of itself is toasted as such. The Restock section (D607) turns the restock on and sets its
   quantity, its price rule (the price known plus a margin, or a cap a rune, `RestockCapViewModel`) and its spending limit; the
   run's panel shows a trip's steps and the rune's lots, the costs and a list of their own the purchases, the summary the runes
   bought apart from those used, and the workspace says the item is in the bags while the trip goes on. « Refresh rune prices »
-  (D595) asks the runes' marketplace open in place (`IMarketRefresh`), else the smithmagic run between two runes, else sends the
+  (D608) asks the runes' marketplace open in place (`IMarketRefresh`), else the smithmagic run between two runes, else sends the
   idle bot on a price trip (`IPriceTrips`, « Fetch prices at the HDV »), disabled with its reason otherwise; the run's panel
   follows that trip as a run's (« Reading prices 12/40 »), the workspace staying while it goes; the costs say the oldest price's
   age, and the Restock section holds the setup's refresh before a run and its hours.
-- **The craft and farming pages** (D598, `D3B.App.ViewModels.Crafting`, `D3B.App.ViewModels.Farming`, `CraftView`, `FarmingView`):
+- **The craft and farming pages** (D611, `D3B.App.ViewModels.Crafting`, `D3B.App.ViewModels.Farming`, `CraftView`, `FarmingView`):
   two tabs of the editor, opened by the Library's header (a hammer, crossed swords), the View menu and the palette, read while
   they show, made again only when an input, a price, the loot or the language changed. They read the host through
-  `ProfitSources` (`D3B.App.ViewModels.Market`): D597's recipes, drops and sub-areas' monsters, the prices (`PriceBook`, each
+  `ProfitSources` (`D3B.App.ViewModels.Market`): D610's recipes, drops and sub-areas' monsters, the prices (`PriceBook`, each
   lot's from `IItemLotPrices`, else the cheapest lot of `IItemPrices` flagged as an estimate, 24 h before stale), the trips
-  (`IItemPriceTrips`, through `PriceFetchesViewModel` and `PriceFetchesView`, D601: « Fetch prices » for what is missing or old,
+  (`IItemPriceTrips`, through `PriceFetchesViewModel` and `PriceFetchesView`, D614: « Fetch prices » for what is missing or old,
   its arrow's « Fetch all (ignore the cache) » and « Fetch sales histories » for every item shown, every item on one trip, those
   without a price first then the most valuable, each tooltip saying about how long they take, and « Stop » while one goes,
-  D604), the characters online and known (`ProfitCharacters`)
+  D617), the characters online and known (`ProfitCharacters`)
   and their loot (`ILootHistory`).
   The reckoning is `D3B.Bot`'s, pure: `ExactLots` splits a quantity into the lots on sale, largest first, never more;
   `CraftPlanner` chooses buy or craft down the tree and lists what to buy; `DropRates`, `FarmingForecasts` and `LootCalibration`
@@ -1256,14 +1275,14 @@ bottom panel and the Details hidden until needed.
   `Themes/Styles.axaml`). The smithmagic workspace's header says the item's craft cost and, with the runes spent, the whole.
   The farming page's drops and resources say what the marketplace sells a day over 30 days, the last 24 hours, the week and
   the month's line in its tooltip (`Controls.Sparkline`), and the days selling the fights' count takes, flagged past 7 days
-  (`FarmingVolumeViewModel`, D600), from `ProfitSources.History`; the resources sort by worth, sales or days to sell.
-  The craft page's « Batch » tab (`CraftBatchViewModel`, D602) costs every recipe its filters keep with the same `CraftPlanner`,
+  (`FarmingVolumeViewModel`, D613), from `ProfitSources.History`; the resources sort by worth, sales or days to sell.
+  The craft page's « Batch » tab (`CraftBatchViewModel`, D615) costs every recipe its filters keep with the same `CraftPlanner`,
   for one item, the plans kept by item until a price changes; its rows (`CraftBatchRowViewModel`) say the sale price, profit,
   margin and `ItemHistory.Sold` over 1, 7 and 30 days, sorted by any column, and its own
   `PriceFetchesViewModel` takes the crafts and their ingredients, the histories the crafts alone. Its filters are kept in
   `app.json` (`AppPreferences.CraftBatch`). `PriceBook.Version` moves at most once every 3 seconds and folds the histories'
-  changes in; the trip's end shows all at once (`PriceBook.Settle`, D603).
-  The craft page's « Exos » tab (`ExoRankingViewModel`, D605) ranks each item a smith forges and each exo it can take and
+  changes in; the trip's end shows all at once (`PriceBook.Settle`, D616).
+  The craft page's « Exos » tab (`ExoRankingViewModel`, D618) ranks each item a smith forges and each exo it can take and
   overmage its listing shows (`ExoRowViewModel`), priced by `ExoProfit` from `ProfitSources.Listings`, `ExoRuns` and
   `Setups`, sorted by any column, the rows lacking a figure last; the items never listed counted and fetched first. Its filters,
   chance and base roll are kept in `app.json` (`AppPreferences.ExoRanking`) and given to every workspace (`ExoDefaults`),
@@ -1313,18 +1332,18 @@ cells in session 9f3 (D275); the NPCs and their dialogs in session 7d3b (D383).
   end, a new map or an exchange, counted), taught by `NpcLearner` from every game connection and read back into
   `KnownNpcs` before the host starts, written as the bots see them, as the graphics are. Ids only: the server sends no name
   nor text. Migration `Npcs`.
-- **The marketplaces' prices** (`PriceRecorder`, D592): `Prices`, by game server and item, the cheapest price of one, its lot
+- **The marketplaces' prices** (`PriceRecorder`, D605): `Prices`, by game server and item, the cheapest price of one, its lot
   and when it was listed, the freshest each, read back into `ItemPrices` before the host starts and written as the bots see
-  them, as the graphics are. Migration `MarketPrices`; each lot's cheapest price with it, as `size:price` pairs (`Lots`, D597,
+  them, as the graphics are. Migration `MarketPrices`; each lot's cheapest price with it, as `size:price` pairs (`Lots`, D610,
   migration `CraftAndFarming`).
-- **The items' sales histories** (`HistoryRecorder`, D600): `Histories`, by game server and item, when the history was read
+- **The items' sales histories** (`HistoryRecorder`, D613): `Histories`, by game server and item, when the history was read
   and its hours and days, each series as `time:price:quantity` triples, the time in Unix milliseconds, the latest each, read back
   into `ItemHistories` before the host starts and written as the bots read them. Migration `SalesHistories`.
-- **The equipment's listings** (`ListingRecorder`, D605): `Listings`, by game server and item, when it was listed and its
+- **The equipment's listings** (`ListingRecorder`, D618): `Listings`, by game server and item, when it was listed and its
   objects as `uid:price:effect=value,…` separated by `;`, the latest each, read back into `ItemListings`. **The exo runs**
-  (`ExoRunRecorder`, D605): `ExoRuns`, one row a run, its item, stat, exo runes, kamas, success and times, read back into
+  (`ExoRunRecorder`, D618): `ExoRuns`, one row a run, its item, stat, exo runes, kamas, success and times, read back into
   `ExoRuns`. Migration `ExoListings`.
-- **The fights' loot** (`LootRecorder`, D597): `Loots`, one row a fight of a character, its end, map, monsters, items,
+- **The fights' loot** (`LootRecorder`, D610): `Loots`, one row a fight of a character, its end, map, monsters, items,
   duration and prospecting, read back into `LootHistory` before the host starts and written as the bots record them.
   Migration `CraftAndFarming`.
 - **Runs** (`RunRecorder`, `RunBook`, D146): each activity's run, its character, profile, times and outcome, the items it
@@ -1510,7 +1529,9 @@ Pure logic with no I/O, in `D3B.Engine`, which references `D3B.Data` for the cel
   also teleports, from every map the server lets it teleport from and has not refused a teleport from, to the
   zaap of every map it knows one on whose cost it carries (`TeleportCost`), one change like the others (D83). It gives
   the cells each map is left from (`ExitCells`), a door's around its element. Built once per pack and shared; a search
-  keeps its state in its own arrays, and takes under 0.7 ms (measured with BenchmarkDotNet, dropped in D400).
+  keeps its state in its own arrays, and takes under 0.7 ms (measured with BenchmarkDotNet, dropped in D400). A vertex of a
+  sub-area or a map the rules avoid (`WorldPathRules.AvoidedSubAreas`, `AvoidedMaps`) costs 100,000 more to enter, over any path
+  entering none: the search crosses the fewest of them first, then makes the fewest changes, and none becomes unreachable (D599).
 - The rules of a fight, in `D3B.Engine.Fights` (9c, D185 to D190), pure, on the pack's catalogs (D182):
   - `Combatant`, a fighter as the rules see it: team, cell, AP, MP, range, lock, dodge, life, summons, breed or monster,
     its grade and properties, summoner, states, and the buffs it holds by the spell that gave each (`HeldBuff`, D227). `CellSet`, a set of a map's cells as 560 bits, which the rules pass around

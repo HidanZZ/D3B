@@ -1,11 +1,11 @@
-# Smithmagic's workspace (D593)
+# Smithmagic's workspace (D606)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md).
 
-## D593: The smithmagic workspace sets each line on a slider beside the runes at hand, counts the run's kamas at the marketplace's prices, bounds a run by runes and kamas, paces it x1 to x3 never below D3B's pause, and sums it up once over
+## D606: The smithmagic workspace sets each line on a slider beside the runes at hand, counts the run's kamas at the marketplace's prices, bounds a run by runes and kamas, paces it x1 to x3 never below D3B's pause, and sums it up once over
 
-*2026-11-29, outside the roadmap's steps, the owner's ask after D591: "unreasonably ambitious", icons for the runes and the
-lines, sliders, the runes' prices from the marketplace. Builds D590, D591, D592; leans on D154, D265, D343.*
+*2026-11-29, outside the roadmap's steps, the owner's ask after D604: "unreasonably ambitious", icons for the runes and the
+lines, sliders, the runes' prices from the marketplace. Builds D603, D604, D605; leans on D154, D265, D343.*
 
 - **The lines.** Each row shows the characteristic's picture, its value now and range, its target as a field and as a slider
   over the natural range (`RuneLineSlider`: the value now filled and marked, DofusFM's overmage threshold, `MaxForOver`, marked
@@ -19,7 +19,7 @@ lines, sliders, the runes' prices from the marketplace. Builds D590, D591, D592;
   extractor halves them to 32, as the items' (D265), into a pack entry of their own, `icons/characteristics`, keyed by the
   characteristic. **No format bump**: a pack written before has no such entry and draws the lines without pictures.
   Rejected: a seventh table in `IconCatalog`, which would change its layout and make every older pack lose all its icons.
-- **The costs.** A rune's price is the freshest the marketplace showed a bot (`IItemPrices`, D592); the run counts each rune
+- **The costs.** A rune's price is the freshest the marketplace showed a bot (`IItemPrices`, D605); the run counts each rune
   at its price as its result came (`SmithmagicSession`), and a rune of no known price costs nothing and is counted apart, so
   that the kamas said are never more than were spent. A price older than a day is said stale. « Refresh rune prices » asks
   the character's open marketplace (`IMarketRefresh`) for every tier of the lines of the setup shown and of every setup saved:

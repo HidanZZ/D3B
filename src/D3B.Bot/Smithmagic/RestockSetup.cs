@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>Whether and how a smithmagic run buys the runes it lacks on the runes' marketplace, saved with the item's setup (D594, D596).</summary>
+/// <summary>Whether and how a smithmagic run buys the runes it lacks on the runes' marketplace, saved with the item's setup (D607, D609).</summary>
 /// <remarks>
 /// Off unless the player turns it on. A run restocks once a rune it needs is out, none left: one trip then buys one lot of
 /// each rune of the setup out at that moment, the lot each rune's own (<see cref="LotOf"/>), never paying one more than its

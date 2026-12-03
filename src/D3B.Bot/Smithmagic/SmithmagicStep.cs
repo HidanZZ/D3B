@@ -1,6 +1,6 @@
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>A rune a run passed: the rune, its line, the line before and after, how it went, the magic pool left and what the rune cost (D593).</summary>
+/// <summary>A rune a run passed: the rune, its line, the line before and after, how it went, the magic pool left and what the rune cost (D606).</summary>
 /// <param name="Rune">The rune's item.</param>
 /// <param name="Characteristic">The line it was passed on.</param>
 /// <param name="Before">The line's value before.</param>

@@ -5,7 +5,7 @@ using D3B.Data.Dungeons;
 
 namespace D3B.Bot.Dungeons;
 
-/// <summary>A dungeon left from its boss's room, the boss not fought, with an item such as the recall potion, by a character alone or each member of a group by itself (D608).</summary>
+/// <summary>A dungeon left from its boss's room, the boss not fought, with an item such as the recall potion, by a character alone or each member of a group by itself (D621).</summary>
 /// <remarks>
 /// Measured on the owner's captures of client 3.7.14.18: the rooms of dungeon 36 hold no NPC and no element, so the client
 /// offers no way out before the boss's room but an item; the boss's room is the one whose group holds a boss of the

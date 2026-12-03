@@ -11,8 +11,7 @@ namespace D3B.App.Tests.ViewModels;
 [UiThread]
 public sealed class FightSettingsTests : IAsyncDisposable
 {
-    private static readonly string[] _texts =
-        ["GroupFights", "SettingFightClose", "SettingFightCloseDetail", "SettingFightSpectators", "SettingFightSpectatorsDetail", "SettingFightParty", "SettingFightPartyDetail"];
+    private static readonly string[] _texts = ["SettingFightClose", "SettingFightCloseDetail", "SettingFightParty", "SettingFightPartyDetail"];
 
     private readonly TestPlay _play = new();
     private readonly TemporaryDirectory _directory = new();
@@ -44,26 +43,25 @@ public sealed class FightSettingsTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task EachFightSettingIsOnByDefaultAndTheBotsUseOneTurnedOffAtOnce()
+    public async Task TheCloseAndPartySettingsAreOnByDefaultAndTheBotsUseOneTurnedOffAtOnce()
     {
         var settings = await RunningAsync(AppPreferences.Load(PreferencesPath));
-        var live = _play.Bots.FightPreferences;
 
-        Assert.Equal((true, true, true), (settings.FightCloses, settings.FightRefusesSpectators, settings.FightOpensToParty));
+        Assert.Equal((true, true), (settings.FightCloses, settings.FightOpensToParty));
         Assert.False(settings.Bots.HasChanges);
 
         settings.FightCloses = false;
         settings.FightOpensToParty = false;
 
-        Assert.Equal((false, true, false), (live.Closes, live.RefusesSpectators, live.OpensToParty));
+        Assert.Equal((false, false, false), (_play.Bots.Conduct.Closes, _play.Bots.Conduct.OpensToParty, _play.Bots.Conduct.AllowsSpectators));
         Assert.True(settings.Bots.HasChanges);
 
         settings.ResetFightCloseCommand.Execute(null);
         settings.ResetFightPartyCommand.Execute(null);
 
-        Assert.Equal((true, true, true), (live.Closes, live.RefusesSpectators, live.OpensToParty));
+        Assert.Equal(FightConduct.Default, _play.Bots.Conduct);
         Assert.False(settings.Bots.HasChanges);
-        Assert.DoesNotContain(FightPreferences.ClosesKey, AppPreferences.Load(PreferencesPath).Host.Keys);
+        Assert.DoesNotContain(FightConduct.ClosesKey, AppPreferences.Load(PreferencesPath).Host.Keys);
     }
 
     [Fact]
@@ -71,14 +69,14 @@ public sealed class FightSettingsTests : IAsyncDisposable
     {
         var settings = await RunningAsync(AppPreferences.Load(PreferencesPath));
 
-        settings.FightRefusesSpectators = false;
+        settings.FightOpensToParty = false;
 
-        Assert.Equal("False", AppPreferences.Load(PreferencesPath).Host[FightPreferences.RefusesSpectatorsKey]);
+        Assert.Equal("False", AppPreferences.Load(PreferencesPath).Host[FightConduct.OpensToPartyKey]);
 
         var reloaded = new SettingsViewModel(_localizer, AppPreferences.Load(PreferencesPath), _ => { }, new Toasts());
 
-        Assert.Equal((true, false, true), (reloaded.FightCloses, reloaded.FightRefusesSpectators, reloaded.FightOpensToParty));
-        Assert.True(reloaded.IsFightSpectatorsOff);
+        Assert.Equal((true, false), (reloaded.FightCloses, reloaded.FightOpensToParty));
+        Assert.True(reloaded.IsFightPartyOff);
     }
 
     [Fact]
@@ -86,11 +84,11 @@ public sealed class FightSettingsTests : IAsyncDisposable
     {
         var settings = await RunningAsync(AppPreferences.Load(PreferencesPath));
 
-        settings.Filter = "spectators";
+        settings.Filter = "party";
 
         Assert.True(settings.IsFightsShown);
         Assert.False(settings.FightCloseRow.IsShown);
-        Assert.True(settings.FightSpectatorsRow.IsShown);
+        Assert.True(settings.FightPartyRow.IsShown);
 
         Assert.All(_texts, key =>
         {

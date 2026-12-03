@@ -1,11 +1,11 @@
-# Smithmagic's restock (D594)
+# Smithmagic's restock (D607)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md).
 
-## D594: A smithmagic run lacking a rune may buy it on the nearest runes' marketplace, off by default, a lot at a time at the price just listed and within caps and a spending limit, then comes back to the same workshop, or ends saying why
+## D607: A smithmagic run lacking a rune may buy it on the nearest runes' marketplace, off by default, a lot at a time at the price just listed and within caps and a spending limit, then comes back to the same workshop, or ends saying why
 
-*2026-11-29, outside the roadmap's steps, the owner's ask after D593: the run restocks its runes by itself, safety first. Builds
-D79, D83, D590, D591, D592, D593; leans on D2, D154.*
+*2026-11-29, outside the roadmap's steps, the owner's ask after D606: the run restocks its runes by itself, safety first. Builds
+D79, D83, D603, D604, D605, D606; leans on D2, D154.*
 
 - **Measured** on the owner's capture of 2026-11-29 21:25 local, client 3.7.14.18, with a decoder never committed that printed ids
   and numbers only: three purchases, a lot of 1 then twice a lot of 10. The client buys by `MarketBuyRequest` (`kbf`): the lot's size
@@ -15,7 +15,7 @@ D79, D83, D590, D591, D592, D593; leans on D2, D154.*
   the stack bought added to, the weight, a text, then the result (`MarketBuyResultEvent`, `jzx`: the offer and true). `kas` also came
   once with no purchase, for the item followed. The rune's marketplace of map 212601859 is listed there as interactive 318 offering
   skill 355, whose use (no duration) opens it to buy; the client's hints place it on that very map, picture 220 of their category 2,
-  on five maps in all. Pinned for 3.7.14.18, mapping format 30; `scripts/mapping.cs` holds with the 5 captures, 0 frames not
+  on five maps in all. Pinned for 3.7.14.18, mapping format 31; `scripts/mapping.cs` holds with the 5 captures, 0 frames not
   understood. **Inferred**, not measured: the request's other fields, the result's first field (an enumeration of six values, a
   refusal's reason likely), and what the server answers a refused purchase or a lot bought by someone else meanwhile.
 - **Buying** (`MarketBuying`): a lot is bought only at the price the marketplace lists just before, the item followed, listed,
@@ -26,7 +26,7 @@ D79, D83, D590, D591, D592, D593; leans on D2, D154.*
 - **The setup** (`RestockSetup`, saved in the item's JSON file, off unless turned on, a setup saved before reading as off): the
   quantity each rune is brought to (100 by default), the cap of one rune's price, automatic (the price known before the trip plus a
   margin, 20 % by default, a rune of no known price not bought) or set by hand for each rune (a rune with none not bought), and a
-  spending limit for the run's purchases (100,000 kamas by default). The kamas budget of D593 counts the purchases too, beside the
+  spending limit for the run's purchases (100,000 kamas by default). The kamas budget of D606 counts the purchases too, beside the
   runes used at their prices: a rune bought then used counts twice, so that the budget is never passed. The session keeps the
   purchases and their kamas apart from the runes used.
 - **The trip** (`RestockTrip`): when DofusFM chooses a rune no stack holds (`StrategyPause.MissingRune`) and the setup restocks, the

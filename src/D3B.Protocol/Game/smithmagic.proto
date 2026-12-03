@@ -1,4 +1,4 @@
-// Smithmagic: the workshop the player opens and puts an item in, a rune applied to the item and the forge's result (D590).
+// Smithmagic: the workshop the player opens and puts an item in, a rune applied to the item and the forge's result (D603).
 // Measured on the owner's capture of 2026-11-29, client 3.7.14.18: a workshop opened twice, 38 runes on 6 items.
 syntax = "proto3";
 
@@ -10,7 +10,7 @@ import "Readable/options.proto";
 option csharp_namespace = "D3B.Protocol.Game";
 
 // A craft workshop opened, the smithmagic one among them, once its element was used: the skill used, which the element's
-// use names too. Measured on the owner's capture of 2026-11-29 (client 3.7.14.18, D590): it follows the inventory, which
+// use names too. Measured on the owner's capture of 2026-11-29 (client 3.7.14.18, D603): it follows the inventory, which
 // the server sends whole (InventoryContentEvent) as the workshop opens and again each time the player ticks or unticks the
 // bank's resources, then holding them too.
 message WorkshopStartedEvent {
@@ -18,7 +18,7 @@ message WorkshopStartedEvent {
 }
 
 // Applies objects of a stack of the workshop's inventory to the item in the smithmagic workshop: a rune, one at a time, as
-// the player clicks it. Measured on the owner's capture of 2026-11-29 (38 requests, D590): the server answers 68 ms later
+// the player clicks it. Measured on the owner's capture of 2026-11-29 (38 requests, D603): the server answers 68 ms later
 // with the rune put in the workshop (ExchangeObjectsAddedEvent), its stack lessened (ObjectQuantityEvent) or deleted
 // (ObjectDeletedEvent), the rune taken out, the forge's result (SmithmagicResultEvent), the item changed and the weight,
 // then a response of its own. The item is never named: the workshop's own.

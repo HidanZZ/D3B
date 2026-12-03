@@ -41,8 +41,8 @@ public sealed class SettingsCategoriesTests
         Assert.Equal(["Mode", "Resources"], Keys(what.InView));
         Assert.False(what.HasAdvanced);
         Assert.Equal(["Place", "Area", "SubAreas"], Keys(where.InView));
-        Assert.Equal(["IsolatedMaps", "UseZaaps", "ZaapSaving"], Keys(where.Advanced));
-        Assert.Equal(["DepositTo", "Deposit"], Keys(bank.InView));
+        Assert.Equal(["IsolatedMaps", "SafeJourneys", "UseZaaps", "ZaapSaving"], Keys(where.Advanced));
+        Assert.Equal(["DepositTo", "Deposit", "KeepEquipment"], Keys(bank.InView));
         Assert.Equal(["OwnBanking"], Keys(bank.Advanced));
         Assert.Contains("AiFights", Keys(care.InView));
         Assert.Contains("AfterFight", Keys(care.Advanced));
@@ -113,7 +113,7 @@ public sealed class SettingsCategoriesTests
 
         ((FlagFieldViewModel)editor.FieldOf("UseZaaps")!).Value = false;
 
-        Assert.Equal(["IsolatedMaps", "UseZaaps"], Keys(where.Advanced));
+        Assert.Equal(["IsolatedMaps", "SafeJourneys", "UseZaaps"], Keys(where.Advanced));
     }
 
     [Fact]

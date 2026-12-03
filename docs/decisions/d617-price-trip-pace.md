@@ -1,20 +1,20 @@
-# The price trips' pace (D604)
+# The price trips' pace (D617)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md).
 
-## D604: A price trip reads every item of its press in one trip, at a pace the settings choose, normal, fast or very fast, never under 120 ms between two requests, and a press stops it, the character coming back with what it read
+## D617: A price trip reads every item of its press in one trip, at a pace the settings choose, normal, fast or very fast, never under 120 ms between two requests, and a press stops it, the character coming back with what it read
 
-*2026-12-02, outside the roadmap's steps, asked by the owner: 600 items took six presses of D601's hundred and about 11 minutes.
-Supersedes D601's hundred a press and the « n / 100 » of D603's progress; builds on D151, D592, D597, D599, D600, D601, D603.*
+*2026-12-02, outside the roadmap's steps, asked by the owner: 600 items took six presses of D614's hundred and about 11 minutes.
+Supersedes D614's hundred a press and the « n / 100 » of D616's progress; builds on D151, D605, D610, D612, D613, D614, D616.*
 
 - **Measured.** The owner's capture of 2026-12-02 16:07: 100 items in about 110 s, a price or a history every 0.55 s. Each item
   is followed, its price answered within 60 ms, then `BotDelays.BetweenSteps` (0.5 s), then its history, answered, then 0.5 s:
   1.12 s an item, the waits nine tenths of it.
 - **No cap.** `PriceFetchesViewModel` gives each press its way's whole list, the items without a price first then the most
-  valuable (D601's order); `AtMost`, the turn of the items a press read and the « press again for the rest » line are removed.
+  valuable (D614's order); `AtMost`, the turn of the items a press read and the « press again for the rest » line are removed.
   Each tooltip says how many items and about how long they take, « 600 objets, environ 4 min », from
   `IItemPriceTrips.DurationOf`: two requests an item, each 60 ms of answer and the pace's wait, the journeys aside. The
-  progress, « n / N relevés », stays (D603).
+  progress, « n / N relevés », stays (D616).
 - **The pace.** `BotDelays.MarketPace` (`Delays:MarketPace` in `app.json` and the host's configuration: `Normal`, `Fast`,
   `Fastest`, unset for normal) gives `BotDelays.BetweenMarketRequests`: `BetweenSteps` at the normal pace, two fifths of it fast,
   a fifth of it very fast, never under `BotDelays.LeastBetweenMarketRequests`, 120 ms, twice the server's measured answer. With

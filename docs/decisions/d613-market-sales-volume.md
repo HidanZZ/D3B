@@ -1,11 +1,11 @@
-# The marketplace's sales volume (D600)
+# The marketplace's sales volume (D613)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md).
 
-## D600: Every item's sales history the marketplaces give is kept by server, replaced by the latest, a price trip asks it right after each price unless one younger than 6 hours is known, and the farming page says what the marketplace sells a day and the days selling the fights' drops takes, flagged past 7 days
+## D613: Every item's sales history the marketplaces give is kept by server, replaced by the latest, a price trip asks it right after each price unless one younger than 6 hours is known, and the farming page says what the marketplace sells a day and the days selling the fights' drops takes, flagged past 7 days
 
 *2026-11-30, outside the roadmap's steps, asked by the owner: the farming estimator should say whether the loot it forecasts
-can be sold. Builds on D592, D597, D598, D599.*
+can be sold. Builds on D605, D610, D611, D612.*
 
 - **What was measured.** The owner's capture of 2026-11-29 (client 3.7.14.18) opens one history, a rune's, read with a decoder
   never committed (`docs/client-game.md`, "The game, at the marketplace"). The request holds the item's id alone; the client sent

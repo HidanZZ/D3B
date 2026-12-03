@@ -1,6 +1,6 @@
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>Why the walk to a smithmagic workshop, before a run started from a saved setup, ended the run (D596).</summary>
+/// <summary>Why the walk to a smithmagic workshop, before a run started from a saved setup, ended the run (D609).</summary>
 public enum WorkshopEnd
 {
     /// <summary>The pack was written before it said which smithmagic skill works on each item type: it is to be updated.</summary>

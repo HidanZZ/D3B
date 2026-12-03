@@ -4,7 +4,7 @@ using D3B.Protocol.Game;
 
 namespace D3B.Bot.Market;
 
-/// <summary>Reads an item's price out of what a marketplace lists of it (D592), an equipment item's objects with their lines (D605), and its sales out of its history (D600).</summary>
+/// <summary>Reads an item's price out of what a marketplace lists of it (D605), an equipment item's objects with their lines (D618), and its sales out of its history (D613).</summary>
 public static class MarketPrices
 {
     /// <summary>Gets the lots every marketplace sells by, smallest first, which its prices list in order, as the earlier tool read them on client 3.6.</summary>
@@ -45,7 +45,7 @@ public static class MarketPrices
         return cheapest;
     }
 
-    /// <summary>Gets the cheapest price of each lot size a marketplace lists of an item (D597).</summary>
+    /// <summary>Gets the cheapest price of each lot size a marketplace lists of an item (D610).</summary>
     /// <param name="listed">What the marketplace lists of the item: its offers, each its price by lot.</param>
     /// <param name="lotSizes">The lots the marketplace sells by, in the order the prices list them; none for <see cref="DefaultLotSizes"/>.</param>
     /// <returns>Each size someone sells, by ascending size, with the price of its cheapest offer, the whole lot's.</returns>
@@ -76,7 +76,7 @@ public static class MarketPrices
         return [.. cheapest.Select(pair => new LotPrice(pair.Key, pair.Value))];
     }
 
-    /// <summary>Reads an equipment item's objects out of what a marketplace lists of it, each with its lines (D605).</summary>
+    /// <summary>Reads an equipment item's objects out of what a marketplace lists of it, each with its lines (D618).</summary>
     /// <param name="listed">What the marketplace lists of the item: its offers, each an object with its effects.</param>
     /// <param name="lotSizes">The lots the marketplace sells by, in the order the prices list them; none for <see cref="DefaultLotSizes"/>.</param>
     /// <param name="seenAt">When it listed them.</param>
@@ -125,7 +125,7 @@ public static class MarketPrices
         return objects.Count > 0 ? new ItemListing(listed.ItemId, seenAt, objects.ToImmutable()) : null;
     }
 
-    /// <summary>Reads an item's sales history out of a marketplace's answer (D600).</summary>
+    /// <summary>Reads an item's sales history out of a marketplace's answer (D613).</summary>
     /// <param name="itemId">The item asked.</param>
     /// <param name="answer">The answer: its sales by hour and by day.</param>
     /// <param name="seenAt">When the marketplace gave it.</param>

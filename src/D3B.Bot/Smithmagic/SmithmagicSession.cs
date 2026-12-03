@@ -3,7 +3,7 @@ using D3B.Bot.Market;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>What a smithmagic run did so far: its runes by item and by outcome, the kamas they cost, its latest runes and magic pools, its purchases and restock, and why it ended (D593, D594).</summary>
+/// <summary>What a smithmagic run did so far: its runes by item and by outcome, the kamas they cost, its latest runes and magic pools, its purchases and restock, and why it ended (D606, D607).</summary>
 /// <remarks>
 /// The activity replaces it whole after each rune, from the thread that runs it, and the app reads it every 250 ms, as the
 /// activity's report (D131): it is immutable. A rune's cost is its marketplace price as known when its result came; a rune of
@@ -56,13 +56,13 @@ public sealed record SmithmagicSession
     /// <summary>Gets the line the end names: the exo found or the line that dropped.</summary>
     public int? EndCharacteristic { get; init; }
 
-    /// <summary>Gets the lots of runes the run bought, the newest first (D594).</summary>
+    /// <summary>Gets the lots of runes the run bought, the newest first (D607).</summary>
     public ImmutableArray<SmithmagicPurchase> Purchases { get; init; } = [];
 
     /// <summary>Gets the kamas the run's purchases cost, apart from <see cref="KamasSpent"/>, the runes used at their prices.</summary>
     public long KamasBought { get; init; }
 
-    /// <summary>Gets the trip to the runes' marketplace as it goes, a restock's or a price trip's, if one goes on (D595).</summary>
+    /// <summary>Gets the trip to the runes' marketplace as it goes, a restock's or a price trip's, if one goes on (D608).</summary>
     public MarketTripStep? Trip { get; init; }
 
     /// <summary>Gets why a restock ended the run, when it did.</summary>
@@ -71,10 +71,10 @@ public sealed record SmithmagicSession
     /// <summary>Gets the rune the restock's end names, if any.</summary>
     public int? RestockRune { get; init; }
 
-    /// <summary>Gets why a price trip ended the run, when it did (D595).</summary>
+    /// <summary>Gets why a price trip ended the run, when it did (D608).</summary>
     public MarketTripEnd? PricesEnd { get; init; }
 
-    /// <summary>Gets where the walk to a workshop stands, if one goes on, before a run started from a saved setup (D596).</summary>
+    /// <summary>Gets where the walk to a workshop stands, if one goes on, before a run started from a saved setup (D609).</summary>
     public WorkshopPhase? Workshop { get; init; }
 
     /// <summary>Gets why the walk to a workshop ended the run, when it did.</summary>

@@ -1,15 +1,15 @@
-# The exo profit (D605)
+# The exo profit (D618)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md).
 
-## D605: The marketplace's equipment listings are read object by object, and the craft page's « Exos » tab and the smithmagic workspace say for each item and exo or overmage the cheapest object with it, what making it costs and the margin, the chance an exo rune takes 1 % until the player's runs measure it
+## D618: The marketplace's equipment listings are read object by object, and the craft page's « Exos » tab and the smithmagic workspace say for each item and exo or overmage the cheapest object with it, what making it costs and the margin, the chance an exo rune takes 1 % until the player's runs measure it
 
 *2026-12-02, outside the roadmap's steps, asked by the owner: which exos and overmages are worth making against what the
-marketplace sells them for. Builds on D590, D594, D595, D597, D598, D600, D601, D602, D603, D604.*
+marketplace sells them for. Builds on D603, D607, D608, D610, D611, D613, D614, D615, D616, D617.*
 
 - **Read.** An equipment's `MarketItemPricesEvent` gives each object its effects: `MarketOffer.item_type = 4` and
   `repeated ObjectEffect effects = 5`, the inventory's `ObjectEffect`, measured on the owner's 15 captures of 3.7.14.18
-  (3,502 equipment offers of 161 items, 1,459 with an exo) and pinned, mapping format 31. Only the effects of a number are kept,
+  (3,502 equipment offers of 161 items, 1,459 with an exo) and pinned, mapping format 32. Only the effects of a number are kept,
   a date's or a weapon's damage being other fields of the oneof. `MarketPrices.Listing` keeps each object of an effect at its
   cheapest price of one (`ItemListing`, `ListedObject`, `ListedEffect`); the observer records it into `ItemListings`
   (`IItemListings`) for the items of the equipment's marketplaces only, by server and item, the latest replacing the item's.
@@ -38,8 +38,8 @@ marketplace sells them for. Builds on D590, D594, D595, D597, D598, D600, D601, 
 - **The « Exos » tab.** The craft page's third tab ranks every item a smith forges (`ForgemagusCatalog`) of lines: a row an
   item and an exo it can take and each overmage its listing shows, with its level, type, cheapest with it, base, cost, margin,
   margin % and sales over 30 days, sortable by any column, the rows lacking a figure last; filtered by type, level, stat (each
-  exo, « Overmage »), the base's least roll and the chance, the 150 first drawn, the rows in sight only (D603). An item never
-  listed has no row: it is counted and its trips fetch it first (D601, D604). The filters are kept in `app.json`
+  exo, « Overmage »), the base's least roll and the chance, the 150 first drawn, the rows in sight only (D616). An item never
+  listed has no row: it is counted and its trips fetch it first (D614, D617). The filters are kept in `app.json`
   (`AppPreferences.ExoRanking`).
 - **Rejected.** Keeping only each listing's reading: a new least roll would need the marketplace read again. An overmage's
   rate measured: the activity never aims at one. A chance of 0 after failures only: one unlucky run would make an exo free.

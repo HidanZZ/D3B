@@ -549,7 +549,7 @@
                                 </Border>
                             </StackPanel>
                         </StackPanel>
-                        <!--  Which of its team's options the AI sets in a fight, every bot's, from the next placement (D607).  -->
+                        <!--  How the AI sets up every bot's fights, from each bot's next fight: closed, spectators, the party, the readiness (D590, D596, D620, D622).  -->
                         <StackPanel
                             Classes="Group"
                             IsVisible="{Binding IsFightsShown}"
@@ -592,7 +592,7 @@
                                 <Border Classes="SRow" IsVisible="{Binding FightSpectatorsRow.IsShown}">
                                     <Panel>
                                         <Border Classes="Rule" />
-                                        <Border Classes="Bar" IsVisible="{Binding IsFightSpectatorsOff}" />
+                                        <Border Classes="Bar" IsVisible="{Binding FightSpectators}" />
                                         <Grid Classes="RowBody" ColumnDefinitions="*,Auto">
                                             <StackPanel VerticalAlignment="Center">
                                                 <TextBlock Classes="RowTitle" Text="{Binding FightSpectatorsRow.Label}" />
@@ -603,11 +603,11 @@
                                                 Orientation="Horizontal"
                                                 Spacing="8"
                                                 VerticalAlignment="Center">
-                                                <CheckBox AutomationProperties.Name="{Binding FightSpectatorsRow.Label}" IsChecked="{Binding FightRefusesSpectators}" />
+                                                <CheckBox AutomationProperties.Name="{Binding FightSpectatorsRow.Label}" IsChecked="{Binding FightSpectators}" />
                                                 <Button
                                                     AutomationProperties.Name="{l:Tr ResetDefault}"
                                                     Classes="Reset"
-                                                    Classes.Shown="{Binding IsFightSpectatorsOff}"
+                                                    Classes.Shown="{Binding FightSpectators}"
                                                     Command="{Binding ResetFightSpectatorsCommand}"
                                                     ToolTip.Tip="{l:Tr ResetDefault}">
                                                     <c:Icon
@@ -651,9 +651,40 @@
                                         </Grid>
                                     </Panel>
                                 </Border>
+                                <Border Classes="SRow" IsVisible="{Binding FightReadyAtOnceRow.IsShown}">
+                                    <Panel>
+                                        <Border Classes="Rule" />
+                                        <Border Classes="Bar" IsVisible="{Binding FightReadyAtOnce}" />
+                                        <Grid Classes="RowBody" ColumnDefinitions="*,Auto">
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Classes="RowTitle" Text="{Binding FightReadyAtOnceRow.Label}" />
+                                                <TextBlock Classes="RowLine" Text="{Binding FightReadyAtOnceRow.Detail}" />
+                                            </StackPanel>
+                                            <StackPanel
+                                                Grid.Column="1"
+                                                Orientation="Horizontal"
+                                                Spacing="8"
+                                                VerticalAlignment="Center">
+                                                <CheckBox AutomationProperties.Name="{Binding FightReadyAtOnceRow.Label}" IsChecked="{Binding FightReadyAtOnce}" />
+                                                <Button
+                                                    AutomationProperties.Name="{l:Tr ResetDefault}"
+                                                    Classes="Reset"
+                                                    Classes.Shown="{Binding FightReadyAtOnce}"
+                                                    Command="{Binding ResetFightReadyAtOnceCommand}"
+                                                    ToolTip.Tip="{l:Tr ResetDefault}">
+                                                    <c:Icon
+                                                        Drawing="{StaticResource General.Reset}"
+                                                        Height="13"
+                                                        Tint="{DynamicResource WarningColor}"
+                                                        Width="13" />
+                                                </Button>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Panel>
+                                </Border>
                             </StackPanel>
                         </StackPanel>
-                        <!--  How fast the price trips ask the marketplaces, for the next trip (D604).  -->
+                        <!--  How fast the price trips ask the marketplaces, for the next trip (D617).  -->
                         <StackPanel Classes="Group" IsVisible="{Binding MarketPaceRow.IsShown}">
                             <Grid Classes="GroupTitle">
                                 <TextBlock Classes="GroupTitle" Text="{l:Tr GroupMarketTrips}" />

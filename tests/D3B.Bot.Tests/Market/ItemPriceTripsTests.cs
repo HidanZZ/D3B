@@ -10,7 +10,7 @@ using Google.Protobuf;
 
 namespace D3B.Bot.Tests.Market;
 
-/// <summary>The prices of any items read on one trip through the nearest marketplace of each kind they need, and back once (D597).</summary>
+/// <summary>The prices of any items read on one trip through the nearest marketplace of each kind they need, and back once (D610).</summary>
 public sealed class ItemPriceTripsTests
 {
     private const int ResourceTypeId = 38;

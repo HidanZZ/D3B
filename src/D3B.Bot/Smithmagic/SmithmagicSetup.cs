@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>What smithmagic does of an item, saved once for every item of its kind: each line's floor or that it is ignored, the run, its exo, the line whose drop stops it, its budgets, its pace, its restock and how fresh its prices must be (D590, D593, D594, D595).</summary>
+/// <summary>What smithmagic does of an item, saved once for every item of its kind: each line's floor or that it is ignored, the run, its exo, the line whose drop stops it, its budgets, its pace, its restock and how fresh its prices must be (D603, D606, D607, D608).</summary>
 /// <remarks>
 /// As the owner's earlier tool kept one setup by item, a setup is read against the item's lines as the pack gives them now
 /// (<see cref="Reconcile"/>): a line the item no longer has is left out, a new one takes its default.
@@ -21,10 +21,10 @@ public sealed record SmithmagicSetup
     /// <summary>Gets the characteristic an exo run adds.</summary>
     public ExoTarget Exo { get; init; } = ExoTarget.ActionPoints;
 
-    /// <summary>Gets the chance an exo rune takes on the item, in percent, which its exo's profit is reckoned at before any run is recorded, or <see langword="null"/> for the app's (D605).</summary>
+    /// <summary>Gets the chance an exo rune takes on the item, in percent, which its exo's profit is reckoned at before any run is recorded, or <see langword="null"/> for the app's (D618).</summary>
     public decimal? ExoChance { get; init; }
 
-    /// <summary>Gets the least roll of a base its exo's profit is reckoned on, in percent, or <see langword="null"/> for the app's (D605).</summary>
+    /// <summary>Gets the least roll of a base its exo's profit is reckoned on, in percent, or <see langword="null"/> for the app's (D618).</summary>
     public int? ExoMinimumRoll { get; init; }
 
     /// <summary>Gets which line going down stops a standard run.</summary>
@@ -34,16 +34,16 @@ public sealed record SmithmagicSetup
     public int? MaxRunes { get; init; }
 
     /// <summary>Gets the most kamas a run may cost, its runes at their marketplace prices and its purchases, or <see langword="null"/> for no limit.</summary>
-    /// <remarks>A rune of no known price costs nothing toward it; a rune bought counts as bought, then again as used, so that the budget is never passed (D594).</remarks>
+    /// <remarks>A rune of no known price costs nothing toward it; a rune bought counts as bought, then again as used, so that the budget is never passed (D607).</remarks>
     public long? MaxKamas { get; init; }
 
     /// <summary>Gets how fast the run passes its runes; a setup saved before had the fastest, as D3B's runs did.</summary>
     public SmithmagicPace Pace { get; init; } = SmithmagicPace.X3;
 
-    /// <summary>Gets whether and how the run buys the runes it lacks; a setup saved before has it off (D594).</summary>
+    /// <summary>Gets whether and how the run buys the runes it lacks; a setup saved before has it off (D607).</summary>
     public RestockSetup Restock { get; init; } = new();
 
-    /// <summary>Gets whether a run goes and reads its runes' prices at the runes' marketplace before its first rune on an item, when one has none or one older than <see cref="PricesMaxHours"/>; on unless the player turns it off, a setup saved before too (D595).</summary>
+    /// <summary>Gets whether a run goes and reads its runes' prices at the runes' marketplace before its first rune on an item, when one has none or one older than <see cref="PricesMaxHours"/>; on unless the player turns it off, a setup saved before too (D608).</summary>
     public bool RefreshPrices { get; init; } = true;
 
     /// <summary>Gets how old a rune's price may be, in hours, before <see cref="RefreshPrices"/> goes and reads it again.</summary>

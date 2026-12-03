@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>Every exo run of the host's bots, which the chance an exo rune takes is measured on, item by item and characteristic by characteristic (D605).</summary>
+/// <summary>Every exo run of the host's bots, which the chance an exo rune takes is measured on, item by item and characteristic by characteristic (D618).</summary>
 /// <remarks>
 /// One per host, which <see cref="SmithmagicActivity"/> records each run in as it goes and D3B's database keeps from one run
 /// of the app to the next. Safe across threads.

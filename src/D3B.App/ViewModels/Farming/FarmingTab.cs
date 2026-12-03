@@ -1,6 +1,6 @@
 namespace D3B.App.ViewModels.Farming;
 
-/// <summary>What the farming page shows: the monsters ranked, the resources, or the fights set against the forecast (D598).</summary>
+/// <summary>What the farming page shows: the monsters ranked, the resources, or the fights set against the forecast (D611).</summary>
 internal enum FarmingTab
 {
     /// <summary>The monsters, ranked.</summary>

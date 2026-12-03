@@ -1,6 +1,6 @@
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>Why a rune is chosen: to bring a line back, to raise it toward its floor, to spend the pool, or for an exo (D590).</summary>
+/// <summary>Why a rune is chosen: to bring a line back, to raise it toward its floor, to spend the pool, or for an exo (D603).</summary>
 public enum StrategyPhase
 {
     /// <summary>A line is brought back, an overmage paid for.</summary>

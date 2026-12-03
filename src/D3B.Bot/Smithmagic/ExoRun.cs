@@ -1,6 +1,6 @@
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>An exo run of an item: the exo runes it passed on one object, the kamas its runes cost, and whether the exo took (D605).</summary>
+/// <summary>An exo run of an item: the exo runes it passed on one object, the kamas its runes cost, and whether the exo took (D618).</summary>
 /// <remarks>Recorded as it goes, so that a run stopped, cut or ended by a crash counts its runes so far as failed.</remarks>
 public sealed record ExoRun
 {

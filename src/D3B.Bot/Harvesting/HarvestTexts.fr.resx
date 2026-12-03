@@ -95,6 +95,12 @@
   <data name="DepositAll" xml:space="preserve">
     <value>Tout sauf l'équipement porté</value>
   </data>
+  <data name="KeepEquipment" xml:space="preserve">
+    <value>Garder l'équipement</value>
+  </data>
+  <data name="KeepEquipmentHelp" xml:space="preserve">
+    <value>Activé, le perso ne dépose jamais d'équipement à la banque ni au coffre de guilde : amulettes à boucliers, armes, familiers et montures, Dofus et trophées, quoi qu'il dépose. En groupe, ses suiveurs gardent aussi le leur. Des sacs pleins d'équipement arrêtent le profil.</value>
+  </data>
   <data name="RuleWhat" xml:space="preserve">
     <value>Choisis des ressources.</value>
   </data>
@@ -208,6 +214,9 @@
   </data>
   <data name="FailStillFullAll" xml:space="preserve">
     <value>Encore plein après la banque, {0} sur {1} pods : ce que le perso porte pèse plus que le seuil de {2} %. Monte-le.</value>
+  </data>
+  <data name="FailStillFullEquipment" xml:space="preserve">
+    <value>Encore plein après la banque, {0} sur {1} pods : l'équipement que le profil garde remplit les sacs. Retire-le, ou désactive « Garder l'équipement ».</value>
   </data>
   <data name="IsolatedMaps" xml:space="preserve">
     <value>Cartes isolées</value>
@@ -386,6 +395,12 @@
   <data name="OrderHelp" xml:space="preserve">
     <value>Sur chaque carte ; les autres ressources de la carte suivent. Un métier après l\'autre : le métier récolté le moins récemment d\'abord, et les zones choisies par l\'activité sont réparties entre les métiers.</value>
   </data>
+  <data name="CurrentTierOnly" xml:space="preserve">
+    <value>Palier actuel et au-dessus seulement</value>
+  </data>
+  <data name="CurrentTierOnlyHelp" xml:space="preserve">
+    <value>Chaque métier ne récolte que ses ressources du plus haut niveau que le sien atteint, et au-dessus, en suivant son niveau à mesure qu'il monte, pour que le personnage aille où poussent ses meilleures. Les ressources de Base sont toutes gardées.</value>
+  </data>
   <data name="OrderNearest" xml:space="preserve">
     <value>Au plus près</value>
   </data>
@@ -412,6 +427,12 @@
   </data>
   <data name="SafeLevelHelp" xml:space="preserve">
     <value>Laisse les sous-zones d'un niveau supérieur au sien, dont les monstres l'agresseraient.</value>
+  </data>
+  <data name="SafeJourneys" xml:space="preserve">
+    <value>Trajets sûrs</value>
+  </data>
+  <data name="SafeJourneysHelp" xml:space="preserve">
+    <value>Ses trajets contournent les sous-zones d'un niveau supérieur au sien et les cartes où un groupe l'a battu, ne les traversant que si aucune autre voie n'y mène, hors de la place récoltée.</value>
   </data>
   <data name="Rotation" xml:space="preserve">
     <value>Sous-zones en rotation</value>

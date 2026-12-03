@@ -152,7 +152,7 @@ public sealed class DungeonActivityTests : IAsyncDisposable
         return new DungeonActivity(new DungeonSettings { Dungeons = [TestPlay.DungeonId], SkipBoss = skip, RestartAfterFailure = false }, _play.Tables);
     }
 
-    // The room before the boss's won, the server moves the character to the boss's room, as at Sapik's (D608).
+    // The room before the boss's won, the server moves the character to the boss's room, as at Sapik's (D621).
     private async Task<ActivityRun> InTheBosssRoomAsync(TestConnection connection, BotActor bot, DungeonActivity activity)
     {
         var run = bot.StartActivity(activity);
@@ -472,6 +472,64 @@ public sealed class DungeonActivityTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task AnActivityStartedOnTheMapTheBosssWinLedToLetsTheCharacterOut()
+    {
+        // As after a pause or the host's restart (D598): the activity begins on the map of the sub-area that is no room, its exit's
+        // NPC shown, and never entered the dungeon itself.
+        var (connection, bot) = await CarryingAsync(TestPlay.MapId, 300);
+
+        ShowExitNpc(connection, TestPlay.MapId);
+        await bot.ProcessedAsync();
+
+        var run = bot.StartActivity(Runs(1, TestPlay.OtherDungeonId));
+
+        Assert.Equal(new NpcActionRequest { Action = 3, MapId = TestPlay.MapId, NpcActorId = ExitActorId }, await TestWalks.SentAsync(_play, connection, 1));
+        await ExitedAsync(connection, TestPlay.MapId, 2);
+
+        Assert.Equal(ActivityOutcome.Done, await run.Completion);
+        Assert.Contains("1 dungeon done", CountsOf(run));
+    }
+
+    [Fact]
+    public async Task AnAttackWalkTheClientDidNotConfirmIsTriedAgainRatherThanTheRoomWon()
+    {
+        var (connection, bot) = await InARoomAsync(TestPlay.OtherInsideMapId, true);
+        var run = bot.StartActivity(Activity());
+
+        // The server shows the walk to the group, and the client never confirms it, as in the owner's boss room (D598).
+        Assert.IsType<MapMovementRequest>(await TestWalks.SentAsync(_play, connection, 1));
+        connection.Server(new MapMovementEvent { ActorId = TestPlay.CharacterId, Cells = { 300, GroupCell } });
+
+        // The server holds the character walking: a step aside lets it go (D89), then the group is walked to and attacked,
+        // rather than the room taken as won and the next one walked to.
+        await TestWalks.WalkedAsync(_play, connection, 2);
+        Assert.Equal(GroupCell, await TestWalks.WalkedAsync(_play, connection, 3));
+        Assert.Equal(new AttackMonsterRequest { MonsterGroupId = GroupId }, await connection.SentAsync(4));
+
+        run.Stop();
+        Assert.Equal(ActivityOutcome.Stopped, await run.Completion);
+        Assert.Contains("0 rooms won", CountsOf(run));
+    }
+
+    [Fact]
+    public async Task GroupsOfTheLastRoomNeverAttackedFailTheRunSayingSoRatherThanSeekTheExit()
+    {
+        var (connection, bot) = await InARoomAsync(TestPlay.EastMapId, false);
+
+        // The group stands on the character's cell, and the server answers none of its attacks.
+        connection.Server(new MapActorShownEvent { Actors = { GroupActor(GroupId, 300, TestPlay.LarvaId) } });
+        await bot.ProcessedAsync();
+
+        var run = bot.StartActivity(Runs(1, TestPlay.OtherDungeonId));
+
+        // Tried again every 5 s, 12 times, the room never won (D619).
+        Assert.Equal(ActivityOutcome.Failed, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
+        Assert.Equal("The room's group could not be attacked, 12 times in a row.", Said(run));
+        Assert.Equal(13, connection.Sent.Count(sent => sent is AttackMonsterRequest));
+        Assert.DoesNotContain(connection.Sent, sent => sent is NpcActionRequest);
+    }
+
+    [Fact]
     public async Task OutOfADungeonTheNextRunEntersTheNextOfTheProfile()
     {
         var (connection, bot) = await InARoomAsync(TestPlay.EastMapId, false, Stack(12, TestPlay.DungeonKeyId, 1));
@@ -701,6 +759,22 @@ public sealed class DungeonActivityTests : IAsyncDisposable
     }
 
     [Fact]
+    public void ADungeonKeepsTheEquipmentOfItsLootUnlessItsProfileSaysOtherwise()
+    {
+        // D592: kept as a dungeon's key is, so that a group's followers keep theirs too (D529).
+        var activity = Activity(TestPlay.DungeonId);
+        var banked = new DungeonActivity(new DungeonSettings { Dungeons = [TestPlay.DungeonId], KeepEquipment = false, RestartAfterFailure = false }, _play.Tables);
+        var amulet = new InventoryItem(23, TestPlay.Amulet, 1, InventoryItem.NotWorn);
+        var drop = new FightEnd(FightOutcome.Won, 0, 0, ImmutableSortedDictionary<int, int>.Empty.Add(TestPlay.Amulet, 1));
+
+        activity.OnFightOver(drop, InterruptionResponse.Resume);
+        banked.OnFightOver(drop, InterruptionResponse.Resume);
+
+        Assert.Equal((false, true), (activity.Deposits(amulet), activity.Keeps(amulet)));
+        Assert.Equal((true, false), (banked.Deposits(amulet), banked.Keeps(amulet)));
+    }
+
+    [Fact]
     public async Task AFightLostLeavesTheDungeonForTheRun()
     {
         var (connection, bot) = await InARoomAsync(TestPlay.OtherInsideMapId, true, Stack(12, TestPlay.DungeonKeyId, 1));
@@ -771,7 +845,7 @@ public sealed class DungeonActivityTests : IAsyncDisposable
 
         Assert.True(CellPathfinder.TryFind(_play.Maps.Get(request.MapId).Cells.Span, request.KeyMovements[0] & 0xFFF, request.KeyMovements[^1] & 0xFFF, out var path));
 
-        // Measured on 3 December (D606): the server shows the walk, another player's attack shows the group, removes it and
+        // Measured on 3 December (D619): the server shows the walk, another player's attack shows the group, removes it and
         // shows it again in one millisecond, then removes the player; the client never confirms the walk.
         connection.Server(new MapMovementEvent { ActorId = TestPlay.CharacterId, Cells = { path.Cells.ToArray() } });
         connection.Server(new MapActorShownEvent { Actors = { GroupActor(GroupId, GroupCell, TestPlay.LarvaId) } });
@@ -797,7 +871,7 @@ public sealed class DungeonActivityTests : IAsyncDisposable
         Assert.Equal(GroupCell, await TestWalks.WalkedAsync(_play, connection, 1));
         Assert.IsType<AttackMonsterRequest>(await connection.SentAsync(2));
 
-        // Measured on 3 December (D606): the attack is never answered, the group still shown. The room is not won, so its
+        // Measured on 3 December (D619): the attack is never answered, the group still shown. The room is not won, so its
         // exit is not sought: the journal says why the character waits, and the group is attacked again.
         Assert.Equal(new AttackMonsterRequest { MonsterGroupId = GroupId }, await TestWalks.SentAsync(_play, connection, 3));
         Assert.Contains(bot.Journal.All(), entry => entry is NoteEntry note && note.Text.EndsWith("(1/12)", StringComparison.Ordinal));

@@ -10,7 +10,7 @@ using D3B.Data.Packs;
 
 namespace D3B.App.ViewModels;
 
-/// <summary>The pack's icons as bitmaps the views draw: an item's, a profession's, a monster's, a class's head, a glyph and a characteristic's, each made once (D135, D136, D236, D323, D336, D593).</summary>
+/// <summary>The pack's icons as bitmaps the views draw: an item's, a profession's, a monster's, a class's head, a glyph and a characteristic's, each made once (D135, D136, D236, D323, D336, D606).</summary>
 /// <remarks>
 /// One per pack, which every view model shares, made on the UI's thread as views first ask. An item the pack keeps no
 /// icon for, or a pack without icons, gives none, and the view keeps its neutral square.
@@ -111,7 +111,7 @@ internal sealed class GameIcons
         return Catalog() is { } catalog ? Cached(_glyphs, catalog.Glyphs, (int)glyph) : null;
     }
 
-    /// <summary>Gets a characteristic's coloured picture, such as vitality's heart (D593).</summary>
+    /// <summary>Gets a characteristic's coloured picture, such as vitality's heart (D606).</summary>
     /// <param name="characteristicId">The characteristic.</param>
     /// <returns>It, or <see langword="null"/> when the pack keeps none of it, as one written before them.</returns>
     public IImage? Characteristic(int characteristicId)

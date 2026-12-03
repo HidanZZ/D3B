@@ -3,7 +3,7 @@ using D3B.App.Localization;
 
 namespace D3B.App.ViewModels.Market;
 
-/// <summary>Writes kamas as the craft and farming pages show them (D598).</summary>
+/// <summary>Writes kamas as the craft and farming pages show them (D611).</summary>
 internal static class KamasText
 {
     /// <summary>Writes an amount of kamas in full, such as « 12 400 K ».</summary>

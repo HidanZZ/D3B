@@ -1,6 +1,6 @@
 namespace D3B.Bot.Dungeons;
 
-/// <summary>The dungeon activity's settings: which dungeons, how the character goes there (D520, D524), and whether it leaves before their boss (D608).</summary>
+/// <summary>The dungeon activity's settings: which dungeons, how the character goes there (D520, D524), and whether it leaves before their boss (D621).</summary>
 public sealed class DungeonSettings
 {
     /// <summary>The Potion de Rappel, item 548 of client 3.7.14.18, which takes the character to its saved zaap.</summary>
@@ -18,10 +18,10 @@ public sealed class DungeonSettings
     /// <summary>Gets or sets how many runs the activity makes, a dungeon left by its exit each; 0 goes on until no dungeon of the profile can be entered (D526).</summary>
     public int Runs { get; set; }
 
-    /// <summary>Gets or sets whether the character leaves each dungeon from its boss's room, the boss not fought, with one of <see cref="LeaveItems"/>, its run counted (D608).</summary>
+    /// <summary>Gets or sets whether the character leaves each dungeon from its boss's room, the boss not fought, with one of <see cref="LeaveItems"/>, its run counted (D621).</summary>
     public bool SkipBoss { get; set; }
 
-    /// <summary>Gets or sets the items the character leaves a dungeon with before its boss, the first it carries used: the recall potion and its bound one by default (D608).</summary>
+    /// <summary>Gets or sets the items the character leaves a dungeon with before its boss, the first it carries used: the recall potion and its bound one by default (D621).</summary>
     public IReadOnlyList<int> LeaveItems { get; set; } = [RecallPotionId, BoundRecallPotionId];
 
     /// <summary>Gets or sets the share of its life, in percent, the character regenerates to before each room's fight (D525).</summary>
@@ -32,6 +32,10 @@ public sealed class DungeonSettings
 
     /// <summary>Gets or sets whether the activity never leaves for the bank on the pods and goes on full, the fights still dropping (D578).</summary>
     public bool GoOnFull { get; set; }
+
+    /// <summary>Gets or sets whether the character keeps the equipment it carries and does not wear through every banking, whatever goes to the bank: amulets to shields, weapons, pets and mounts, Dofus and trophies (D592).</summary>
+    /// <remarks>On by default, the owner's choice; a profile stored before reads it on. At a master's group's bank, its followers keep theirs too.</remarks>
+    public bool KeepEquipment { get; set; } = true;
 
     /// <summary>Gets or sets whether the character fights as a mule: placed, ready, each turn ended at once (D579).</summary>
     public bool Mule { get; set; }

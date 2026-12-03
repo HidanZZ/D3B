@@ -28,7 +28,8 @@ namespace D3B.Bot.Groups;
 /// refused, and once in the master's party, whoever leads it (D471), the game's two automatic options turned off, or on in a group the game follows (D476). Measured on 3.7.14.18 (D437): the client
 /// turns them on by itself 3 to 22 ms after each party it joins, as long as its own window has them on, so the follower
 /// lets the client's display time pass, then turns both off, at each party joined.</item>
-/// <item>The master missing, disconnected or paused, the follower waits where it stands: no follower leads (D432).</item>
+/// <item>The master missing, disconnected or paused from the app, the follower waits where it stands: no follower leads (D432).
+/// A master the player plays by hand still leads, followed as it walks, changes maps, fights and enters a dungeon (D601).</item>
 /// <item>With its master, its master taking its objects at the bank, it gives them by an exchange (D433, D442); its master
 /// giving it a dungeon's key it lacks at the door, it takes it by an exchange it asks the same way (D569).</item>
 /// <item>With its master, under the share of life its master's profile heals under, it heals: it eats until its life is
@@ -56,13 +57,17 @@ namespace D3B.Bot.Groups;
 /// A master in a dungeon (<see cref="BotActivity.DungeonInside"/>) is followed in by the follower itself, as measured in every
 /// captured party (D528): it goes to that dungeon's door and talks to its keeper with its own key or keyring, then follows
 /// its master from room to room as anywhere; inside a dungeon its master left, it talks to the exit's NPC of its map, or, in a
-/// room of one its master's profile leaves before the boss, uses its own leave item (<see cref="BotActivity.DungeonLeaveItems"/>, D608).
+/// room of one its master's profile leaves before the boss, uses its own leave item (<see cref="BotActivity.DungeonLeaveItems"/>, D621).
 /// </para>
 /// </remarks>
 public sealed class FollowActivity : BotActivity, IDisposable
 {
     // The changes failed in a row by the way to the master's map before a whole journey goes round, as one does (D74).
     private const int MostFailedChanges = 3;
+
+    // A second join, once the first was answered by nothing: taken from its master's own fight (D594), the first may go before
+    // the server shows the fight on the follower's map, which was not measured outside a group the game follows.
+    private const int MostJoins = 2;
 
     // A wait no message ends, such as a master never connected, looks again at least this often.
     private static readonly TimeSpan _lookAgain = TimeSpan.FromSeconds(5);
@@ -104,6 +109,7 @@ public sealed class FollowActivity : BotActivity, IDisposable
     private DateTimeOffset? _followAsked;
     private (long? Map, DateTimeOffset At)? _mastersMap;
     private (string? Connection, int Fight)? _joined;
+    private int _joins;
     private int? _over;
     private (string? Connection, int Round)? _giving;
     private (string? Connection, int Round)? _taking;
@@ -113,7 +119,7 @@ public sealed class FollowActivity : BotActivity, IDisposable
     private bool _healing;
 
     // The dungeon the follower is in behind its master, one whose keeper turned it away while its master is in it (D528), and the
-    // items its master's profile leaves that dungeon with before its boss, which it leaves with too (D608).
+    // items its master's profile leaves that dungeon with before its boss, which it leaves with too (D621).
     private int? _dungeon;
     private int? _turnedAway;
     private IReadOnlyList<int> _leaveItems = [];
@@ -234,7 +240,8 @@ public sealed class FollowActivity : BotActivity, IDisposable
 
         var known = _bots.TryGet(master, out var leader) ? BotSeen.Of(leader) : null;
 
-        if (known is not { IsConnected: true, IsPaused: false } seen)
+        // A master the player plays by hand still leads; one the app paused holds its group where it stands (D601).
+        if (known is not { Leads: true } seen)
         {
             Publish(known is null ? GameText.Of(GroupTexts.Text("DoingNoMaster"))
                 : GameText.Of(GroupTexts.Text(known.IsConnected ? "DoingMasterPaused" : "DoingMasterDisconnected"), GameTextValue.Of(known.State.Name)));
@@ -367,15 +374,29 @@ public sealed class FollowActivity : BotActivity, IDisposable
         _membership = null;
     }
 
-    // The dungeon its master is in, by its activity's word, which a room's map alone would not say: a map is a room only of a
-    // dungeon entered (D520).
+    // The dungeon its master is in. A master its bot plays: by its activity's word (D528). One the player plays by hand (D601),
+    // which no activity follows: the dungeon whose room it stands in, a room's map being reached only through its keeper in the
+    // game (D520); else, as on the map the boss's win leads to, which is no room, the dungeon the follower or the activity knew,
+    // while the master is still inside it.
     private Dungeon? DungeonOf(BotSeen master)
     {
-        return master.Bot.Activity is { IsOver: false, Activity: { DungeonInside: { } id } } && _tables.Dungeons.TryGetDungeon(id, out var dungeon) ? dungeon : null;
+        var dungeons = _tables.Dungeons;
+        var known = master.Bot.Activity is { IsOver: false, Activity: { DungeonInside: { } id } } && dungeons.TryGetDungeon(id, out var dungeon) ? dungeon : (Dungeon?)null;
+
+        if (!master.IsPlayedByHand)
+            return known;
+
+        if (master.State.MapId is { } map && dungeons.TryGetDungeonOfRoom(map, out var room))
+            return room;
+
+        if (known is null && _dungeon is { } mine && dungeons.TryGetDungeon(mine, out var followed))
+            known = followed;
+
+        return known is { } inside && DungeonDoors.IsInside(master.State, dungeons, inside) ? inside : null;
     }
 
     // Whether it acted for a dungeon this step (D528): inside one its master left, it talks to the exit's NPC of its map, or, in a
-    // room its master's profile leaves with an item, uses its own (D608); its master in one it is not in, it goes to its door, then
+    // room its master's profile leaves with an item, uses its own (D621); its master in one it is not in, it goes to its door, then
     // talks to its keeper with its own key or keyring. Measured (client-game.md): each character of a party talked to the keeper
     // and to the exit's NPC itself.
     private async Task<bool> DungeonAsync(BotContext context, Dungeon? masters, Task changed, BotSeen mine, BotSeen master, GameTextValue name, CancellationToken cancellationToken)
@@ -395,7 +416,7 @@ public sealed class FollowActivity : BotActivity, IDisposable
 
                 DoorOutcome outcome;
 
-                // No NPC stands in a room (D608): its master left the boss's room with an item, and it leaves with its own.
+                // No NPC stands in a room (D621): its master left the boss's room with an item, and it leaves with its own.
                 if (_leaveItems.Count > 0 && dungeons.BossesOf(left).Length > 0 && state.MapId is { } room && dungeons.RoomsOf(left).Contains(room))
                 {
                     if (DungeonLeave.StackOf(state, _leaveItems) is not { } stack)
@@ -687,16 +708,25 @@ public sealed class FollowActivity : BotActivity, IDisposable
     // whether its fight is still in its placement, which a follower may join. Once a fight and a connection, so that a join
     // the server answers nothing to is not sent again and again. The party's word stays until the follower's context
     // changes: one seen while its master fights no more is over, never joined, lest the next fight on the map join it.
+    // Its master's own fight, by its number, on the map it began on, and the party's word only while that number is unknown
+    // (D594): in a group the game follows, the server tells no member of the fight, and a follower it did not join stayed out.
     private async Task<bool> JoinFightAsync(BotContext context, BotSeen master, CancellationToken cancellationToken)
     {
         var state = context.State;
         var me = context.Actor;
+        var masterId = master.Bot.Key.CharacterId;
 
         if (state.PartyFight is { } told && master.State.Fight is null)
             _over = told.FightId;
 
-        if (state.IsFighting || state.PartyFight is not { } fight || fight.MemberId != master.Bot.Key.CharacterId || fight.MapId != state.MapId
-            || master.State.Fight is not { Phase: FightPhase.Placement } masters || _joined == (me.ConnectionId, fight.FightId) || _over == fight.FightId)
+        // Its master's own fight first: the party's word stays as long as the follower's context, and an old one, of a fight
+        // over or of another map, hid the master's next (the review of D594).
+        var seen = master.State.Fight is { FightId: { } id, FromMapId: { } from } ? new PartyMemberFight(masterId, id, from)
+            : state.PartyFight is { } word && word.MemberId == masterId ? word : null;
+
+        if (state.IsFighting || seen is not { } fight || fight.MapId != state.MapId
+            || master.State.Fight is not { Phase: FightPhase.Placement } masters || (_joined == (me.ConnectionId, fight.FightId) && _joins >= MostJoins)
+            || _over == fight.FightId)
         {
             return false;
         }
@@ -727,7 +757,11 @@ public sealed class FollowActivity : BotActivity, IDisposable
             me.Team?.JoinedByRequest();
         }
 
+        if (_joined != (me.ConnectionId, fight.FightId))
+            _joins = 0;
+
         _joined = (me.ConnectionId, fight.FightId);
+        _joins++;
         Publish(GameText.Of(GroupTexts.Text("DoingJoinsFight"), GameTextValue.Of(master.State.Name)));
         GroupLog.JoiningFight(context.Log, me.Key.CharacterId, fight.MemberId, fight.FightId);
         await context.SendAsync(new FightJoinRequest { FightId = fight.FightId, FighterId = fight.MemberId }, cancellationToken).ConfigureAwait(false);

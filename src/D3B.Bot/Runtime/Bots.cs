@@ -50,6 +50,7 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
     private readonly MapMates _mates;
     private volatile BotDelays _delays = BotDelays.Measured;
     private volatile ActivityRestarts _restarts = ActivityRestarts.Default;
+    private volatile FightConduct _conduct = FightConduct.Default;
     private volatile bool _fightsAlone;
 
     /// <summary>Gets every bot, those whose game connection closed included.</summary>
@@ -58,11 +59,8 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
     /// <summary>Gets the host's groups: which bot follows which master (D430, D437).</summary>
     public GroupDirectory Groups { get; } = new();
 
-    /// <summary>Gets every fight's loot of the bots, which each records into as its fight ends, the host's own when it gives one (D597).</summary>
+    /// <summary>Gets every fight's loot of the bots, which each records into as its fight ends, the host's own when it gives one (D610).</summary>
     public LootHistory Loot { get; init; } = new();
-
-    /// <summary>Gets which of its team's options the AI sets in every bot's fights, the host's own when it gives them (D607).</summary>
-    public FightPreferences FightPreferences { get; init; } = new();
 
     /// <summary>Gets or sets how long every bot's behaviors wait: set, the next wait of each bot reads it, those running included (D151).</summary>
     public BotDelays Delays
@@ -76,6 +74,13 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
     {
         get => _restarts;
         set => _restarts = value ?? throw new ArgumentNullException(nameof(value));
+    }
+
+    /// <summary>Gets or sets how the AI sets up every bot's fights: the host's <c>Fights:Close</c>, <c>Fights:Spectators</c>, <c>Fights:OpenToParty</c> and <c>Fights:ReadyAtOnce</c> (D590, D622); set, the next fight of each bot reads it.</summary>
+    public FightConduct Conduct
+    {
+        get => _conduct;
+        set => _conduct = value ?? throw new ArgumentNullException(nameof(value));
     }
 
     /// <summary>Gets or sets whether the AI plays every fight of the bots made from now on, whatever their activity says: the host's <c>Fights:Alone</c> (D198, D235, D244).</summary>
@@ -197,7 +202,7 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
         {
             if (!_bots.TryGetValue(key, out bot))
             {
-                bot = new BotActor(state, _maps, _world, _banks, () => _delays, _time, _logs.CreateLogger<BotActor>()) { FightsAlone = _fightsAlone, RestartsOf = () => _restarts };
+                bot = new BotActor(state, _maps, _world, _banks, () => _delays, _time, _logs.CreateLogger<BotActor>()) { FightsAlone = _fightsAlone, RestartsOf = () => _restarts, ConductOf = () => _conduct };
 
                 // Every bot may lead: its gate holds nothing while nobody follows it (D437).
                 var gate = new GroupGate(bot, Groups);
@@ -208,7 +213,7 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
                 bot.Team = new GroupFight(bot, Groups, this);
                 bot.Bank = new GroupBank(bot, Groups, gate, _tables);
                 _bots[key] = bot;
-                _pilots[key] = new FightPilot(bot, _tactics, _searches, _tables, FightPreferences);
+                _pilots[key] = new FightPilot(bot, _tactics, _searches, _tables);
                 made = true;
             }
         }

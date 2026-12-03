@@ -1,8 +1,8 @@
-# Smithmagic (D590)
+# Smithmagic (D603)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md).
 
-## D590: Smithmagic forges the item the player put in the workshop, one rune at a time, as the DofusFM strategy of the owner's earlier tool chooses them, fail-closed
+## D603: Smithmagic forges the item the player put in the workshop, one rune at a time, as the DofusFM strategy of the owner's earlier tool chooses them, fail-closed
 
 *2026-11-29, outside the roadmap's steps, the owner's ask to bring his earlier tool's smithmagic into D3B, its strict chooser, its
 experience mode, prices, logs, crafting and the walk to a workshop left for later. Builds D9, D11, D24, D60, D87, D98.*
@@ -10,7 +10,7 @@ experience mode, prices, logs, crafting and the walk to a workshop left for late
 - **Ported.** The earlier tool's DofusFM chooser and its exo chooser, its catalog of ordinary runes, its line plans, the reading of
   the workshop into a snapshot and the classification of a result into SC, SN and EC, pure, in `D3B.Bot.Smithmagic`, with their 78
   tests, the same inputs giving the same rune, done or pause. The tests of the strict chooser, not ported, are left out.
-- **The pack.** It held no item's effects but weapons': format 16 adds `items/effects`, every item's `possibleEffects` (effect,
+- **The pack.** It held no item's effects but weapons': format 17 adds `items/effects`, every item's `possibleEffects` (effect,
   dice, value). A rune's bonus is its first effect raising a characteristic, its weight that bonus times the effect's power rate,
   as the tool read DofusDB; the tool's one override, the hunting rune's, is not needed, its effect raising no characteristic in
   the client's table. The exos are an enumeration whose values are their characteristics, read in client 3.7.14.18's tables: AP
