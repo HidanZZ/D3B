@@ -4,9 +4,11 @@ using D3B.Bot.Activities;
 using D3B.Bot.Characters;
 using D3B.Bot.Dungeons;
 using D3B.Bot.Fights;
+using D3B.Bot.Journal;
 using D3B.Bot.Runtime;
 using D3B.Bot.Tests.Movement;
 using D3B.Bot.Tests.Runtime;
+using D3B.Engine.Maps;
 using D3B.Protocol.Game;
 
 namespace D3B.Bot.Tests.Dungeons;
@@ -682,6 +684,52 @@ public sealed class DungeonActivityTests : IAsyncDisposable
         Assert.Equal("No NPC of the dungeon's last map let the character out.", Said(run));
         Assert.Equal(2, connection.Sent.Count);
         Assert.Contains("2 rooms won", CountsOf(run));
+    }
+
+    [Fact]
+    public async Task AWalkToTheGroupLeftUnconfirmedAsAnotherPlayerAttacksItIsLetGoAndWalkedAgainBeforeTheAttack()
+    {
+        var (connection, bot) = await InARoomAsync(TestPlay.EastMapId, true);
+        var run = bot.StartActivity(Runs(1, TestPlay.OtherDungeonId));
+        var request = Assert.IsType<MapMovementRequest>(await TestWalks.SentAsync(_play, connection, 1));
+
+        Assert.True(CellPathfinder.TryFind(_play.Maps.Get(request.MapId).Cells.Span, request.KeyMovements[0] & 0xFFF, request.KeyMovements[^1] & 0xFFF, out var path));
+
+        // Measured on 3 December (D606): the server shows the walk, another player's attack shows the group, removes it and
+        // shows it again in one millisecond, then removes the player; the client never confirms the walk.
+        connection.Server(new MapMovementEvent { ActorId = TestPlay.CharacterId, Cells = { path.Cells.ToArray() } });
+        connection.Server(new MapActorShownEvent { Actors = { GroupActor(GroupId, GroupCell, TestPlay.LarvaId) } });
+        connection.Server(new MapActorRemovedEvent { ActorId = GroupId });
+        connection.Server(new MapActorShownEvent { Actors = { GroupActor(GroupId, GroupCell, TestPlay.LarvaId) } });
+        connection.Server(new MapActorRemovedEvent { ActorId = 6_446_055_777 });
+
+        // The held walk is let go by a step aside, the group walked to again, then attacked (D89), the room never left as won.
+        await TestWalks.WalkedAsync(_play, connection, 2);
+        Assert.Equal(GroupCell, await TestWalks.WalkedAsync(_play, connection, 3));
+        Assert.Equal(new AttackMonsterRequest { MonsterGroupId = GroupId }, await TestWalks.SentAsync(_play, connection, 4));
+
+        run.Stop();
+        Assert.Equal(ActivityOutcome.Stopped, await run.Completion);
+    }
+
+    [Fact]
+    public async Task AGroupStillStandingAfterAnUnansweredAttackIsAttackedAgainAfterAWhileUntilTheRunFailsATryTooMany()
+    {
+        var (connection, bot) = await InARoomAsync(TestPlay.EastMapId, true);
+        var run = bot.StartActivity(Runs(1, TestPlay.OtherDungeonId));
+
+        Assert.Equal(GroupCell, await TestWalks.WalkedAsync(_play, connection, 1));
+        Assert.IsType<AttackMonsterRequest>(await connection.SentAsync(2));
+
+        // Measured on 3 December (D606): the attack is never answered, the group still shown. The room is not won, so its
+        // exit is not sought: the journal says why the character waits, and the group is attacked again.
+        Assert.Equal(new AttackMonsterRequest { MonsterGroupId = GroupId }, await TestWalks.SentAsync(_play, connection, 3));
+        Assert.Contains(bot.Journal.All(), entry => entry is NoteEntry note && note.Text.EndsWith("(1/12)", StringComparison.Ordinal));
+
+        Assert.Equal(ActivityOutcome.Failed, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
+        Assert.Equal("The room's group could not be attacked, 12 times in a row.", Said(run));
+        Assert.Equal(13, connection.Sent.OfType<AttackMonsterRequest>().Count());
+        Assert.DoesNotContain(connection.Sent, sent => sent is NpcActionRequest);
     }
 
     [Fact]

@@ -125,6 +125,12 @@
   <data name="FailNoRoom" xml:space="preserve">
     <value>No se puede llegar a pie a ninguna sala de la mazmorra que quede por ganar.</value>
   </data>
+  <data name="FailNoAttack" xml:space="preserve">
+    <value>No se pudo atacar al grupo de la sala, {0} veces seguidas.</value>
+  </data>
+  <data name="NoteUnfought" xml:space="preserve">
+    <value>No se pudo atacar al grupo de la sala, tomado por otro jugador o sin respuesta al ir hacia él: espera {0} s y vuelve a intentarlo ({1}/{2})</value>
+  </data>
   <data name="DoingExit" xml:space="preserve">
     <value>Sale de la mazmorra</value>
   </data>

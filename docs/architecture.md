@@ -509,7 +509,9 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   one lets it in, each reply chosen among those the question offers (`NpcTalk`'s chooser, D522): the keyring's first, then the
   key's, then the keeper's confirmation. In a room, its information come and a group shown within 5 s, it regenerates to the
   profile's share of life, then fights the room's groups through `MapFight`, the AI playing each, and the server's move after a
-  win makes the next step the next room's (D525); a room is won by a fight won in it, or with no group it can attack, and from a
+  win makes the next step the next room's (D525); a room is won by a fight won in it, or with no group it can attack; a group
+  still shown that could not be attacked, as other players attacking it at once leave the walk unconfirmed or the attack
+  unanswered, keeps the room unwon and is tried again every 5 s, 12 times at most, a note in the journal each time (D606). From a
   won room the server did not leave the nearest room not won in the run is travelled to through the graph. A fight lost leaves
   the dungeon for the run. With every room won, or on the map of the dungeon's sub-area the boss's win leads to, it talks to the NPCs there until one lets it out by a reply of the pack's exits,
   and counts the run (D526), done once the profile's `Runs` are. Out of every dungeon it banks the loot of its fights, keys and

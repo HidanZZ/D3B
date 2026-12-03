@@ -125,6 +125,12 @@
   <data name="FailNoRoom" xml:space="preserve">
     <value>No room of the dungeon left to win can be walked to.</value>
   </data>
+  <data name="FailNoAttack" xml:space="preserve">
+    <value>The room's group could not be attacked, {0} times in a row.</value>
+  </data>
+  <data name="NoteUnfought" xml:space="preserve">
+    <value>The room's group could not be attacked, taken by another player or the walk to it unanswered: waiting {0} s, then trying again ({1}/{2})</value>
+  </data>
   <data name="DoingExit" xml:space="preserve">
     <value>Leaving the dungeon</value>
   </data>

@@ -1,10 +1,12 @@
 using System.Collections.Immutable;
+using System.Globalization;
 using D3B.Bot.Activities;
 using D3B.Bot.Banks;
 using D3B.Bot.Characters;
 using D3B.Bot.Fighting;
 using D3B.Bot.Fights;
 using D3B.Bot.Groups;
+using D3B.Bot.Journal;
 using D3B.Bot.Localization;
 using D3B.Bot.Movement;
 using D3B.Bot.Runtime;
@@ -29,8 +31,9 @@ namespace D3B.Bot.Dungeons;
 /// In a room the character regenerates to its share of life, then fights the room's groups, the AI playing each fight. At a
 /// room's win the server names the next room in the fight end's millisecond, unasked (client-game.md): the next step is that
 /// room's. A room whose groups are beaten and that the server did not leave is left on foot, through the world graph, for the
-/// nearest room of the dungeon not yet won (D525). A fight lost leaves the dungeon for the run, the others of the profile still
-/// entered.
+/// nearest room of the dungeon not yet won (D525). A group that still stands but could not be attacked, as when other players
+/// attack it at once, keeps the room unwon: it is tried again every few seconds, a bounded number of times (D606). A fight lost
+/// leaves the dungeon for the run, the others of the profile still entered.
 /// </para>
 /// <para>
 /// On the map the boss's win leads to, or once every room is won, the character talks to the NPCs there until one lets it
@@ -52,6 +55,13 @@ public sealed class DungeonActivity : BotActivity
     private const int MostFailedJourneys = 3;
     private const int MostUnanswered = 3;
 
+    // A room's groups are fought whatever their size, as a route's fight lets through one to eight monsters (D384, D525).
+    private const int LeastMonsters = 1;
+    private const int MostMonsters = 8;
+
+    // The tries at a room's group that stands but could not be attacked, before the run fails for the restart (D606).
+    private const int MostUnfought = 12;
+
     // Tenths of a second a life point takes, when the server did not say: as measured in every capture (D153).
     private const int RegainPoll = 5;
 
@@ -60,6 +70,9 @@ public sealed class DungeonActivity : BotActivity
 
     // A room's groups come with its map's information; a room left with none is walked on from after this.
     private static readonly TimeSpan _groupDelay = TimeSpan.FromSeconds(5);
+
+    // Measured (D606): in a crowded dungeon other players attacked a room's group every few seconds, the group shown again at once.
+    private static readonly TimeSpan _unfoughtDelay = TimeSpan.FromSeconds(5);
 
     private readonly DungeonSettings _settings;
     private readonly GameTables _tables;
@@ -82,6 +95,8 @@ public sealed class DungeonActivity : BotActivity
     private int _failedJourneys;
     private int _unanswered;
     private int _unhanded;
+    private long? _unfoughtRoom;
+    private int _unfought;
     private int _entered;
     private int _rooms;
     private int _lost;
@@ -289,6 +304,7 @@ public sealed class DungeonActivity : BotActivity
         }
 
         _fightingIn = null;
+        _unfought = 0;
         Publish(_inside is null ? "DoingStart" : "DoingRooms");
 
         return response;
@@ -401,6 +417,7 @@ public sealed class DungeonActivity : BotActivity
         _failedJourneys = 0;
         _unanswered = 0;
         _unhanded = 0;
+        _unfought = 0;
     }
 
     private (int Index, Dungeon Dungeon) NextEnterable(BotContext context)
@@ -626,11 +643,13 @@ public sealed class DungeonActivity : BotActivity
             if (await RegainAsync(context, cancellationToken).ConfigureAwait(false))
                 return true;
 
-            // A fight that begins cuts the step; the run plays it, and the next step is the next room's. Groups none of which
-            // could be attacked, out of reach or unanswered, leave the room as won, so that the character is not left idle.
+            // A fight that begins cuts the step; the run plays it, and the next step is the next room's.
             _fightingIn = mapId;
-            await MapFight.FightAsync(context, [], 1, 8, cancellationToken).ConfigureAwait(false);
+            await MapFight.FightAsync(context, [], LeastMonsters, MostMonsters, cancellationToken).ConfigureAwait(false);
             _fightingIn = null;
+
+            if (await UnfoughtAsync(context, dungeon, mapId, cancellationToken).ConfigureAwait(false))
+                return true;
         }
 
         // The room is won and the server did not move the character: the next room is walked to (D525).
@@ -662,6 +681,39 @@ public sealed class DungeonActivity : BotActivity
 
                 break;
         }
+
+        return true;
+    }
+
+    // Whether a room's group still stands, no fight begun: measured in the owner's crowded dungeon of 3 December (D606), each
+    // room's group is shown again at once after another player attacks it, while the client left the character's walk to it
+    // unconfirmed and the server answered no attack. The room is not won, so not left: the group is tried again after a while,
+    // a few times, then the run fails for the restart. A room that shows no group left is won and left as before (D525).
+    private async Task<bool> UnfoughtAsync(BotContext context, Dungeon dungeon, long mapId, CancellationToken cancellationToken)
+    {
+        var state = context.State;
+
+        if (state.MapId != mapId || !state.MonsterGroups.Values.Any(group => MapFight.Allows(group, [], LeastMonsters, MostMonsters)))
+            return false;
+
+        if (_unfoughtRoom != mapId)
+        {
+            _unfoughtRoom = mapId;
+            _unfought = 0;
+        }
+
+        if (++_unfought > MostUnfought)
+        {
+            _unfought = 0;
+
+            throw Failure($"No group of room {mapId} of dungeon {dungeon.Id} could be attacked, {MostUnfought} times in a row.", "FailNoAttack", GameTextValue.Number(MostUnfought));
+        }
+
+        var culture = CultureInfo.CurrentUICulture;
+        var note = string.Format(culture, DungeonTexts.Text("NoteUnfought").In(culture), (int)_unfoughtDelay.TotalSeconds, _unfought, MostUnfought);
+
+        context.Actor.Journal.Add(new NoteEntry(context.Time.GetUtcNow(), context.Actor.Activity?.Activity.Name ?? Name, note));
+        await context.WaitUntilAsync(waited => waited.MapId != mapId, _unfoughtDelay, cancellationToken).ConfigureAwait(false);
 
         return true;
     }

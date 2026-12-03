@@ -125,6 +125,12 @@
   <data name="FailNoRoom" xml:space="preserve">
     <value>Aucune salle du donjon encore à gagner n'est accessible à pied.</value>
   </data>
+  <data name="FailNoAttack" xml:space="preserve">
+    <value>Le groupe de la salle n'a pas pu être attaqué, {0} fois de suite.</value>
+  </data>
+  <data name="NoteUnfought" xml:space="preserve">
+    <value>Le groupe de la salle n'a pas pu être attaqué, pris par un autre joueur ou la marche vers lui sans réponse : attente de {0} s, puis nouvel essai ({1}/{2})</value>
+  </data>
   <data name="DoingExit" xml:space="preserve">
     <value>Sort du donjon</value>
   </data>

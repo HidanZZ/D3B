@@ -10,8 +10,8 @@ namespace D3B.Scripts.Extract;
 /// The dungeon table is the only place the data says where a dungeon's door is (client.md). A keeper's replies are its own ids,
 /// one text each: no id and no text id is shared from keeper to keeper, so they are found by their French words, as the
 /// bankers' are (D80). A keeper is an NPC offering a reply that gives a key or uses the keyring; its confirmation is its
-/// "Oui."; an exit reads "Sortir" or "Quitter". Two exits measured in the captures read otherwise and are kept by id,
-/// when the client holds them (D522).
+/// "Oui."; an exit reads "Sortir" or "Quitter". Three exits measured in the captures read otherwise and are kept by id,
+/// when the client holds them (D522, D606).
 /// </para>
 /// <para>
 /// The extraction fails when the table is empty, a dungeon names an entrance of no map, or no keeper is found, so that a
@@ -23,8 +23,9 @@ internal static class DungeonsExtractor
     private const string KeyringReply = "Utiliser le trousseau de clefs";
     private const string Confirmation = "Oui.";
 
-    // Measured on the owner's captures of 21 and 24 November 2026: the exits of Château Ensablé and of the Bworks.
-    private static readonly int[] _measuredExits = [2_945, 55_364];
+    // Measured on the owner's captures of 21 and 24 November 2026: the exits of Château Ensablé and of the Bworks; of
+    // 3 December 2026 (D606): the Christmas dungeon's exit NPC once offering only « Prendre l'Étoile du Sapik et sortir. ».
+    private static readonly int[] _measuredExits = [2_945, 11_563, 55_364];
 
     private static readonly string[] _tables = ["dungeons", "subareas", "npcs"];
 

@@ -102,6 +102,10 @@ As of 2026-11-28, after D589 (the app's 1.2.1, holding D586 to D588, no format c
   each item and exo or overmage by the cheapest object with it, the base, the cost of making it (base + 1/p × (rune + weight
   taken back)), the margin and the month's sales, filtered by type, level, stat, base roll and chance; the smithmagic
   workspace says an exo setup's margin; the chance 1 % until the player's runs measure it.
+- **Crowded dungeon rooms** (D606): a room's group still shown after a walk to it left unconfirmed or an attack left
+  unanswered, as other players attack it at once, is tried again: the held walk let go by a step aside and walked again, then
+  every 5 s, 12 times at most, a note in the journal each time, before the run fails for the restart; the room is no longer
+  taken as won, which had sent the character towards rooms no way leads to, or to an exit with no NPC.
 
 ## Not measured in game
 - Smithmagic (D590): measured on one capture of the client's own runes, tested on the fake game; the bot's runes never sent in game.
@@ -138,6 +142,9 @@ As of 2026-11-28, after D589 (the app's 1.2.1, holding D586 to D588, no format c
 - The exo profit (D605): the listings' effects decoded from the owner's captures, the tab and chip tested on the test's fixture
   and seen in headless drawings only; the true exo chance, the marketplace's tax and the weight a failed rune loses not
   measured; an equipment's `MarketOfferUpdatedEvent` effects not checked.
+- Crowded dungeon rooms (D606): the cause read in the owner's two captures of 3 December (dungeon 36, 17 walks left unconfirmed
+  or refused, most as another player attacked the room's group); the retries tested on the fake game only, never run in game.
+  The exit reply 11563 « Prendre l'Étoile du Sapik et sortir. » counts once the pack is extracted again.
 
 - Spanish (D554): the 1,853 texts of the studio and the modules translated by the lead, from the English and the owner's
   French, with a glossary of the game's Spanish names as the lead knows them (merkasako, jalató, PA, PM); no Spanish speaker

@@ -100,8 +100,19 @@ public static class MapFight
             if (!context.State.MonsterGroups.TryGetValue(group.ActorId, out var now) || now.Cell is not { } cell)
                 return false;
 
-            if (context.State.Cell != cell && await context.WalkAsync(cell, cancellationToken).ConfigureAwait(false) is not WalkOutcome.Arrived)
-                break;
+            // Measured on the owner's dungeon of 3 December (D606): another player attacking the same group as the character walks
+            // to it, the client left the walk unconfirmed, and the server answered no attack until a step aside let it go (D89).
+            // A walk held, or refused, is walked again from where the server has the character.
+            if (context.State.Cell != cell || context.State.IsWalkHeld)
+            {
+                var walked = await context.WalkAsync(cell, cancellationToken).ConfigureAwait(false);
+
+                if (walked is WalkOutcome.NotConfirmed or WalkOutcome.Refused)
+                    continue;
+
+                if (walked is not WalkOutcome.Arrived)
+                    break;
+            }
 
             if (!context.State.MonsterGroups.TryGetValue(group.ActorId, out now) || now.Cell != context.State.Cell)
                 continue;
