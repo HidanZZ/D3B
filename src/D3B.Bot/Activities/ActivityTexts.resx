@@ -50,4 +50,7 @@
   <data name="WarningFull" xml:space="preserve">
     <value>Full: {0} of {1} pods. The profile goes on without the bank.</value>
   </data>
+  <data name="WalkNotFollowed" xml:space="preserve">
+    <value>The game did not follow the walk out of map {0}, as when another player goes through the same door: trying again ({1} of {2}).</value>
+  </data>
 </root>

@@ -1,4 +1,6 @@
 using System.Collections.Frozen;
+using System.Globalization;
+using D3B.Bot.Activities;
 using D3B.Bot.Characters;
 using D3B.Bot.Journal;
 using D3B.Bot.Runtime;
@@ -19,6 +21,11 @@ namespace D3B.Bot.Movement;
 /// A character in its haven bag, which the world graph does not hold, leaves it first, back to where it entered it (D83).
 /// </para>
 /// <para>
+/// A change whose walk the client did not follow, the server still holding it, is tried again, up to 3 times, with a note in the journal,
+/// before its way is left out (D628): measured on the owner's smithmagic trips of 2026-12-04, the client did not follow 6 of 293 walks to
+/// a door, each one as another player, whose walk there started first, went through it; a try a few seconds later finds the door free.
+/// </para>
+/// <para>
 /// A journey fails after 3 failed changes, or after twice the first path's changes and 10 more (made again from the path on foot once a teleport failed), so that a character sent
 /// round in circles stops.
 /// </para>
@@ -26,6 +33,9 @@ namespace D3B.Bot.Movement;
 public static class WorldTravel
 {
     private const int MostFailures = 3;
+
+    // The tries of a change whose walk the client did not follow, after the first (D628).
+    private const int MostWalkRetries = 3;
 
     /// <summary>Travels to a map, as the bot's behavior.</summary>
     /// <param name="bot">The bot.</param>
@@ -175,6 +185,7 @@ public static class WorldTravel
         var teleports = useTeleports;
         var failures = 0;
         var changes = 0;
+        var retries = 0;
         var budget = new JourneyBudget();
 
         while (true)
@@ -230,6 +241,13 @@ public static class WorldTravel
             {
                 case MapChangeOutcome.Changed or MapChangeOutcome.Elsewhere:
                     changes++;
+                    retries = 0;
+                    break;
+                case MapChangeOutcome.NotWalked when context.State.IsWalkHeld && retries < MostWalkRetries:
+                    // The client did not follow the walk, which the server still holds: the next try lets it go first (D89, D628).
+                    retries++;
+                    NoteRetry(context, mapId, retries);
+                    await Task.Delay(context.Delays.Display, context.Time, cancellationToken).ConfigureAwait(false);
                     break;
                 case MapChangeOutcome.Stayed:
                     return Over(context, context.State, TravelOutcome.Arrived, changes);
@@ -269,6 +287,15 @@ public static class WorldTravel
                     break;
             }
         }
+    }
+
+    // Notes in the character's journal, in the app's language, that a change is tried again after a walk the client did not follow (D628).
+    private static void NoteRetry(BotContext context, long mapId, int retry)
+    {
+        var culture = CultureInfo.CurrentUICulture;
+        var text = string.Format(culture, ActivityTexts.Text("WalkNotFollowed").In(culture), mapId, retry, MostWalkRetries);
+
+        context.Actor.Journal.Add(new NoteEntry(context.Time.GetUtcNow(), context.Actor.Activity?.Activity.Name ?? string.Empty, text));
     }
 
     // The single map a journey seeks, for the journal: one map, or one zone's map; none when it seeks several.

@@ -50,4 +50,7 @@
   <data name="WarningFull" xml:space="preserve">
     <value>Plein : {0} pods sur {1}. Le profil continue sans banque.</value>
   </data>
+  <data name="WalkNotFollowed" xml:space="preserve">
+    <value>Le jeu n'a pas suivi la marche pour quitter la carte {0}, comme quand un autre joueur passe la même porte : nouvel essai ({1} sur {2}).</value>
+  </data>
 </root>

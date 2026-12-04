@@ -1,4 +1,4 @@
-# Smithmagic's fixes after the owner's runs (D623 to D627)
+# Smithmagic's fixes after the owner's runs (D623 to D628)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md).
 
@@ -128,3 +128,25 @@ item, whose runes, kamas and exo tries started from 0. Refines D603, D618 and D6
   zero, with a new exo run; the exo runs stay in the rate. Another object of the same item has its own totals.
 - **Rejected.** The setups' JSON files: they are the player's work, shared and exported (D603, D606); these totals are
   measured, as the exo runs and prices are. The item's id as the key: two objects of one item would share their totals.
+
+## D628: A journey tries a change again, up to 3 times, when the client did not follow its walk, as when another player goes through the same door
+
+*2026-12-04, outside the roadmap's steps, the owner's runs of that day: five smithmagic runs ended « restock ended the run:
+NotBack » and one « Travel », each on a door between the workshop and the marketplace. Refines D85, D89 and D609.*
+
+- **Measured** on the owner's capture of 4 December 11:36 to 14:10, numbers and timings only. The client did not confirm 6 of
+  D3B's 293 walks to the two doors (cell 402 of map 212601859, cell 428 of map 217056262), the server having shown each, and
+  confirmed every other one, within 0.49 s and 0.93 s. Each of the 6 walked to a door's cell as another player did, whose own
+  walk there had started 0.23 to 1.88 s first, and who went through the door 0.22 to 1.53 s after D3B's walk was shown. Of the
+  27 other walks with another player at the door, none had both. The walk then ended unconfirmed, the door's way was left out,
+  and none other led back: « NotWalked » then « NoPath ». In the « Travel » case the server refused the next walk, and the
+  next walk it showed started from the unfollowed walk's first cell.
+- **The market is not the cause.** The server answered the marketplace's leaving (`ExchangeLeaveEvent`), or the workshop's,
+  60 ms before it showed the walk, alike on the walks followed and on the 6 not followed. The marketplace the client keeps
+  drawn is another matter, not measured here.
+- **Tried again.** A change ending « NotWalked » with the server still holding the walk is tried again, up to 3 times, after
+  D3B's display time (500 ms), before its way is left out. Each try first lets the held walk go with a step aside (D89), then
+  walks back to the door's cell; each is noted in the character's journal: « The game did not follow the walk out of map …:
+  trying again (1 of 3) ». A change that went unanswered, or whose walk the server never showed, is left out as before.
+- **Rejected.** D3B confirming the walk itself: D3B never confirms, the client does (D60), and a confirmation the client then
+  also sent is not measured. Leaving out only the door: it is the one way between the workshop and the marketplace.

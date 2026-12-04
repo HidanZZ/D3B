@@ -4,6 +4,7 @@ using D3B.Bot.Journal;
 using D3B.Bot.Movement;
 using D3B.Bot.Runtime;
 using D3B.Bot.Tests.Runtime;
+using D3B.Engine.Maps;
 using D3B.Protocol.Game;
 
 namespace D3B.Bot.Tests.Movement;
@@ -193,6 +194,65 @@ public sealed class WorldTravelTests
         // The server never shows the walk onto the action cell: the change fails, and no other way leads east.
         Assert.Equal(TravelOutcome.NoPath, await TestWalks.AdvanceUntilDoneAsync(play.Time, journey));
         Assert.Single(connection.Sent);
+    }
+
+    // The server shows D3B's n-th request, a walk, and the client never follows it, as when another player goes through the
+    // door the walk ends at (D628).
+    private static async Task ShownNotFollowedAsync(TestPlay play, TestConnection connection, int count)
+    {
+        var request = Assert.IsType<MapMovementRequest>(await TestWalks.SentAsync(play, connection, count));
+
+        Assert.True(CellPathfinder.TryFind(play.Maps.Get(request.MapId).Cells.Span, request.KeyMovements[0] & 0xFFF, request.KeyMovements[^1] & 0xFFF, out var path));
+        connection.Server(new MapMovementEvent { ActorId = TestPlay.CharacterId, Cells = { path.Cells.ToArray() } });
+    }
+
+    [Fact]
+    public async Task ADoorWhoseWalkTheClientDidNotFollowIsTriedAgainWithANoteAndTheJourneyGoesOn()
+    {
+        // Measured on the owner's smithmagic trips of 2026-12-04 (D628): the client did not follow the walk to a door another
+        // player went through at that moment; the door was the only way back, and the trip ended.
+        await using var play = new TestPlay();
+        var (connection, bot) = await play.EnterAsync(433);
+        var journey = bot.TravelAsync(TestPlay.InsideMapId, TestContext.Current.CancellationToken);
+
+        await ShownNotFollowedAsync(play, connection, 1);
+
+        // The next try lets the held walk go with a step aside, walks back to the door's cell and uses the door.
+        var count = 2;
+
+        while (await TestWalks.SentAsync(play, connection, count) is MapMovementRequest)
+            await TestWalks.WalkedAsync(play, connection, count++);
+
+        Assert.IsType<InteractiveUseRequest>(connection.Sent[count - 1]);
+        TestWalks.Arrive(connection, TestPlay.InsideMapId, 396);
+
+        Assert.Equal(TravelOutcome.Arrived, await TestWalks.AdvanceUntilDoneAsync(play.Time, journey));
+        Assert.Equal(TestPlay.InsideMapId, bot.State.MapId);
+        Assert.Equal([MapChangeOutcome.NotWalked, MapChangeOutcome.Changed], bot.Journal.All().OfType<MapChangeEntry>().Select(entry => entry.Outcome));
+        Assert.Single(bot.Journal.All().OfType<NoteEntry>());
+    }
+
+    [Fact]
+    public async Task ADoorWhoseWalksTheClientNeverFollowsIsTriedFourTimesThenLeftOut()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await play.EnterAsync(433);
+        var journey = bot.TravelAsync(TestPlay.InsideMapId, TestContext.Current.CancellationToken);
+        var count = 1;
+
+        while (!journey.IsCompleted)
+        {
+            if (connection.Sent.Count >= count)
+                await ShownNotFollowedAsync(play, connection, count++);
+
+            play.Time.Advance(TimeSpan.FromMilliseconds(100));
+            await Task.Delay(5, TestContext.Current.CancellationToken);
+        }
+
+        Assert.Equal(TravelOutcome.NoPath, await journey);
+        Assert.Equal(4, bot.Journal.All().OfType<MapChangeEntry>().Count(entry => entry.Outcome is MapChangeOutcome.NotWalked));
+        Assert.Equal(3, bot.Journal.All().OfType<NoteEntry>().Count());
+        Assert.DoesNotContain(connection.Sent, request => request is InteractiveUseRequest);
     }
 
     [Fact]

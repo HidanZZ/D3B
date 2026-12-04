@@ -183,7 +183,9 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   sub-areas and maps (D599). A journey may also seek zones of maps, vertices of the world graph
   (`TravelAsync(maps, zones, ...)`, D425): the character has arrived when its vertex, found from its cell, is one of them, so another zone
   of its own map is reached by leaving the map and coming back. An activity may also end a journey on the map it is about to leave,
-  asked at the walk's end with the state the character came onto it with and the state now (`stayOn`, D495).
+  asked at the walk's end with the state the character came onto it with and the state now (`stayOn`, D495). A change whose walk
+  the client did not follow, the server still holding it, is tried again up to 3 times, each with a note in the journal, before its
+  way is left out (D628).
 - **Banking** (D79, D80): `Banking`, in `D3B.Bot.Banks`, goes where a banker stands, the nearest bank's inside still
   sought, talks to him, gives the reply of his the question offers, puts the stacks asked for in by one request and the
   kamas by another, and leaves. A journey there that says no path while a way to a bank leads from where the character
