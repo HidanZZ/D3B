@@ -5268,4 +5268,13 @@ Historique des ventes lu {5}</value>
   <data name="ItemSetupExoMinimumRollTip" xml:space="preserve">
     <value>Le jet minimum d'une base, en pourcentage. Vide, celui de la page d'artisanat s'applique.</value>
   </data>
+  <data name="RunExoTries" xml:space="preserve">
+    <value>Essais d'exo : {0}</value>
+  </data>
+  <data name="RunExoTriesKamas" xml:space="preserve">
+    <value>Essais d'exo : {0} · {1} dépensés</value>
+  </data>
+  <data name="SummaryExoTries" xml:space="preserve">
+    <value>Essais d'exo : {0} · {1} dépensés en runes</value>
+  </data>
 </root>

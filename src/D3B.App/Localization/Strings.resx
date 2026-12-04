@@ -5268,4 +5268,13 @@ Sales history read {5}</value>
   <data name="ItemSetupExoMinimumRollTip" xml:space="preserve">
     <value>The least roll of a base, in percent. Empty, the craft page's stands.</value>
   </data>
+  <data name="RunExoTries" xml:space="preserve">
+    <value>Exo attempts: {0}</value>
+  </data>
+  <data name="RunExoTriesKamas" xml:space="preserve">
+    <value>Exo attempts: {0} · {1} spent</value>
+  </data>
+  <data name="SummaryExoTries" xml:space="preserve">
+    <value>Exo attempts: {0} · {1} spent on runes</value>
+  </data>
 </root>

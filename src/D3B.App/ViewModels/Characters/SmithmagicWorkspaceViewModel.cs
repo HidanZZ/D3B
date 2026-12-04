@@ -119,6 +119,14 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     [ObservableProperty]
     public partial string RuneCount { get; private set; } = "";
 
+    /// <summary>Gets whether the run is an exo run, whose exo runes are counted (D623).</summary>
+    [ObservableProperty]
+    public partial bool HasExoTries { get; private set; }
+
+    /// <summary>Gets how many exo runes the exo run passed, and the kamas its runes cost when they are known, said (D623).</summary>
+    [ObservableProperty]
+    public partial string ExoTries { get; private set; } = "";
+
     /// <summary>Gets the run's pace in runes a minute, said.</summary>
     [ObservableProperty]
     public partial string RunesPerMinute { get; private set; } = "";
@@ -434,8 +442,8 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         foreach (var row in setup.Rows)
             row.ShowStock([.. _smithmagic.Catalog.Where(rune => rune.CharacteristicId == row.Characteristic).Select(rune => StockOf(rune, held.GetValueOrDefault(rune.TemplateId), says))]);
 
-        // The runes a run of the setup may pass, line by line and tier by tier, each its cap for a restock at fixed prices.
-        setup.ShowRunes([.. setup.Setup.RunesOf(_smithmagic.Catalog).Select(rune => (rune, _icons?.Item(rune), says.Item(rune), CapTipOf(rune, says)))]);
+        // The runes a run of the setup may pass, as DofusFM picks them for its lines and targets, each its lot and its cap for a restock (D623).
+        setup.ShowRunes([.. setup.Setup.RunesOf(SmithmagicTables.RangesOf(_tables!, setup.ItemId), _smithmagic.Catalog).Select(rune => (rune, _icons?.Item(rune), says.Item(rune), CapTipOf(rune, says)))]);
     }
 
     private string CapTipOf(int rune, GameTextFormatter says)
@@ -549,7 +557,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
 
         try
         {
-            bot.StartActivity(new SmithmagicActivity(_tables, _setups, _prices, new SmithmagicStart(setup.ItemId, uid), _exoRuns));
+            bot.StartActivity(new SmithmagicActivity(_tables, _setups, _prices, new SmithmagicStart(setup.ItemId, uid), _exoRuns, _texts));
         }
         catch (Exception exception) when (exception is InvalidOperationException or ObjectDisposedException)
         {
@@ -588,6 +596,12 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
             : run is { IsOver: false, Activity.Report.Doing: { } said } && said.Values.FirstOrDefault(value => value.Kind is GameTextKind.Item) is { Kind: GameTextKind.Item } shown ? _icons?.Item((int)shown.Id) : null;
         HasRunes = session.Runes > 0;
         RuneCount = session.Runes.ToString("N0", culture);
+
+        // An exo run's exo runes so far, and the kamas its runes cost, beside the runes (D623).
+        HasExoTries = session.ExoAttempts > 0 || (run is { IsOver: false } && Setup is { IsExo: true });
+        ExoTries = !HasExoTries ? ""
+            : session.ExoKamas > 0 ? _localizer.Format("RunExoTriesKamas", session.ExoAttempts.ToString("N0", culture), Kamas(session.ExoKamas))
+            : _localizer.Format("RunExoTries", session.ExoAttempts.ToString("N0", culture));
 
         var minutes = session.FirstAt is { } first ? ((run is { IsOver: false } ? now : session.LastAt ?? now) - first).TotalMinutes : 0;
 
@@ -783,6 +797,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
                     _prices?.Find(used.Key) is { } price ? Kamas(price.UnitPrice * used.Value) : "")),
             ],
             Kamas = kamas,
+            Exo = session.ExoAttempts > 0 ? _localizer.Format("SummaryExoTries", session.ExoAttempts.ToString("N0", culture), Kamas(session.ExoKamas)) : "",
             Purchases =
             [
                 .. session.Purchases.GroupBy(purchase => purchase.Rune).OrderByDescending(bought => bought.Sum(purchase => purchase.Quantity)).ThenBy(bought => bought.Key).Select(bought => new UsedRuneViewModel(
@@ -839,7 +854,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         // The setup shown, else every setup saved: the oldest price said, and those missing or older than the setup allows.
         var now = _time.GetUtcNow();
         var hours = Math.Max(1, (Setup?.Setup ?? new SmithmagicSetup { ItemId = 0 }).PricesMaxHours);
-        IReadOnlyList<int> runes = Setup is { } setup ? setup.Setup.RunesOf(_smithmagic!.Catalog) : [.. RunesToPrice()];
+        IReadOnlyList<int> runes = Setup is { } setup ? setup.Setup.RunesOf(SmithmagicTables.RangesOf(_tables!, setup.ItemId), _smithmagic!.Catalog) : [.. RunesToPrice()];
         var known = runes.Select(rune => _prices.Find(rune)).OfType<ItemPrice>().ToList();
         var unknown = runes.Count - known.Count;
         var stale = known.Count(price => now - price.SeenAt > TimeSpan.FromHours(hours));
@@ -956,12 +971,13 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         return _market?.CanRefresh(_key) is true && bot.State.Marketplace?.Sells(RuneMarketplaces.RuneType) is true;
     }
 
-    // The runes the setup shown and every setup saved may pass, each once: those a refresh asks.
+    // The runes the setup shown and every setup saved may pass, each once: those a refresh asks (D623).
     private HashSet<int> RunesToPrice()
     {
-        var catalog = _smithmagic?.Catalog ?? [];
+        if (_smithmagic is null || _tables is null)
+            return [];
 
-        return [.. (Setup is { } setup ? _saved.Append(setup.Setup) : _saved).SelectMany(saved => saved.RunesOf(catalog))];
+        return [.. (Setup is { } setup ? _saved.Append(setup.Setup) : _saved).SelectMany(saved => saved.RunesOf(SmithmagicTables.RangesOf(_tables, saved.ItemId), _smithmagic.Catalog))];
     }
 
     [RelayCommand(CanExecute = nameof(CanRefreshPrices))]

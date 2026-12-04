@@ -5268,4 +5268,13 @@ Historial de ventas leído {5}</value>
   <data name="ItemSetupExoMinimumRollTip" xml:space="preserve">
     <value>La tirada mínima de una base, en porcentaje. Vacía, se aplica la de la página de artesanía.</value>
   </data>
+  <data name="RunExoTries" xml:space="preserve">
+    <value>Intentos de exo: {0}</value>
+  </data>
+  <data name="RunExoTriesKamas" xml:space="preserve">
+    <value>Intentos de exo: {0} · {1} gastados</value>
+  </data>
+  <data name="SummaryExoTries" xml:space="preserve">
+    <value>Intentos de exo: {0} · {1} gastados en runas</value>
+  </data>
 </root>

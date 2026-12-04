@@ -224,4 +224,38 @@ public sealed class DofusFmTests
 
         Assert.Equal((RuneTier.Pa, 2), (action.RuneTier, action.RuneTemplateId));
     }
+
+    // A resistance of 10 at most, simple or in percent: each normal rune fits it, a Pa or Ra one would only go past it (D623).
+    [Theory]
+    [InlineData(240, 200)]
+    [InlineData(210, 600)]
+    public void AResistanceLineOfTenUsesItsNormalRuneOnly(int effect, int weight)
+    {
+        RuneDefinition[] catalog = [Definition(1, 54, RuneTier.Normal, 1, weight, effect), Definition(2, 54, RuneTier.Pa, 3, weight * 3, effect), Definition(3, 54, RuneTier.Ra, 10, weight * 10, effect)];
+
+        Assert.Equal([1], DofusFm.UsableRunes([new(54, 0, 1, 10, 10)], catalog, null).Select(rune => rune.TemplateId));
+    }
+
+    // Vitality to 20 of 20 by its Pa rune; the Ra rune would always go past it, and an overmage is paid for by the normal rune.
+    [Fact]
+    public void AGoalUsesTheTierItsGoalTakesAndItsNormalRuneWhichPaysForAnOvermage()
+    {
+        RuneDefinition[] catalog = [Definition(1, 11, RuneTier.Normal, 5, 100, effectId: 125), Definition(2, 11, RuneTier.Pa, 15, 300, effectId: 125), Definition(3, 11, RuneTier.Ra, 50, 1000, effectId: 125)];
+
+        Assert.Equal([1, 2], DofusFm.UsableRunes([new(11, 0, 16, 20, 20)], catalog, null).Select(rune => rune.TemplateId));
+    }
+
+    [Fact]
+    public void AnIgnoredLineOrOneOfNoTargetUsesNoRune()
+    {
+        Assert.Empty(DofusFm.UsableRunes([new(10, 0, 1, 100, 60, Ignored: true), new(13, 1, 1, 100, 0)], _strengthAndChance, null));
+    }
+
+    [Fact]
+    public void TheExosRuneComesLast()
+    {
+        RuneDefinition[] catalog = [.. _strength, Definition(1557, 1, RuneTier.Normal, 1, 10000, 111)];
+
+        Assert.Equal(1557, DofusFm.UsableRunes([new(10, 0, 1, 100, 60)], catalog, 1)[^1].TemplateId);
+    }
 }

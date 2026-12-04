@@ -32,6 +32,7 @@ public static class DofusFm
     private static readonly FrozenSet<int> _percentResistance = FrozenSet.Create(210, 211, 212, 213, 214);
     private static readonly FrozenSet<int> _percentBonus = FrozenSet.Create(2800, 2803, 2804, 2807, 2808, 2812);
     private static readonly RuneTier[] _largestFirst = [RuneTier.Ra, RuneTier.Pa, RuneTier.Normal];
+    private static readonly RuneTier[] _smallestFirst = [RuneTier.Normal, RuneTier.Pa, RuneTier.Ra];
 
     /// <summary>Chooses the next rune.</summary>
     /// <param name="snapshot">The workshop now.</param>
@@ -46,16 +47,7 @@ public static class DofusFm
 
         RuneCatalog.Validate(catalog);
 
-        var families = new Dictionary<int, Dictionary<RuneTier, RuneDefinition>>();
-
-        foreach (var rune in catalog)
-        {
-            if (!families.TryGetValue(rune.CharacteristicId, out var family))
-                families[rune.CharacteristicId] = family = [];
-
-            family[rune.Tier] = rune;
-        }
-
+        var families = FamiliesOf(catalog);
         var effectIds = families.ToDictionary(family => family.Key, family => family.Value.Values.FirstOrDefault(rune => rune.EffectId is not null)?.EffectId);
         var plans = linePlans.OrderBy(plan => plan.Order).ToList();
         var goalPlans = plans.Where(plan => !plan.Ignored && plan.Floor > 0).ToList();
@@ -88,9 +80,7 @@ public static class DofusFm
 
         bool Fits(LinePlan plan, RuneDefinition rune)
         {
-            var projected = Current(plan) + rune.Bonus;
-
-            return projected <= plan.NaturalMax || (long)projected * rune.WeightUnits <= (long)OverweightUnits * rune.Bonus;
+            return FitsAt(Current(plan), plan, rune);
         }
 
         StrategyDecision? Goal(LinePlan plan, StrategyPhase phase, string reason)
@@ -212,6 +202,87 @@ public static class DofusFm
         }
 
         return new StrategyDone("DofusFM reconstruction found no remaining legal rune.");
+    }
+
+    /// <summary>Gets the runes <see cref="Choose"/> and <see cref="ChooseExo"/> may pick for the lines, whatever the item's values (D623).</summary>
+    /// <remarks>
+    /// Each goal is walked from nothing to its maximum: under the value DofusFM raises it to before its final pass, the tier
+    /// its goal takes there, when it fits; from there, and wherever that tier does not fit, the tiers the pool left may restore
+    /// within the maximum. Every goal's normal rune, and the wisdom's, are usable too: they pay for an overmage, which an
+    /// item may bring in as well as a goal rune make. An exo adds its normal rune. A line of 10 of a resistance thus uses its normal
+    /// rune only: its Pa and Ra runes would always go past it.
+    /// </remarks>
+    /// <param name="linePlans">The lines worked on.</param>
+    /// <param name="catalog">The ordinary runes.</param>
+    /// <param name="exoCharacteristic">The exo's characteristic, for an exo run.</param>
+    /// <returns>The runes, line by line in the item's order, by tier, then the exo's, each once.</returns>
+    public static IReadOnlyList<RuneDefinition> UsableRunes(IReadOnlyList<LinePlan> linePlans, IReadOnlyList<RuneDefinition> catalog, int? exoCharacteristic)
+    {
+        ArgumentNullException.ThrowIfNull(linePlans);
+        ArgumentNullException.ThrowIfNull(catalog);
+
+        var families = FamiliesOf(catalog);
+        var plans = linePlans.OrderBy(plan => plan.Order).ToList();
+        var usable = new HashSet<RuneDefinition>();
+
+        RuneDefinition? Rune(int characteristicId, RuneTier tier)
+        {
+            return families.TryGetValue(characteristicId, out var family) && family.TryGetValue(tier, out var rune) ? rune : null;
+        }
+
+        foreach (var plan in plans.Where(plan => !plan.Ignored && plan.Floor > 0))
+        {
+            var normal = Rune(plan.CharacteristicId, RuneTier.Normal);
+            var effect = families.TryGetValue(plan.CharacteristicId, out var family) ? family.Values.FirstOrDefault(rune => rune.EffectId is not null)?.EffectId : null;
+            var threshold = Math.Max(MaxForOver(plan, effect), plan.Floor);
+
+            for (var current = 0; current < Math.Max(threshold, plan.NaturalMax); current++)
+            {
+                if (current < threshold)
+                {
+                    // A tier the catalog lacks pauses the run there; one that does not fit leaves the line to the pool's pass.
+                    if (Rune(plan.CharacteristicId, GoalTier(plan, current, effect)) is not { } goal)
+                        continue;
+
+                    if (FitsAt(current, plan, goal))
+                    {
+                        usable.Add(goal);
+
+                        continue;
+                    }
+                }
+
+                if (normal is { EffectId: { } damage } && _damage.Contains(damage))
+                    usable.Add(normal);
+
+                if (normal?.EffectId == ProspectingEffect)
+                    continue;
+
+                foreach (var tier in _largestFirst)
+                {
+                    if (Rune(plan.CharacteristicId, tier) is { } rune && current + rune.Bonus <= plan.NaturalMax)
+                        usable.Add(rune);
+                }
+            }
+        }
+
+        // An overmage, made by a goal rune or brought in with the item, is paid for by a goal's normal rune, or the wisdom's for
+        // one of the same effect.
+        foreach (var plan in plans.Where(plan => (!plan.Ignored && plan.Floor > 0) || Rune(plan.CharacteristicId, RuneTier.Normal)?.EffectId == WisdomEffect))
+        {
+            if (Rune(plan.CharacteristicId, RuneTier.Normal) is { } normal)
+                usable.Add(normal);
+        }
+
+        var ordered = plans.SelectMany(plan => _smallestFirst.Select(tier => Rune(plan.CharacteristicId, tier)))
+            .OfType<RuneDefinition>()
+            .Where(usable.Contains)
+            .ToList();
+
+        if (exoCharacteristic is { } exo && Rune(exo, RuneTier.Normal) is { } exoRune && !ordered.Contains(exoRune))
+            ordered.Add(exoRune);
+
+        return ordered;
     }
 
     /// <summary>Chooses the next rune of an exo: the normal rune of its characteristic, until the item has the line.</summary>
@@ -373,6 +444,30 @@ public static class DofusFm
             default:
                 return goal;
         }
+    }
+
+    // The catalog's runes by characteristic, then tier.
+    private static Dictionary<int, Dictionary<RuneTier, RuneDefinition>> FamiliesOf(IReadOnlyList<RuneDefinition> catalog)
+    {
+        var families = new Dictionary<int, Dictionary<RuneTier, RuneDefinition>>();
+
+        foreach (var rune in catalog)
+        {
+            if (!families.TryGetValue(rune.CharacteristicId, out var family))
+                families[rune.CharacteristicId] = family = [];
+
+            family[rune.Tier] = rune;
+        }
+
+        return families;
+    }
+
+    // Whether a rune may be applied to a line at a value: within its maximum, or past it by at most 101 of weight.
+    private static bool FitsAt(int current, LinePlan plan, RuneDefinition rune)
+    {
+        var projected = current + rune.Bonus;
+
+        return projected <= plan.NaturalMax || (long)projected * rune.WeightUnits <= (long)OverweightUnits * rune.Bonus;
     }
 
     // A rune's stack at hand: none when exactly one holds some, else whether none or several do.

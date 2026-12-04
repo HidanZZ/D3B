@@ -1,0 +1,44 @@
+# Smithmagic's fixes after the owner's runs (D623)
+
+A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md).
+
+## D623: A smithmagic run x3 waits two fifths of D3B's pause after a rune, counts its exo tries, opens the workshop again after an impossible answer or a rune the slot kept, leaves a line whose rune is out, and prices, restocks and lists only the runes DofusFM may pick
+
+*2026-12-04, outside the roadmap's steps, the owner's six reports after his runs of 2026-12-03 and 2026-12-04. Refines D603,
+D606, D607, D608, D609.*
+
+- **Measured** on the owner's capture of 2026-12-03, 22:12 to 00:30, client 3.7.14.18, by throwaway probes printing message
+  names, ids, timings and counts only. 958 runes sent at x3: 567 to 579 ms between two (medians), of which the server's answer
+  took 64 ms (median), 137 ms at most; the rest was D3B's pause of 500 ms. 19 answers (`kco`) held result 0 and nothing else, in
+  two episodes, at 00:08:59 and 00:10:11: each time the server had put the rune sent in the workshop's slot under a uid of its
+  own (`kch`) and never taken it back (`kcx`), and every rune after it was refused, « Forgemagie impossible », no rune spent; the
+  player left the workshop and opened it again, which ended it. The bot read such an answer as the previous result and counted a
+  rune not spent. The journal of 2026-12-04 at 00:14:05 paused on « … the normal rune for characteristic 19, but its live stack is
+  unavailable »: the last Rune Po was passed at 00:14:04, and that setup restocks nothing. The journal of 2026-12-03 shows a price
+  trip at each start, 23:55, 23:56 and 23:57: the setup's runes were every tier of each line, and a Pa or Ra rune nobody lists
+  never has a price, which made the prices always missing; the restock bought four such tiers.
+- **The pace** (refines D606). The pause after a rune is the run's own (`BotActivity.PauseAfterStep`), not D3B's between steps
+  plus its own: x1 three of D3B's pauses, as before; x2 one, x3's time before; x3 two fifths, about 264 ms a rune measured
+  against 568, about half; never under 150 ms, above the slowest answer measured. One rune is in flight at a time: the next is
+  sent only once the last one's result came, whatever the pace.
+- **The exo's tries** (refines D606). `SmithmagicSession.ExoAttempts` and `ExoKamas` count an exo run's exo runes and their
+  price; the workspace says « Essais d'exo : N · K dépensés » beside the runes from the run's start, and the summary keeps it.
+  A new run starts at 0.
+- **A stale workshop** (refines D603). An answer of result 0 or with no item is « impossible »: no rune is counted; the run leaves
+  the workshop, opens it again with the item, which reads every stack anew, notes it in the journal, and tries again; a second
+  such answer in a row stops it, naming the rune. A rune the slot took and did not give back after a result opens the workshop
+  again the same way before the next rune, noted too.
+- **A rune out** (refines D607, D609). Without a restock, a line whose rune is out is left as it is, noted in the journal with
+  the rune and the line, and the run goes on with the others; it is chosen again once another item is in. Only an exo's rune
+  out stops the run. With a restock, it is bought as before.
+- **The usable runes** (refines D607, D608, D609). `DofusFm.UsableRunes` walks each line with a target from 0 to its target or
+  its maximum, as the chooser would: the goal's tier that fits, the precise tiers above, the damage's normal rune; every
+  goal's normal rune and the wisdom's, which pay for an overmage, a goal rune's or one the item came in with; then the exo's
+  rune. `SmithmagicSetup.RunesOf` reads the setup against the item's lines into that list once for a start, a restock and the
+  workspace: the prices' age before a run and a refresh ask them only; a restock buys and reads only them; the workspace lists
+  them only for the restock, a hidden rune's lot and cap kept in the setup. A resistance line of 10 uses its normal rune only.
+- **Rejected.** A fixed pause in milliseconds: it would not follow D3B's pause when the settings change it. Sending the next rune before the result: the server refuses a rune while another is in
+  the slot, which is the very failure measured. Waiting on a stale answer for the next result: the server sends none. Retrying an
+  impossible answer more than once: twice in a row was never cured in the capture without the player.
+- **Not measured.** A reopening by the bot in game: tested on the fake game, as the player's was seen; the 150 ms floor in game.
+  The x1 and x2 times before were not measured, only reckoned from D3B's pause.

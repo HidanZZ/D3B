@@ -614,8 +614,10 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   `smithmagic` folder, D604), waiting with no rune spent while none is. The workshop is `CharacterState.Workshop` (`SmithmagicWorkshop`), its runes the inventory's stacks;
   a rune sent is never cut by a stop; anything it does not understand ends it, final. Its lines show in the report
   (`ActivityReport.Lines`) and, kept once over, on the character's tab. A setup may bound its run by runes and by kamas at
-  the marketplace's prices (`IItemPrices`, the rune that would go past either never passed) and pace it x1 to x3, x3 D3B's
-  own pause between steps and the slower ones that pause again once or twice (`SmithmagicActivity.PauseOf`); what the run
+  the marketplace's prices (`IItemPrices`, the rune that would go past either never passed) and pace it x1 to x3, the run's
+  own pause after a rune replacing D3B's between steps (`BotActivity.PauseAfterStep`): three of D3B's pauses, one, or two
+  fifths, never under 150 ms (`SmithmagicActivity.PauseOf`, D623). An impossible answer or a rune the slot kept opens the
+  workshop again and tries once more; a line whose rune is out, with no restock, is left as it is, noted (D623); what the run
   did, its runes by item and outcome, their kamas, its last runes and pools and why it ended, is its `SmithmagicSession`,
   replaced whole after each rune (D606).
 - **The marketplaces' prices** (D605), in `D3B.Bot.Market`, registered by `MarketModule`: `MarketObserver`, a game observer,
@@ -661,7 +663,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   fight's duration from its start, and the character's own prospecting.
 - **Smithmagic's restock** (D607, D609): a setup may restock (`RestockSetup`, off by default). A rune DofusFM chooses and no stack
   holds (`StrategyPause.MissingRune`) then sends the run on one `MarketTrip` that buys (`RestockTrip`): the rune lacking and each
-  rune of the setup none of which is left, one lot each of its own size (`RestockSetup.Lots`, 1, 10 or 100, 10 by default), then
+  rune of the setup DofusFM may pick (`DofusFm.UsableRunes`, D623) none of which is left, one lot each of its own size (`RestockSetup.Lots`, 1, 10 or 100, 10 by default), then
   every other rune of the setup read (D608), then back once; the session keeps the purchases apart
   (`SmithmagicSession.Purchases`, `KamasBought`) and the trip's step (`Trip`), and a failure ends the run with its reason
   (`RestockEnd`).

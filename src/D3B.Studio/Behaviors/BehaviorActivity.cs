@@ -283,6 +283,14 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
     }
 
     /// <inheritdoc/>
+    public override TimeSpan PauseAfterStep(BotDelays delays)
+    {
+        ArgumentNullException.ThrowIfNull(delays);
+
+        return _visit?.Current?.PauseAfterStep(delays) ?? delays.BetweenSteps;
+    }
+
+    /// <inheritdoc/>
     public override bool IsFull(CharacterState state)
     {
         ArgumentNullException.ThrowIfNull(state);

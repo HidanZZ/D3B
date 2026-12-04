@@ -1289,3 +1289,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## Main's 1.4.0 merged (D622)
 
 - [D622](decisions/d622-merge-main-1-4-0.md#d622-mains-140-merged-the-branchs-decisions-after-mains-as-d603-to-d621-one-group-of-four-fight-settings-mapping-format-32-and-pack-format-17) Main's 1.4.0 merged, the branch's decisions after main's as D603 to D621, one group of four fight settings, mapping format 32 and pack format 17 (2026-12-03)
+
+## Smithmagic's fixes after the owner's runs (D623)
+
+- [D623](decisions/d623-smithmagic-fixes.md#d623-a-smithmagic-run-x3-waits-two-fifths-of-d3bs-pause-after-a-rune-counts-its-exo-tries-opens-the-workshop-again-after-an-impossible-answer-or-a-rune-the-slot-kept-leaves-a-line-whose-rune-is-out-and-prices-restocks-and-lists-only-the-runes-dofusfm-may-pick) A smithmagic run x3 waits two fifths of D3B's pause after a rune, counts its exo tries, opens the workshop again after an impossible answer or a rune the slot kept, leaves a line whose rune is out, and prices, restocks and lists only the runes DofusFM may pick (2026-12-04)

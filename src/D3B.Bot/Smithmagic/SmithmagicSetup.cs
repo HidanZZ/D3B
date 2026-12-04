@@ -102,21 +102,18 @@ public sealed record SmithmagicSetup
         return (this with { ItemId = itemId }).Reconcile(ranges, catalog);
     }
 
-    /// <summary>Gets the runes a run of the setup may pass: every tier of each line not ignored, line by line, then its exo's rune for an exo run.</summary>
+    /// <summary>Gets the runes a run of the setup may pass: those DofusFM may pick for its lines and targets, line by line, then its exo's rune for an exo run (D623).</summary>
+    /// <remarks>What a restock buys and the prices a run reads, and the runes the setup's restock lists: a tier that would always go past its line's maximum is none of them.</remarks>
+    /// <param name="ranges">The item's natural lines, the setup read against them as <see cref="Reconcile"/> reads it.</param>
     /// <param name="catalog">The ordinary runes.</param>
     /// <returns>The runes, each once.</returns>
-    public IReadOnlyList<int> RunesOf(IReadOnlyList<RuneDefinition> catalog)
+    public IReadOnlyList<int> RunesOf(IReadOnlyList<NaturalRange> ranges, IReadOnlyList<RuneDefinition> catalog)
     {
+        ArgumentNullException.ThrowIfNull(ranges);
         ArgumentNullException.ThrowIfNull(catalog);
 
-        var runes = Lines.Where(line => !line.Ignored)
-            .SelectMany(line => catalog.Where(rune => rune.CharacteristicId == line.Characteristic).OrderBy(rune => rune.Tier))
-            .Select(rune => rune.TemplateId)
-            .ToList();
+        var plans = LinePlans.Build(ranges, Reconcile(ranges, catalog).Lines, catalog);
 
-        if (Run is SmithmagicRun.Exo && catalog.FirstOrDefault(rune => rune.CharacteristicId == (int)Exo && rune.Tier is RuneTier.Normal) is { } exo)
-            runes.Add(exo.TemplateId);
-
-        return [.. runes.Distinct()];
+        return [.. DofusFm.UsableRunes(plans, catalog, Run is SmithmagicRun.Exo ? (int)Exo : null).Select(rune => rune.TemplateId)];
     }
 }

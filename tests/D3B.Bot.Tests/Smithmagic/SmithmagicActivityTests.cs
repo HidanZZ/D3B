@@ -363,11 +363,16 @@ public sealed class SmithmagicActivityTests : IDisposable
         runs.Recorded += recorded => last = recorded;
         prices.Set(TestPlay.ActionRuneId, 40_000);
 
-        var run = bot.StartActivity(new SmithmagicActivity(play.Tables, Setups(Setup(SmithmagicRun.Exo, ExoTarget.ActionPoints)), prices, exoRuns: runs));
+        var activity = new SmithmagicActivity(play.Tables, Setups(Setup(SmithmagicRun.Exo, ExoTarget.ActionPoints)), prices, exoRuns: runs);
+        var run = bot.StartActivity(activity);
 
         Assert.Equal(Use(508), await TestWalks.SentAsync(play, connection, 1));
+        Assert.Equal((0, 0L), (activity.Session.ExoAttempts, activity.Session.ExoKamas));
         connection.Server(Result(SmithmagicResult.Failure, Amulet(20, 20)));
         Assert.Equal(Use(508), await TestWalks.SentAsync(play, connection, 2));
+
+        // The workshop's counter as the run goes: one exo rune passed, its price spent (D623).
+        Assert.Equal((1, 40_000L), (activity.Session.ExoAttempts, activity.Session.ExoKamas));
         connection.Server(Result(SmithmagicResult.Success, Amulet(20, 14, action: 1)));
         Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
 
@@ -377,6 +382,7 @@ public sealed class SmithmagicActivityTests : IDisposable
         Assert.Equal(1, runs.Count);
         Assert.Equal((TestPlay.AmuletId, ActionLine, 2, 80_000L, true), (last!.ItemId, last.Characteristic, last.Attempts, last.Kamas, last.Success));
         Assert.Equal(new ExoRate(1, 2, 1), rate);
+        Assert.Equal((2, 80_000L), (activity.Session.ExoAttempts, activity.Session.ExoKamas));
         Assert.Equal(0.5, rate!.Value.ChanceOf(ExoRate.DefaultChance));
     }
 
@@ -493,20 +499,26 @@ public sealed class SmithmagicActivityTests : IDisposable
         Assert.Equal(TestPlay.AmuletId, session.ItemId);
     }
 
+    // x1 as before, three of the bot's pauses; x2 one of them, x3's time before; x3 two fifths of one, about half x3's time per
+    // rune before, the server's answer of about 64 ms measured on 2026-12-03 counted in (D623).
     [Theory]
-    [InlineData(SmithmagicPace.X1, 1_000)]
-    [InlineData(SmithmagicPace.X2, 500)]
-    [InlineData(SmithmagicPace.X3, 0)]
-    public void APaceWaitsTheBotsPauseBetweenStepsAgainOnceOrTwiceAndNeverLess(SmithmagicPace pace, int milliseconds)
+    [InlineData(SmithmagicPace.X1, 500, 1_500)]
+    [InlineData(SmithmagicPace.X2, 500, 500)]
+    [InlineData(SmithmagicPace.X3, 500, 200)]
+    [InlineData(SmithmagicPace.X3, 100, 150)]
+    [InlineData(SmithmagicPace.X2, 100, 150)]
+    [InlineData(SmithmagicPace.X1, 40, 150)]
+    public void APaceWaitsAMultipleOfTheBotsPauseBetweenStepsNeverUnderTheLeastAfterARune(SmithmagicPace pace, int betweenSteps, int milliseconds)
     {
-        var delays = BotDelays.Measured with { BetweenSteps = TimeSpan.FromMilliseconds(500) };
+        var delays = BotDelays.Measured with { BetweenSteps = TimeSpan.FromMilliseconds(betweenSteps) };
 
         Assert.Equal(TimeSpan.FromMilliseconds(milliseconds), SmithmagicActivity.PauseOf(pace, delays));
     }
 
     [Theory]
     [InlineData(SmithmagicPace.X1, 1_500, 60_000)]
-    [InlineData(SmithmagicPace.X3, 500, 1_000)]
+    [InlineData(SmithmagicPace.X2, 500, 900)]
+    [InlineData(SmithmagicPace.X3, 200, 400)]
     public async Task ASlowerPaceLetsMoreTimePassBetweenTwoRunes(SmithmagicPace pace, int least, int most)
     {
         await using var play = new TestPlay();

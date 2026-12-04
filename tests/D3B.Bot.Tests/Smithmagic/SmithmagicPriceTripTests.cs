@@ -128,8 +128,10 @@ public sealed class SmithmagicPriceTripTests : IDisposable
     }
 
     [Fact]
-    public async Task ARunWhosePricesAreFreshPassesItsFirstRuneAtOnce()
+    public async Task ARunWhoseUsableRunesPricesAreFreshPassesItsFirstRuneAtOnceThoughTheRunesItNeverPicksHaveNone()
     {
+        // As on 2026-12-03, the Ra runes and the movement's never listed, so never priced: each start went to the marketplace
+        // for them. Only the runes DofusFM may pick count (D623).
         await using var play = new TestPlay();
         var (connection, bot) = await TestRuneTrip.InTheWorkshopAsync(play, bought: 10);
         var run = bot.StartActivity(Activity(play, Prices(play.Time.GetUtcNow().AddHours(-11))));

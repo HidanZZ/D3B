@@ -80,6 +80,12 @@ public sealed record SmithmagicSession
     /// <summary>Gets why the walk to a workshop ended the run, when it did.</summary>
     public WorkshopEnd? WorkshopEnd { get; init; }
 
+    /// <summary>Gets how many exo runes the exo run passed on the object in the workshop, its first included (D623).</summary>
+    public int ExoAttempts { get; init; }
+
+    /// <summary>Gets the kamas the runes of the exo run on the object cost so far at their prices, its lines' runes before the first exo rune included (D618, D623).</summary>
+    public long ExoKamas { get; init; }
+
     /// <summary>Gets how many runes were passed.</summary>
     public int Runes => Criticals + Neutrals + Failures;
 

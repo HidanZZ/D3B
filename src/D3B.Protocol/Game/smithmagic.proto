@@ -48,7 +48,8 @@ message SmithmagicResultEvent {
 }
 
 // Whether the rune's effect landed. Five values in this build: 1 when it did not and 2 when it did, 6 and 32 times in the
-// capture; the others are not measured.
+// capture; 0, with no details, when the workshop refused the rune, which the client says as "Forgemagie impossible": 19
+// times in the capture of 2026-12-03, each after a rune left in the workshop's rune slot (D623). 3 and 4 are not measured.
 enum SmithmagicResult {
   SMITHMAGIC_RESULT_VALUE_0 = 0;
   SMITHMAGIC_RESULT_FAILURE = 1;

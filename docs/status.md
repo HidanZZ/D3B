@@ -67,7 +67,9 @@ As of 2026-12-01, after D602 (the app's 1.4.0, main's last release: D598 to D601
   prices » anywhere, before a run whose prices are missing or older than its setup allows (12 h by default), between two runes
   when asked, and at every restock (D608); a restock once a rune is out, one lot of its own size (1, 10 or 100) of each rune of
   the setup that is out, in one trip with the prices, and a saved setup started anywhere, the item taken to the nearest workshop
-  for it (D609). Needs pack format 17 with its `jobs/forgemagus` entry (D609) and mapping format 31, which the release
+  for it (D609); x3 about twice as fast, an exo run's tries and their kamas counted, the workshop opened again after an
+  impossible answer or a rune the slot kept, a line whose rune is out left as it is with no restock, and only the runes DofusFM
+  may pick priced, restocked and listed (D623). Needs pack format 17 with its `jobs/forgemagus` entry (D609) and mapping format 31, which the release
   `client-3.7.14.18` does not hold yet.
 - **The marketplaces' prices** (D605): every item's price a marketplace lists through D3B, the player's browsing included, kept by
   game server and item in D3B's database; the bot asks a character's open marketplace for a list of items, one at a time as the
@@ -132,6 +134,8 @@ As of 2026-12-01, after D602 (the app's 1.4.0, main's last release: D598 to D601
 - Smithmagic's lots and start (D609): the lot's size and price of a purchase measured on two captures; the purchases by the lot,
   the merged trip and the walk to a workshop tested on the fake game and seen in headless drawings only; one of the seven
   workshops entered on a capture, the six others assumed to offer the same six skills.
+- Smithmagic's fixes (D623): the stale workshop and the pace measured on one capture of the bot's runes; the bot opening the
+  workshop again and the 150 ms floor tested on the fake game only.
 - Crafting and farming's data (D610, D612): the trip ran in game through Bonta's equipment's, consumables' and resources'
   marketplaces, then stopped in Astrub for a cosmetic item (D612); the search one door away and the skipped stops tested on the
   fake game only, never in game; the creatures', souls' and cosmetics' marketplaces never opened, their items left out; skill

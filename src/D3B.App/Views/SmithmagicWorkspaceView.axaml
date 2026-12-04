@@ -955,6 +955,13 @@
                                     Values="{Binding Pools}" />
                             </StackPanel>
                         </Grid>
+                        <!--  An exo run's exo runes so far, and the kamas its runes cost (D623).  -->
+                        <TextBlock
+                            Classes="Bright Figures"
+                            IsVisible="{Binding HasExoTries}"
+                            Name="ExoTries"
+                            Text="{Binding ExoTries}"
+                            TextWrapping="Wrap" />
                         <ItemsControl IsVisible="{Binding HasRunes}" ItemsSource="{Binding Outcomes}">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -1057,6 +1064,13 @@
                             FontSize="12"
                             IsVisible="{Binding HasKamas}"
                             Text="{Binding Kamas}"
+                            TextWrapping="Wrap" />
+                        <TextBlock
+                            Classes="Bright Figures"
+                            FontSize="12"
+                            IsVisible="{Binding HasExo}"
+                            Name="SummaryExoTries"
+                            Text="{Binding Exo}"
                             TextWrapping="Wrap" />
                         <TextBlock Classes="Caption Muted" Text="{l:Tr SummaryRunesUsed}" />
                         <ItemsControl ItemsSource="{Binding Runes}">

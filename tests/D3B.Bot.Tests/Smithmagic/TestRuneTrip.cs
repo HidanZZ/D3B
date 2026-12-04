@@ -28,8 +28,12 @@ internal sealed class TestRuneTrip
     private readonly TestConnection _connection;
     private int _read;
 
-    /// <summary>Gets the runes a setup of the amulet passes: vitality's then chance's, each tier in its order, then its movement line's, which a setup read against the amulet adds.</summary>
-    public static int[] AmuletRunes => [TestPlay.VitalityRuneId, TestPlay.PaVitalityRuneId, TestPlay.RaVitalityRuneId, TestPlay.ChanceRuneId, TestPlay.PaChanceRuneId, TestPlay.RaChanceRuneId, TestPlay.MovementRuneId];
+    /// <summary>
+    /// Gets the runes DofusFM may pick for a setup of the amulet raising vitality and chance to 20 (D623): each line's Pa rune,
+    /// and its normal one, which pays for the overmage a Pa rune may make. No Ra rune: each would always go past 20; nor the
+    /// movement's, whose line the setup read against the amulet adds at a target of 0.
+    /// </summary>
+    public static int[] AmuletRunes => [TestPlay.VitalityRuneId, TestPlay.PaVitalityRuneId, TestPlay.ChanceRuneId, TestPlay.PaChanceRuneId];
 
     /// <summary>Initializes a new instance of the <see cref="TestRuneTrip"/> class.</summary>
     /// <param name="play">The play.</param>
@@ -258,7 +262,19 @@ internal sealed class TestRuneTrip
     public async Task BackAsync(int bought = 0)
     {
         await BackToTheMapAsync(Workshop(279));
+        await OpenTheWorkshopAsync(bought);
+    }
 
+    /// <summary>The workshop left and opened again where the character stands, the amulet put in again (D623).</summary>
+    public async Task ReopenAsync(int bought = 0)
+    {
+        await LeaveTheWorkshopAsync(bought);
+        await OpenTheWorkshopAsync(bought);
+    }
+
+    // The tree used, the workshop opened, the amulet put in.
+    private async Task OpenTheWorkshopAsync(int bought)
+    {
         var use = Assert.IsType<InteractiveUseRequest>(await NextAsync());
 
         Assert.Equal((TestPlay.TreeElementId, WorkshopInstance), (use.ElementId, use.SkillInstanceId));

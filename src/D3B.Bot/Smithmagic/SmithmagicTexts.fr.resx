@@ -251,4 +251,19 @@
   <data name="EndedPricesNotBack" xml:space="preserve">
     <value>Arrêté après {0} runes : au retour du relevé des prix, l'objet n'a pas pu être remis dans l'atelier</value>
   </data>
+  <data name="PauseRuneOut" xml:space="preserve">
+    <value>Arrêté : plus de {0} pour l'exo, et le réglage ne réapprovisionne pas. Activez le réapprovisionnement, ou mettez-en dans le sac.</value>
+  </data>
+  <data name="PauseImpossible" xml:space="preserve">
+    <value>Arrêté : l'atelier a encore refusé {0}, même après l'avoir rouvert.</value>
+  </data>
+  <data name="NoteRuneOut" xml:space="preserve">
+    <value>Plus de {0} et le réglage ne réapprovisionne pas : {1} reste tel quel, la forgemagie continue sur les autres lignes</value>
+  </data>
+  <data name="NoteImpossible" xml:space="preserve">
+    <value>Forgemagie impossible pour {0} : l'atelier est rouvert pour relire les runes, puis la rune est retentée une fois</value>
+  </data>
+  <data name="NoteSlotLeft" xml:space="preserve">
+    <value>{0} est restée dans l'emplacement de rune de l'atelier : l'atelier est rouvert avant la rune suivante</value>
+  </data>
 </root>

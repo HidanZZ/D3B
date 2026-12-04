@@ -639,8 +639,10 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         RestockSetup? saved = null;
         var caps = 0;
         var lots = new List<int>();
+        var runes = new List<int>();
 
-        // The restock turned on, the Pa Vi bought by a hundred, a margin of 25 %, then caps by hand, one set; saved. The movement line has its rune too.
+        // The restock turned on, the Pa Vi bought by a hundred, a margin of 25 %, then caps by hand, one set; saved. Listed, the
+        // runes DofusFM may pick only: no Ra rune, which would go past 20, nor the movement's, its target 0 (D623).
         var section = await DrawAsync(runner, bot, "smithmagic-restock", (tab, window, both) =>
         {
             var setup = tab.Workshop.Setup!;
@@ -655,6 +657,7 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
             // Drawn in each language, the setup shown was made again in the last, its edits kept.
             setup = tab.Workshop.Setup!;
             lots = [.. setup.RestockCaps.Select(rune => rune.Lot)];
+            runes = [.. setup.RestockCaps.Select(rune => rune.Rune)];
             setup.RestockPrices.Single(segment => (RestockPrice)segment.Option.Value is RestockPrice.Fixed).ChooseCommand.Execute(null);
             setup.RestockCaps.Single(cap => cap.Rune == TestPlay.PaVitalityRuneId).Cap = 1_250;
             caps = setup.RestockCaps.Count;
@@ -666,8 +669,9 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
 
         Assert.Contains("Réapprovisionnement", section);
         Assert.Contains("Acheter les runes manquantes", section);
-        Assert.Equal(7, caps);
-        Assert.Equal([10, 100, 10, 10, 10, 10, 10], lots);
+        Assert.Equal([TestPlay.VitalityRuneId, TestPlay.PaVitalityRuneId, TestPlay.ChanceRuneId, TestPlay.PaChanceRuneId], runes);
+        Assert.Equal(4, caps);
+        Assert.Equal([10, 100, 10, 10], lots);
         Assert.Equal(
             new RestockSetup
             {
@@ -680,7 +684,8 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
             },
             saved);
 
-        // The run lacks the Pa Vi: out of the workshop, to the marketplace, its one lot of a hundred bought; the movement rune, out too, has no cap.
+        // The run lacks the Pa Vi: out of the workshop, to the marketplace, its one lot of a hundred bought; the movement rune, out
+        // too, is not one DofusFM picks, and not bought.
         var activity = new SmithmagicActivity(_play.Tables, setups, _prices);
         var run = bot.StartActivity(activity, "Forgemagie");
         var read = 0;
@@ -720,10 +725,10 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         var restocking = await DrawAsync(runner, bot, "smithmagic-restocking");
 
         Assert.Equal((100, 45_000L), (buy.Quantity, buy.Price));
-        Assert.Contains("Réapprovisionnement : achat d'un lot de 100 Rune Pa Vi, rune 1 sur 2", restocking);
+        Assert.Contains("Réapprovisionnement : achat d'un lot de 100 Rune Pa Vi, rune 1 sur 1", restocking);
         Assert.Contains("Réapprovisionnement en cours", restocking);
         Assert.Contains("Achats", restocking);
-        Assert.Contains("Rune 1/2", restocking);
+        Assert.Contains("Rune 1/1", restocking);
 
         connection.Server(new KamasUpdateEvent { Kamas = 55_000 });
         connection.Server(new ObjectAddedEvent { Object = new InventoryObject { Item = new ObjectItem { Uid = 600, ItemId = TestPlay.PaVitalityRuneId, Quantity = 100 }, Position = InventoryItem.NotWorn } });
@@ -734,6 +739,51 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
 
         run.Stop();
         Assert.Equal(ActivityOutcome.Stopped, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
+    }
+
+    [Fact]
+    public async Task AnExoRunCountsItsTriesAndTheirKamasWhileItRunsAndInItsSummary()
+    {
+        using var host = await HostAsync();
+        var setups = host.Services.GetRequiredService<SmithmagicSetups>();
+        var runner = await TestHosts.RunningAsync(host);
+        var (connection, bot) = await _play.EnterAsync(301);
+        var inventory = new InventoryContentEvent();
+
+        // The amulet's lines at their targets: the run passes the action rune, priced 30,000, from the first rune on.
+        inventory.Objects.Add(new InventoryObject { Item = new ObjectItem { Uid = 508, ItemId = TestPlay.ActionRuneId, Quantity = 40 }, Position = InventoryItem.NotWorn });
+        connection.Server(inventory);
+        connection.Server(new WorkshopStartedEvent { SkillId = 168 });
+
+        var added = new ExchangeObjectsAddedEvent { MagicPool = 0 };
+
+        added.Objects.Add(new InventoryObject { Item = Amulet(20, 20, 1), Position = InventoryItem.NotWorn });
+        connection.Server(added);
+        await bot.ProcessedAsync();
+        _prices.Set(TestPlay.ActionRuneId, 30_000, _play.Time.GetUtcNow());
+        setups.Save(new SmithmagicSetup { ItemId = TestPlay.AmuletId, Lines = [new() { Characteristic = 11, Floor = 20 }, new() { Characteristic = 13, Floor = 20 }], Run = SmithmagicRun.Exo, Exo = ExoTarget.ActionPoints, RefreshPrices = false });
+
+        var activity = new SmithmagicActivity(_play.Tables, setups, _prices);
+        var run = bot.StartActivity(activity, "Forgemagie");
+        var failed = new SmithmagicResultEvent { Result = SmithmagicResult.Failure, Details = new SmithmagicDetails { Item = Amulet(20, 20, 1), MagicPool = 0 } };
+
+        Assert.IsType<ExchangeObjectUseInWorkshopRequest>(await TestWalks.SentAsync(_play, connection, 1));
+        connection.Server(failed);
+        Assert.IsType<ExchangeObjectUseInWorkshopRequest>(await TestWalks.SentAsync(_play, connection, 2));
+
+        // One exo rune passed, the second in flight: the counter beside the runes (D623).
+        var running = await DrawAsync(runner, bot, "smithmagic-exo-run");
+
+        Assert.Contains(running, text => text.StartsWith("Essais d'exo : 1 · 30", StringComparison.Ordinal) && text.EndsWith(" dépensés", StringComparison.Ordinal));
+
+        // Stopped after the second: the summary keeps the count.
+        run.Stop();
+        connection.Server(failed);
+        Assert.Equal(ActivityOutcome.Stopped, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
+
+        var summary = await DrawAsync(runner, bot, "smithmagic-exo-summary");
+
+        Assert.Contains(summary, text => text.StartsWith("Essais d'exo : 2 · 60", StringComparison.Ordinal) && text.EndsWith(" dépensés en runes", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -912,9 +962,9 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         });
 
         Assert.Contains("Relevé des prix en cours", reading);
-        Assert.Contains("Relevé des prix 2/7", reading);
+        Assert.Contains("Relevé des prix 2/4", reading);
         Assert.Contains("Prix le plus ancien vu il y a 3 h", reading);
-        Assert.Contains(reading, text => text.StartsWith("Relevé des prix : ", StringComparison.Ordinal) && text.EndsWith(", 3 sur 7", StringComparison.Ordinal));
+        Assert.Contains(reading, text => text.StartsWith("Relevé des prix : ", StringComparison.Ordinal) && text.EndsWith(", 3 sur 4", StringComparison.Ordinal));
         Assert.DoesNotContain(connection.Sent, request => request is MarketBuyRequest);
     }
 

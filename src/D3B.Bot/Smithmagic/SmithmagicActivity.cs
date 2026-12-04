@@ -1,10 +1,13 @@
 using System.Collections.Immutable;
+using System.Globalization;
 using D3B.Bot.Activities;
 using D3B.Bot.Characters;
+using D3B.Bot.Journal;
 using D3B.Bot.Localization;
 using D3B.Bot.Market;
 using D3B.Bot.Runtime;
 using D3B.Data;
+using D3B.Data.Texts;
 using D3B.Network.Relay;
 using D3B.Protocol.Game;
 
@@ -28,15 +31,21 @@ namespace D3B.Bot.Smithmagic;
 /// </para>
 /// <para>
 /// Its setup may also bound it (D606): a number of runes, and the kamas its runes cost at their marketplace prices
-/// (<see cref="IItemPrices"/>), the next rune never passed when it would go past either; and its pace waits the pause between
-/// two steps once or twice more after each rune. What it did so far is its <see cref="Session"/>.
+/// (<see cref="IItemPrices"/>), the next rune never passed when it would go past either; and its pace sets the pause after
+/// each rune, one rune in flight at a time (<see cref="PauseOf"/>, D623). What it did so far is its <see cref="Session"/>.
 /// </para>
 /// <para>
 /// A rune it chose and the bags lack stops it, unless the setup restocks (D607, D609): then, in one trip, it leaves the
-/// workshop, buys on the nearest runes' marketplace one lot of that rune and of each other rune of the setup none of which is
-/// left, each by its own lot, within their caps and its spending limit, reads the prices of the setup's other runes, comes
-/// back once, puts the item in again and goes on (<see cref="RestockTrip"/>); any failure ends it with the reason, never a
-/// second try.
+/// workshop, buys on the nearest runes' marketplace one lot of that rune and of each other rune DofusFM may pick for the
+/// setup none of which is left (<see cref="SmithmagicSetup.RunesOf"/>, D623), each by its own lot, within their caps and its
+/// spending limit, reads the prices of those runes, comes back once, puts the item in again and goes on
+/// (<see cref="RestockTrip"/>); any failure ends it with the reason, never a second try. Without a restock, a line whose rune
+/// is out is left as it is and the run goes on with the others, which the journal notes; only an exo's rune out stops it.
+/// </para>
+/// <para>
+/// A rune the server answers as impossible, or one it leaves in the workshop's rune slot, is the client's stale view of the
+/// workshop (D623): the run leaves the workshop and opens it again with the item, which reads every stack again, notes it in
+/// the journal, then tries once more. A second impossible answer in a row stops it.
 /// </para>
 /// <para>
 /// Its prices are kept fresh by trips to the runes' marketplace that buy nothing (D608, <see cref="MarketTrip"/>): before
@@ -62,6 +71,7 @@ public sealed class SmithmagicActivity : BotActivity
     private readonly SmithmagicSetups _setups;
     private readonly IItemPrices? _prices;
     private readonly ExoRuns? _exoRuns;
+    private readonly GameTexts? _texts;
     private SmithmagicTables? _smithmagic;
     private (int TemplateId, int InstanceId)? _target;
     private int _runes;
@@ -74,6 +84,9 @@ public sealed class SmithmagicActivity : BotActivity
     private int? _priced;
     private IReadOnlyCollection<int>? _pricesAsked;
     private SmithmagicStart? _start;
+    private TimeSpan? _pause;
+    private int _impossible;
+    private HashSet<int> _skipped = [];
 
     // The exo run of the object in the workshop, recorded as it goes (D618): its object, and the kamas spent before its first rune.
     private (ExoRun Run, int InstanceId, long KamasBefore)? _exoRun;
@@ -84,7 +97,8 @@ public sealed class SmithmagicActivity : BotActivity
     /// <param name="prices">The marketplace's prices the bots saw, which a run's kamas are counted at, if the host keeps them.</param>
     /// <param name="start">The item a run started from a saved setup takes to the nearest workshop for it first, if any (D609).</param>
     /// <param name="exoRuns">The exo runs, which an exo run is recorded in as it goes, if the host keeps them (D618).</param>
-    public SmithmagicActivity(GameTables tables, SmithmagicSetups setups, IItemPrices? prices = null, SmithmagicStart? start = null, ExoRuns? exoRuns = null)
+    /// <param name="texts">The game's texts, which name the runes and lines of the journal's notes, if the host has them (D623).</param>
+    public SmithmagicActivity(GameTables tables, SmithmagicSetups setups, IItemPrices? prices = null, SmithmagicStart? start = null, ExoRuns? exoRuns = null, GameTexts? texts = null)
     {
         ArgumentNullException.ThrowIfNull(tables);
         ArgumentNullException.ThrowIfNull(setups);
@@ -94,7 +108,11 @@ public sealed class SmithmagicActivity : BotActivity
         _prices = prices;
         _start = start;
         _exoRuns = exoRuns;
+        _texts = texts;
     }
+
+    /// <summary>Gets the least pause after a rune, whatever the pace: above the server's slowest answer measured, 137 ms (D623).</summary>
+    public static TimeSpan LeastAfterRune { get; } = TimeSpan.FromMilliseconds(150);
 
     /// <inheritdoc/>
     public override string Name => "Smithmagic";
@@ -114,15 +132,25 @@ public sealed class SmithmagicActivity : BotActivity
     /// <summary>Gets whether the app asked the run for a price trip it has not made yet (<see cref="RefreshPrices"/>).</summary>
     public bool IsRefreshAsked => Volatile.Read(ref _pricesAsked) is not null;
 
-    /// <summary>Gets what a pace waits after a rune, past the pause D3B lets pass between two steps.</summary>
+    /// <summary>Gets the pause a pace lets pass after a rune's result, before the next rune: one rune in flight at a time (D623).</summary>
     /// <param name="pace">The pace.</param>
     /// <param name="delays">The bot's delays.</param>
-    /// <returns>The wait: none at the fastest, the pause once or twice more at the slower ones.</returns>
+    /// <returns>
+    /// The pause: three times D3B's pause between two steps at x1, as before; once at x2, which was x3's; two fifths of it at
+    /// x3, about half x3's time per rune before; never under <see cref="LeastAfterRune"/>.
+    /// </returns>
     public static TimeSpan PauseOf(SmithmagicPace pace, BotDelays delays)
     {
         ArgumentNullException.ThrowIfNull(delays);
 
-        return delays.BetweenSteps * ((int)SmithmagicPace.X3 - Math.Clamp((int)pace, (int)SmithmagicPace.X1, (int)SmithmagicPace.X3));
+        var pause = pace switch
+        {
+            SmithmagicPace.X1 => delays.BetweenSteps * 3,
+            SmithmagicPace.X2 => delays.BetweenSteps,
+            _ => delays.BetweenSteps * 2 / 5,
+        };
+
+        return pause < LeastAfterRune ? LeastAfterRune : pause;
     }
 
     private static ImmutableArray<ActivityLine> LinesOf(SmithmagicSetup setup, IReadOnlyList<NaturalRange> ranges, IReadOnlyDictionary<int, int> values)
@@ -164,11 +192,21 @@ public sealed class SmithmagicActivity : BotActivity
     }
 
     /// <inheritdoc/>
+    public override TimeSpan PauseAfterStep(BotDelays delays)
+    {
+        ArgumentNullException.ThrowIfNull(delays);
+
+        return _pause ?? delays.BetweenSteps;
+    }
+
+    /// <inheritdoc/>
     public override async Task<bool> StepAsync(BotContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
 
         var state = context.State;
+
+        _pause = null;
 
         // A price trip the app asked for is made between two runes, before the next is chosen (D608).
         if (Interlocked.Exchange(ref _pricesAsked, null) is { } asked)
@@ -215,13 +253,27 @@ public sealed class SmithmagicActivity : BotActivity
         if (_target != (item.TemplateId, item.InstanceId))
         {
             _target = (item.TemplateId, item.InstanceId);
+            _skipped = [];
             SmithmagicLog.Forging(context.Log, state.Key.CharacterId, item.TemplateId);
         }
 
-        var reading = new Reading(setup, plans, ranges, exo, [0, .. ranges.Where(range => range.Minimum < 0).Select(range => range.CharacteristicId)]);
+        var reading = new Reading(setup, Skipping(plans), ranges, exo, [0, .. ranges.Where(range => range.Minimum < 0).Select(range => range.CharacteristicId)]);
         var before = Read(state, reading);
 
         var decision = Decide(before, reading);
+
+        // A line whose rune is out, the setup not restocking, is left as it is: the run goes on with the others (D623). An exo's rune cannot be.
+        while (!setup.Restock.Enabled && decision is StrategyPause { MissingRune: { } lacking }
+            && smithmagic.Catalog.FirstOrDefault(rune => rune.TemplateId == lacking) is { } gone && gone.CharacteristicId != exo && _skipped.Add(gone.CharacteristicId))
+        {
+            var culture = CultureInfo.CurrentUICulture;
+
+            SmithmagicLog.RuneOut(context.Log, state.Key.CharacterId, lacking, gone.CharacteristicId);
+            Note(context, "NoteRuneOut", ItemName(lacking, culture), CharacteristicName(gone.CharacteristicId, culture));
+            reading = reading with { Plans = Skipping(reading.Plans) };
+            before = Read(state, reading);
+            decision = Decide(before, reading);
+        }
 
         // Before its first rune on an item, the run reads its runes' prices once when one has none or is too old (D608); a
         // restock due now reads them on its own trip, so that the run goes there once (D609).
@@ -231,7 +283,7 @@ public sealed class SmithmagicActivity : BotActivity
 
             if (decision is not StrategyPause { MissingRune: not null } || !setup.Restock.Enabled)
             {
-                if (Stale(setup, smithmagic, context.Time.GetUtcNow()) is { Count: > 0 } runes)
+                if (Stale(setup, ranges, smithmagic, context.Time.GetUtcNow()) is { Count: > 0 } runes)
                     return await PriceTripAsync(context, runes, Shown(before, reading), cancellationToken).ConfigureAwait(false);
             }
         }
@@ -240,7 +292,9 @@ public sealed class SmithmagicActivity : BotActivity
         {
             // A rune lacking is bought rather than stopped on, when the setup says so (D607).
             case StrategyPause { MissingRune: { } missing } when setup.Restock.Enabled:
-                return await RestockAsync(context, setup, missing, smithmagic, Shown(before, reading), cancellationToken).ConfigureAwait(false);
+                return await RestockAsync(context, setup, ranges, missing, smithmagic, Shown(before, reading), cancellationToken).ConfigureAwait(false);
+            case StrategyPause { MissingRune: { } missing } pause:
+                throw Paused(context, Shown(before, reading), GameText.Of(SmithmagicTexts.Text("PauseRuneOut"), GameTextValue.Item(missing)), pause.Reason);
             case StrategyPause pause:
                 throw Paused(context, Shown(before, reading), GameText.Of(SmithmagicTexts.Text("PauseWorkshop"), GameTextValue.Of(pause.Reason)), pause.Reason);
             case StrategyDone done:
@@ -280,16 +334,34 @@ public sealed class SmithmagicActivity : BotActivity
         Show(Shown(before, reading), GameText.Of(SmithmagicTexts.Text("Applying"), GameTextValue.Item(action.RuneTemplateId), GameTextValue.Characteristic(action.CharacteristicId)), null);
         SmithmagicLog.Applying(context.Log, state.Key.CharacterId, action.RuneTemplateId, action.CharacteristicId, action.CurrentValue, action.ProjectedValue, action.Reason);
 
-        // The workshop as the result left it: the player may take the item out right after, before this step reads it.
+        // The workshop as the result left it: the player may take the item out right after, before this step reads it. The
+        // runes the rune slot took and did not give back are its own: one left there makes the server refuse the next (D623).
         CharacterState? forged = null;
-        var answered = context.Expect((side, message, state) =>
+        SmithmagicResultEvent? answer = null;
+        var slot = new HashSet<int>();
+        var answered = context.Expect((side, message, now) =>
         {
-            if (side is not RelayDirection.FromServer || message is not SmithmagicResultEvent)
+            if (side is not RelayDirection.FromServer)
                 return false;
 
-            forged = state;
+            switch (message)
+            {
+                case ExchangeObjectsAddedEvent added:
+                    slot.UnionWith(added.Objects.Where(put => put.Item is not null && put.Item.Uid != item.InstanceId).Select(put => put.Item.Uid));
 
-            return true;
+                    return false;
+                case ExchangeObjectRemovedEvent removed:
+                    slot.Remove(removed.Uid);
+
+                    return false;
+                case SmithmagicResultEvent result:
+                    answer = result;
+                    forged = now;
+
+                    return true;
+                default:
+                    return false;
+            }
         });
 
         await context.SendAsync(new ExchangeObjectUseInWorkshopRequest { Uid = stack.Uid, Flag2 = true, Quantity = 1 }, cancellationToken).ConfigureAwait(false);
@@ -298,6 +370,20 @@ public sealed class SmithmagicActivity : BotActivity
         if (await answered.WaitAsync(context.Delays.Answer, CancellationToken.None).ConfigureAwait(false) is null)
             throw Paused(context, Shown(before, reading), GameText.Of(SmithmagicTexts.Text("PauseNoResult")), "No forge result came for the rune.");
 
+        // Measured on 2026-12-04: "impossible", no item, no rune spent, when the client's view of the workshop is stale. The
+        // workshop opened again reads every stack anew; the rune is tried once more, a second refusal stopping the run (D623).
+        if (answer is not { Result: not SmithmagicResult.Value0, Details.Item: not null })
+        {
+            if (++_impossible > 1)
+                throw Paused(context, Shown(before, reading), GameText.Of(SmithmagicTexts.Text("PauseImpossible"), GameTextValue.Item(action.RuneTemplateId)), $"The workshop refused rune {action.RuneTemplateId} again, after it was opened again.");
+
+            SmithmagicLog.Impossible(context.Log, state.Key.CharacterId, action.RuneTemplateId);
+            Note(context, "NoteImpossible", ItemName(action.RuneTemplateId, CultureInfo.CurrentUICulture));
+
+            return await ToWorkshopAsync(context, new SmithmagicStart(item.TemplateId, item.InstanceId), cancellationToken).ConfigureAwait(false);
+        }
+
+        _impossible = 0;
         Interlocked.Increment(ref _runes);
 
         var now = forged!;
@@ -365,9 +451,17 @@ public sealed class SmithmagicActivity : BotActivity
 
         Show(Shown(after, reading), applied, null);
 
-        // The pace's pauses past D3B's own, which the run waits after this step: a stop asked meanwhile ends it, no rune in flight.
-        if (setup.Pace is not SmithmagicPace.X3)
-            await Task.Delay(PauseOf(setup.Pace, context.Delays), context.Time, cancellationToken).ConfigureAwait(false);
+        // A rune the slot kept would make the server refuse the next one: the workshop is opened again first (D623).
+        if (slot.Count > 0)
+        {
+            SmithmagicLog.SlotLeft(context.Log, now.Key.CharacterId, action.RuneTemplateId, slot.Count);
+            Note(context, "NoteSlotLeft", ItemName(action.RuneTemplateId, CultureInfo.CurrentUICulture));
+
+            return await ToWorkshopAsync(context, new SmithmagicStart(item.TemplateId, item.InstanceId), cancellationToken).ConfigureAwait(false);
+        }
+
+        // The pace's pause, which the run lets pass after this step: a stop asked meanwhile ends it, no rune in flight (D623).
+        _pause = PauseOf(setup.Pace, context.Delays);
 
         return true;
     }
@@ -381,18 +475,18 @@ public sealed class SmithmagicActivity : BotActivity
         return setup.MaxKamas is { } kamas && Session.KamasSpent + Session.KamasBought + (price ?? 0) > kamas ? SmithmagicEnd.KamasBudget : null;
     }
 
-    // Buys a lot of the rune lacking and of the setup's other runes none of which is left, reads the prices of the setup's others, then goes on; or ends the run, saying why (D607, D608, D609).
-    private async Task<bool> RestockAsync(BotContext context, SmithmagicSetup setup, int missing, SmithmagicTables smithmagic, (ImmutableArray<ActivityLine> Lines, int Pool) shown, CancellationToken cancellationToken)
+    // Buys a lot of the rune lacking and of the setup's other usable runes none of which is left, reads the prices of those runes, then goes on; or ends the run, saying why (D607, D608, D609, D623).
+    private async Task<bool> RestockAsync(BotContext context, SmithmagicSetup setup, IReadOnlyList<NaturalRange> ranges, int missing, SmithmagicTables smithmagic, (ImmutableArray<ActivityLine> Lines, int Pool) shown, CancellationToken cancellationToken)
     {
         // An automatic cap reads the prices known before the trip, which its own listings would otherwise raise as they are recorded.
-        var runes = setup.RunesOf(smithmagic.Catalog);
+        var runes = setup.RunesOf(ranges, smithmagic.Catalog);
         var known = runes.Append(missing).Distinct().Select(rune => (Rune: rune, Price: _prices?.Find(rune)?.UnitPrice)).Where(rune => rune.Price is not null).ToDictionary(rune => rune.Rune, rune => rune.Price!.Value);
         var trip = new RestockTrip(context, _tables, setup, known, step => Tripping(shown, step), Bought, () => Session);
         var others = RestockTrip.Out(context.State, missing, runes).Count - 1;
 
         SmithmagicLog.Restocking(context.Log, context.State.Key.CharacterId, missing, others);
 
-        // The setup's every rune is read at the marketplace, not only those bought, so that its costs stay fresh.
+        // The setup's every usable rune is read at the marketplace, not only those bought, so that its costs stay fresh.
         var result = await trip.RunAsync(missing, runes, _prices is null ? [] : runes, cancellationToken).ConfigureAwait(false);
 
         if (result.End is not { } end)
@@ -476,13 +570,13 @@ public sealed class SmithmagicActivity : BotActivity
         return true;
     }
 
-    // The setup's runes when one of them has no price or one older than its setup allows, its setup refreshing them; none otherwise.
-    private IReadOnlyCollection<int> Stale(SmithmagicSetup setup, SmithmagicTables smithmagic, DateTimeOffset now)
+    // The setup's usable runes when one of them has no price or one older than its setup allows, its setup refreshing them; none otherwise (D623).
+    private IReadOnlyCollection<int> Stale(SmithmagicSetup setup, IReadOnlyList<NaturalRange> ranges, SmithmagicTables smithmagic, DateTimeOffset now)
     {
         if (_prices is null || !setup.RefreshPrices)
             return [];
 
-        var runes = setup.RunesOf(smithmagic.Catalog);
+        var runes = setup.RunesOf(ranges, smithmagic.Catalog);
         var oldest = now - TimeSpan.FromHours(Math.Max(1, setup.PricesMaxHours));
 
         return runes.Any(rune => _prices.Find(rune) is not { } price || price.SeenAt < oldest) ? [.. runes] : [];
@@ -507,12 +601,10 @@ public sealed class SmithmagicActivity : BotActivity
         Show(shown, doing, null);
     }
 
-    // Each rune of an exo run counts toward its record, written again as it goes, so that a run that stops anyhow is kept.
+    // Each rune of an exo run counts toward its record, written again as it goes, so that a run that stops anyhow is kept; the
+    // session says its exo runes and kamas so far (D623).
     private void RecordExo(ForgeItem item, int characteristic, bool isExo, bool found, long spentBefore, DateTimeOffset now)
     {
-        if (_exoRuns is null)
-            return;
-
         if (_exoRun is not { } current || current.InstanceId != item.InstanceId || current.Run.Characteristic != characteristic || current.Run.Success)
         {
             current = (new ExoRun { Id = Guid.NewGuid(), ItemId = item.TemplateId, Characteristic = characteristic, Attempts = 0, Kamas = 0, Success = false, StartedAt = now, EndedAt = now }, item.InstanceId, spentBefore);
@@ -527,10 +619,40 @@ public sealed class SmithmagicActivity : BotActivity
         };
 
         _exoRun = (run, current.InstanceId, current.KamasBefore);
+        Volatile.Write(ref _session, Session with { ExoAttempts = run.Attempts, ExoKamas = run.Kamas });
 
         // The lines' runes before the first exo rune are its run's too, but no record is written until an exo rune is passed.
         if (run.Attempts > 0)
-            _exoRuns.Record(run);
+            _exoRuns?.Record(run);
+    }
+
+    // The plans with the lines whose rune is out left as they are (D623).
+    private ImmutableArray<LinePlan> Skipping(ImmutableArray<LinePlan> plans)
+    {
+        return _skipped.Count is 0 ? plans : [.. plans.Select(plan => _skipped.Contains(plan.CharacteristicId) ? plan with { Ignored = true } : plan)];
+    }
+
+    // Writes a note in the character's journal, in the app's language (D623).
+    private void Note(BotContext context, string key, params object[] values)
+    {
+        var culture = CultureInfo.CurrentUICulture;
+        var text = string.Format(culture, SmithmagicTexts.Text(key).In(culture), values);
+
+        context.Actor.Journal.Add(new NoteEntry(context.Time.GetUtcNow(), context.Actor.Activity?.Activity.Name ?? Name, text));
+    }
+
+    private string ItemName(int itemId, CultureInfo culture)
+    {
+        return _texts is not null && _tables.Items.TryGetItem(itemId, out var item) && _texts.TryGet(TextLanguages.Of(culture.TwoLetterISOLanguageName), item.NameId, out var name)
+            ? name
+            : itemId.ToString(culture);
+    }
+
+    private string CharacteristicName(int characteristicId, CultureInfo culture)
+    {
+        return _texts is not null && _tables.Characteristics.TryGetCharacteristic(characteristicId, out var characteristic) && _texts.TryGet(TextLanguages.Of(culture.TwoLetterISOLanguageName), characteristic.NameId, out var name)
+            ? name
+            : characteristicId.ToString(culture);
     }
 
     private void Ends(SmithmagicEnd end, int? characteristic)

@@ -272,8 +272,9 @@ public sealed class ActivityRun
                         return ActivityOutcome.Failed;
                     case Next.Step:
                         // Measured through the app: steps sent one after another went faster than the client showed them. The
-                        // client's display time at least, fixed and the owner's to raise, is let pass after each (D154).
-                        await Task.Delay(_bot.Delays.BetweenSteps, _bot.Time, attempt).ConfigureAwait(false);
+                        // client's display time at least, fixed and the owner's to raise, is let pass after each (D154), unless the
+                        // activity says its step needs another, as a smithmagic rune's pace does (D623).
+                        await Task.Delay(Activity.PauseAfterStep(_bot.Delays), _bot.Time, attempt).ConfigureAwait(false);
 
                         continue;
                 }

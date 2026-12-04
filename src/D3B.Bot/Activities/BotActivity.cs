@@ -63,6 +63,16 @@ public abstract class BotActivity
         return rules;
     }
 
+    /// <summary>Gets the pause the run lets pass after the step just played, before the next: D3B's pause between two steps by default (D154).</summary>
+    /// <param name="delays">The bot's delays.</param>
+    /// <returns>The pause; a smithmagic rune's is its pace's (D623).</returns>
+    public virtual TimeSpan PauseAfterStep(BotDelays delays)
+    {
+        ArgumentNullException.ThrowIfNull(delays);
+
+        return delays.BetweenSteps;
+    }
+
     /// <summary>Gets whether the AI plays the fights that cut the activity's steps, then the activity answers them once over (D198, D202).</summary>
     /// <remarks>None by default: the player plays them, as before step 9, unless the bot's switch has the AI play every fight.</remarks>
     public virtual bool FightsItsFights => false;
