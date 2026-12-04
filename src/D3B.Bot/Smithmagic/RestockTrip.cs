@@ -5,7 +5,7 @@ using D3B.Data;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>A restock's trip: out of the workshop, to the nearest runes' marketplace, a lot of each rune out bought and every price of the setup read, back once, the item in again (D607, D608, D609).</summary>
+/// <summary>A restock's trip: out of the workshop, to the nearest runes' marketplace, a lot of each rune out bought, back once, the item in again (D607, D608, D609, D626).</summary>
 /// <remarks>
 /// <para>
 /// The trip is one <see cref="MarketTrip"/>, which remembers the workshop, does not leave when it could not come back or reach
@@ -15,8 +15,9 @@ namespace D3B.Bot.Smithmagic;
 /// at the price listed just before (<see cref="MarketBuying"/>), within the rune's cap and what the spending limit and the
 /// kamas budget leave. An automatic cap reads the price known before the trip; a rune of no price ever known is listed first,
 /// and capped by the price of its lot just listed. A rune refused, too dear or unpriced, is left for the next; the spending
-/// limit, the budget, the purse or the pods stop the purchases. Then the setup's other runes have their prices read, so that
-/// its costs stay fresh, before the one way back. The marketplace closing, or a journey or the workshop failing, ends the
+/// limit, the budget, the purse or the pods stop the purchases. Only the runes bought are listed, each just before its
+/// purchase (D626); the prices too old before an item's first rune, when given, are read after them, before the one way
+/// back (D609). The marketplace closing, or a journey or the workshop failing, ends the
 /// trip where it stands.
 /// </para>
 /// </remarks>
@@ -62,7 +63,7 @@ internal sealed class RestockTrip
     /// <summary>Makes the trip.</summary>
     /// <param name="missing">The rune the run lacks, bought first.</param>
     /// <param name="runes">The setup's runes, each bought when the bags hold none of it as the trip starts.</param>
-    /// <param name="prices">The setup's runes whose prices are read once the purchases are over, those listed by them aside.</param>
+    /// <param name="prices">The runes whose prices are read once the purchases are over, those listed by them aside: the prices too old before an item's first rune (D609), or none (D626).</param>
     /// <param name="cancellationToken">The run's token.</param>
     /// <returns>Why the trip ended the run, if it did, and whether it ended away from the workshop.</returns>
     public async Task<RestockResult> RunAsync(int missing, IEnumerable<int> runes, IReadOnlyCollection<int> prices, CancellationToken cancellationToken)

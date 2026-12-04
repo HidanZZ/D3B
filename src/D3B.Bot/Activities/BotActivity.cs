@@ -42,6 +42,10 @@ public abstract class BotActivity
     /// <summary>Gets the behavior's states and the one playing, when the activity runs a behavior (D325).</summary>
     public virtual BehaviorOutline? Outline => null;
 
+    /// <summary>Gets the activity whose work the app shows (D626): this one, or for a behavior the activity its node plays, or last played.</summary>
+    /// <remarks>Read from any thread, while the activity runs and once it is over, so that a run's panel keeps its figures.</remarks>
+    public virtual BotActivity Playing => this;
+
     /// <summary>Gets how many map changes a teleport counts as on the activity's journeys, its banking's included: a zaap is taken only when it saves as many (D167).</summary>
     /// <remarks>1 by default: a zaap as soon as it saves a change, as before.</remarks>
     public virtual int TeleportChanges => 1;

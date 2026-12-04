@@ -42,6 +42,7 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
     private volatile BotActor? _bot;
     private volatile BehaviorVariables? _variables;
     private volatile StateVisit? _visit;
+    private volatile BotActivity? _played;
     private volatile CancellationTokenSource? _cut;
     private volatile bool _idle;
     private volatile bool _stopping;
@@ -124,8 +125,12 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
     /// <remarks>Asked as the run starts, before any step plays an activity: then whether one the behavior plays says so, smithmagic's in a profile (D603).</remarks>
     public override bool PlaysInOpenDialog => _visit?.Current?.PlaysInOpenDialog ?? _playsInOpenDialog;
 
-    /// <summary>Gets the activity an activity's node plays now, which the behavior speaks for, if one does.</summary>
-    internal BotActivity? Playing => _visit?.Current;
+    /// <inheritdoc/>
+    /// <remarks>
+    /// The activity an activity's node plays now, else the last one played, so that a profile's smithmagic keeps its run's
+    /// panel, its costs included, once its node is left or the behavior stopped (D626); the behavior itself before any.
+    /// </remarks>
+    public override BotActivity Playing => _visit?.Current ?? _played ?? this;
 
     public BehaviorActivity(CompiledBehavior behavior, string name, IServiceProvider services, CharacterVariables characters, SharedVariables shared)
     {
@@ -268,6 +273,9 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
         {
             _cut = null;
             _idle = false;
+
+            if (_visit?.Current is { } played)
+                _played = played;
         }
 
         return !_stopping;

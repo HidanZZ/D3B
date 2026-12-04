@@ -307,7 +307,8 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         _smithmagic ??= new SmithmagicTables(_tables);
 
         var says = new GameTextFormatter(_localizer, _world, _texts, _tables);
-        var run = bot.Bot.Activity is { Activity: SmithmagicActivity } smithmagic ? smithmagic : null;
+        // A profile's smithmagic is played by its behavior: the run's panel reads the activity it plays, or last played (D626).
+        var run = bot.Bot.Activity is { Activity.Playing: SmithmagicActivity } smithmagic ? smithmagic : null;
 
         _bot = bot.Bot;
         RefreshSetup(bot.Bot.State, says);
@@ -585,7 +586,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
 
     private void RefreshRun(ActivityRun? run, GameTextFormatter says, string doing)
     {
-        var activity = run?.Activity as SmithmagicActivity;
+        var activity = run?.Activity.Playing as SmithmagicActivity;
         var session = activity?.Session ?? new SmithmagicSession();
         var culture = _localizer.Culture;
         var now = _time.GetUtcNow();
@@ -778,7 +779,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
             _ => outcome is ActivityOutcome.Failed ? (_localizer["SummaryFailed"], Tone.Danger) : (_localizer["SummaryStopped"], Tone.Warning),
         };
         var culture = _localizer.Culture;
-        var report = run.Activity.Report;
+        var report = run.Activity.Playing.Report;
         var lines = (report?.Lines ?? []).Select(shown => LineOf(shown, says)).ToList();
         var priced = session.Runes - session.Unpriced;
         var kamas = session.KamasSpent > 0 || priced > 0
@@ -828,7 +829,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     private void RefreshPrices(BotActor bot, ActivityRun? run)
     {
         var inPlace = InPlace(bot);
-        var asks = run is { IsOver: false, Activity: SmithmagicActivity activity } ? activity : null;
+        var asks = run is { IsOver: false, Activity.Playing: SmithmagicActivity activity } ? activity : null;
         var (can, tip) = (_market, _trips) switch
         {
             (null, null) => (false, "PricesRefreshUnavailable"),
@@ -1006,7 +1007,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
                 _toasts?.Show(new Toast(_localizer["PricesRefreshClosed"], Tone.Warning));
             }
         }
-        else if (bot.Activity is { IsOver: false, Activity: SmithmagicActivity activity })
+        else if (bot.Activity is { IsOver: false, Activity.Playing: SmithmagicActivity activity })
         {
             activity.RefreshPrices(runes);
             CanRefreshPrices = false;

@@ -118,7 +118,7 @@ public static class MarketBuying
         return context.State.Marketplace is { IsBuying: true };
     }
 
-    /// <summary>Leaves the exchange or dialog the character is in, such as a marketplace or a workshop.</summary>
+    /// <summary>Leaves the exchange or dialog the character is in, such as a marketplace or a workshop; a marketplace once the client's display time passed (D626).</summary>
     /// <param name="context">The behavior's context.</param>
     /// <param name="cancellationToken">The behavior's token.</param>
     /// <returns>Whether the character is in none once the server answered, or was in none.</returns>
@@ -128,6 +128,12 @@ public static class MarketBuying
 
         if (!context.State.IsInDialog)
             return true;
+
+        // Measured on the owner's captures of 3 and 4 December 2026: left in the millisecond the server stopped following the
+        // last item read, every marketplace stayed on the client's screen, the workshop opened over it, while the player's own
+        // leave closed it. As D132's bank, the client is given its display time to draw the last answer before it is closed.
+        if (context.State.Marketplace is not null)
+            await Task.Delay(context.Delays.Display, context.Time, cancellationToken).ConfigureAwait(false);
 
         var left = context.Expect((side, message, _) => side is RelayDirection.FromServer && message is ExchangeLeaveEvent or DialogLeaveEvent);
 

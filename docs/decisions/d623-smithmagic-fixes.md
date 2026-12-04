@@ -1,4 +1,4 @@
-# Smithmagic's fixes after the owner's runs (D623 to D625)
+# Smithmagic's fixes after the owner's runs (D623 to D626)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md).
 
@@ -75,3 +75,31 @@ D606, D607, D608, D609.*
 - **Rejected.** Leaving the line and going on (D623): the owner found it hid a rune out until the run's end. A journal note
   beside the stop: the end's own line says it already.
 
+
+## D626: A marketplace is left once the client had its display time, a profile's smithmagic shows its costs, and a restock lists only the runes it buys
+
+*2026-12-04, outside the roadmap's steps, the owner's run of build dc250f35 with the « fm » profile on the Anneau de Padgref,
+exo PM, 13 lines. Refines D132, D607, D608, D609 and D623.*
+
+- **Measured.** The owner's capture of 4 December 2026 10:27, client 3.7.14.18: each of the three trips to the runes'
+  marketplace, a price trip of 31 runes and two restocks, was left in the millisecond the server answered the last item's
+  unfollowing (`MarketItemPricesEvent` and `ExchangeLeaveEvent` at 01:44.012 and 01:44.013, 02:41.236 twice, 03:15.306 twice). The
+  server closed each, but the client kept the window on its screen and the workshop opened over it: the player closed it by
+  hand 2.9 s after the first (his own `DialogLeaveRequest`, unanswered). The player's own leaves, in the captures of 3 December,
+  close it, the server answering the same `ExchangeLeaveEvent`. In the capture of 3 December 22:12, the bot's four trips
+  between 01:40 and 01:45 were left the same way, in the millisecond of the last answer.
+- **So** `MarketBuying.LeaveAsync` waits the client's display time (`Delays:Display`, 0.5 s measured) before it leaves a
+  marketplace, as banking did for the same symptom (D132). Every leave of a marketplace goes through it: the restocks', the
+  price trips', the craft and farming trips' (D610, D612). Not yet seen closing in game.
+- **Costs.** The journal of 4 December 10:30: `ActivityStartedEntry` « fm », then `StateEnteredEntry` « fm », state
+  « Smithmagic »: the profile is a behavior whose node plays the smithmagic, and the app looked for a `SmithmagicActivity` as
+  the run's activity, found the behavior, and read an empty session: « 0 K », no runes, no run's panel, no summary.
+  `BotActivity.Playing` names the activity whose work the app shows: itself, or for a behavior the activity its node plays,
+  else the last one played, kept once the node is left or the run over. The workspace, the run's toast and the character's
+  tab read it; the panel's costs, its runes, its summary and the price refresh between two runes follow a profile's run as
+  they follow the activity started from the tab.
+- **Restock's prices** (refines D623). The same capture: each restock bought one rune, then read 18 prices, every usable rune
+  of the setup. A restock now lists only the runes it buys, each just before its purchase, which records its price; the
+  prices too old before an item's first rune are still read by the restock due then, in their own trip's stead (D609).
+- **Rejected.** Waiting for the unfollowing's answer alone: 60 ms, still under what the client needs to draw, as D132 measured
+  for the bank. A text for each profile: the run's panel is the activity's, whichever started it.

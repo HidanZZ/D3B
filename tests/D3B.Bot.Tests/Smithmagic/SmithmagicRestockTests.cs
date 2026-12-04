@@ -3,6 +3,7 @@ using System.Globalization;
 using D3B.Bot.Activities;
 using D3B.Bot.Journal;
 using D3B.Bot.Market;
+using D3B.Bot.Runtime;
 using D3B.Bot.Smithmagic;
 using D3B.Bot.Tests.Movement;
 using D3B.Bot.Tests.Runtime;
@@ -11,15 +12,12 @@ using D3B.Protocol.Game;
 
 namespace D3B.Bot.Tests.Smithmagic;
 
-/// <summary>A run lacking a rune: its line left as it is, or, its setup restocking, out to the runes' marketplace once, one lot of each rune DofusFM may pick that is out bought, the others' prices read, and back (D607, D608, D609, D623).</summary>
+/// <summary>A run lacking a rune: its line left as it is, or, its setup restocking, out to the runes' marketplace once, one lot of each rune DofusFM may pick that is out bought, no other price read, and back (D607, D608, D609, D623, D626).</summary>
 public sealed class SmithmagicRestockTests : IDisposable
 {
     private const int AmuletUid = TestRuneTrip.AmuletUid;
     private const int BoughtUid = TestRuneTrip.BoughtUid;
     private const long Carried = TestRuneTrip.Carried;
-
-    // The setup's usable runes the bags hold some of, whose prices the restock reads once its purchases are over (D623).
-    private static readonly int[] _held = [TestPlay.VitalityRuneId, TestPlay.ChanceRuneId, TestPlay.PaChanceRuneId];
 
     private readonly TemporaryDirectory _directory = new();
 
@@ -133,7 +131,7 @@ public sealed class SmithmagicRestockTests : IDisposable
     }
 
     [Fact]
-    public async Task OneTripBuysOnlyTheRunesDofusFmMayPickThatAreOutReadsTheirOthersAndComesBackOnce()
+    public async Task OneTripBuysOnlyTheRunesDofusFmMayPickThatAreOutListsNoOtherAndComesBackOnce()
     {
         await using var play = new TestPlay();
         var (connection, bot) = await TestRuneTrip.InTheWorkshopAsync(play);
@@ -150,8 +148,8 @@ public sealed class SmithmagicRestockTests : IDisposable
         await trip.ToTheMarketplaceAsync();
         await trip.BuyAsync(Listed(1_100, 10_500, 50_000, 0), TestRuneTrip.Added(BoughtUid, TestPlay.PaVitalityRuneId, 100), Carried - 50_000, lot: 100);
 
-        // Then every usable rune not bought has its price read, so that its costs stay fresh, and the one way back.
-        await trip.ReadAsync(new Dictionary<int, long> { [TestPlay.ChanceRuneId] = 90 }, _held);
+        // Then straight back: the runes the bags still hold are not listed (D626). Measured on the owner's capture of
+        // 4 December 2026, the Padgref ring's restock bought one rune, then read the prices of 18 others.
         await trip.BackAsync(bought: 100);
         await PassFirstRuneAsync(trip, connection);
 
@@ -161,11 +159,32 @@ public sealed class SmithmagicRestockTests : IDisposable
 
         Assert.Equal([(TestPlay.PaVitalityRuneId, 100, 50_000L)], session.Purchases.Select(purchase => (purchase.Rune, purchase.Quantity, purchase.Paid)));
         Assert.Equal([(100, 50_000L)], connection.Sent.OfType<MarketBuyRequest>().Select(buy => (buy.Quantity, buy.Price)));
-        Assert.DoesNotContain(connection.Sent.OfType<MarketItemPricesRequest>(), asked => asked.ItemId is TestPlay.RaChanceRuneId or TestPlay.RaVitalityRuneId or TestPlay.MovementRuneId);
+        Assert.Equal([TestPlay.PaVitalityRuneId], connection.Sent.OfType<MarketItemPricesRequest>().Select(asked => asked.ItemId).Distinct());
         Assert.Single(connection.Sent.OfType<InteractiveUseRequest>(), use => use.SkillInstanceId == TestPlay.MarketplaceInstanceId);
         Assert.Single(connection.Sent.OfType<MapChangeRequest>());
         Assert.Equal((50_000L, SmithmagicEnd.Done), (session.KamasBought, session.End));
         Assert.Null(session.Trip);
+    }
+
+    [Fact]
+    public async Task TheMarketplaceIsLeftOnlyOnceTheClientHadItsDisplayTimeAfterItsLastAnswer()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await TestRuneTrip.InTheWorkshopAsync(play);
+        var run = bot.StartActivity(Activity(play, Setup(new RestockSetup { Enabled = true }, onlyVitality: true), Known(1_000)));
+        var trip = new TestRuneTrip(play, connection);
+
+        await trip.LeaveTheWorkshopAsync();
+        await trip.ToTheMarketplaceAsync();
+        await trip.BuyAsync(Listed(1_100, 10_500, 0, 0), TestRuneTrip.Added(BoughtUid, TestPlay.PaVitalityRuneId, 10), Carried - 10_500);
+
+        // Measured on the owner's captures of 3 and 4 December 2026: left in the millisecond the last item stopped being
+        // followed, the marketplace stayed on the client's screen, and the workshop opened over it (D626).
+        var unfollowed = play.Time.GetUtcNow();
+
+        Assert.Equal(new DialogLeaveRequest(), await trip.NextAsync());
+        Assert.True(play.Time.GetUtcNow() - unfollowed >= BotDelays.Measured.Display);
+        Assert.False(run.IsOver);
     }
 
     [Fact]
@@ -184,7 +203,6 @@ public sealed class SmithmagicRestockTests : IDisposable
         await trip.BuyAsync(Listed(143, 1_783, 16_779, 163_997), TestRuneTrip.Added(BoughtUid, TestPlay.PaVitalityRuneId, 100), Carried - 16_779, lot: 100);
         Assert.Equal(100, bot.State.Inventory[BoughtUid].Quantity);
 
-        await trip.ReadAsync(new Dictionary<int, long>(), TestPlay.VitalityRuneId);
         await trip.BackAsync(bought: 100);
         await PassFirstRuneAsync(trip, connection);
 
@@ -210,7 +228,6 @@ public sealed class SmithmagicRestockTests : IDisposable
         connection.Server(Listed(1_100, 10_500, 0, 0));
         Assert.Equal(new MarketItemPricesRequest { ItemId = TestPlay.PaVitalityRuneId }, await trip.NextAsync());
         await trip.BuyAsync(Listed(1_100, 10_500, 0, 0), TestRuneTrip.Added(BoughtUid, TestPlay.PaVitalityRuneId, 10), Carried - 10_500);
-        await trip.ReadAsync(new Dictionary<int, long>(), TestPlay.VitalityRuneId);
         await trip.BackAsync(bought: 10);
         await PassFirstRuneAsync(trip, connection);
 
@@ -234,7 +251,6 @@ public sealed class SmithmagicRestockTests : IDisposable
         Assert.Equal(new MarketItemPricesRequest { ItemId = TestPlay.PaVitalityRuneId, Follow = true }, await trip.NextAsync());
         connection.Server(Listed(1_500, 15_000, 0, 0));
         Assert.Equal(new MarketItemPricesRequest { ItemId = TestPlay.PaVitalityRuneId }, await trip.NextAsync());
-        await trip.ReadAsync(new Dictionary<int, long>(), TestPlay.VitalityRuneId);
         await trip.BackAsync();
 
         Assert.Equal(ActivityOutcome.Stopped, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
@@ -275,7 +291,6 @@ public sealed class SmithmagicRestockTests : IDisposable
         Assert.Equal(new MarketItemPricesRequest { ItemId = TestPlay.PaVitalityRuneId, Follow = true }, await trip.NextAsync());
         connection.Server(Listed(1_100, 10_500, 0, 0));
         Assert.Equal(new MarketItemPricesRequest { ItemId = TestPlay.PaVitalityRuneId }, await trip.NextAsync());
-        await trip.ReadAsync(new Dictionary<int, long>(), _held);
         await trip.BackAsync();
 
         Assert.Equal(ActivityOutcome.Stopped, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));

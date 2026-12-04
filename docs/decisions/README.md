@@ -199,4 +199,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [The fight's options in a party (D620)](d620-fight-options-party.md): 1 decision, 4 KB.
 - [A dungeon left before its boss (D621)](d621-dungeon-boss-skip.md): 1 decision, 4 KB.
 - [Main's 1.4.0 merged (D622)](d622-merge-main-1-4-0.md): 1 decision, 5 KB.
-- [Smithmagic's fixes after the owner's runs (D623 to D625)](d623-smithmagic-fixes.md): 3 decisions, 7 KB.
+- [Smithmagic's fixes after the owner's runs (D623 to D626)](d623-smithmagic-fixes.md): 4 decisions, 10 KB.

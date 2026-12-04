@@ -97,6 +97,24 @@ public sealed class BehaviorActivityRestartTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task AProfilesRunShowsTheActivityItPlaysAndKeepsItOnceStopped()
+    {
+        // The owner's « fm » profile of 4 December 2026: its smithmagic's panel said « 0 K », the app finding the behavior where it
+        // looked for the smithmagic, and would have lost the run's figures once it stopped (D626).
+        var run = await StartedAsync(SpeakingActivityId);
+
+        await UntilAsync(() => run.Activity.Playing is SpeakingActivity);
+
+        var played = run.Activity.Playing;
+
+        run.Stop();
+        await run.Completion;
+
+        Assert.IsType<BehaviorActivity>(run.Activity);
+        Assert.Same(played, run.Activity.Playing);
+    }
+
+    [Fact]
     public void TheBehaviorSpeaksForItsActivityInEveryWayAnActivityCanSaySomething()
     {
         // Each member an activity may override is read of the run's activity, which a profile's is the behavior: one it does not pass

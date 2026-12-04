@@ -842,6 +842,57 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task AProfilesSmithmagicShowsTheKamasItsRunesCostWhileItRunsAndOnceItStopped()
+    {
+        using var host = await HostAsync();
+        var setups = host.Services.GetRequiredService<SmithmagicSetups>();
+        var profile = await host.Services.GetRequiredService<AssetLibrary>().SaveProfileAsync("fm", SmithmagicModule.ActivityId, "{}", TestContext.Current.CancellationToken);
+        var runner = await TestHosts.RunningAsync(host);
+        var (connection, bot) = await InTheWorkshopAsync();
+        var now = _play.Time.GetUtcNow();
+        var stacks = new Dictionary<int, (int Rune, long Price)>
+        {
+            [501] = (TestPlay.VitalityRuneId, 1_500),
+            [502] = (TestPlay.PaVitalityRuneId, 4_200),
+            [504] = (TestPlay.ChanceRuneId, 900),
+            [505] = (TestPlay.PaChanceRuneId, 3_800),
+        };
+
+        // As the owner's « fm » profile of 4 December 2026: its runes priced a minute before, the run played by the profile's
+        // behavior, whose panel said « 0 K » while its runes cost kamas (D626).
+        foreach (var (rune, price) in stacks.Values)
+            _prices.Set(rune, price, now.AddMinutes(-1));
+
+        setups.Save(new SmithmagicSetup { ItemId = TestPlay.AmuletId, Lines = [new() { Characteristic = 11, Floor = 20 }, new() { Characteristic = 13, Floor = 20 }], RefreshPrices = false });
+
+        var run = host.Services.GetRequiredService<ProfileStarter>().Start(bot, profile).Run!;
+
+        // Two runes, each failing and leaving the amulet as it was, whichever DofusFM picked.
+        Assert.IsNotType<SmithmagicActivity>(run.Activity);
+        await TestWalks.SentAsync(_play, connection, 1);
+        connection.Server(new SmithmagicResultEvent { Result = SmithmagicResult.Failure, Details = new SmithmagicDetails { Item = Amulet(16, 19, 1), MagicPool = 0 } });
+        await TestWalks.SentAsync(_play, connection, 2);
+        connection.Server(new SmithmagicResultEvent { Result = SmithmagicResult.Failure, Details = new SmithmagicDetails { Item = Amulet(16, 19, 1), MagicPool = 0 } });
+        await Polling.UntilAsync(() => run.Activity.Playing is SmithmagicActivity { Session.Runes: 2 });
+
+        var spent = connection.Sent.OfType<ExchangeObjectUseInWorkshopRequest>().Take(2).Sum(use => stacks[use.Uid].Price);
+        var cost = string.Format(Localizer.English, "{0:N0} K", spent);
+        var running = "";
+
+        // Read once drawn, the last drawing English; the texts are the French one's.
+        await DrawAsync(runner, bot, "smithmagic-profile-costs", (tab, _, _) => running = tab.Workshop.Spent);
+        run.Stop();
+        await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion);
+
+        var over = "";
+        var summary = await DrawAsync(runner, bot, "smithmagic-profile-stopped", (tab, _, _) => over = tab.Workshop.Spent);
+
+        Assert.True(spent > 0);
+        Assert.Equal((cost, cost), (running, over));
+        Assert.Contains(summary, text => text.Contains(string.Format(Localizer.French, "{0:N0} K", spent), StringComparison.Ordinal));
+    }
+
+    [Fact]
     public async Task AnExoRunCountsItsTriesAndTheirKamasWhileItRunsAndInItsSummary()
     {
         using var host = await HostAsync();

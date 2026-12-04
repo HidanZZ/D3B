@@ -38,7 +38,7 @@ namespace D3B.Bot.Smithmagic;
 /// A rune it chose and the bags lack stops it, unless the setup restocks (D607, D609): then, in one trip, it leaves the
 /// workshop, buys on the nearest runes' marketplace one lot of that rune and of each other rune DofusFM may pick for the
 /// setup none of which is left (<see cref="SmithmagicSetup.RunesOf"/>, D623), each by its own lot, within their caps and its
-/// spending limit, reads the prices of those runes, comes back once, puts the item in again and goes on
+/// spending limit, listing only those it buys (D626), comes back once, puts the item in again and goes on
 /// (<see cref="RestockTrip"/>); any failure ends it with the reason, never a second try. Without a restock, a line whose rune
 /// is out stops the run, naming the rune and the line, to be restocked by hand (D625).
 /// </para>
@@ -284,23 +284,24 @@ public sealed class SmithmagicActivity : BotActivity
         var decision = Decide(before, reading);
 
         // Before its first rune on an item, the run reads its runes' prices once when one has none or is too old (D608); a
-        // restock due now reads them on its own trip, so that the run goes there once (D609).
+        // restock due now reads them on its own trip, so that the run goes there once (D609). Any other restock reads only the
+        // runes it buys (D626).
+        IReadOnlyCollection<int> stale = [];
+
         if (_priced != item.InstanceId)
         {
             _priced = item.InstanceId;
+            stale = Stale(setup, ranges, smithmagic, context.Time.GetUtcNow());
 
-            if (decision is not StrategyPause { MissingRune: not null } || !setup.Restock.Enabled)
-            {
-                if (Stale(setup, ranges, smithmagic, context.Time.GetUtcNow()) is { Count: > 0 } runes)
-                    return await PriceTripAsync(context, runes, Shown(before, reading), cancellationToken).ConfigureAwait(false);
-            }
+            if (stale.Count > 0 && (decision is not StrategyPause { MissingRune: not null } || !setup.Restock.Enabled))
+                return await PriceTripAsync(context, stale, Shown(before, reading), cancellationToken).ConfigureAwait(false);
         }
 
         switch (decision)
         {
             // A rune lacking is bought rather than stopped on, when the setup says so (D607).
             case StrategyPause { MissingRune: { } missing } when setup.Restock.Enabled:
-                return await RestockAsync(context, setup, ranges, missing, smithmagic, Shown(before, reading), cancellationToken).ConfigureAwait(false);
+                return await RestockAsync(context, setup, ranges, missing, smithmagic, stale, Shown(before, reading), cancellationToken).ConfigureAwait(false);
             case StrategyPause { MissingRune: { } missing } pause:
                 throw RuneOut(context, Shown(before, reading), missing, smithmagic.Catalog.FirstOrDefault(rune => rune.TemplateId == missing)?.CharacteristicId ?? exo ?? 0, pause.Reason);
             case StrategyPause pause:
@@ -483,8 +484,9 @@ public sealed class SmithmagicActivity : BotActivity
         return setup.MaxKamas is { } kamas && Session.KamasSpent + Session.KamasBought + (price ?? 0) > kamas ? SmithmagicEnd.KamasBudget : null;
     }
 
-    // Buys a lot of the rune lacking and of the setup's other usable runes none of which is left, reads the prices of those runes, then goes on; or ends the run, saying why (D607, D608, D609, D623).
-    private async Task<bool> RestockAsync(BotContext context, SmithmagicSetup setup, IReadOnlyList<NaturalRange> ranges, int missing, SmithmagicTables smithmagic, (ImmutableArray<ActivityLine> Lines, int Pool) shown, CancellationToken cancellationToken)
+    // Buys a lot of the rune lacking and of the setup's other usable runes none of which is left, reads the prices of the stale
+    // runes it is given, then goes on; or ends the run, saying why (D607, D608, D609, D623, D626).
+    private async Task<bool> RestockAsync(BotContext context, SmithmagicSetup setup, IReadOnlyList<NaturalRange> ranges, int missing, SmithmagicTables smithmagic, IReadOnlyCollection<int> stale, (ImmutableArray<ActivityLine> Lines, int Pool) shown, CancellationToken cancellationToken)
     {
         // An automatic cap reads the prices known before the trip, which its own listings would otherwise raise as they are recorded.
         var runes = setup.RunesOf(ranges, smithmagic.Catalog);
@@ -494,8 +496,9 @@ public sealed class SmithmagicActivity : BotActivity
 
         SmithmagicLog.Restocking(context.Log, context.State.Key.CharacterId, missing, others);
 
-        // The setup's every usable rune is read at the marketplace, not only those bought, so that its costs stay fresh.
-        var result = await trip.RunAsync(missing, runes, _prices is null ? [] : runes, cancellationToken).ConfigureAwait(false);
+        // Only the runes bought are listed, each just before its purchase, which records its price (D626): the prices too old
+        // before the item's first rune aside, which the restock due then reads in their trip's stead (D609).
+        var result = await trip.RunAsync(missing, runes, stale, cancellationToken).ConfigureAwait(false);
 
         if (result.End is not { } end)
             return true;

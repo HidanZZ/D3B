@@ -620,7 +620,8 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   D624). An impossible answer or a rune the slot kept opens the
   workshop again and tries once more; a rune out with no restock stops the run, naming the rune and the line (D625); what the run
   did, its runes by item and outcome, their kamas, its last runes and pools and why it ended, is its `SmithmagicSession`,
-  replaced whole after each rune (D606).
+  replaced whole after each rune (D606). A profile plays it through its behavior: the app reads the run's
+  `BotActivity.Playing`, the activity a behavior's node plays or last played, for its panel (D626).
 - **The marketplaces' prices** (D605), in `D3B.Bot.Market`, registered by `MarketModule`: `MarketObserver`, a game observer,
   records every item's offers a marketplace lists through D3B, the player's browsing included, as its cheapest price of one and
   the lot it comes from (`MarketPrices.Cheapest`), into `ItemPrices`, by game server (`GameAccount.ServerId`, from the connection
