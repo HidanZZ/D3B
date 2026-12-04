@@ -252,13 +252,10 @@
     <value>Detenido tras {0} runas: al volver de leer los precios, no se pudo volver a poner el objeto en el taller</value>
   </data>
   <data name="PauseRuneOut" xml:space="preserve">
-    <value>Detenido: no queda {0} para el exo, y el ajuste no reabastece. Activa el reabastecimiento, o pon algunas en la bolsa.</value>
+    <value>No queda {0} para la línea {1}: repón la runa a mano y vuelve a empezar.</value>
   </data>
   <data name="PauseImpossible" xml:space="preserve">
     <value>Detenido: el taller volvió a rechazar {0}, incluso tras abrirlo de nuevo.</value>
-  </data>
-  <data name="NoteRuneOut" xml:space="preserve">
-    <value>No queda {0} y el ajuste no reabastece: {1} se queda como está, la forjamagia sigue con las demás líneas</value>
   </data>
   <data name="NoteImpossible" xml:space="preserve">
     <value>Forjamagia imposible para {0}: el taller se abre de nuevo para releer las runas, y la runa se intenta una vez más</value>

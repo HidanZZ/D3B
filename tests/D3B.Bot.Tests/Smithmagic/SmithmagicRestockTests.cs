@@ -80,35 +80,42 @@ public sealed class SmithmagicRestockTests : IDisposable
     }
 
     [Fact]
-    public async Task ARuneLackingLeavesItsLineAsItIsWhenItsSetupDoesNotRestockTheJournalSayingSoAndTheRunGoesOn()
+    public async Task ARuneLackingStopsTheRunWhenItsSetupDoesNotRestockNamingTheRuneAndTheLine()
     {
         await using var play = new TestPlay();
         var (connection, bot) = await TestRuneTrip.InTheWorkshopAsync(play);
         var activity = Activity(play, Setup(new RestockSetup()));
         var run = bot.StartActivity(activity);
 
-        // Measured on 2026-12-04: the last Rune Po passed, the run paused on its line's next rune. Now the vitality's Pa Vi out
-        // leaves vitality at 16; chance is at its target already: done, nothing bought, the workshop as it was.
-        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+        // As on 2026-12-04, the last Rune Po passed: the run stops on the vitality's Pa Vi out, saying so in words the player
+        // acts on, in the run's status, its summary and the journal's line for its end (D625).
+        Assert.Equal(ActivityOutcome.Failed, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+
+        var reason = Assert.IsType<ActivityException>(run.Failure).Reason!;
+
         Assert.Empty(connection.Sent);
-        Assert.Equal(SmithmagicEnd.Done, activity.Session.End);
-        Assert.Contains(TestPlay.PaVitalityRuneId.ToString(CultureInfo.CurrentCulture), Assert.Single(bot.Journal.All().OfType<NoteEntry>()).Text, StringComparison.Ordinal);
+        Assert.Equal("Plus de {0} pour la ligne {1} : réapprovisionne-la à la main puis relance.", reason.Format.In(CultureInfo.GetCultureInfo("fr")));
+        Assert.Equal([TestPlay.PaVitalityRuneId, 11L], reason.Values.Select(value => value.Id));
+        Assert.Equal((reason, reason), (activity.Report!.Doing, activity.Report.Ended));
+        Assert.Equal((SmithmagicEnd.RuneOut, (int?)11), (activity.Session.End, activity.Session.EndCharacteristic));
+        Assert.Contains(bot.Journal.All().OfType<ActivityOverEntry>(), over => over.Error == run.Failure!.Message);
         Assert.NotNull(bot.State.Workshop?.Item);
     }
 
     [Fact]
-    public async Task AnExosRuneLackingStopsTheRunWhenItsSetupDoesNotRestock()
+    public async Task AnExosRuneLackingStopsTheRunWhenItsSetupDoesNotRestockNamingTheExosLine()
     {
         await using var play = new TestPlay();
         var (connection, bot) = await TestRuneTrip.InTheWorkshopAsync(play);
-        var activity = Activity(play, Setup(new RestockSetup()) with { Run = SmithmagicRun.Exo, Exo = ExoTarget.ActionPoints });
+        var setup = Setup(new RestockSetup()) with { Run = SmithmagicRun.Exo, Exo = ExoTarget.ActionPoints, Lines = [new() { Characteristic = 11, Ignored = true }, new() { Characteristic = 13, Floor = 20 }] };
+        var activity = Activity(play, setup);
         var run = bot.StartActivity(activity);
 
-        // The exo is the run's goal: with no Rune Ga Pa at hand, the run cannot go on without it.
+        // The lines at their targets, no Rune Ga Pa at hand: the run stops on the exo's line.
         Assert.Equal(ActivityOutcome.Failed, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
         Assert.Empty(connection.Sent);
-        Assert.Equal(TestPlay.ActionRuneId, Assert.IsType<ActivityException>(run.Failure).Reason!.Values.Single().Id);
-        Assert.Equal(SmithmagicEnd.Paused, activity.Session.End);
+        Assert.Equal([TestPlay.ActionRuneId, 1L], Assert.IsType<ActivityException>(run.Failure).Reason!.Values.Select(value => value.Id));
+        Assert.Equal(SmithmagicEnd.RuneOut, activity.Session.End);
     }
 
     [Fact]

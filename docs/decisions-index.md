@@ -1290,7 +1290,8 @@ or refines another says so in its own entry. Add a line here with every new deci
 
 - [D622](decisions/d622-merge-main-1-4-0.md#d622-mains-140-merged-the-branchs-decisions-after-mains-as-d603-to-d621-one-group-of-four-fight-settings-mapping-format-32-and-pack-format-17) Main's 1.4.0 merged, the branch's decisions after main's as D603 to D621, one group of four fight settings, mapping format 32 and pack format 17 (2026-12-03)
 
-## Smithmagic's fixes after the owner's runs (D623, D624)
+## Smithmagic's fixes after the owner's runs (D623 to D625)
 
 - [D623](decisions/d623-smithmagic-fixes.md#d623-a-smithmagic-run-x3-waits-two-fifths-of-d3bs-pause-after-a-rune-counts-its-exo-tries-opens-the-workshop-again-after-an-impossible-answer-or-a-rune-the-slot-kept-leaves-a-line-whose-rune-is-out-and-prices-restocks-and-lists-only-the-runes-dofusfm-may-pick) A smithmagic run x3 waits two fifths of D3B's pause after a rune, counts its exo tries, opens the workshop again after an impossible answer or a rune the slot kept, leaves a line whose rune is out, and prices, restocks and lists only the runes DofusFM may pick (2026-12-04)
 - [D624](decisions/d623-smithmagic-fixes.md#d624-a-smithmagic-pace-says-its-pause-in-ms-and-a-custom-pace-waits-the-players-own-from-150-to-10000-ms) A smithmagic pace says its pause in ms and a custom pace waits the player's own, from 150 to 10,000 ms (2026-12-04)
+- [D625](decisions/d623-smithmagic-fixes.md#d625-a-smithmagic-run-whose-rune-is-out-the-setup-not-restocking-stops-again-saying-which-rune-and-which-line-to-restock-by-hand) A smithmagic run whose rune is out, the setup not restocking, stops again, saying which rune and which line to restock by hand (2026-12-04)

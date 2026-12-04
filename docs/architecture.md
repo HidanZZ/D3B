@@ -618,7 +618,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   the run's own pause after a rune replacing D3B's between steps (`BotActivity.PauseAfterStep`): three of D3B's pauses, one,
   two fifths, never under 150 ms, or the setup's `CustomPause`, from 150 ms to 10 s (`SmithmagicActivity.PauseOf`, D623,
   D624). An impossible answer or a rune the slot kept opens the
-  workshop again and tries once more; a line whose rune is out, with no restock, is left as it is, noted (D623); what the run
+  workshop again and tries once more; a rune out with no restock stops the run, naming the rune and the line (D625); what the run
   did, its runes by item and outcome, their kamas, its last runes and pools and why it ended, is its `SmithmagicSession`,
   replaced whole after each rune (D606).
 - **The marketplaces' prices** (D605), in `D3B.Bot.Market`, registered by `MarketModule`: `MarketObserver`, a game observer,

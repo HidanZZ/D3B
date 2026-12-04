@@ -4391,6 +4391,9 @@
   <data name="SummaryWorkshop" xml:space="preserve">
     <value>Not started: the walk to the workshop</value>
   </data>
+  <data name="SummaryRuneOut" xml:space="preserve">
+    <value>Stopped: no rune left for {0}</value>
+  </data>
   <data name="SetupStart" xml:space="preserve">
     <value>Start</value>
   </data>

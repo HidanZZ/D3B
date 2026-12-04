@@ -4391,6 +4391,9 @@
   <data name="SummaryWorkshop" xml:space="preserve">
     <value>Non lancé : le trajet vers l'atelier</value>
   </data>
+  <data name="SummaryRuneOut" xml:space="preserve">
+    <value>Arrêté : plus de runes pour {0}</value>
+  </data>
   <data name="SetupStart" xml:space="preserve">
     <value>Lancer</value>
   </data>

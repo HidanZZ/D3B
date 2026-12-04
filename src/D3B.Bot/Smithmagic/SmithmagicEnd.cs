@@ -30,4 +30,7 @@ public enum SmithmagicEnd
 
     /// <summary>The run, started from a saved setup, went to a workshop for its item, and the walk ended it: <see cref="SmithmagicSession.WorkshopEnd"/> says why (D609).</summary>
     Workshop,
+
+    /// <summary>A rune the run chose was out, and its setup does not restock: <see cref="SmithmagicSession.EndCharacteristic"/> is its line (D625).</summary>
+    RuneOut,
 }

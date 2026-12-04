@@ -51,8 +51,8 @@ internal static partial class SmithmagicLog
     [LoggerMessage(Level = LogLevel.Warning, Message = "Bot {Character}: smithmagic paused after {Runes} runes: {Reason}")]
     public static partial void Paused(ILogger logger, long character, int runes, string reason);
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: smithmagic has no rune {Rune} left and does not restock: characteristic {Characteristic} is left as it is")]
-    public static partial void RuneOut(ILogger logger, long character, int rune, int characteristic);
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Bot {Character}: smithmagic stopped after {Runes} runes: no rune {Rune} left for characteristic {Characteristic}, and the setup does not restock ({Reason})")]
+    public static partial void RuneOut(ILogger logger, long character, int runes, int rune, int characteristic, string reason);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Bot {Character}: the workshop answered rune {Rune} as impossible: smithmagic opens it again and tries once more")]
     public static partial void Impossible(ILogger logger, long character, int rune);

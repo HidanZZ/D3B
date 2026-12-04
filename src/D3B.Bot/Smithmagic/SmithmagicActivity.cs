@@ -40,7 +40,7 @@ namespace D3B.Bot.Smithmagic;
 /// setup none of which is left (<see cref="SmithmagicSetup.RunesOf"/>, D623), each by its own lot, within their caps and its
 /// spending limit, reads the prices of those runes, comes back once, puts the item in again and goes on
 /// (<see cref="RestockTrip"/>); any failure ends it with the reason, never a second try. Without a restock, a line whose rune
-/// is out is left as it is and the run goes on with the others, which the journal notes; only an exo's rune out stops it.
+/// is out stops the run, naming the rune and the line, to be restocked by hand (D625).
 /// </para>
 /// <para>
 /// A rune the server answers as impossible, or one it leaves in the workshop's rune slot, is the client's stale view of the
@@ -86,7 +86,6 @@ public sealed class SmithmagicActivity : BotActivity
     private SmithmagicStart? _start;
     private TimeSpan? _pause;
     private int _impossible;
-    private HashSet<int> _skipped = [];
 
     // The exo run of the object in the workshop, recorded as it goes (D618): its object, and the kamas spent before its first rune.
     private (ExoRun Run, int InstanceId, long KamasBefore)? _exoRun;
@@ -276,27 +275,13 @@ public sealed class SmithmagicActivity : BotActivity
         if (_target != (item.TemplateId, item.InstanceId))
         {
             _target = (item.TemplateId, item.InstanceId);
-            _skipped = [];
             SmithmagicLog.Forging(context.Log, state.Key.CharacterId, item.TemplateId);
         }
 
-        var reading = new Reading(setup, Skipping(plans), ranges, exo, [0, .. ranges.Where(range => range.Minimum < 0).Select(range => range.CharacteristicId)]);
+        var reading = new Reading(setup, plans, ranges, exo, [0, .. ranges.Where(range => range.Minimum < 0).Select(range => range.CharacteristicId)]);
         var before = Read(state, reading);
 
         var decision = Decide(before, reading);
-
-        // A line whose rune is out, the setup not restocking, is left as it is: the run goes on with the others (D623). An exo's rune cannot be.
-        while (!setup.Restock.Enabled && decision is StrategyPause { MissingRune: { } lacking }
-            && smithmagic.Catalog.FirstOrDefault(rune => rune.TemplateId == lacking) is { } gone && gone.CharacteristicId != exo && _skipped.Add(gone.CharacteristicId))
-        {
-            var culture = CultureInfo.CurrentUICulture;
-
-            SmithmagicLog.RuneOut(context.Log, state.Key.CharacterId, lacking, gone.CharacteristicId);
-            Note(context, "NoteRuneOut", ItemName(lacking, culture), CharacteristicName(gone.CharacteristicId, culture));
-            reading = reading with { Plans = Skipping(reading.Plans) };
-            before = Read(state, reading);
-            decision = Decide(before, reading);
-        }
 
         // Before its first rune on an item, the run reads its runes' prices once when one has none or is too old (D608); a
         // restock due now reads them on its own trip, so that the run goes there once (D609).
@@ -317,7 +302,7 @@ public sealed class SmithmagicActivity : BotActivity
             case StrategyPause { MissingRune: { } missing } when setup.Restock.Enabled:
                 return await RestockAsync(context, setup, ranges, missing, smithmagic, Shown(before, reading), cancellationToken).ConfigureAwait(false);
             case StrategyPause { MissingRune: { } missing } pause:
-                throw Paused(context, Shown(before, reading), GameText.Of(SmithmagicTexts.Text("PauseRuneOut"), GameTextValue.Item(missing)), pause.Reason);
+                throw RuneOut(context, Shown(before, reading), missing, smithmagic.Catalog.FirstOrDefault(rune => rune.TemplateId == missing)?.CharacteristicId ?? exo ?? 0, pause.Reason);
             case StrategyPause pause:
                 throw Paused(context, Shown(before, reading), GameText.Of(SmithmagicTexts.Text("PauseWorkshop"), GameTextValue.Of(pause.Reason)), pause.Reason);
             case StrategyDone done:
@@ -649,12 +634,6 @@ public sealed class SmithmagicActivity : BotActivity
             _exoRuns?.Record(run);
     }
 
-    // The plans with the lines whose rune is out left as they are (D623).
-    private ImmutableArray<LinePlan> Skipping(ImmutableArray<LinePlan> plans)
-    {
-        return _skipped.Count is 0 ? plans : [.. plans.Select(plan => _skipped.Contains(plan.CharacteristicId) ? plan with { Ignored = true } : plan)];
-    }
-
     // Writes a note in the character's journal, in the app's language (D623).
     private void Note(BotContext context, string key, params object[] values)
     {
@@ -764,6 +743,20 @@ public sealed class SmithmagicActivity : BotActivity
         Show(shown ?? (Report?.Lines ?? [], 0), Report?.Doing ?? reason, null);
 
         return new ActivityException($"Smithmagic paused: {message}", reason) { IsFinal = true };
+    }
+
+    // A rune the run chose and the bags lack, the setup not restocking: the run stops, saying which rune and which line, in the
+    // run's status, its summary and the journal's line for the run's end (D625).
+    private ActivityException RuneOut(BotContext context, (ImmutableArray<ActivityLine> Lines, int Pool) shown, int rune, int characteristic, string reason)
+    {
+        var culture = CultureInfo.CurrentUICulture;
+        var said = GameText.Of(SmithmagicTexts.Text("PauseRuneOut"), GameTextValue.Item(rune), GameTextValue.Characteristic(characteristic));
+
+        SmithmagicLog.RuneOut(context.Log, context.State.Key.CharacterId, Runes, rune, characteristic, reason);
+        Ends(SmithmagicEnd.RuneOut, characteristic);
+        Show(shown, said, said);
+
+        return new ActivityException(string.Format(culture, SmithmagicTexts.Text("PauseRuneOut").In(culture), ItemName(rune, culture), CharacteristicName(characteristic, culture)), said) { IsFinal = true };
     }
 
     private (ImmutableArray<ActivityLine> Lines, int Pool) Shown(SnapshotReading snapshot, Reading reading)

@@ -252,13 +252,10 @@
     <value>Stopped after {0} runes: back from reading the prices, the item could not be put back in the workshop</value>
   </data>
   <data name="PauseRuneOut" xml:space="preserve">
-    <value>Stopped: no {0} left for the exo, and the setup does not restock. Turn the restock on, or put some in the bags.</value>
+    <value>No {0} left for the line {1}: restock it by hand, then start again.</value>
   </data>
   <data name="PauseImpossible" xml:space="preserve">
     <value>Stopped: the workshop refused {0} again, even after it was opened again.</value>
-  </data>
-  <data name="NoteRuneOut" xml:space="preserve">
-    <value>No {0} left and the setup does not restock: {1} is left as it is, the run goes on with the other lines</value>
   </data>
   <data name="NoteImpossible" xml:space="preserve">
     <value>Smithmagic impossible for {0}: the workshop is opened again to read the runes anew, then the rune is tried once more</value>

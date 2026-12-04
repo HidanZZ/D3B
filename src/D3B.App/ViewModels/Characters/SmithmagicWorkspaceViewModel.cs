@@ -774,6 +774,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
             SmithmagicEnd.Restock => (_localizer["SummaryRestock"], outcome is ActivityOutcome.Failed ? Tone.Danger : Tone.Warning),
             SmithmagicEnd.Prices => (_localizer["SummaryPrices"], outcome is ActivityOutcome.Failed ? Tone.Danger : Tone.Warning),
             SmithmagicEnd.Workshop => (_localizer["SummaryWorkshop"], Tone.Danger),
+            SmithmagicEnd.RuneOut => (_localizer.Format("SummaryRuneOut", line), Tone.Danger),
             _ => outcome is ActivityOutcome.Failed ? (_localizer["SummaryFailed"], Tone.Danger) : (_localizer["SummaryStopped"], Tone.Warning),
         };
         var culture = _localizer.Culture;

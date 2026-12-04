@@ -811,6 +811,37 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task ARuneOutWithNoRestockStopsTheRunSayingWhichRuneAndLineToRestockByHand()
+    {
+        using var host = await HostAsync();
+        var setups = host.Services.GetRequiredService<SmithmagicSetups>();
+        var runner = await TestHosts.RunningAsync(host);
+        var (connection, bot) = await _play.EnterAsync(301);
+
+        // The bags lack the Pa Vi, which DofusFM chooses for vitality 16 of 20, and the setup does not restock.
+        connection.Server(RunesBut(TestPlay.PaVitalityRuneId, withAmulet: false));
+        connection.Server(new WorkshopStartedEvent { SkillId = 168 });
+
+        var added = new ExchangeObjectsAddedEvent { MagicPool = 0 };
+
+        added.Objects.Add(new InventoryObject { Item = Amulet(16, 20, 1), Position = InventoryItem.NotWorn });
+        connection.Server(added);
+        await bot.ProcessedAsync();
+        setups.Save(new SmithmagicSetup { ItemId = TestPlay.AmuletId, Lines = [new() { Characteristic = 11, Floor = 20 }, new() { Characteristic = 13, Floor = 20 }], RefreshPrices = false });
+
+        var run = bot.StartActivity(new SmithmagicActivity(_play.Tables, setups, _prices), "Forgemagie");
+
+        Assert.Equal(ActivityOutcome.Failed, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
+        Assert.Empty(connection.Sent);
+
+        // The summary says it, and the card's problem, in the player's words (D625).
+        var stopped = await DrawAsync(runner, bot, "smithmagic-rune-out");
+
+        Assert.Contains("Arrêté : plus de runes pour Vitalité", stopped);
+        Assert.Contains("Plus de Rune Pa Vi pour la ligne Vitalité : réapprovisionne-la à la main puis relance.", stopped);
+    }
+
+    [Fact]
     public async Task AnExoRunCountsItsTriesAndTheirKamasWhileItRunsAndInItsSummary()
     {
         using var host = await HostAsync();

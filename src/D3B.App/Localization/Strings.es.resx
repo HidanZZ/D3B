@@ -4391,6 +4391,9 @@
   <data name="SummaryWorkshop" xml:space="preserve">
     <value>No iniciado: el trayecto al taller</value>
   </data>
+  <data name="SummaryRuneOut" xml:space="preserve">
+    <value>Detenido: no quedan runas para {0}</value>
+  </data>
   <data name="SetupStart" xml:space="preserve">
     <value>Iniciar</value>
   </data>

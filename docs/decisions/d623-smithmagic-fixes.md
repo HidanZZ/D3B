@@ -1,4 +1,4 @@
-# Smithmagic's fixes after the owner's runs (D623)
+# Smithmagic's fixes after the owner's runs (D623 to D625)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md).
 
@@ -56,3 +56,22 @@ D606, D607, D608, D609.*
   500 ms, D3B's default pause, should the player choose « Perso ».
 - **Rejected.** A custom pause as a share of the bot's: the owner asked for milliseconds, and D623's presets already follow the
   bot. No upper bound: a typo of a zero too many would stall a run for minutes between two runes.
+
+## D625: A smithmagic run whose rune is out, the setup not restocking, stops again, saying which rune and which line to restock by hand
+
+*2026-12-04, outside the roadmap's steps, the owner's ask after D623. Supersedes D623's « A rune out »; refines D607.*
+
+- **Stopped** (supersedes D623's « A rune out »). A rune DofusFM picks that no stack holds, the setup not restocking, stops the
+  run, as an exo's rune out already did: the owner wants to see it and restock, not a line left behind his back. The line is
+  no longer left as it is and no journal note is written.
+- **Said.** « Plus de Rune Po pour la ligne Portée : réapprovisionne-la à la main puis relance. », in English and Spanish too,
+  the rune and the line by their names: the run's status and its summary say it (the report's doing and end), the card's
+  problem says it (the failure's reason), and the journal's line for the run's end holds it in the app's language (the
+  failure's message, in the system's language, as the journal's notes). It replaces « … live stack is unavailable », DofusFM's
+  own reason, which the log keeps. The session ends as `SmithmagicEnd.RuneOut`, naming the line
+  (`SmithmagicSession.EndCharacteristic`): the summary's title is « Arrêté : plus de runes pour <ligne> », not « En pause :
+  l'atelier n'était pas comme prévu ».
+- **Unchanged.** A setup that restocks buys the rune as before (D607, D609).
+- **Rejected.** Leaving the line and going on (D623): the owner found it hid a rune out until the run's end. A journal note
+  beside the stop: the end's own line says it already.
+
