@@ -674,13 +674,15 @@
                                 Value="{Binding MaxKamas}"
                                 Width="110" />
                         </StackPanel>
+                        <!--  The pace: each preset its pause at the bot's pause now, or the player's own pause in ms, typed (D624).  -->
                         <StackPanel
+                            Name="PaceRow"
                             Orientation="Horizontal"
                             Spacing="10"
                             ToolTip.Tip="{l:Tr ItemSetupPaceTip}">
                             <TextBlock Classes="Muted" Text="{l:Tr ItemSetupPace}" VerticalAlignment="Center" />
                             <Border Classes="Segmented">
-                                <ItemsControl ItemsSource="{Binding Paces}">
+                                <ItemsControl AutomationProperties.Name="{l:Tr ItemSetupPace}" ItemsSource="{Binding Paces}">
                                     <ItemsControl.ItemsPanel>
                                         <ItemsPanelTemplate>
                                             <StackPanel Orientation="Horizontal" Spacing="2" />
@@ -691,12 +693,39 @@
                                             <Button
                                                 Classes="Segment"
                                                 Classes.Selected="{Binding IsSelected}"
-                                                Command="{Binding ChooseCommand}"
-                                                Content="{Binding Option.Name}" />
+                                                Command="{Binding ChooseCommand}">
+                                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                                    <TextBlock Text="{Binding Option.Name}" VerticalAlignment="Center" />
+                                                    <TextBlock
+                                                        Classes="Caption Muted Figures"
+                                                        IsVisible="{Binding Option.HasDetail}"
+                                                        Text="{Binding Option.Detail}"
+                                                        VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
                                         </DataTemplate>
                                     </ItemsControl.ItemTemplate>
                                 </ItemsControl>
                             </Border>
+                            <NumericUpDown
+                                AutomationProperties.Name="{l:Tr ItemSetupCustomPause}"
+                                Classes="Target"
+                                FormatString="0"
+                                Increment="50"
+                                Maximum="{x:Static ch:ItemSetupViewModel.MostPause}"
+                                Minimum="{x:Static ch:ItemSetupViewModel.LeastPause}"
+                                Name="CustomPause"
+                                ToolTip.Tip="{l:Tr ItemSetupCustomPauseTip}"
+                                Value="{Binding CustomPause}"
+                                Width="84">
+                                <NumericUpDown.InnerRightContent>
+                                    <TextBlock
+                                        Classes="Caption Muted"
+                                        Margin="4,0,8,0"
+                                        Text="{l:Tr Milliseconds}"
+                                        VerticalAlignment="Center" />
+                                </NumericUpDown.InnerRightContent>
+                            </NumericUpDown>
                         </StackPanel>
                     </WrapPanel>
                 </Border>

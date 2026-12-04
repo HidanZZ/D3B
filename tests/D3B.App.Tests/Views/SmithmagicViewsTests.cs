@@ -576,6 +576,75 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task EachPresetSaysItsPauseAtTheBotsPauseAndAPauseTypedChoosesPersoNeverUnderTheLeast()
+    {
+        using var host = await HostAsync();
+        var setups = host.Services.GetRequiredService<SmithmagicSetups>();
+        var runner = await TestHosts.RunningAsync(host);
+        var (connection, bot) = await _play.EnterAsync(301);
+
+        await RingInTheWorkshopAsync(connection, bot);
+        _play.Bots.Delays = BotDelays.Measured;
+
+        var (presets, slower, custom, row) = await OnTheUIThreadAsync(() =>
+        {
+            Localizer.Instance.Use(Localizer.French);
+
+            var main = new MainViewModel(runner, Localizer.Instance);
+            var window = new MainWindow { DataContext = main, Width = 1568, Height = 846 };
+
+            void Read()
+            {
+                main.Refresh();
+                Dispatcher.UIThread.RunJobs();
+                main.Refresh();
+                Slides.Finish();
+            }
+
+            main.Refresh();
+            window.Show();
+            main.OpenCharacter(bot.Key);
+            Read();
+
+            var setup = Tab(main).Workshop.Setup!;
+            var presets = setup.Paces.Select(pace => (pace.Option.Name, pace.Option.Detail, pace.IsSelected)).ToList();
+
+            // The settings slow the bot down: the presets say it on the tab's next read.
+            _play.Bots.Delays = BotDelays.Measured with { BetweenSteps = TimeSpan.FromSeconds(1) };
+            Read();
+
+            var slower = setup.Paces.Select(pace => pace.Option.Detail).ToList();
+
+            // Saved, then a pause under the least typed: raised to it, Perso chosen and saved alone.
+            setup.SaveCommand.Execute(null);
+            setup.CustomPause = 100;
+            Read();
+
+            var custom = (setup.CustomPause, setup.Paces.Single(pace => pace.IsSelected).Option.Name, setup.HasUnsavedChanges);
+            var row = window.GetVisualDescendants().OfType<StackPanel>().Single(panel => panel.Name == "PaceRow");
+            var card = row.GetVisualAncestors().OfType<Border>().First(border => border.Classes.Contains("Panel"));
+
+            // The row is no wider than its card leaves: its last control, the custom pause's field, ends inside the card's padding.
+            var field = row.Children[^1];
+            var right = field.TranslatePoint(new Point(field.Bounds.Width, field.Bounds.Height), card)!.Value;
+            var shown = (Texts(row), right.X <= card.Bounds.Width - card.Padding.Right, right.Y <= card.Bounds.Height);
+
+            Drawings.Draw(window, "smithmagic-pace-fr");
+            Drawings.DrawPart(row, "smithmagic-pace-row-fr");
+            window.Close();
+
+            return (presets, slower, custom, shown);
+        });
+
+        Assert.Equal([("x1", "1500 ms", false), ("x2", "500 ms", false), ("x3", "200 ms", true), ("Perso", (string?)null, false)], presets);
+        Assert.Equal(["3000 ms", "1000 ms", "400 ms", null], slower);
+        Assert.Equal(((decimal?)150, "Perso", false), custom);
+        Assert.Equal((SmithmagicPace.Custom, 150), (setups.Find(TestPlay.RingId)!.Pace, setups.Find(TestPlay.RingId)!.CustomPause));
+        Assert.Equal(["Vitesse", "x1", "3000 ms", "x2", "1000 ms", "x3", "400 ms", "Perso", "ms"], row.Item1);
+        Assert.True(row.Item2 && row.Item3, "The pace row goes past its card.");
+    }
+
+    [Fact]
     public async Task ARunThatStopsOnItsBudgetIsToastedAsSuch()
     {
         using var host = await HostAsync();

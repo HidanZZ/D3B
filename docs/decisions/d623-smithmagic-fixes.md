@@ -42,3 +42,17 @@ D606, D607, D608, D609.*
   impossible answer more than once: twice in a row was never cured in the capture without the player.
 - **Not measured.** A reopening by the bot in game: tested on the fake game, as the player's was seen; the 150 ms floor in game.
   The x1 and x2 times before were not measured, only reckoned from D3B's pause.
+
+## D624: A smithmagic pace says its pause in ms and a custom pace waits the player's own, from 150 to 10,000 ms
+
+*2026-12-04, outside the roadmap's steps, the owner's ask after D623. Refines D606, D623.*
+
+- **The presets said** (refines D606). Each of x1, x2 and x3 says beside its name the pause it waits after a rune at the bot's
+  pause between two steps now, « x1 1500 ms », « x2 500 ms », « x3 200 ms » at 500 ms; the workspace reads the bot's pause on
+  each of its reads, so a pause changed in the settings shows at once.
+- **A custom pace** (refines D623). A fourth choice, « Perso », waits the setup's own pause (`SmithmagicSetup.CustomPause`, in
+  ms) whatever the bot's: a pause under 150 ms is raised to it, the floor D623 measured, one over 10,000 ms lowered to it. A
+  pause typed chooses it, and both are saved at once with the setup as a pace is. A setup saved before has its preset and
+  500 ms, D3B's default pause, should the player choose « Perso ».
+- **Rejected.** A custom pause as a share of the bot's: the owner asked for milliseconds, and D623's presets already follow the
+  bot. No upper bound: a typo of a zero too many would stall a run for minutes between two runes.

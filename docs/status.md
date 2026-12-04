@@ -69,7 +69,8 @@ As of 2026-12-01, after D602 (the app's 1.4.0, main's last release: D598 to D601
   the setup that is out, in one trip with the prices, and a saved setup started anywhere, the item taken to the nearest workshop
   for it (D609); x3 about twice as fast, an exo run's tries and their kamas counted, the workshop opened again after an
   impossible answer or a rune the slot kept, a line whose rune is out left as it is with no restock, and only the runes DofusFM
-  may pick priced, restocked and listed (D623). Needs pack format 17 with its `jobs/forgemagus` entry (D609) and mapping format 31, which the release
+  may pick priced, restocked and listed (D623); each pace's pause said in ms, and a « Perso » pace of the player's own pause
+  from 150 to 10,000 ms (D624). Needs pack format 17 with its `jobs/forgemagus` entry (D609) and mapping format 31, which the release
   `client-3.7.14.18` does not hold yet.
 - **The marketplaces' prices** (D605): every item's price a marketplace lists through D3B, the player's browsing included, kept by
   game server and item in D3B's database; the bot asks a character's open marketplace for a list of items, one at a time as the

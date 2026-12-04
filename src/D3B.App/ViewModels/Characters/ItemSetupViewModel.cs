@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using D3B.App.Localization;
 using D3B.App.ViewModels.Settings;
+using D3B.Bot.Runtime;
 using D3B.Bot.Smithmagic;
 
 namespace D3B.App.ViewModels.Characters;
@@ -12,7 +13,8 @@ namespace D3B.App.ViewModels.Characters;
 /// <remarks>
 /// An item with no setup saved shows the earlier tool's defaults, and the run spends no rune until it is saved. A setup saved
 /// is read by the run before each rune: a change applies from the next one, never to the one in flight. The pace of a setup
-/// saved is saved as soon as it is chosen, so that a run speeds up or slows down without the rest of the edits being saved.
+/// saved, and its custom pause, are saved as soon as chosen, so that a run speeds up or slows down without the rest of the
+/// edits being saved; each preset says the pause it waits at the bot's pause now (D624).
 /// </remarks>
 internal sealed partial class ItemSetupViewModel : ObservableObject
 {
@@ -23,6 +25,13 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     private ImmutableSortedDictionary<int, long> _caps = ImmutableSortedDictionary<int, long>.Empty;
     private ImmutableSortedDictionary<int, int> _lots = ImmutableSortedDictionary<int, int>.Empty;
     private bool _reading;
+    private BotDelays _delays = BotDelays.Measured;
+
+    /// <summary>Gets the least custom pause, in milliseconds, which a pause under it is raised to.</summary>
+    public static decimal LeastPause { get; } = (decimal)SmithmagicActivity.LeastAfterRune.TotalMilliseconds;
+
+    /// <summary>Gets the most custom pause, in milliseconds, which a pause over it is lowered to.</summary>
+    public static decimal MostPause { get; } = (decimal)SmithmagicActivity.MostAfterRune.TotalMilliseconds;
 
     /// <summary>Gets the item, by its identifier in the client's table.</summary>
     public int ItemId { get; }
@@ -156,6 +165,10 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     [ObservableProperty]
     public partial SmithmagicPace Pace { get; private set; } = SmithmagicPace.X3;
 
+    /// <summary>Gets or sets the custom pace's pause after a rune, in milliseconds, empty for D3B's default pause; a pause typed chooses the custom pace (D624).</summary>
+    [ObservableProperty]
+    public partial decimal? CustomPause { get; set; }
+
     /// <summary>Gets whether the setup is saved.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Badge), nameof(HasUnsavedChanges))]
@@ -238,6 +251,7 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
         ExoChance = ExoChance is { } chance && chance > 0 ? Math.Min(chance, 100) : null,
         ExoMinimumRoll = ExoMinimumRoll is { } roll && roll >= 0 ? (int)Math.Min(roll, 100) : null,
         Pace = Pace,
+        CustomPause = CustomPause is { } pause ? (int)Math.Clamp(pause, LeastPause, MostPause) : SmithmagicSetup.DefaultCustomPause,
         Restock = new RestockSetup
         {
             Enabled = Restock,
@@ -255,7 +269,7 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     private static bool Same(SmithmagicSetup saved, SmithmagicSetup read)
     {
         return saved.Run == read.Run && saved.Exo == read.Exo && saved.StopOnDrop == read.StopOnDrop && saved.MaxRunes == read.MaxRunes
-            && saved.MaxKamas == read.MaxKamas && saved.Pace == read.Pace && saved.Restock == read.Restock && saved.RefreshPrices == read.RefreshPrices
+            && saved.MaxKamas == read.MaxKamas && saved.Pace == read.Pace && saved.CustomPause == read.CustomPause && saved.Restock == read.Restock && saved.RefreshPrices == read.RefreshPrices
             && saved.PricesMaxHours == read.PricesMaxHours && saved.ExoChance == read.ExoChance && saved.ExoMinimumRoll == read.ExoMinimumRoll && saved.Lines.SequenceEqual(read.Lines);
     }
 
@@ -269,6 +283,19 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
             row.Show(values.GetValueOrDefault(row.Characteristic), _localizer.Culture);
 
         Count();
+    }
+
+    /// <summary>Says each preset's pause after a rune at the bot's pause between two steps now, made again only when it changed (D624).</summary>
+    /// <param name="delays">The bot's delays.</param>
+    public void ShowPauses(BotDelays delays)
+    {
+        ArgumentNullException.ThrowIfNull(delays);
+
+        if (delays.BetweenSteps == _delays.BetweenSteps)
+            return;
+
+        _delays = delays;
+        Paces = PacesOf(Pace);
     }
 
     /// <summary>Lists the setup's runes for their lots and caps, made again only when they changed.</summary>
@@ -329,6 +356,7 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
         _caps = setup.Restock.Caps;
         RefreshPrices = setup.RefreshPrices;
         PricesMaxHours = setup.PricesMaxHours;
+        CustomPause = setup.CustomPause;
 
         var restock = new RestockSetup { Lots = _lots };
 
@@ -377,13 +405,28 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     private void ChoosePace(SmithmagicPace pace)
     {
         Pace = pace;
-        Paces = [.. Enum.GetValues<SmithmagicPace>().Select(value => new SegmentViewModel(new OptionViewModel(value, _localizer["Pace" + value]), value == pace, chosen => ChoosePace((SmithmagicPace)chosen.Value)))];
+        Paces = PacesOf(pace);
 
-        // The run reads its pace from the setup saved: a pace chosen is saved alone, the other edits left as they are.
-        if (!_reading && _setups.Find(ItemId) is { } saved && saved.Pace != pace)
-            _setups.Save(saved with { Pace = pace });
+        // The run reads its pace from the setup saved: a pace chosen, or a custom pause typed, is saved alone, the other edits
+        // left as they are.
+        var custom = Setup.CustomPause;
+
+        if (!_reading && _setups.Find(ItemId) is { } saved && (saved.Pace != pace || saved.CustomPause != custom))
+            _setups.Save(saved with { Pace = pace, CustomPause = custom });
 
         Changed();
+    }
+
+    // Each preset says the pause it waits after a rune at the bot's pause now; the custom pace says none, its field beside it.
+    private SegmentViewModel[] PacesOf(SmithmagicPace pace)
+    {
+        return
+        [
+            .. Enum.GetValues<SmithmagicPace>().Select(value => new SegmentViewModel(
+                new OptionViewModel(value, _localizer["Pace" + value], value is SmithmagicPace.Custom ? null : _localizer.Format("PaceMilliseconds", (int)SmithmagicActivity.PauseOf(value, _delays).TotalMilliseconds)),
+                value == pace,
+                chosen => ChoosePace((SmithmagicPace)chosen.Value))),
+        ];
     }
 
     // Measured against the setup saved rather than flagged: a view swapping its setup writes values back, such as a list's
@@ -458,6 +501,25 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     partial void OnRestockSpendLimitChanged(decimal? value)
     {
         Changed();
+    }
+
+    partial void OnCustomPauseChanged(decimal? value)
+    {
+        // Brought within its bounds first, as the field shows it; then a pause typed chooses the custom pace.
+        if (value is { } pause && Math.Clamp(pause, LeastPause, MostPause) is var bounded && bounded != pause)
+        {
+            CustomPause = bounded;
+
+            return;
+        }
+
+        if (_reading)
+            return;
+
+        if (value is null && Pace is not SmithmagicPace.Custom)
+            Changed();
+        else
+            ChoosePace(SmithmagicPace.Custom);
     }
 
     [RelayCommand]

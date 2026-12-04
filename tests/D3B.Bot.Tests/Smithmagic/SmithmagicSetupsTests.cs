@@ -1,3 +1,4 @@
+using D3B.Bot.Runtime;
 using D3B.Bot.Smithmagic;
 using D3B.Data.Tests;
 
@@ -85,14 +86,14 @@ public sealed class SmithmagicSetupsTests : IDisposable
     public void ASetupExportedIsImportedWholeWithItsBudgetsPaceAndExoReckoning()
     {
         var file = _directory.Combine("moss.json");
-        var setup = new SmithmagicSetup { ItemId = 8_253, Lines = [new() { Characteristic = 11, Floor = 19 }, new() { Characteristic = 13, Ignored = true }], StopOnDrop = DropStop.MovementPoints, MaxRunes = 300, MaxKamas = 2_000_000, Pace = SmithmagicPace.X1, ExoChance = 1.5m, ExoMinimumRoll = 90 };
+        var setup = new SmithmagicSetup { ItemId = 8_253, Lines = [new() { Characteristic = 11, Floor = 19 }, new() { Characteristic = 13, Ignored = true }], StopOnDrop = DropStop.MovementPoints, MaxRunes = 300, MaxKamas = 2_000_000, Pace = SmithmagicPace.Custom, CustomPause = 900, ExoChance = 1.5m, ExoMinimumRoll = 90 };
 
         SmithmagicSetups.Export(setup, file);
 
         var read = SmithmagicSetups.Import(file);
 
         Assert.Equal(setup.Lines, read.Lines);
-        Assert.Equal((8_253, DropStop.MovementPoints, (int?)300, (long?)2_000_000, SmithmagicPace.X1), (read.ItemId, read.StopOnDrop, read.MaxRunes, read.MaxKamas, read.Pace));
+        Assert.Equal((8_253, DropStop.MovementPoints, (int?)300, (long?)2_000_000, SmithmagicPace.Custom, 900), (read.ItemId, read.StopOnDrop, read.MaxRunes, read.MaxKamas, read.Pace, read.CustomPause));
         Assert.Equal((1.5m, (int?)90), (read.ExoChance, read.ExoMinimumRoll));
     }
 
@@ -117,9 +118,25 @@ public sealed class SmithmagicSetupsTests : IDisposable
         var read = new SmithmagicSetups(folder).Find(8_253);
 
         Assert.NotNull(read);
-        Assert.Equal(((int?)null, (long?)null, SmithmagicPace.X3), (read.MaxRunes, read.MaxKamas, read.Pace));
+        Assert.Equal(((int?)null, (long?)null, SmithmagicPace.X3, SmithmagicSetup.DefaultCustomPause), (read.MaxRunes, read.MaxKamas, read.Pace, read.CustomPause));
         Assert.Equal((true, 12), (read.RefreshPrices, read.PricesMaxHours));
         Assert.Equal(((decimal?)null, (int?)null), (read.ExoChance, read.ExoMinimumRoll));
+    }
+
+    // A setup saved before the custom pause keeps its preset, and the bot's default pause should the player choose Custom (D624).
+    [Fact]
+    public void ASetupSavedBeforeTheCustomPauseKeepsItsPresetAndWaitsAsBefore()
+    {
+        var folder = _directory.Combine("smithmagic");
+
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, "8253.json"), "{ \"ItemId\": 8253, \"Lines\": [ { \"Characteristic\": 11, \"Floor\": 19 } ], \"Run\": \"Standard\", \"Pace\": \"X1\" }");
+
+        var read = new SmithmagicSetups(folder).Find(8_253);
+
+        Assert.NotNull(read);
+        Assert.Equal((SmithmagicPace.X1, 500), (read.Pace, read.CustomPause));
+        Assert.Equal(TimeSpan.FromMilliseconds(1_500), SmithmagicActivity.PauseOf(read, BotDelays.Measured));
     }
 
     [Fact]

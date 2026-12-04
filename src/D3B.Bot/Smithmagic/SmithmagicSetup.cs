@@ -9,6 +9,9 @@ namespace D3B.Bot.Smithmagic;
 /// </remarks>
 public sealed record SmithmagicSetup
 {
+    /// <summary>The custom pause of a setup that names none, in milliseconds: D3B's default pause between two steps (D624).</summary>
+    public const int DefaultCustomPause = 500;
+
     /// <summary>Gets the item, by its identifier in the client's table.</summary>
     public required int ItemId { get; init; }
 
@@ -39,6 +42,9 @@ public sealed record SmithmagicSetup
 
     /// <summary>Gets how fast the run passes its runes; a setup saved before had the fastest, as D3B's runs did.</summary>
     public SmithmagicPace Pace { get; init; } = SmithmagicPace.X3;
+
+    /// <summary>Gets the pause after a rune of the <see cref="SmithmagicPace.Custom"/> pace, in milliseconds, which a run keeps between <see cref="SmithmagicActivity.LeastAfterRune"/> and <see cref="SmithmagicActivity.MostAfterRune"/>; a setup saved before has D3B's default pause (D624).</summary>
+    public int CustomPause { get; init; } = DefaultCustomPause;
 
     /// <summary>Gets whether and how the run buys the runes it lacks; a setup saved before has it off (D607).</summary>
     public RestockSetup Restock { get; init; } = new();

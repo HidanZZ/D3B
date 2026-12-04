@@ -4079,6 +4079,21 @@
   <data name="PaceX3" xml:space="preserve">
     <value>x3</value>
   </data>
+  <data name="PaceCustom" xml:space="preserve">
+    <value>Propia</value>
+  </data>
+  <data name="PaceMilliseconds" xml:space="preserve">
+    <value>{0} ms</value>
+  </data>
+  <data name="Milliseconds" xml:space="preserve">
+    <value>ms</value>
+  </data>
+  <data name="ItemSetupCustomPause" xml:space="preserve">
+    <value>Pausa propia tras una runa, en ms</value>
+  </data>
+  <data name="ItemSetupCustomPauseTip" xml:space="preserve">
+    <value>Tu propia pausa tras una runa, de 150 a 10.000 ms; escribir una elige Propia.</value>
+  </data>
   <data name="ToastSmithmagicDone" xml:space="preserve">
     <value>{0}: forjamagia terminada, cada línea en su objetivo</value>
   </data>
@@ -4158,7 +4173,7 @@
     <value>Velocidad</value>
   </data>
   <data name="ItemSetupPaceTip" xml:space="preserve">
-    <value>x3 espera la pausa de D3B entre dos runas, la más corta que sigue el cliente; x2 y x1 la esperan dos y tres veces. Se aplica desde la siguiente runa.</value>
+    <value>La pausa tras el resultado de cada runa, antes de la siguiente: x1 espera tres pausas de D3B entre dos pasos, x2 una, x3 dos quintos, nunca menos de 150 ms; Propia espera los ms que escribas. Se aplica desde la siguiente runa.</value>
   </data>
   <data name="ColumnCosts" xml:space="preserve">
     <value>Costes</value>

@@ -4079,6 +4079,21 @@
   <data name="PaceX3" xml:space="preserve">
     <value>x3</value>
   </data>
+  <data name="PaceCustom" xml:space="preserve">
+    <value>Custom</value>
+  </data>
+  <data name="PaceMilliseconds" xml:space="preserve">
+    <value>{0} ms</value>
+  </data>
+  <data name="Milliseconds" xml:space="preserve">
+    <value>ms</value>
+  </data>
+  <data name="ItemSetupCustomPause" xml:space="preserve">
+    <value>Custom pause after a rune, in ms</value>
+  </data>
+  <data name="ItemSetupCustomPauseTip" xml:space="preserve">
+    <value>Your own pause after a rune, from 150 to 10,000 ms; typing one chooses Custom.</value>
+  </data>
   <data name="ToastSmithmagicDone" xml:space="preserve">
     <value>{0}: smithmagic done, every line at its target</value>
   </data>
@@ -4158,7 +4173,7 @@
     <value>Pace</value>
   </data>
   <data name="ItemSetupPaceTip" xml:space="preserve">
-    <value>x3 waits D3B's own pause between two runes, the least the client follows; x2 and x1 wait it two and three times. Applies from the next rune.</value>
+    <value>The pause after each rune's result, before the next: x1 waits three of D3B's pauses between two steps, x2 one, x3 two fifths, never under 150 ms; Custom waits the ms you type. Applies from the next rune.</value>
   </data>
   <data name="ColumnCosts" xml:space="preserve">
     <value>Costs</value>

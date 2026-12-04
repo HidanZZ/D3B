@@ -32,7 +32,7 @@ namespace D3B.Bot.Smithmagic;
 /// <para>
 /// Its setup may also bound it (D606): a number of runes, and the kamas its runes cost at their marketplace prices
 /// (<see cref="IItemPrices"/>), the next rune never passed when it would go past either; and its pace sets the pause after
-/// each rune, one rune in flight at a time (<see cref="PauseOf"/>, D623). What it did so far is its <see cref="Session"/>.
+/// each rune, one rune in flight at a time (<see cref="PauseOf(SmithmagicSetup, BotDelays)"/>, D623, D624). What it did so far is its <see cref="Session"/>.
 /// </para>
 /// <para>
 /// A rune it chose and the bags lack stops it, unless the setup restocks (D607, D609): then, in one trip, it leaves the
@@ -114,6 +114,9 @@ public sealed class SmithmagicActivity : BotActivity
     /// <summary>Gets the least pause after a rune, whatever the pace: above the server's slowest answer measured, 137 ms (D623).</summary>
     public static TimeSpan LeastAfterRune { get; } = TimeSpan.FromMilliseconds(150);
 
+    /// <summary>Gets the longest pause a custom pace waits after a rune (D624).</summary>
+    public static TimeSpan MostAfterRune { get; } = TimeSpan.FromSeconds(10);
+
     /// <inheritdoc/>
     public override string Name => "Smithmagic";
 
@@ -132,8 +135,8 @@ public sealed class SmithmagicActivity : BotActivity
     /// <summary>Gets whether the app asked the run for a price trip it has not made yet (<see cref="RefreshPrices"/>).</summary>
     public bool IsRefreshAsked => Volatile.Read(ref _pricesAsked) is not null;
 
-    /// <summary>Gets the pause a pace lets pass after a rune's result, before the next rune: one rune in flight at a time (D623).</summary>
-    /// <param name="pace">The pace.</param>
+    /// <summary>Gets the pause a preset lets pass after a rune's result, before the next rune: one rune in flight at a time (D623).</summary>
+    /// <param name="pace">The preset: x1, x2 or x3.</param>
     /// <param name="delays">The bot's delays.</param>
     /// <returns>
     /// The pause: three times D3B's pause between two steps at x1, as before; once at x2, which was x3's; two fifths of it at
@@ -147,10 +150,30 @@ public sealed class SmithmagicActivity : BotActivity
         {
             SmithmagicPace.X1 => delays.BetweenSteps * 3,
             SmithmagicPace.X2 => delays.BetweenSteps,
-            _ => delays.BetweenSteps * 2 / 5,
+            SmithmagicPace.X3 => delays.BetweenSteps * 2 / 5,
+            _ => throw new ArgumentOutOfRangeException(nameof(pace), pace, "Only a preset follows D3B's pause."),
         };
 
         return pause < LeastAfterRune ? LeastAfterRune : pause;
+    }
+
+    /// <summary>Gets the pause a setup's run lets pass after a rune's result: its preset's, or its own custom pause (D624).</summary>
+    /// <param name="setup">The setup.</param>
+    /// <param name="delays">The bot's delays.</param>
+    /// <returns>The pause.</returns>
+    public static TimeSpan PauseOf(SmithmagicSetup setup, BotDelays delays)
+    {
+        ArgumentNullException.ThrowIfNull(setup);
+
+        return setup.Pace is SmithmagicPace.Custom ? TimeSpan.FromMilliseconds(CustomPauseOf(setup.CustomPause)) : PauseOf(setup.Pace, delays);
+    }
+
+    /// <summary>Gets a custom pause kept within its bounds: raised to <see cref="LeastAfterRune"/>, lowered to <see cref="MostAfterRune"/> (D624).</summary>
+    /// <param name="milliseconds">The pause asked, in milliseconds.</param>
+    /// <returns>The pause a run waits, in milliseconds.</returns>
+    public static int CustomPauseOf(int milliseconds)
+    {
+        return Math.Clamp(milliseconds, (int)LeastAfterRune.TotalMilliseconds, (int)MostAfterRune.TotalMilliseconds);
     }
 
     private static ImmutableArray<ActivityLine> LinesOf(SmithmagicSetup setup, IReadOnlyList<NaturalRange> ranges, IReadOnlyDictionary<int, int> values)
@@ -461,7 +484,7 @@ public sealed class SmithmagicActivity : BotActivity
         }
 
         // The pace's pause, which the run lets pass after this step: a stop asked meanwhile ends it, no rune in flight (D623).
-        _pause = PauseOf(setup.Pace, context.Delays);
+        _pause = PauseOf(setup, context.Delays);
 
         return true;
     }

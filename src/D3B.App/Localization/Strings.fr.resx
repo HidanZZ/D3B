@@ -4079,6 +4079,21 @@
   <data name="PaceX3" xml:space="preserve">
     <value>x3</value>
   </data>
+  <data name="PaceCustom" xml:space="preserve">
+    <value>Perso</value>
+  </data>
+  <data name="PaceMilliseconds" xml:space="preserve">
+    <value>{0} ms</value>
+  </data>
+  <data name="Milliseconds" xml:space="preserve">
+    <value>ms</value>
+  </data>
+  <data name="ItemSetupCustomPause" xml:space="preserve">
+    <value>Pause perso après une rune, en ms</value>
+  </data>
+  <data name="ItemSetupCustomPauseTip" xml:space="preserve">
+    <value>Votre pause après une rune, de 150 à 10 000 ms ; en saisir une choisit Perso.</value>
+  </data>
   <data name="ToastSmithmagicDone" xml:space="preserve">
     <value>{0} : forgemagie terminée, chaque ligne à son objectif</value>
   </data>
@@ -4158,7 +4173,7 @@
     <value>Vitesse</value>
   </data>
   <data name="ItemSetupPaceTip" xml:space="preserve">
-    <value>x3 attend la pause de D3B entre deux runes, la plus courte que le client suit ; x2 et x1 l'attendent deux et trois fois. S'applique dès la rune suivante.</value>
+    <value>La pause après le résultat de chaque rune, avant la suivante : x1 attend trois pauses de D3B entre deux étapes, x2 une, x3 deux cinquièmes, jamais moins de 150 ms ; Perso attend les ms saisies. S'applique dès la rune suivante.</value>
   </data>
   <data name="ColumnCosts" xml:space="preserve">
     <value>Coûts</value>

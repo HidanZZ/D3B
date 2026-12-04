@@ -614,9 +614,10 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   `smithmagic` folder, D604), waiting with no rune spent while none is. The workshop is `CharacterState.Workshop` (`SmithmagicWorkshop`), its runes the inventory's stacks;
   a rune sent is never cut by a stop; anything it does not understand ends it, final. Its lines show in the report
   (`ActivityReport.Lines`) and, kept once over, on the character's tab. A setup may bound its run by runes and by kamas at
-  the marketplace's prices (`IItemPrices`, the rune that would go past either never passed) and pace it x1 to x3, the run's
-  own pause after a rune replacing D3B's between steps (`BotActivity.PauseAfterStep`): three of D3B's pauses, one, or two
-  fifths, never under 150 ms (`SmithmagicActivity.PauseOf`, D623). An impossible answer or a rune the slot kept opens the
+  the marketplace's prices (`IItemPrices`, the rune that would go past either never passed) and pace it x1 to x3 or its own,
+  the run's own pause after a rune replacing D3B's between steps (`BotActivity.PauseAfterStep`): three of D3B's pauses, one,
+  two fifths, never under 150 ms, or the setup's `CustomPause`, from 150 ms to 10 s (`SmithmagicActivity.PauseOf`, D623,
+  D624). An impossible answer or a rune the slot kept opens the
   workshop again and tries once more; a line whose rune is out, with no restock, is left as it is, noted (D623); what the run
   did, its runes by item and outcome, their kamas, its last runes and pools and why it ended, is its `SmithmagicSession`,
   replaced whole after each rune (D606).

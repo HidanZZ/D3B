@@ -62,6 +62,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     private IMarketRefresh? _market;
     private IPriceTrips? _trips;
     private BotActor? _bot;
+    private Bots? _bots;
     private SmithmagicTables? _smithmagic;
     private PriceBook? _book;
     private RecipeCatalog? _recipes;
@@ -280,6 +281,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         {
             _tables = services.GetService<GameTables>();
             _setups = services.GetService<SmithmagicSetups>();
+            _bots = services.GetService<Bots>();
 
             // Saved from the app and the bots' threads alike: the list is made again on the next read.
             if (_setups is not null)
@@ -436,6 +438,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
             return;
 
         setup.Show(_smithmagic!.ValuesOf(item));
+        setup.ShowPauses(_bots?.Delays ?? BotDelays.Measured);
 
         var held = state.Inventory.Values.Where(stack => _smithmagic.Runes.Contains(stack.ItemId)).GroupBy(stack => stack.ItemId).ToDictionary(stacks => stacks.Key, stacks => stacks.Sum(stack => stack.Quantity));
 

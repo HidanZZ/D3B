@@ -34,13 +34,14 @@ public sealed class SmithmagicActivityTests : IDisposable
     private readonly TemporaryDirectory _directory = new();
 
     // The prices refreshed before a run are the price trip's tests (D608): these runs start with the prices they have.
-    private static SmithmagicSetup Setup(SmithmagicRun run = SmithmagicRun.Standard, ExoTarget exo = ExoTarget.ActionPoints, DropStop drop = DropStop.Never, bool vitalityIgnored = false, bool chanceIgnored = false, int? maxRunes = null, long? maxKamas = null, SmithmagicPace pace = SmithmagicPace.X3)
+    private static SmithmagicSetup Setup(SmithmagicRun run = SmithmagicRun.Standard, ExoTarget exo = ExoTarget.ActionPoints, DropStop drop = DropStop.Never, bool vitalityIgnored = false, bool chanceIgnored = false, int? maxRunes = null, long? maxKamas = null, SmithmagicPace pace = SmithmagicPace.X3, int customPause = SmithmagicSetup.DefaultCustomPause)
     {
         return new SmithmagicSetup
         {
             MaxRunes = maxRunes,
             MaxKamas = maxKamas,
             Pace = pace,
+            CustomPause = customPause,
             ItemId = TestPlay.AmuletId,
             Lines = [new() { Characteristic = VitalityLine, Floor = 20, Ignored = vitalityIgnored }, new() { Characteristic = ChanceLine, Floor = 20, Ignored = chanceIgnored }],
             Run = run,
@@ -515,18 +516,34 @@ public sealed class SmithmagicActivityTests : IDisposable
         Assert.Equal(TimeSpan.FromMilliseconds(milliseconds), SmithmagicActivity.PauseOf(pace, delays));
     }
 
+    // The player's own pause, whatever the bot's: raised to the least, lowered to the most (D624).
     [Theory]
-    [InlineData(SmithmagicPace.X1, 1_500, 60_000)]
-    [InlineData(SmithmagicPace.X2, 500, 900)]
-    [InlineData(SmithmagicPace.X3, 200, 400)]
-    public async Task ASlowerPaceLetsMoreTimePassBetweenTwoRunes(SmithmagicPace pace, int least, int most)
+    [InlineData(800, 100, 800)]
+    [InlineData(800, 2_000, 800)]
+    [InlineData(100, 500, 150)]
+    [InlineData(0, 500, 150)]
+    [InlineData(20_000, 500, 10_000)]
+    public void ACustomPaceWaitsItsOwnPauseBetweenTheLeastAndTheMostWhateverTheBotsPause(int customPause, int betweenSteps, int milliseconds)
+    {
+        var delays = BotDelays.Measured with { BetweenSteps = TimeSpan.FromMilliseconds(betweenSteps) };
+
+        Assert.Equal(TimeSpan.FromMilliseconds(milliseconds), SmithmagicActivity.PauseOf(Setup(pace: SmithmagicPace.Custom, customPause: customPause), delays));
+    }
+
+    [Theory]
+    [InlineData(SmithmagicPace.X1, 1_500, 60_000, SmithmagicSetup.DefaultCustomPause)]
+    [InlineData(SmithmagicPace.X2, 500, 900, SmithmagicSetup.DefaultCustomPause)]
+    [InlineData(SmithmagicPace.X3, 200, 400, SmithmagicSetup.DefaultCustomPause)]
+    [InlineData(SmithmagicPace.Custom, 2_000, 2_400, 2_000)]
+    [InlineData(SmithmagicPace.Custom, 150, 400, 50)]
+    public async Task ASlowerPaceLetsMoreTimePassBetweenTwoRunes(SmithmagicPace pace, int least, int most, int customPause)
     {
         await using var play = new TestPlay();
         var (connection, bot) = await InTheWorkshopAsync(play, Amulet(16, 20));
 
         play.Bots.Delays = play.Bots.Delays with { BetweenSteps = TimeSpan.FromMilliseconds(500) };
 
-        var run = bot.StartActivity(new SmithmagicActivity(play.Tables, Setups(Setup(pace: pace))));
+        var run = bot.StartActivity(new SmithmagicActivity(play.Tables, Setups(Setup(pace: pace, customPause: customPause))));
 
         Assert.Equal(Use(502), await TestWalks.SentAsync(play, connection, 1));
         connection.Server(Result(SmithmagicResult.Failure, Amulet(16, 20)));
