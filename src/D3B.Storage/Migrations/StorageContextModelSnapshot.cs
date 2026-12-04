@@ -478,6 +478,56 @@ namespace D3B.Storage.Migrations
                     b.ToTable("ExoRuns", (string)null);
                 });
 
+            modelBuilder.Entity("D3B.Storage.Smithmagic.KeptSmithmagicItem", b =>
+                {
+                    b.Property<int>("Uid")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Criticals")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<TimeSpan>("Duration")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ExoAttempts")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("ExoKamas")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<Guid?>("ExoRunId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Failures")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("FirstAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("KamasSpent")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("LastAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Neutrals")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Runes")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Unpriced")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Uid", "ItemId");
+
+                    b.ToTable("SmithmagicItems", (string)null);
+                });
+
             modelBuilder.Entity("D3B.Storage.Variables.KeptVariable", b =>
                 {
                     b.Property<long>("AccountId")

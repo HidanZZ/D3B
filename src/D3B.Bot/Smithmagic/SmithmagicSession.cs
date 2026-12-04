@@ -20,6 +20,9 @@ public sealed record SmithmagicSession
     /// <summary>Gets the item forged last, if a rune was passed.</summary>
     public int? ItemId { get; init; }
 
+    /// <summary>Gets the uid of the object forged last, whose totals <see cref="SmithmagicItems"/> keeps, if a rune was passed (D627).</summary>
+    public int? ItemUid { get; init; }
+
     /// <summary>Gets when the first rune's result came.</summary>
     public DateTimeOffset? FirstAt { get; init; }
 

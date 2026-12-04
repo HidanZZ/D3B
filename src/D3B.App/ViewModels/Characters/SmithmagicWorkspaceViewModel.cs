@@ -48,6 +48,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     private readonly Localizer _localizer;
     private readonly CharacterKey _key;
     private readonly Toasts? _toasts;
+    private readonly Dialogs? _dialogs;
     private readonly ExoDefaults _exoDefaults;
     private readonly Dictionary<int, SmithmagicSetup> _drafts = [];
     private SmithmagicSetups? _setups;
@@ -58,6 +59,9 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     private IItemPrices? _prices;
     private IItemListings? _listings;
     private ExoRuns? _exoRuns;
+    private SmithmagicItems? _items;
+    private SmithmagicItemKey? _itemKey;
+    private (SmithmagicItemKey Key, int Version, CultureInfo Culture)? _itemTotalsKey;
     private (ItemListing Listing, ExoListing Read)? _exoRead;
     private IMarketRefresh? _market;
     private IPriceTrips? _trips;
@@ -73,7 +77,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     private int? _workshopItem;
     private int _savedVersion;
     private (int Version, int? Item, int? Type, string Filter, CultureInfo Culture)? _savedKey;
-    private (ActivityRun Run, SmithmagicSession Session, CultureInfo Culture)? _summaryKey;
+    private (ActivityRun Run, SmithmagicSession Session, CultureInfo Culture, int Items)? _summaryKey;
     private (int Count, CultureInfo Culture)? _purchasesKey;
 
     /// <summary>Gets the setup of the item the workshop holds, which the workspace edits, if it holds one.</summary>
@@ -127,6 +131,22 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     /// <summary>Gets how many exo runes the exo run passed, and the kamas its runes cost when they are known, said (D623).</summary>
     [ObservableProperty]
     public partial string ExoTries { get; private set; } = "";
+
+    /// <summary>Gets whether the object in the workshop, or the run's last, has totals from its runs (D627).</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(ResetItemTotalsCommand))]
+    public partial bool HasItemTotals { get; private set; }
+
+    /// <summary>Gets the object's totals over its runs, said under its title: its runes, their kamas and its exo tries (D627).</summary>
+    [ObservableProperty]
+    public partial string ItemTotals { get; private set; } = "";
+
+    /// <summary>Gets when the object was first and last forged, the time spent and its outcomes, said (D627).</summary>
+    [ObservableProperty]
+    public partial string ItemTotalsTip { get; private set; } = "";
+
+    /// <summary>Gets whether the object's totals can be set back to zero: it has some, and the app asks first.</summary>
+    public bool CanResetItemTotals => HasItemTotals && _dialogs is not null;
 
     /// <summary>Gets the run's pace in runes a minute, said.</summary>
     [ObservableProperty]
@@ -261,12 +281,14 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     /// <param name="key">The character.</param>
     /// <param name="toasts">What the app says briefly, if it says.</param>
     /// <param name="exoDefaults">The chance and roll an exo's profit is reckoned with, the craft page's (D618), or <see langword="null"/> for the defaults.</param>
-    public SmithmagicWorkspaceViewModel(Localizer localizer, CharacterKey key, Toasts? toasts, ExoDefaults? exoDefaults = null)
+    /// <param name="dialogs">The window's dialogs, which a reset of an object's totals is confirmed in (D627), if the app shows them.</param>
+    public SmithmagicWorkspaceViewModel(Localizer localizer, CharacterKey key, Toasts? toasts, ExoDefaults? exoDefaults = null, Dialogs? dialogs = null)
     {
         _localizer = localizer;
         _key = key;
         _toasts = toasts;
         _exoDefaults = exoDefaults ?? new ExoDefaults();
+        _dialogs = dialogs;
     }
 
     /// <summary>Reads the character's workshop and its run again.</summary>
@@ -292,6 +314,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
             _prices = services.GetService<IItemPrices>();
             _listings = services.GetService<IItemListings>();
             _exoRuns = services.GetService<ExoRuns>();
+            _items = services.GetService<SmithmagicItems>();
             _market = services.GetService<IMarketRefresh>();
             _trips = _tables is null ? null : services.GetService<IPriceTrips>();
             _book = new PriceBook(_prices, services.GetService<IItemLotPrices>(), services.GetService<TimeProvider>() ?? TimeProvider.System);
@@ -315,6 +338,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         RefreshSaved(says);
         AllowStart(bot.Bot);
         RefreshRun(run, says, doing);
+        RefreshItemTotals(bot.Bot.State, (run?.Activity.Playing as SmithmagicActivity)?.Session);
         RefreshPrices(bot.Bot, run);
     }
 
@@ -561,7 +585,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
 
         try
         {
-            bot.StartActivity(new SmithmagicActivity(_tables, _setups, _prices, new SmithmagicStart(setup.ItemId, uid), _exoRuns, _texts));
+            bot.StartActivity(new SmithmagicActivity(_tables, _setups, _prices, new SmithmagicStart(setup.ItemId, uid), _exoRuns, _texts, _items));
         }
         catch (Exception exception) when (exception is InvalidOperationException or ObjectDisposedException)
         {
@@ -651,12 +675,80 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
             Summary = null;
             _summaryKey = null;
         }
-        else if (_summaryKey != (over, session, culture))
+        else if (_summaryKey != (over, session, culture, _items?.Version ?? 0))
         {
-            // Made once a run and language: what a run over did no longer changes.
-            _summaryKey = (over, session, culture);
+            // Made once a run, language and change of the objects' totals: what a run over did no longer changes.
+            _summaryKey = (over, session, culture, _items?.Version ?? 0);
             Summary = SummaryOf(over, session, says);
         }
+    }
+
+    // The totals of the object in the workshop, else of the run's last, over its runs, which a reset forgets (D627).
+    private void RefreshItemTotals(CharacterState state, SmithmagicSession? session)
+    {
+        _itemKey = state.Workshop?.Item is { } item ? new SmithmagicItemKey(item.InstanceId, item.TemplateId)
+            : session is { ItemUid: { } uid, ItemId: { } itemId } ? new SmithmagicItemKey(uid, itemId)
+            : null;
+
+        var totals = _itemKey is { } key ? _items?.Find(key) : null;
+
+        HasItemTotals = totals is not null;
+
+        if (totals is null)
+        {
+            _itemTotalsKey = null;
+            ItemTotals = "";
+            ItemTotalsTip = "";
+
+            return;
+        }
+
+        if (_itemTotalsKey == (totals.Key, _items!.Version, _localizer.Culture))
+            return;
+
+        _itemTotalsKey = (totals.Key, _items.Version, _localizer.Culture);
+        ItemTotals = FiguresOf(totals);
+        ItemTotalsTip = _localizer.Format(
+            "ItemTotalsTip",
+            totals.FirstAt.ToLocalTime().DateTime,
+            totals.LastAt.ToLocalTime().DateTime,
+            BotViewModel.ElapsedOf(_localizer, totals.Duration),
+            totals.Criticals,
+            totals.Neutrals,
+            totals.Failures);
+    }
+
+    // « 1,240 runes · 3,450,000 K · 37 exo tries », the kamas and tries once there are any.
+    private string FiguresOf(SmithmagicItemTotals totals)
+    {
+        var parts = new List<string> { _localizer.Plural("ItemTotalsRunes", totals.Count) };
+
+        if (totals.KamasSpent > 0)
+            parts.Add(Kamas(totals.KamasSpent));
+
+        if (totals.ExoAttempts > 0)
+            parts.Add(_localizer.Plural("ItemTotalsExo", totals.ExoAttempts));
+
+        return string.Join(" · ", parts);
+    }
+
+    // Asked first: the totals forgotten are not got back.
+    [RelayCommand(CanExecute = nameof(CanResetItemTotals))]
+    private void ResetItemTotals()
+    {
+        if (_dialogs is null || _items is not { } items || _itemKey is not { } key || items.Find(key) is not { } totals)
+            return;
+
+        var name = _tables is null ? "" : new GameTextFormatter(_localizer, _world, _texts, _tables).Item(key.ItemId);
+
+        _dialogs.Ask(new QuestionViewModel(
+            _dialogs,
+            _localizer["ItemTotalsResetTitle"],
+            _localizer.Format("ItemTotalsResetDetail", _localizer.Plural("ItemTotalsRunes", totals.Count), Kamas(totals.KamasSpent), name),
+            _localizer["ItemTotalsResetConfirm"],
+            _localizer["Cancel"],
+            () => items.Reset(key),
+            destructive: true));
     }
 
     // The walk of a run started from a saved setup to a workshop for its item, step by step (D609).
@@ -803,6 +895,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
             ],
             Kamas = kamas,
             Exo = session.ExoAttempts > 0 ? _localizer.Format("SummaryExoTries", session.ExoAttempts.ToString("N0", culture), Kamas(session.ExoKamas)) : "",
+            ItemTotals = session is { ItemUid: { } uid, ItemId: { } itemId } && _items?.Find(new SmithmagicItemKey(uid, itemId)) is { } totals ? _localizer.Format("ItemTotals", FiguresOf(totals)) : "",
             Purchases =
             [
                 .. session.Purchases.GroupBy(purchase => purchase.Rune).OrderByDescending(bought => bought.Sum(purchase => purchase.Quantity)).ThenBy(bought => bought.Key).Select(bought => new UsedRuneViewModel(

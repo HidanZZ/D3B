@@ -1101,6 +1101,12 @@
                             Name="SummaryExoTries"
                             Text="{Binding Exo}"
                             TextWrapping="Wrap" />
+                        <TextBlock
+                            Classes="Caption Muted Figures"
+                            IsVisible="{Binding HasItemTotals}"
+                            Name="SummaryItemTotals"
+                            Text="{Binding ItemTotals}"
+                            TextWrapping="Wrap" />
                         <TextBlock Classes="Caption Muted" Text="{l:Tr SummaryRunesUsed}" />
                         <ItemsControl ItemsSource="{Binding Runes}">
                             <ItemsControl.ItemTemplate>
@@ -1282,6 +1288,39 @@
                                 FontSize="12"
                                 Grid.Column="1"
                                 Text="{Binding Bought}" />
+                        </Grid>
+                        <!--  The object's totals over its runs, which a run started again on it goes on with (D627).  -->
+                        <Grid
+                            ColumnDefinitions="*,Auto"
+                            ColumnSpacing="8"
+                            IsVisible="{Binding HasItemTotals}"
+                            Name="ItemTotalsRow"
+                            RowDefinitions="Auto,Auto"
+                            RowSpacing="2"
+                            ToolTip.Tip="{Binding ItemTotalsTip}">
+                            <TextBlock
+                                Classes="Caption Muted"
+                                Text="{l:Tr ItemTotalsTitle}"
+                                VerticalAlignment="Center" />
+                            <Button
+                                AutomationProperties.Name="{l:Tr ItemTotalsReset}"
+                                Classes="Outline"
+                                Command="{Binding ResetItemTotalsCommand}"
+                                Grid.Column="1"
+                                Height="24"
+                                Name="ResetItemTotals"
+                                Padding="8,0"
+                                ToolTip.Tip="{l:Tr ItemTotalsResetTip}"
+                                VerticalAlignment="Center">
+                                <TextBlock FontSize="12" Text="{l:Tr ItemTotalsReset}" />
+                            </Button>
+                            <TextBlock
+                                Classes="Bright Figures"
+                                FontSize="12"
+                                Grid.ColumnSpan="2"
+                                Grid.Row="1"
+                                Text="{Binding ItemTotals}"
+                                TextWrapping="Wrap" />
                         </Grid>
                         <TextBlock
                             Classes="Caption Muted"

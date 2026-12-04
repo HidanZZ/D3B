@@ -47,6 +47,7 @@ namespace D3B.Storage;
 /// <see cref="HistoryRecorder"/> the items' sales histories, by server and item, as <see cref="ItemHistories"/> (D613), the
 /// <see cref="ListingRecorder"/> the equipment items' objects listed, by server and item, as <see cref="ItemListings"/>, the
 /// <see cref="ExoRunRecorder"/> the smithmagic activity's exo runs, as <see cref="ExoRuns"/> (D618), the
+/// <see cref="SmithmagicItemRecorder"/> what its runs did to each object, by its uid, as <see cref="SmithmagicItems"/> (D627), the
 /// <see cref="LootRecorder"/> every fight's loot of the characters, as <see cref="LootHistory"/> (D610), and the
 /// <see cref="RunRecorder"/> each run of the bots' activities, which the <see cref="RunBook"/> gives the statistics (D146).
 /// </para>
@@ -88,6 +89,9 @@ public sealed class StorageModule : IModule
         services.TryAddSingleton<ExoRuns>();
         services.AddSingleton<ExoRunRecorder>();
         services.AddHostedService(provider => provider.GetRequiredService<ExoRunRecorder>());
+        services.TryAddSingleton<SmithmagicItems>();
+        services.AddSingleton<SmithmagicItemRecorder>();
+        services.AddHostedService(provider => provider.GetRequiredService<SmithmagicItemRecorder>());
         services.TryAddSingleton<LootHistory>();
         services.AddSingleton<LootRecorder>();
         services.AddHostedService(provider => provider.GetRequiredService<LootRecorder>());

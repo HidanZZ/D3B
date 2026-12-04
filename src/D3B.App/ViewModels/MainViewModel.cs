@@ -1102,7 +1102,7 @@ internal sealed partial class MainViewModel : ObservableObject
     private CharacterTabViewModel TabOf(CharacterKey key)
     {
         if (!_characterTabs.TryGetValue(key, out var tab))
-            _characterTabs[key] = tab = new CharacterTabViewModel(_localizer, key, Bots, OpenProfile, Bottom.ShowTrace, Toasts, _exoDefaults)
+            _characterTabs[key] = tab = new CharacterTabViewModel(_localizer, key, Bots, OpenProfile, Bottom.ShowTrace, Toasts, _exoDefaults, Dialogs)
             {
                 Character = new CharacterPropertiesViewModel(_localizer, _characterAccounts, BotOf, Characters.LineOf, OpenProfile, OpenCharacter),
                 Run = RunBlock,

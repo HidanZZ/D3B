@@ -62,7 +62,11 @@ namespace D3B.Bot.Smithmagic;
 /// <para>
 /// An exo run is recorded in <see cref="ExoRuns"/> as it goes (D618), once its first exo rune is passed: its exo runes on one
 /// object, the kamas its runes cost so far, and whether the exo took. A run stopped, cut or crashed is kept as it was, its
-/// exo not taken.
+/// exo not taken. A run started again on the same object goes on with its exo run, which <see cref="SmithmagicItems"/> names.
+/// </para>
+/// <para>
+/// Each rune passed is added, as it is passed, to the totals of its object, by its uid (D627): a run that stops on an error and
+/// is started again on the same object goes on with them, until the player sets them back to zero.
 /// </para>
 /// </remarks>
 public sealed class SmithmagicActivity : BotActivity
@@ -71,6 +75,7 @@ public sealed class SmithmagicActivity : BotActivity
     private readonly SmithmagicSetups _setups;
     private readonly IItemPrices? _prices;
     private readonly ExoRuns? _exoRuns;
+    private readonly SmithmagicItems? _items;
     private readonly GameTexts? _texts;
     private SmithmagicTables? _smithmagic;
     private (int TemplateId, int InstanceId)? _target;
@@ -87,8 +92,9 @@ public sealed class SmithmagicActivity : BotActivity
     private TimeSpan? _pause;
     private int _impossible;
 
-    // The exo run of the object in the workshop, recorded as it goes (D618): its object, and the kamas spent before its first rune.
-    private (ExoRun Run, int InstanceId, long KamasBefore)? _exoRun;
+    // The exo run of the object in the workshop, recorded as it goes (D618): its object, the kamas spent before its first rune
+    // as this run counts them, and its exo runes and kamas from the runs before this one on the object (D627).
+    private (ExoRun Run, int InstanceId, long KamasBefore, int AttemptsBefore, long ExoKamasBefore)? _exoRun;
 
     /// <summary>Initializes a new instance of the <see cref="SmithmagicActivity"/> class.</summary>
     /// <param name="tables">The pack's tables.</param>
@@ -97,7 +103,8 @@ public sealed class SmithmagicActivity : BotActivity
     /// <param name="start">The item a run started from a saved setup takes to the nearest workshop for it first, if any (D609).</param>
     /// <param name="exoRuns">The exo runs, which an exo run is recorded in as it goes, if the host keeps them (D618).</param>
     /// <param name="texts">The game's texts, which name the runes and lines of the journal's notes, if the host has them (D623).</param>
-    public SmithmagicActivity(GameTables tables, SmithmagicSetups setups, IItemPrices? prices = null, SmithmagicStart? start = null, ExoRuns? exoRuns = null, GameTexts? texts = null)
+    /// <param name="items">The objects' totals, which each rune is added to as it is passed, if the host keeps them (D627).</param>
+    public SmithmagicActivity(GameTables tables, SmithmagicSetups setups, IItemPrices? prices = null, SmithmagicStart? start = null, ExoRuns? exoRuns = null, GameTexts? texts = null, SmithmagicItems? items = null)
     {
         ArgumentNullException.ThrowIfNull(tables);
         ArgumentNullException.ThrowIfNull(setups);
@@ -107,6 +114,7 @@ public sealed class SmithmagicActivity : BotActivity
         _prices = prices;
         _start = start;
         _exoRuns = exoRuns;
+        _items = items;
         _texts = texts;
     }
 
@@ -415,8 +423,11 @@ public sealed class SmithmagicActivity : BotActivity
         Count(outcome);
 
         var spentBefore = Session.KamasSpent;
+        var passedAt = context.Time.GetUtcNow();
+        var sinceLast = Session.LastAt is { } last ? passedAt - last : TimeSpan.Zero;
+        var passed = new SmithmagicStep(action.RuneTemplateId, action.CharacteristicId, action.CurrentValue, after.Snapshot!.ValueOf(action.CharacteristicId), outcome, after.Snapshot.ReliquatUnits, price, passedAt);
 
-        Volatile.Write(ref _session, Session.With(item.TemplateId, new SmithmagicStep(action.RuneTemplateId, action.CharacteristicId, action.CurrentValue, after.Snapshot!.ValueOf(action.CharacteristicId), outcome, after.Snapshot.ReliquatUnits, price, context.Time.GetUtcNow())));
+        Volatile.Write(ref _session, Session.With(item.TemplateId, passed) with { ItemUid = item.InstanceId });
         SmithmagicLog.Applied(context.Log, now.Key.CharacterId, action.RuneTemplateId, action.CharacteristicId, outcome, after.Snapshot!.ReliquatUnits);
 
         var applied = GameText.Of(SmithmagicTexts.Text("Applied" + outcome), GameTextValue.Item(action.RuneTemplateId), GameTextValue.Characteristic(action.CharacteristicId));
@@ -425,8 +436,9 @@ public sealed class SmithmagicActivity : BotActivity
         // The last ten runes, newest first, as the workspace lists them.
         _recent = [new ActivityRecent(change, GameText.Of(SmithmagicTexts.Text("Outcome" + outcome)), outcome is not ForgeOutcome.EC), .. _recent.Take(9)];
 
-        if (exo is { } exoLine)
-            RecordExo(item, exoLine, action.IsExo, action.IsExo && after.Snapshot.ValueOf(exoLine) > 0, spentBefore, context.Time.GetUtcNow());
+        var exoAdded = exo is { } exoLine ? RecordExo(item, exoLine, action.IsExo, action.IsExo && after.Snapshot.ValueOf(exoLine) > 0, spentBefore, passedAt) : null;
+
+        _items?.Add(new SmithmagicItemKey(item.InstanceId, item.TemplateId), passed, sinceLast, exoAdded);
 
         if (action.IsExo && exo is { } line && after.Snapshot.ValueOf(line) > 0)
         {
@@ -613,12 +625,17 @@ public sealed class SmithmagicActivity : BotActivity
     }
 
     // Each rune of an exo run counts toward its record, written again as it goes, so that a run that stops anyhow is kept; the
-    // session says its exo runes and kamas so far (D623).
-    private void RecordExo(ForgeItem item, int characteristic, bool isExo, bool found, long spentBefore, DateTimeOffset now)
+    // session says its exo runes and kamas so far (D623). The object's exo run not over goes on, as its totals name it (D627).
+    // Returns what the rune added to the run as recorded, for the object's totals, or null while no exo rune was passed.
+    private (int Attempts, long Kamas, Guid Run)? RecordExo(ForgeItem item, int characteristic, bool isExo, bool found, long spentBefore, DateTimeOffset now)
     {
         if (_exoRun is not { } current || current.InstanceId != item.InstanceId || current.Run.Characteristic != characteristic || current.Run.Success)
         {
-            current = (new ExoRun { Id = Guid.NewGuid(), ItemId = item.TemplateId, Characteristic = characteristic, Attempts = 0, Kamas = 0, Success = false, StartedAt = now, EndedAt = now }, item.InstanceId, spentBefore);
+            var kept = _items?.Find(new SmithmagicItemKey(item.InstanceId, item.TemplateId))?.ExoRunId is { } id ? _exoRuns?.Find(id) : null;
+
+            current = kept is { Success: false } && kept.ItemId == item.TemplateId && kept.Characteristic == characteristic
+                ? (kept, item.InstanceId, spentBefore - kept.Kamas, kept.Attempts, kept.Kamas)
+                : (new ExoRun { Id = Guid.NewGuid(), ItemId = item.TemplateId, Characteristic = characteristic, Attempts = 0, Kamas = 0, Success = false, StartedAt = now, EndedAt = now }, item.InstanceId, spentBefore, 0, 0);
         }
 
         var run = current.Run with
@@ -629,12 +646,16 @@ public sealed class SmithmagicActivity : BotActivity
             EndedAt = now,
         };
 
-        _exoRun = (run, current.InstanceId, current.KamasBefore);
-        Volatile.Write(ref _session, Session with { ExoAttempts = run.Attempts, ExoKamas = run.Kamas });
+        _exoRun = (run, current.InstanceId, current.KamasBefore, current.AttemptsBefore, current.ExoKamasBefore);
+        Volatile.Write(ref _session, Session with { ExoAttempts = run.Attempts - current.AttemptsBefore, ExoKamas = run.Kamas - current.ExoKamasBefore });
 
         // The lines' runes before the first exo rune are its run's too, but no record is written until an exo rune is passed.
-        if (run.Attempts > 0)
-            _exoRuns?.Record(run);
+        if (run.Attempts <= 0)
+            return null;
+
+        _exoRuns?.Record(run);
+
+        return (run.Attempts - current.Run.Attempts, run.Kamas - (current.Run.Attempts > 0 ? current.Run.Kamas : 0), run.Id);
     }
 
     // Writes a note in the character's journal, in the app's language (D623).

@@ -5295,4 +5295,40 @@ Historial de ventas leído {5}</value>
   <data name="SummaryExoTries" xml:space="preserve">
     <value>Intentos de exo: {0} · {1} gastados en runas</value>
   </data>
+  <data name="ItemTotals" xml:space="preserve">
+    <value>Este objeto: {0}</value>
+  </data>
+  <data name="ItemTotalsTitle" xml:space="preserve">
+    <value>Este objeto</value>
+  </data>
+  <data name="ItemTotalsRunesOne" xml:space="preserve">
+    <value>{0:N0} runa</value>
+  </data>
+  <data name="ItemTotalsRunesOther" xml:space="preserve">
+    <value>{0:N0} runas</value>
+  </data>
+  <data name="ItemTotalsExoOne" xml:space="preserve">
+    <value>{0:N0} intento de exo</value>
+  </data>
+  <data name="ItemTotalsExoOther" xml:space="preserve">
+    <value>{0:N0} intentos de exo</value>
+  </data>
+  <data name="ItemTotalsTip" xml:space="preserve">
+    <value>Desde el {0:g}, última runa el {1:g} · {2} de forjamagia · SC {3:N0} · SN {4:N0} · EC {5:N0}</value>
+  </data>
+  <data name="ItemTotalsReset" xml:space="preserve">
+    <value>Poner a cero</value>
+  </data>
+  <data name="ItemTotalsResetTip" xml:space="preserve">
+    <value>Olvidar los totales de este objeto y empezar de cero</value>
+  </data>
+  <data name="ItemTotalsResetTitle" xml:space="preserve">
+    <value>¿Poner a cero los totales de este objeto?</value>
+  </data>
+  <data name="ItemTotalsResetDetail" xml:space="preserve">
+    <value>Las {0} y {1} contados en este objeto, {2}, se olvidan: su próxima runa empieza de cero. Sus intentos de exo se quedan en la tasa de exo.</value>
+  </data>
+  <data name="ItemTotalsResetConfirm" xml:space="preserve">
+    <value>Poner a cero</value>
+  </data>
 </root>

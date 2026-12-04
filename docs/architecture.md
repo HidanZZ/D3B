@@ -621,7 +621,9 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   workshop again and tries once more; a rune out with no restock stops the run, naming the rune and the line (D625); what the run
   did, its runes by item and outcome, their kamas, its last runes and pools and why it ended, is its `SmithmagicSession`,
   replaced whole after each rune (D606). A profile plays it through its behavior: the app reads the run's
-  `BotActivity.Playing`, the activity a behavior's node plays or last played, for its panel (D626).
+  `BotActivity.Playing`, the activity a behavior's node plays or last played, for its panel (D626). Each rune is added to
+  its object's totals, by its uid and item (`SmithmagicItems`, kept in the database's `SmithmagicItems` by
+  `SmithmagicItemRecorder`), which a run started again on the object goes on with, its exo run too (D627).
 - **The marketplaces' prices** (D605), in `D3B.Bot.Market`, registered by `MarketModule`: `MarketObserver`, a game observer,
   records every item's offers a marketplace lists through D3B, the player's browsing included, as its cheapest price of one and
   the lot it comes from (`MarketPrices.Cheapest`), into `ItemPrices`, by game server (`GameAccount.ServerId`, from the connection
@@ -1347,6 +1349,10 @@ cells in session 9f3 (D275); the NPCs and their dialogs in session 7d3b (D383).
   objects as `uid:price:effect=value,…` separated by `;`, the latest each, read back into `ItemListings`. **The exo runs**
   (`ExoRunRecorder`, D618): `ExoRuns`, one row a run, its item, stat, exo runes, kamas, success and times, read back into
   `ExoRuns`. Migration `ExoListings`.
+- **The smithmagic objects' totals** (`SmithmagicItemRecorder`, D627): `SmithmagicItems`, by object uid and item, its runes
+  as `rune:count:kamas` separated by `;`, its kamas, SC, SN, EC, exo tries and kamas, its exo run, the time spent and its
+  first and last rune, written after each rune and deleted when the player sets it back to zero, read back into
+  `SmithmagicItems`. Migration `SmithmagicItems`.
 - **The fights' loot** (`LootRecorder`, D610): `Loots`, one row a fight of a character, its end, map, monsters, items,
   duration and prospecting, read back into `LootHistory` before the host starts and written as the bots record them.
   Migration `CraftAndFarming`.

@@ -60,6 +60,9 @@ public sealed class StorageContext : DbContext
     /// <summary>Gets the smithmagic activity's exo runs (D618).</summary>
     public DbSet<KeptExoRun> ExoRuns => Set<KeptExoRun>();
 
+    /// <summary>Gets what the smithmagic runs did to each object, by its uid (D627).</summary>
+    public DbSet<KeptSmithmagicItem> SmithmagicItems => Set<KeptSmithmagicItem>();
+
     /// <summary>Gets every fight's loot the characters recorded (D610).</summary>
     public DbSet<KeptLoot> Loots => Set<KeptLoot>();
 
@@ -177,6 +180,12 @@ public sealed class StorageContext : DbContext
             run.HasKey(kept => kept.Id);
             run.Property(kept => kept.Id).ValueGeneratedNever();
             run.HasIndex(kept => new { kept.ItemId, kept.Characteristic });
+        });
+
+        modelBuilder.Entity<KeptSmithmagicItem>(item =>
+        {
+            item.ToTable("SmithmagicItems");
+            item.HasKey(kept => new { kept.Uid, kept.ItemId });
         });
 
         modelBuilder.Entity<KeptLoot>(loot =>

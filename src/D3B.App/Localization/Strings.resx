@@ -5295,4 +5295,40 @@ Sales history read {5}</value>
   <data name="SummaryExoTries" xml:space="preserve">
     <value>Exo attempts: {0} · {1} spent on runes</value>
   </data>
+  <data name="ItemTotals" xml:space="preserve">
+    <value>This item: {0}</value>
+  </data>
+  <data name="ItemTotalsTitle" xml:space="preserve">
+    <value>This item</value>
+  </data>
+  <data name="ItemTotalsRunesOne" xml:space="preserve">
+    <value>{0:N0} rune</value>
+  </data>
+  <data name="ItemTotalsRunesOther" xml:space="preserve">
+    <value>{0:N0} runes</value>
+  </data>
+  <data name="ItemTotalsExoOne" xml:space="preserve">
+    <value>{0:N0} exo try</value>
+  </data>
+  <data name="ItemTotalsExoOther" xml:space="preserve">
+    <value>{0:N0} exo tries</value>
+  </data>
+  <data name="ItemTotalsTip" xml:space="preserve">
+    <value>Since {0:g}, last rune {1:g} · {2} forging · SC {3:N0} · SN {4:N0} · EC {5:N0}</value>
+  </data>
+  <data name="ItemTotalsReset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="ItemTotalsResetTip" xml:space="preserve">
+    <value>Forget this item's totals and start again from zero</value>
+  </data>
+  <data name="ItemTotalsResetTitle" xml:space="preserve">
+    <value>Reset this item's totals?</value>
+  </data>
+  <data name="ItemTotalsResetDetail" xml:space="preserve">
+    <value>The {0} and {1} counted on this object, {2}, are forgotten: its next rune starts again from zero. Its exo tries stay in the exo rate.</value>
+  </data>
+  <data name="ItemTotalsResetConfirm" xml:space="preserve">
+    <value>Reset</value>
+  </data>
 </root>

@@ -938,6 +938,97 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task ARunStartedAgainOnTheSameAmuletShowsItsTotalsBesideTheRunsOwnAndAResetAskedFirstForgetsThem()
+    {
+        using var host = await HostAsync();
+        var setups = host.Services.GetRequiredService<SmithmagicSetups>();
+        var items = host.Services.GetRequiredService<SmithmagicItems>();
+        var exoRuns = host.Services.GetRequiredService<ExoRuns>();
+        var runner = await TestHosts.RunningAsync(host);
+        var (connection, bot) = await _play.EnterAsync(301);
+        var inventory = new InventoryContentEvent();
+
+        inventory.Objects.Add(new InventoryObject { Item = new ObjectItem { Uid = 508, ItemId = TestPlay.ActionRuneId, Quantity = 40 }, Position = InventoryItem.NotWorn });
+        connection.Server(inventory);
+        connection.Server(new WorkshopStartedEvent { SkillId = 168 });
+
+        void PutIn()
+        {
+            var added = new ExchangeObjectsAddedEvent { MagicPool = 0 };
+
+            added.Objects.Add(new InventoryObject { Item = Amulet(20, 20, 1), Position = InventoryItem.NotWorn });
+            connection.Server(added);
+        }
+
+        PutIn();
+        await bot.ProcessedAsync();
+        _prices.Set(TestPlay.ActionRuneId, 30_000, _play.Time.GetUtcNow());
+        setups.Save(new SmithmagicSetup { ItemId = TestPlay.AmuletId, Lines = [new() { Characteristic = 11, Floor = 20 }, new() { Characteristic = 13, Floor = 20 }], Run = SmithmagicRun.Exo, Exo = ExoTarget.ActionPoints, RefreshPrices = false });
+
+        var failed = new SmithmagicResultEvent { Result = SmithmagicResult.Failure, Details = new SmithmagicDetails { Item = Amulet(20, 20, 1), MagicPool = 0 } };
+        var first = bot.StartActivity(new SmithmagicActivity(_play.Tables, setups, _prices, exoRuns: exoRuns, items: items), "Forgemagie");
+
+        // Two exo runes, then the server answers the third for another object: the run fails closed.
+        await TestWalks.SentAsync(_play, connection, 1);
+        connection.Server(failed);
+        await TestWalks.SentAsync(_play, connection, 2);
+        connection.Server(failed);
+        await TestWalks.SentAsync(_play, connection, 3);
+
+        var other = Amulet(20, 20, 1);
+
+        other.Uid = AmuletUid + 1;
+        connection.Server(new SmithmagicResultEvent { Result = SmithmagicResult.Failure, Details = new SmithmagicDetails { Item = other, MagicPool = 0 } });
+        Assert.Equal(ActivityOutcome.Failed, await TestWalks.AdvanceUntilDoneAsync(_play.Time, first.Completion));
+
+        // The player puts the same amulet back and starts again: one exo rune passed, the next in flight.
+        connection.Server(new ExchangeObjectRemovedEvent { Uid = AmuletUid + 1 });
+        PutIn();
+        await bot.ProcessedAsync();
+
+        var run = bot.StartActivity(new SmithmagicActivity(_play.Tables, setups, _prices, exoRuns: exoRuns, items: items), "Forgemagie");
+
+        await TestWalks.SentAsync(_play, connection, 4);
+        connection.Server(failed);
+        await TestWalks.SentAsync(_play, connection, 5);
+
+        var running = await DrawAsync(runner, bot, "smithmagic-item-totals");
+
+        // The amulet's three runes under its title, beside the run's own exo try.
+        Assert.Contains("Cet objet", running);
+        Assert.Contains($"3 runes · {string.Format(Localizer.French, "{0:N0} K", 90_000)} · 3 essais d'exo", running);
+        Assert.Contains(running, text => text.StartsWith("Essais d'exo : 1 · 30", StringComparison.Ordinal));
+
+        run.Stop();
+        connection.Server(failed);
+        Assert.Equal(ActivityOutcome.Stopped, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
+
+        // The summary says the run's own two and the amulet's four; the reset asks first, then forgets them.
+        var asked = "";
+        var after = true;
+        var summary = await DrawAsync(runner, bot, "smithmagic-item-totals-summary", (tab, window, both) =>
+        {
+            var main = (MainViewModel)window.DataContext!;
+
+            tab.Workshop.ResetItemTotalsCommand.Execute(null);
+
+            var question = Assert.IsType<QuestionViewModel>(main.Dialogs.Current);
+
+            asked = question.Title;
+            question.ConfirmCommand.Execute(null);
+            main.Refresh();
+            after = tab.Workshop.HasItemTotals;
+        });
+
+        Assert.Contains(summary, text => text.StartsWith("Essais d'exo : 2 · 60", StringComparison.Ordinal));
+        Assert.Contains(summary, text => text == $"Cet objet : 4 runes · {string.Format(Localizer.French, "{0:N0} K", 120_000)} · 4 essais d'exo");
+        Assert.Equal("Reset this item's totals?", asked);
+        Assert.False(after);
+        Assert.Null(items.Find(new SmithmagicItemKey(AmuletUid, TestPlay.AmuletId)));
+        Assert.Equal(new ExoRate(1, 4, 0), exoRuns.RateOf(TestPlay.AmuletId, 1));
+    }
+
+    [Fact]
     public async Task AnExoSetupSaysBesideTheCraftWhatItsExoEarnsAgainstTheMarketplaceAndItsOwnChanceReckonsItAgain()
     {
         using var host = await HostAsync(listings: true);

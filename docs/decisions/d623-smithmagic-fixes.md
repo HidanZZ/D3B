@@ -1,4 +1,4 @@
-# Smithmagic's fixes after the owner's runs (D623 to D626)
+# Smithmagic's fixes after the owner's runs (D623 to D627)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md).
 
@@ -103,3 +103,28 @@ exo PM, 13 lines. Refines D132, D607, D608, D609 and D623.*
   prices too old before an item's first rune are still read by the restock due then, in their own trip's stead (D609).
 - **Rejected.** Waiting for the unfollowing's answer alone: 60 ms, still under what the client needs to draw, as D132 measured
   for the bank. A text for each profile: the run's panel is the activity's, whichever started it.
+
+## D627: Each object's smithmagic totals are kept by its uid, and a run started again on it goes on with them
+
+*2026-12-04, outside the roadmap's steps, the owner's request after a run stopped by an error and started again on the same
+item, whose runes, kamas and exo tries started from 0. Refines D603, D618 and D623.*
+
+- **Key: the object's uid.** The server keeps it while the object goes from the bag to the workshop and back: in the owner's
+  capture of 4 December 10:27, the Anneau de Padgref (13642) is put in four times, twice by the player and twice by the bot
+  after its restocks, always as uid 4380699 (`ExchangeObjectMoveRequest` and `ExchangeObjectsAddedEvent`), its effects
+  changed between; in the capture of 3 December 22:12, two Anneaux de Padgref, two uids, 6679192 put in ten times and 5953068
+  four times. The restock already brings the item back by its uid (D609). The key is the uid with the item, so that a uid of
+  another server is never taken for it.
+- **Kept** in D3B's database, as the exo runs are (D618): `SmithmagicItems` (`SmithmagicItemRecorder`), one row an object,
+  written after each rune: each rune passed with its kamas, the kamas, the runes of no price, SC, SN, EC, the exo tries and
+  their kamas, the exo run it is in, the time spent forging (between the runes of a run, not between runs), the first and the
+  last rune. `SmithmagicItems` holds them in memory for the bots; a run adds each rune to its object's totals.
+- **Exo counted once.** The object's exo run not over goes on: a run started again on it continues the same `ExoRun`, its
+  tries and kamas, so the measured rate counts one run of the object, its tries once each. The session keeps the run's own
+  tries and kamas; the object's totals add what each rune added to the exo run.
+- **Shown.** The costs panel says the object's totals, « Cet objet : 1 240 runes · 3 450 000 K · 37 essais d'exo », the first
+  and last rune, the time and the outcomes in its tip, beside the run's own; the summary says them too. The object is the one
+  in the workshop, else the run's last. **Remettre à zéro** forgets them after a question: the next rune starts again from
+  zero, with a new exo run; the exo runs stay in the rate. Another object of the same item has its own totals.
+- **Rejected.** The setups' JSON files: they are the player's work, shared and exported (D603, D606); these totals are
+  measured, as the exo runs and prices are. The item's id as the key: two objects of one item would share their totals.

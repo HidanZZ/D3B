@@ -29,6 +29,9 @@ internal sealed record SmithmagicSummaryViewModel
     /// <summary>Gets the exo runes an exo run passed and the kamas its runes cost, said, or nothing for a standard run (D623).</summary>
     public string Exo { get; init; } = "";
 
+    /// <summary>Gets the object's totals over its runs, this one with them, said, or nothing when it has none (D627).</summary>
+    public string ItemTotals { get; init; } = "";
+
     /// <summary>Gets the runes bought, the most bought first, apart from those used (D607).</summary>
     public IReadOnlyList<UsedRuneViewModel> Purchases { get; init; } = [];
 
@@ -55,6 +58,9 @@ internal sealed record SmithmagicSummaryViewModel
 
     /// <summary>Gets whether the card says the exo runes passed.</summary>
     public bool HasExo => Exo.Length > 0;
+
+    /// <summary>Gets whether the card says the object's totals (D627).</summary>
+    public bool HasItemTotals => ItemTotals.Length > 0;
 
     /// <summary>Gets whether the run bought runes.</summary>
     public bool HasPurchases => Purchases.Count > 0;

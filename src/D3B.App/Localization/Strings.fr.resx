@@ -5295,4 +5295,40 @@ Historique des ventes lu {5}</value>
   <data name="SummaryExoTries" xml:space="preserve">
     <value>Essais d'exo : {0} · {1} dépensés en runes</value>
   </data>
+  <data name="ItemTotals" xml:space="preserve">
+    <value>Cet objet : {0}</value>
+  </data>
+  <data name="ItemTotalsTitle" xml:space="preserve">
+    <value>Cet objet</value>
+  </data>
+  <data name="ItemTotalsRunesOne" xml:space="preserve">
+    <value>{0:N0} rune</value>
+  </data>
+  <data name="ItemTotalsRunesOther" xml:space="preserve">
+    <value>{0:N0} runes</value>
+  </data>
+  <data name="ItemTotalsExoOne" xml:space="preserve">
+    <value>{0:N0} essai d'exo</value>
+  </data>
+  <data name="ItemTotalsExoOther" xml:space="preserve">
+    <value>{0:N0} essais d'exo</value>
+  </data>
+  <data name="ItemTotalsTip" xml:space="preserve">
+    <value>Depuis le {0:g}, dernière rune le {1:g} · {2} de forgemagie · SC {3:N0} · SN {4:N0} · EC {5:N0}</value>
+  </data>
+  <data name="ItemTotalsReset" xml:space="preserve">
+    <value>Remettre à zéro</value>
+  </data>
+  <data name="ItemTotalsResetTip" xml:space="preserve">
+    <value>Oublier les totaux de cet objet et repartir de zéro</value>
+  </data>
+  <data name="ItemTotalsResetTitle" xml:space="preserve">
+    <value>Remettre à zéro les totaux de cet objet ?</value>
+  </data>
+  <data name="ItemTotalsResetDetail" xml:space="preserve">
+    <value>Les {0} et {1} comptés sur cet objet, {2}, sont oubliés : sa prochaine rune repart de zéro. Ses essais d'exo restent dans le taux d'exo.</value>
+  </data>
+  <data name="ItemTotalsResetConfirm" xml:space="preserve">
+    <value>Remettre à zéro</value>
+  </data>
 </root>

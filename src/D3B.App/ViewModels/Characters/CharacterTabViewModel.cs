@@ -247,7 +247,8 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
     /// <param name="showTrace">Shows a character's trace in the bottom panel (D327).</param>
     /// <param name="toasts">What the app says briefly, which the workspace says its imports and copies with.</param>
     /// <param name="exoDefaults">The chance and roll the workspace reckons an exo's profit with, the craft page's (D618), or <see langword="null"/> for its own.</param>
-    public CharacterTabViewModel(Localizer localizer, CharacterKey key, BotsViewModel bots, Action<string> openProfile, Action<CharacterKey> showTrace, Toasts? toasts = null, ExoDefaults? exoDefaults = null)
+    /// <param name="dialogs">The window's dialogs, which the workspace asks in before it forgets an object's totals (D627).</param>
+    public CharacterTabViewModel(Localizer localizer, CharacterKey key, BotsViewModel bots, Action<string> openProfile, Action<CharacterKey> showTrace, Toasts? toasts = null, ExoDefaults? exoDefaults = null, Dialogs? dialogs = null)
     {
         _localizer = localizer;
         _bots = bots;
@@ -255,7 +256,7 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
         _showTrace = showTrace;
         Key = key;
         Map = new MapViewModel(localizer, key);
-        Workshop = new SmithmagicWorkspaceViewModel(localizer, key, toasts, exoDefaults);
+        Workshop = new SmithmagicWorkspaceViewModel(localizer, key, toasts, exoDefaults, dialogs);
     }
 
     /// <summary>Reads the character again, in the language chosen.</summary>
