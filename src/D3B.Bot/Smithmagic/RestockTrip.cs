@@ -5,15 +5,16 @@ using D3B.Data;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>A restock's trip: out of the workshop, to the nearest runes' marketplace, a lot of each rune out bought, back once, the item in again (D607, D608, D609, D626).</summary>
+/// <summary>A restock's trip: out of the workshop, to the nearest runes' marketplace, a lot of each rune out or low bought, back once, the item in again (D607, D608, D609, D626, D630).</summary>
 /// <remarks>
 /// <para>
 /// The trip is one <see cref="MarketTrip"/>, which remembers the workshop, does not leave when it could not come back or reach
 /// a marketplace, and comes back once to the same workshop with the same item. Which runes it buys is settled before it
-/// leaves: the one the run lacks, then each other rune of the setup none of which is left. At the marketplace each is bought
-/// once, one lot of its own size (<see cref="RestockSetup.LotOf"/>), never split into smaller lots nor bought twice, and only
-/// at the price listed just before (<see cref="MarketBuying"/>), within the rune's cap and what the spending limit and the
-/// kamas budget leave. An automatic cap reads the price known before the trip; a rune of no price ever known is listed first,
+/// leaves: the one the run lacks, then each other usable rune the bags hold none of, or less than its restock's share of its
+/// lot (<see cref="RestockSetup.IsLow"/>, D630): the setup's, then those of the other objects of the queue whose restock is on
+/// (D629), each read by its own restock. At the marketplace each is bought once, one lot of its own size
+/// (<see cref="RestockSetup.LotOf"/>), never split into smaller lots nor bought twice, and only at the price listed just
+/// before (<see cref="MarketBuying"/>), within the rune's cap and what the run's spending limit and kamas budget leave. An automatic cap reads the price known before the trip; a rune of no price ever known is listed first,
 /// and capped by the price of its lot just listed. A rune refused, too dear or unpriced, is left for the next; the spending
 /// limit, the budget, the purse or the pods stop the purchases. Only the runes bought are listed, each just before its
 /// purchase (D626); the prices too old before an item's first rune, when given, are read after them, before the one way
@@ -50,23 +51,64 @@ internal sealed class RestockTrip
         _session = session;
     }
 
-    /// <summary>Gets the runes a trip buys: the one lacking first, then each of the setup's none of which the bags hold now.</summary>
+    /// <summary>Gets the runes a trip may buy, each with the restock it is bought by: the setup's usable runes, then those of the other setups given whose restock is on, each once (D630).</summary>
+    /// <param name="setup">The run's setup.</param>
+    /// <param name="ranges">Its item's natural lines.</param>
+    /// <param name="others">The setups of the queue's other objects not done (D629), none out of a queue.</param>
+    /// <param name="tables">The pack's tables, which give the other items' lines.</param>
+    /// <param name="catalog">The ordinary runes.</param>
+    /// <returns>The runes, in that order.</returns>
+    public static IReadOnlyList<(int Rune, RestockSetup Restock)> RunesOf(SmithmagicSetup setup, IReadOnlyList<NaturalRange> ranges, IEnumerable<SmithmagicSetup> others, GameTables tables, IReadOnlyList<RuneDefinition> catalog)
+    {
+        var runes = new List<(int Rune, RestockSetup Restock)>();
+        var seen = new HashSet<int>();
+
+        void Add(SmithmagicSetup from, IEnumerable<int> usable)
+        {
+            foreach (var rune in usable)
+            {
+                if (seen.Add(rune))
+                    runes.Add((rune, from.Restock));
+            }
+        }
+
+        Add(setup, setup.RunesOf(ranges, catalog));
+
+        foreach (var other in others)
+        {
+            if (!other.Restock.Enabled || SmithmagicTables.RangesOf(tables, other.ItemId) is not { Count: > 0 } lines)
+                continue;
+
+            try
+            {
+                Add(other, other.RunesOf(lines, catalog));
+            }
+            catch (ArgumentException)
+            {
+                // Lines the pack no longer agrees with pause that object's own run; its runes wait for it.
+            }
+        }
+
+        return runes;
+    }
+
+    /// <summary>Gets the runes a trip buys: the one lacking first, then each other the bags hold none of, or too few by its restock (<see cref="RestockSetup.IsLow"/>, D630).</summary>
     /// <param name="state">The character now.</param>
     /// <param name="missing">The rune the run lacks.</param>
-    /// <param name="runes">The setup's runes.</param>
+    /// <param name="runes">The runes the trip may buy, each with its restock (<see cref="RunesOf"/>).</param>
     /// <returns>The runes, each once.</returns>
-    public static IReadOnlyList<int> Out(CharacterState state, int missing, IEnumerable<int> runes)
+    public static IReadOnlyList<int> Buying(CharacterState state, int missing, IReadOnlyList<(int Rune, RestockSetup Restock)> runes)
     {
-        return [.. runes.Prepend(missing).Distinct().Where(rune => rune == missing || Held(state, rune) is 0)];
+        return [missing, .. runes.Where(rune => rune.Rune != missing && rune.Restock.IsLow(rune.Rune, Held(state, rune.Rune))).Select(rune => rune.Rune)];
     }
 
     /// <summary>Makes the trip.</summary>
     /// <param name="missing">The rune the run lacks, bought first.</param>
-    /// <param name="runes">The setup's runes, each bought when the bags hold none of it as the trip starts.</param>
+    /// <param name="runes">The runes the trip may buy, each with its restock (<see cref="RunesOf"/>), each bought when it is low as the trip starts.</param>
     /// <param name="prices">The runes whose prices are read once the purchases are over, those listed by them aside: the prices too old before an item's first rune (D609), or none (D626).</param>
     /// <param name="cancellationToken">The run's token.</param>
     /// <returns>Why the trip ended the run, if it did, and whether it ended away from the workshop.</returns>
-    public async Task<RestockResult> RunAsync(int missing, IEnumerable<int> runes, IReadOnlyCollection<int> prices, CancellationToken cancellationToken)
+    public async Task<RestockResult> RunAsync(int missing, IReadOnlyList<(int Rune, RestockSetup Restock)> runes, IReadOnlyCollection<int> prices, CancellationToken cancellationToken)
     {
         if (_context.State is not { Workshop.Item: not null } state)
             return new RestockResult(RestockEnd.NoWorkshop, missing, false);
@@ -75,7 +117,8 @@ internal sealed class RestockTrip
         if (_setup.Restock.Price is RestockPrice.Fixed && _setup.Restock.MaxUnitPrice(missing, null) is null)
             return new RestockResult(RestockEnd.NoPrice, missing, false);
 
-        var buying = Out(state, missing, runes);
+        var buying = Buying(state, missing, runes);
+        var restocks = runes.Where(rune => rune.Rune != missing).ToDictionary(rune => rune.Rune, rune => rune.Restock);
         RestockEnd? stop = null;
         RestockEnd? refused = null;
 
@@ -83,7 +126,7 @@ internal sealed class RestockTrip
         {
             var listed = new HashSet<int>();
 
-            (stop, refused) = await BuyAllAsync(missing, buying, listed, token).ConfigureAwait(false);
+            (stop, refused) = await BuyAllAsync(missing, buying, restocks, listed, token).ConfigureAwait(false);
 
             return stop is RestockEnd.Closed ? null : listed;
         }
@@ -135,20 +178,21 @@ internal sealed class RestockTrip
     }
 
     // Buys each rune in turn, the one lacking first: what stopped every purchase, if anything did, and why the one lacking was not bought.
-    private async Task<(RestockEnd? Stop, RestockEnd? Refused)> BuyAllAsync(int missing, IReadOnlyList<int> runes, HashSet<int> listed, CancellationToken cancellationToken)
+    private async Task<(RestockEnd? Stop, RestockEnd? Refused)> BuyAllAsync(int missing, IReadOnlyList<int> runes, Dictionary<int, RestockSetup> restocks, HashSet<int> listed, CancellationToken cancellationToken)
     {
         RestockEnd? refused = null;
 
         for (var index = 0; index < runes.Count; index++)
         {
             var rune = runes[index];
+            var restock = restocks.GetValueOrDefault(rune, _setup.Restock);
 
-            _show(new MarketTripStep(MarketTripPhase.Buying, true, rune, index + 1, runes.Count, _setup.Restock.LotOf(rune)));
+            _show(new MarketTripStep(MarketTripPhase.Buying, true, rune, index + 1, runes.Count, restock.LotOf(rune)));
 
             if (index > 0)
                 await Task.Delay(_context.Delays.BetweenSteps, _context.Time, cancellationToken).ConfigureAwait(false);
 
-            var (stop, end) = await BuyRuneAsync(rune, listed, cancellationToken).ConfigureAwait(false);
+            var (stop, end) = await BuyRuneAsync(rune, restock, listed, cancellationToken).ConfigureAwait(false);
 
             if (rune == missing)
                 refused = end;
@@ -160,11 +204,11 @@ internal sealed class RestockTrip
         return (null, refused);
     }
 
-    // Buys one lot of a rune, of its own size: what stopped every purchase, if anything did, and why it was not bought.
-    private async Task<(RestockEnd? Stop, RestockEnd? End)> BuyRuneAsync(int rune, HashSet<int> listed, CancellationToken cancellationToken)
+    // Buys one lot of a rune, of its own size and within its own cap: what stopped every purchase, if anything did, and why it
+    // was not bought. The run's spending limit and budget bound every purchase, whichever setup the rune is bought by.
+    private async Task<(RestockEnd? Stop, RestockEnd? End)> BuyRuneAsync(int rune, RestockSetup restock, HashSet<int> listed, CancellationToken cancellationToken)
     {
         var context = _context;
-        var restock = _setup.Restock;
         var size = restock.LotOf(rune);
         var cap = restock.MaxUnitPrice(rune, _known.TryGetValue(rune, out var known) ? known : null);
 
@@ -187,7 +231,7 @@ internal sealed class RestockTrip
             return (null, RestockEnd.NoPrice);
 
         var session = _session();
-        var leftToSpend = restock.SpendLimit - session.KamasBought;
+        var leftToSpend = _setup.Restock.SpendLimit - session.KamasBought;
         var leftInBudget = _setup.MaxKamas is { } kamas ? kamas - session.KamasSpent - session.KamasBought : long.MaxValue;
         var limit = Math.Min(leftToSpend, leftInBudget);
         var limitEnd = leftInBudget < leftToSpend ? RestockEnd.KamasBudget : RestockEnd.SpendLimit;

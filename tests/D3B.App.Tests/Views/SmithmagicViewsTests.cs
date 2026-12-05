@@ -706,6 +706,7 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         setups.Save(new SmithmagicSetup { ItemId = TestPlay.AmuletId, Lines = [new() { Characteristic = 11, Floor = 20 }, new() { Characteristic = 13, Floor = 20 }], RefreshPrices = false });
 
         RestockSetup? saved = null;
+        decimal? topUpShown = null;
         var caps = 0;
         var lots = new List<int>();
         var runes = new List<int>();
@@ -720,6 +721,8 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
             setup.RestockCaps.Single(rune => rune.Rune == TestPlay.PaVitalityRuneId).Lots.Single(lot => (int)lot.Option.Value == 100).ChooseCommand.Execute(null);
             setup.RestockMargin = 25;
             setup.RestockSpendLimit = 50_000;
+            topUpShown = setup.RestockTopUpBelow;
+            setup.RestockTopUpBelow = 40;
             ScrollTo(window, "RestockPanel");
             both("smithmagic-restock-auto");
 
@@ -738,6 +741,11 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
 
         Assert.Contains("Réapprovisionnement", section);
         Assert.Contains("Acheter les runes manquantes", section);
+        Assert.Contains("Compléter sous", section);
+        Assert.Contains("% du lot", section);
+
+        // A setup naming no share shows the default one, 25 % of a lot (D630).
+        Assert.Equal(25m, topUpShown);
         Assert.Equal([TestPlay.VitalityRuneId, TestPlay.PaVitalityRuneId, TestPlay.ChanceRuneId, TestPlay.PaChanceRuneId], runes);
         Assert.Equal(4, caps);
         Assert.Equal([10, 100, 10, 10], lots);
@@ -749,6 +757,7 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
                 Price = RestockPrice.Fixed,
                 Margin = 25,
                 SpendLimit = 50_000,
+                TopUpBelow = 40,
                 Caps = System.Collections.Immutable.ImmutableSortedDictionary<int, long>.Empty.Add(TestPlay.PaVitalityRuneId, 1_250),
             },
             saved);

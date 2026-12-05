@@ -4283,6 +4283,15 @@
   <data name="SummaryPurchases" xml:space="preserve">
     <value>Runas compradas</value>
   </data>
+  <data name="RestockTopUp" xml:space="preserve">
+    <value>Completar bajo</value>
+  </data>
+  <data name="RestockTopUpUnit" xml:space="preserve">
+    <value>% del lote</value>
+  </data>
+  <data name="RestockTopUpTip" xml:space="preserve">
+    <value>En una reposición, comprar también un lote de cada otra runa utilizable de la que el inventario tenga menos que esta parte de su lote. 0 solo compra las runas agotadas.</value>
+  </data>
   <data name="RestockPercent" xml:space="preserve">
     <value>%</value>
   </data>

@@ -2,16 +2,20 @@ using System.Collections.Immutable;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>Whether and how a smithmagic run buys the runes it lacks on the runes' marketplace, saved with the item's setup (D607, D609).</summary>
+/// <summary>Whether and how a smithmagic run buys the runes it lacks on the runes' marketplace, saved with the item's setup (D607, D609, D630).</summary>
 /// <remarks>
 /// Off unless the player turns it on. A run restocks once a rune it needs is out, none left: one trip then buys one lot of
-/// each rune of the setup out at that moment, the lot each rune's own (<see cref="LotOf"/>), never paying one more than its
-/// cap (<see cref="MaxUnitPrice"/>), nor spending more than <see cref="SpendLimit"/> on its purchases.
+/// that rune and of each other usable rune the bags hold less of than <see cref="TopUpBelow"/> percent of its lot, the lot
+/// each rune's own (<see cref="LotOf"/>), never paying one more than its cap (<see cref="MaxUnitPrice"/>), nor spending more
+/// than <see cref="SpendLimit"/> on its purchases.
 /// </remarks>
 public sealed record RestockSetup
 {
     /// <summary>The lot a rune is bought by when its setup names none.</summary>
     public const int DefaultLot = 10;
+
+    /// <summary>The share of its lot under which a rune is topped up on a restock's trip, in percent, when its setup names none (D630).</summary>
+    public const int DefaultTopUpBelow = 25;
 
     /// <summary>Gets the lots a rune may be bought by: the runes' marketplace sells by 1, 10, 100 and 1,000, and a restock by the first three.</summary>
     public static ImmutableArray<int> LotSizes { get; } = [1, 10, 100];
@@ -34,12 +38,24 @@ public sealed record RestockSetup
     /// <summary>Gets the most kamas a run's purchases may cost.</summary>
     public long SpendLimit { get; init; } = 100_000;
 
+    /// <summary>Gets the share of its lot under which a rune still held is topped up on a restock's trip, in percent, from 0 to 100 (D630); a setup saved before reads <see cref="DefaultTopUpBelow"/>.</summary>
+    public int TopUpBelow { get; init; } = DefaultTopUpBelow;
+
     /// <summary>Gets the lot a rune is bought by.</summary>
     /// <param name="rune">The rune.</param>
     /// <returns>Its lot, <see cref="DefaultLot"/> when none of <see cref="LotSizes"/> is set.</returns>
     public int LotOf(int rune)
     {
         return Lots.TryGetValue(rune, out var lot) && LotSizes.Contains(lot) ? lot : DefaultLot;
+    }
+
+    /// <summary>Tells whether a restock's trip buys a lot of a rune the run does not lack now (D630).</summary>
+    /// <param name="rune">The rune.</param>
+    /// <param name="held">How many of it the bags hold.</param>
+    /// <returns>Whether none is left, or fewer than <see cref="TopUpBelow"/> percent of its lot.</returns>
+    public bool IsLow(int rune, int held)
+    {
+        return held <= 0 || held * 100L < (long)LotOf(rune) * Math.Clamp(TopUpBelow, 0, 100);
     }
 
     /// <summary>Gets the most one of a rune may cost.</summary>
@@ -58,12 +74,12 @@ public sealed record RestockSetup
     public bool Equals(RestockSetup? other)
     {
         return other is not null && Enabled == other.Enabled && Price == other.Price && Margin == other.Margin
-            && SpendLimit == other.SpendLimit && Caps.SequenceEqual(other.Caps) && Lots.SequenceEqual(other.Lots);
+            && SpendLimit == other.SpendLimit && TopUpBelow == other.TopUpBelow && Caps.SequenceEqual(other.Caps) && Lots.SequenceEqual(other.Lots);
     }
 
     /// <inheritdoc/>
     public override int GetHashCode()
     {
-        return HashCode.Combine(Enabled, Price, Margin, SpendLimit, Caps.Count, Lots.Count);
+        return HashCode.Combine(Enabled, Price, Margin, SpendLimit, TopUpBelow, Caps.Count, Lots.Count);
     }
 }

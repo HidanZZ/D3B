@@ -37,7 +37,8 @@ namespace D3B.Bot.Smithmagic;
 /// <para>
 /// A rune it chose and the bags lack stops it, unless the setup restocks (D607, D609): then, in one trip, it leaves the
 /// workshop, buys on the nearest runes' marketplace one lot of that rune and of each other rune DofusFM may pick for the
-/// setup none of which is left (<see cref="SmithmagicSetup.RunesOf"/>, D623), each by its own lot, within their caps and its
+/// setup that is out, or under the restock's share of its lot (<see cref="SmithmagicSetup.RunesOf"/>, D623, D630), the queue's
+/// other objects' runes too (D629), each by its own lot, within their caps and its
 /// spending limit, listing only those it buys (D626), comes back once, puts the item in again and goes on
 /// (<see cref="RestockTrip"/>); any failure ends it with the reason, never a second try. Without a restock, a line whose rune
 /// is out stops the run, naming the rune and the line, to be restocked by hand (D625).
@@ -538,21 +539,34 @@ public sealed class SmithmagicActivity : BotActivity
         return setup.MaxKamas is { } kamas && Session.KamasSpent + Session.KamasBought + (price ?? 0) > kamas ? SmithmagicEnd.KamasBudget : null;
     }
 
-    // Buys a lot of the rune lacking and of the setup's other usable runes none of which is left, reads the prices of the stale
-    // runes it is given, then goes on; or ends the run, saying why (D607, D608, D609, D623, D626).
+    // Buys a lot of the rune lacking and of the other usable runes out or low, the queue's other objects' too, reads the prices
+    // of the stale runes it is given, then goes on; or ends the run, saying why (D607, D608, D609, D623, D626, D630).
     private async Task<bool> RestockAsync(BotContext context, SmithmagicSetup setup, IReadOnlyList<NaturalRange> ranges, int missing, SmithmagicTables smithmagic, IReadOnlyCollection<int> stale, (ImmutableArray<ActivityLine> Lines, int Pool) shown, CancellationToken cancellationToken)
     {
         // An automatic cap reads the prices known before the trip, which its own listings would otherwise raise as they are recorded.
-        var runes = setup.RunesOf(ranges, smithmagic.Catalog);
-        var known = runes.Append(missing).Distinct().Select(rune => (Rune: rune, Price: _prices?.Find(rune)?.UnitPrice)).Where(rune => rune.Price is not null).ToDictionary(rune => rune.Rune, rune => rune.Price!.Value);
-        var trip = new RestockTrip(context, _tables, setup, known, step => Tripping(shown, step), Bought, () => Session);
-        var others = RestockTrip.Out(context.State, missing, runes).Count - 1;
+        var runes = RestockTrip.RunesOf(setup, ranges, QueuedSetups(context), _tables, smithmagic.Catalog);
+        var known = runes.Select(rune => rune.Rune).Append(missing).Distinct().Select(rune => (Rune: rune, Price: _prices?.Find(rune)?.UnitPrice)).Where(rune => rune.Price is not null).ToDictionary(rune => rune.Rune, rune => rune.Price!.Value);
+        var toppedUp = new List<int>();
+
+        void Buying(SmithmagicPurchase purchase)
+        {
+            Bought(purchase);
+
+            if (purchase.Rune != missing)
+                toppedUp.Add(purchase.Rune);
+        }
+
+        var trip = new RestockTrip(context, _tables, setup, known, step => Tripping(shown, step), Buying, () => Session);
+        var others = RestockTrip.Buying(context.State, missing, runes).Count - 1;
 
         SmithmagicLog.Restocking(context.Log, context.State.Key.CharacterId, missing, others);
 
         // Only the runes bought are listed, each just before its purchase, which records its price (D626): the prices too old
         // before the item's first rune aside, which the restock due then reads in their trip's stead (D609).
         var result = await trip.RunAsync(missing, runes, stale, cancellationToken).ConfigureAwait(false);
+
+        if (toppedUp.Count > 0)
+            Note(context, "NoteToppedUp", string.Join(", ", toppedUp.Select(rune => ItemName(rune, CultureInfo.CurrentUICulture))));
 
         if (result.End is not { } end)
             return true;
@@ -721,6 +735,20 @@ public sealed class SmithmagicActivity : BotActivity
         _queued = playing;
 
         return playing;
+    }
+
+    // The setups of the queue's objects not done but the one in the workshop, whose runes a restock tops up too (D630); none out of a queue.
+    private IEnumerable<SmithmagicSetup> QueuedSetups(BotContext context)
+    {
+        if (_queued is not true)
+            return [];
+
+        var inWorkshop = context.State.Workshop?.Item?.InstanceId;
+
+        return _queues!.Of(context.State.Key).Entries
+            .Where(entry => entry.Status is not SmithmagicQueueStatus.Done && entry.ItemUid != inWorkshop)
+            .Select(entry => _setups.Find(entry.SetupId) ?? _setups.Find(entry.ItemId))
+            .OfType<SmithmagicSetup>();
     }
 
     // Whether the object in the workshop is the queue's own, whose attempt is the run's.

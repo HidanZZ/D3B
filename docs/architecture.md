@@ -632,7 +632,9 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   bags by uid, each with a setup of its item; a run of a character whose queue holds an object not done plays it
   (`SmithmagicActivity.PlaysQueue`): one attempt an object, the lines then one exo rune for an exo setup, the whole run for a
   standard one, the workshop's object taken back to the bags (`WorkshopEntry.TakeOutAsync`) and the next put in, cycling
-  until each is done, an object not found passed with a note, each object with its own session (D629).
+  until each is done, an object not found passed with a note, each object with its own session (D629). A restock's trip also buys a lot
+  of each usable rune under the setup's share of its lot (`RestockSetup.TopUpBelow`, 25 % by default), the queue's other
+  objects' runes by their own setups (`RestockTrip.RunesOf`, `Buying`, D630).
 - **The marketplaces' prices** (D605), in `D3B.Bot.Market`, registered by `MarketModule`: `MarketObserver`, a game observer,
   records every item's offers a marketplace lists through D3B, the player's browsing included, as its cheapest price of one and
   the lot it comes from (`MarketPrices.Cheapest`), into `ItemPrices`, by game server (`GameAccount.ServerId`, from the connection

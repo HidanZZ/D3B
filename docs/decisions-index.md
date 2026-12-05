@@ -1302,3 +1302,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The smithmagic queue (D629)
 
 - [D629](decisions/d629-smithmagic-queue.md#d629-a-characters-smithmagic-queue-cycles-through-objects-of-its-bags-one-attempt-each-until-each-is-done-and-an-item-keeps-several-named-setups) A character's smithmagic queue cycles through objects of its bags, one attempt each, until each is done, and an item keeps several named setups (2026-12-05)
+
+## The smithmagic restock's top-up (D630)
+
+- [D630](decisions/d630-smithmagic-restock-top-up.md#d630-a-smithmagic-restocks-trip-also-tops-up-each-usable-rune-under-a-share-of-its-lot-25--unless-the-setup-says-otherwise-the-queues-other-objects-runes-too) A smithmagic restock's trip also tops up each usable rune under a share of its lot, 25 % unless the setup says otherwise, the queue's other objects' runes too (2026-12-05)

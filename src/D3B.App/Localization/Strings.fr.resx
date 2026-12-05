@@ -4283,6 +4283,15 @@
   <data name="SummaryPurchases" xml:space="preserve">
     <value>Runes achetées</value>
   </data>
+  <data name="RestockTopUp" xml:space="preserve">
+    <value>Compléter sous</value>
+  </data>
+  <data name="RestockTopUpUnit" xml:space="preserve">
+    <value>% du lot</value>
+  </data>
+  <data name="RestockTopUpTip" xml:space="preserve">
+    <value>Lors d'un réassort, acheter aussi un lot de chaque autre rune utilisable dont l'inventaire en contient moins que cette part de son lot. 0 n'achète que les runes épuisées.</value>
+  </data>
   <data name="RestockPercent" xml:space="preserve">
     <value>%</value>
   </data>

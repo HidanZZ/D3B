@@ -143,6 +143,10 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     [ObservableProperty]
     public partial decimal? RestockSpendLimit { get; set; }
 
+    /// <summary>Gets or sets the share of its lot under which a restock's trip tops a rune up, in percent, from 0 to 100 (D630).</summary>
+    [ObservableProperty]
+    public partial decimal? RestockTopUpBelow { get; set; }
+
     /// <summary>Gets the setup's runes, each its cap, which a fixed price reads.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<RestockCapViewModel> RestockCaps { get; private set; } = [];
@@ -295,6 +299,7 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
             Margin = RestockMargin is { } margin && margin >= 0 ? (int)margin : 0,
             Caps = _caps,
             SpendLimit = RestockSpendLimit is { } limit && limit >= 0 ? (long)limit : 0,
+            TopUpBelow = RestockTopUpBelow is { } below ? (int)Math.Clamp(below, 0, 100) : RestockSetup.DefaultTopUpBelow,
         },
         RefreshPrices = RefreshPrices,
         PricesMaxHours = PricesMaxHours is { } hours && hours >= 1 ? (int)hours : 1,
@@ -405,6 +410,7 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
         _lots = setup.Restock.Lots;
         RestockMargin = setup.Restock.Margin;
         RestockSpendLimit = setup.Restock.SpendLimit;
+        RestockTopUpBelow = setup.Restock.TopUpBelow;
         _caps = setup.Restock.Caps;
         RefreshPrices = setup.RefreshPrices;
         PricesMaxHours = setup.PricesMaxHours;
@@ -551,6 +557,11 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     }
 
     partial void OnRestockSpendLimitChanged(decimal? value)
+    {
+        Changed();
+    }
+
+    partial void OnRestockTopUpBelowChanged(decimal? value)
     {
         Changed();
     }

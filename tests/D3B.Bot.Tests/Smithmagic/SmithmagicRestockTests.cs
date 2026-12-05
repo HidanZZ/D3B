@@ -167,6 +167,33 @@ public sealed class SmithmagicRestockTests : IDisposable
     }
 
     [Fact]
+    public async Task TheSameTripTopsUpEachUsableRuneUnderAQuarterOfItsLotNotTheOthersAndNotesThem()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await TestRuneTrip.InTheWorkshopAsync(play);
+
+        // The bags hold 10 of each rune but the Pa Vi. The Vi bought by a hundred: 10 is under 25 of its lot, topped up. The Cha
+        // and the Pa Cha by 10: 10 is above 2.5, neither bought nor listed (D630).
+        var restock = new RestockSetup { Enabled = true, Lots = Lots((TestPlay.PaVitalityRuneId, 100), (TestPlay.VitalityRuneId, 100)) };
+        var activity = Activity(play, Setup(restock), Known(1_000));
+        var run = bot.StartActivity(activity);
+        var trip = new TestRuneTrip(play, connection);
+
+        await trip.LeaveTheWorkshopAsync();
+        await trip.ToTheMarketplaceAsync();
+        await trip.BuyAsync(Listed(1_100, 10_500, 50_000, 0), TestRuneTrip.Added(BoughtUid, TestPlay.PaVitalityRuneId, 100), Carried - 50_000, lot: 100);
+        await trip.BuyAsync(TestRuneTrip.Listed(TestPlay.VitalityRuneId, 400, 3_500, 30_000, 0), TestRuneTrip.Added(BoughtUid + 1, TestPlay.VitalityRuneId, 100), Carried - 80_000, lot: 100);
+        await trip.BackAsync(bought: 100);
+        await PassFirstRuneAsync(trip, connection);
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+        Assert.Equal([(TestPlay.VitalityRuneId, 100, 30_000L), (TestPlay.PaVitalityRuneId, 100, 50_000L)], activity.Session.Purchases.Select(purchase => (purchase.Rune, purchase.Quantity, purchase.Paid)).Order());
+        Assert.Equal([TestPlay.PaVitalityRuneId, TestPlay.VitalityRuneId], connection.Sent.OfType<MarketItemPricesRequest>().Select(asked => asked.ItemId).Distinct());
+        Assert.Single(connection.Sent.OfType<InteractiveUseRequest>(), use => use.SkillInstanceId == TestPlay.MarketplaceInstanceId);
+        Assert.Contains(TestPlay.VitalityRuneId.ToString(CultureInfo.InvariantCulture), Assert.Single(bot.Journal.All().OfType<NoteEntry>()).Text);
+    }
+
+    [Fact]
     public async Task TheMarketplaceIsLeftOnlyOnceTheClientHadItsDisplayTimeAfterItsLastAnswer()
     {
         await using var play = new TestPlay();

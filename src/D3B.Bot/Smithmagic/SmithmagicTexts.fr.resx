@@ -287,6 +287,9 @@
   <data name="NoteQueueMissing" xml:space="preserve">
     <value>{0} n'est ni dans l'inventaire ni dans l'atelier : la file continue sans lui</value>
   </data>
+  <data name="NoteToppedUp" xml:space="preserve">
+    <value>Le réassort a aussi complété {0}</value>
+  </data>
   <data name="EndedQueue" xml:space="preserve">
     <value>File terminée : {0} objets finis après {1} runes</value>
   </data>

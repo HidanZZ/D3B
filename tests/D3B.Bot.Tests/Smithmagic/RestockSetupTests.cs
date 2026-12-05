@@ -27,6 +27,7 @@ public sealed class RestockSetupTests : IDisposable
         Assert.False(read.Restock.Enabled);
         Assert.Equal((RestockPrice.Auto, 20, 100_000L), (read.Restock.Price, read.Restock.Margin, read.Restock.SpendLimit));
         Assert.Equal(10, read.Restock.LotOf(1_548));
+        Assert.Equal(RestockSetup.DefaultTopUpBelow, read.Restock.TopUpBelow);
     }
 
     [Fact]
@@ -53,6 +54,9 @@ public sealed class RestockSetupTests : IDisposable
         Assert.Equal((true, RestockPrice.Fixed, 35, 250_000L, 1_200L), (read.Restock.Enabled, read.Restock.Price, read.Restock.Margin, read.Restock.SpendLimit, read.Restock.Caps[1_548]));
         Assert.Empty(read.Restock.Lots);
         Assert.Equal((10, 10), (read.Restock.LotOf(1_548), read.Restock.LotOf(1_550)));
+
+        // Saved before D630, the restock tops up under a quarter of a lot.
+        Assert.Equal(25, read.Restock.TopUpBelow);
         Assert.Equal((SmithmagicRun.Exo, 50_000L, SmithmagicPace.X2, false, 6), (read.Run, read.MaxKamas!.Value, read.Pace, read.RefreshPrices, read.PricesMaxHours));
         Assert.Equal(new RuneLine { Characteristic = 11, Floor = 19 }, Assert.Single(read.Lines));
     }
@@ -69,6 +73,7 @@ public sealed class RestockSetupTests : IDisposable
             Margin = 35,
             Caps = ImmutableSortedDictionary<int, long>.Empty.Add(1_548, 1_200),
             SpendLimit = 250_000,
+            TopUpBelow = 40,
         };
 
         new SmithmagicSetups(folder).Save(new SmithmagicSetup { ItemId = 8_253, Restock = restock });

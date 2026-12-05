@@ -929,6 +929,24 @@
                                     Value="{Binding RestockSpendLimit}"
                                     Width="120" />
                             </StackPanel>
+                            <StackPanel
+                                IsEnabled="{Binding Restock}"
+                                Name="RestockTopUp"
+                                Orientation="Horizontal"
+                                Spacing="8"
+                                ToolTip.Tip="{l:Tr RestockTopUpTip}">
+                                <TextBlock Classes="Caption Muted" Text="{l:Tr RestockTopUp}" VerticalAlignment="Center" />
+                                <NumericUpDown
+                                    AutomationProperties.Name="{l:Tr RestockTopUp}"
+                                    Classes="Target"
+                                    FormatString="0"
+                                    Increment="5"
+                                    Maximum="100"
+                                    Minimum="0"
+                                    Value="{Binding RestockTopUpBelow}"
+                                    Width="72" />
+                                <TextBlock Classes="Caption Muted" Text="{l:Tr RestockTopUpUnit}" VerticalAlignment="Center" />
+                            </StackPanel>
                         </WrapPanel>
                         <StackPanel
                             IsEnabled="{Binding Restock}"

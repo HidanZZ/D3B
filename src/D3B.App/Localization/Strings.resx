@@ -4283,6 +4283,15 @@
   <data name="SummaryPurchases" xml:space="preserve">
     <value>Runes bought</value>
   </data>
+  <data name="RestockTopUp" xml:space="preserve">
+    <value>Top up below</value>
+  </data>
+  <data name="RestockTopUpUnit" xml:space="preserve">
+    <value>% of the lot</value>
+  </data>
+  <data name="RestockTopUpTip" xml:space="preserve">
+    <value>On a restock's trip, also buy a lot of each other usable rune the bags hold fewer of than this share of its lot. 0 buys only the runes that are out.</value>
+  </data>
   <data name="RestockPercent" xml:space="preserve">
     <value>%</value>
   </data>

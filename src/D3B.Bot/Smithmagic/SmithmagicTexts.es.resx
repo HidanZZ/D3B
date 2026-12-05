@@ -287,6 +287,9 @@
   <data name="NoteQueueMissing" xml:space="preserve">
     <value>{0} no está ni en el inventario ni en el taller: la cola sigue sin él</value>
   </data>
+  <data name="NoteToppedUp" xml:space="preserve">
+    <value>La reposición también completó {0}</value>
+  </data>
   <data name="EndedQueue" xml:space="preserve">
     <value>Cola terminada: {0} objetos acabados tras {1} runas</value>
   </data>
