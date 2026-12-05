@@ -1,0 +1,551 @@
+<UserControl
+    x:Class="D3B.App.Views.SmithmagicQueueView"
+    x:ClassModifier="internal"
+    x:DataType="ch:SmithmagicQueueViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:c="clr-namespace:D3B.App.Controls"
+    xmlns:ch="clr-namespace:D3B.App.ViewModels.Characters"
+    xmlns:l="clr-namespace:D3B.App.Localization"
+    xmlns:s="clr-namespace:D3B.App.ViewModels.Settings"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <!--  An object as the game's tooltip shows it: picture, name in bold, level and type, set in yellow, then its effects (D629).  -->
+        <DataTemplate x:DataType="ch:ItemCardViewModel" x:Key="ItemTip">
+            <StackPanel Spacing="12">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <Border
+                        Background="{DynamicResource GhostColor}"
+                        BorderBrush="{DynamicResource BorderColor}"
+                        BorderThickness="1"
+                        CornerRadius="6"
+                        Height="52"
+                        Width="52">
+                        <Image
+                            Height="44"
+                            RenderOptions.BitmapInterpolationMode="HighQuality"
+                            Source="{Binding Icon}"
+                            Width="44" />
+                    </Border>
+                    <StackPanel
+                        Grid.Column="1"
+                        Spacing="2"
+                        VerticalAlignment="Center">
+                        <TextBlock
+                            Classes="Bright"
+                            FontSize="14"
+                            FontWeight="Bold"
+                            Text="{Binding Name}"
+                            TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <Image
+                                Height="16"
+                                IsVisible="{Binding TypeIcon, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                RenderOptions.BitmapInterpolationMode="HighQuality"
+                                Source="{Binding TypeIcon}"
+                                VerticalAlignment="Center"
+                                Width="16" />
+                            <TextBlock
+                                Classes="Muted"
+                                Text="{Binding Detail}"
+                                VerticalAlignment="Center" />
+                        </StackPanel>
+                        <TextBlock
+                            Classes="SetName"
+                            IsVisible="{Binding HasSet}"
+                            Text="{Binding SetName}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </Grid>
+                <StackPanel IsVisible="{Binding HasEffects}" Spacing="6">
+                    <TextBlock Classes="GroupTitle" Text="{l:Tr QueueEffects}" />
+                    <ItemsControl ItemsSource="{Binding Effects}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="ch:EffectLineViewModel">
+                                <StackPanel
+                                    Margin="0,2"
+                                    Orientation="Horizontal"
+                                    Spacing="8">
+                                    <Image
+                                        Height="16"
+                                        RenderOptions.BitmapInterpolationMode="HighQuality"
+                                        Source="{Binding Icon}"
+                                        VerticalAlignment="Center"
+                                        Width="16" />
+                                    <TextBlock
+                                        Classes.Exo="{Binding IsExo}"
+                                        Classes.Gain="{Binding IsBonus}"
+                                        Classes.Loss="{Binding IsMalus}"
+                                        FontWeight="SemiBold"
+                                        Text="{Binding Text}"
+                                        VerticalAlignment="Center" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+    <Grid
+        ColumnDefinitions="5*,6*"
+        ColumnSpacing="16"
+        Margin="16"
+        Name="Columns">
+        <!--  The bags: what smithmagic works on, searched and filtered by type, each queued with a setup of its item.  -->
+        <Border
+            Classes="Card"
+            Name="InventoryPanel"
+            Padding="12">
+            <DockPanel>
+                <StackPanel
+                    DockPanel.Dock="Top"
+                    Margin="0,0,0,12"
+                    Spacing="8">
+                    <Grid Height="36">
+                        <TextBlock
+                            Classes="SectionTitle"
+                            Text="{l:Tr QueueInventory}"
+                            VerticalAlignment="Center" />
+                    </Grid>
+                    <Grid
+                        ColumnDefinitions="*,Auto"
+                        ColumnSpacing="8"
+                        IsVisible="{Binding ShowsCards}">
+                        <TextBox
+                            Classes="Search"
+                            Name="InventorySearch"
+                            PlaceholderText="{l:Tr QueueSearch}"
+                            Text="{Binding Filter}">
+                            <TextBox.InnerLeftContent>
+                                <c:Icon
+                                    Classes="Small Muted"
+                                    Drawing="{StaticResource General.Search}"
+                                    Margin="8,0,0,0" />
+                            </TextBox.InnerLeftContent>
+                        </TextBox>
+                        <ComboBox
+                            AutomationProperties.Name="{l:Tr QueueTypeFilter}"
+                            Grid.Column="1"
+                            ItemsSource="{Binding Types}"
+                            Name="TypeFilter"
+                            SelectedItem="{Binding ChosenType}"
+                            Width="150">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="s:OptionViewModel">
+                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </Grid>
+                </StackPanel>
+                <Panel>
+                    <StackPanel
+                        Classes="EmptyState"
+                        IsVisible="{Binding ShowsNoInventory}"
+                        Name="NoInventory">
+                        <TextBlock Classes="EmptyTitle" Text="{l:Tr QueueNoInventoryTitle}" />
+                        <TextBlock Text="{l:Tr QueueNoInventory}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel
+                        Classes="EmptyState"
+                        IsVisible="{Binding ShowsNoEquipment}"
+                        Name="NoEquipment">
+                        <TextBlock Classes="EmptyTitle" Text="{l:Tr QueueNoEquipmentTitle}" />
+                        <TextBlock Text="{l:Tr QueueNoEquipment}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel
+                        Classes="EmptyState"
+                        IsVisible="{Binding HasNoMatch}"
+                        Name="NoMatch">
+                        <TextBlock Text="{l:Tr QueueNoMatch}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ScrollViewer
+                        IsVisible="{Binding ShowsCards}"
+                        Name="InventoryScroller"
+                        Padding="0,0,12,0">
+                        <ItemsControl ItemsSource="{Binding Cards}" Name="InventoryCards">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="8" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="ch:InventoryCardViewModel">
+                                    <Border
+                                        Classes="QueueCard"
+                                        Classes.Open="{Binding IsOpen}"
+                                        ToolTip.Placement="RightEdgeAlignedTop"
+                                        ToolTip.ShowDelay="350">
+                                        <ToolTip.Tip>
+                                            <ContentControl
+                                                Content="{Binding Card}"
+                                                ContentTemplate="{StaticResource ItemTip}"
+                                                Width="256" />
+                                        </ToolTip.Tip>
+                                        <StackPanel Spacing="8">
+                                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                                <Border
+                                                    Background="{DynamicResource GhostColor}"
+                                                    BorderBrush="{DynamicResource BorderColor}"
+                                                    BorderThickness="1"
+                                                    CornerRadius="6"
+                                                    Height="40"
+                                                    Width="40">
+                                                    <Image
+                                                        Height="32"
+                                                        RenderOptions.BitmapInterpolationMode="HighQuality"
+                                                        Source="{Binding Card.Icon}"
+                                                        Width="32" />
+                                                </Border>
+                                                <StackPanel
+                                                    Grid.Column="1"
+                                                    Spacing="2"
+                                                    VerticalAlignment="Center">
+                                                    <TextBlock
+                                                        Classes="Bright"
+                                                        FontWeight="SemiBold"
+                                                        Text="{Binding Card.Name}"
+                                                        TextTrimming="CharacterEllipsis" />
+                                                    <StackPanel Orientation="Horizontal" Spacing="4">
+                                                        <Image
+                                                            Height="14"
+                                                            IsVisible="{Binding Card.TypeIcon, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                            RenderOptions.BitmapInterpolationMode="HighQuality"
+                                                            Source="{Binding Card.TypeIcon}"
+                                                            VerticalAlignment="Center"
+                                                            Width="14" />
+                                                        <TextBlock
+                                                            Classes="Muted"
+                                                            FontSize="11"
+                                                            Text="{Binding Card.Detail}"
+                                                            TextTrimming="CharacterEllipsis"
+                                                            VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                    <TextBlock
+                                                        Classes="Gain"
+                                                        FontSize="11"
+                                                        Text="{Binding Card.Summary}"
+                                                        TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                                <Button
+                                                    AutomationProperties.Name="{l:Tr QueueDetails}"
+                                                    Classes="Tool Small"
+                                                    Classes.On="{Binding IsOpen}"
+                                                    Command="{Binding OpenCommand}"
+                                                    Grid.Column="2"
+                                                    ToolTip.Tip="{l:Tr QueueDetails}"
+                                                    VerticalAlignment="Top">
+                                                    <Panel>
+                                                        <c:Icon Drawing="{StaticResource General.ChevronDown}" IsVisible="{Binding !IsOpen}" />
+                                                        <c:Icon Drawing="{StaticResource General.ChevronUp}" IsVisible="{Binding IsOpen}" />
+                                                    </Panel>
+                                                </Button>
+                                            </Grid>
+                                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                <ComboBox
+                                                    AutomationProperties.Name="{l:Tr QueueSetup}"
+                                                    HorizontalAlignment="Stretch"
+                                                    IsVisible="{Binding CanQueue}"
+                                                    ItemsSource="{Binding Setups}"
+                                                    SelectedItem="{Binding ChosenSetup}">
+                                                    <ComboBox.ItemTemplate>
+                                                        <DataTemplate x:DataType="s:OptionViewModel">
+                                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                        </DataTemplate>
+                                                    </ComboBox.ItemTemplate>
+                                                </ComboBox>
+                                                <TextBlock
+                                                    Classes="Muted"
+                                                    FontSize="11"
+                                                    IsVisible="{Binding NeedsSetup}"
+                                                    Text="{l:Tr QueueNoSetupYet}"
+                                                    TextWrapping="Wrap"
+                                                    VerticalAlignment="Center" />
+                                                <Grid
+                                                    ColumnDefinitions="Auto,*"
+                                                    ColumnSpacing="8"
+                                                    Grid.ColumnSpan="2"
+                                                    IsVisible="{Binding IsQueued}"
+                                                    MinHeight="32">
+                                                    <Border
+                                                        Classes="Badge Live"
+                                                        Name="QueuedBadge"
+                                                        VerticalAlignment="Center">
+                                                        <TextBlock FontWeight="SemiBold" Text="{l:Tr QueueQueued}" />
+                                                    </Border>
+                                                    <TextBlock
+                                                        Classes="Muted"
+                                                        Grid.Column="1"
+                                                        Text="{Binding QueuedSetup}"
+                                                        TextTrimming="CharacterEllipsis"
+                                                        VerticalAlignment="Center" />
+                                                </Grid>
+                                                <Button
+                                                    Classes="Outline"
+                                                    Command="{Binding CreateSetupCommand}"
+                                                    Grid.Column="1"
+                                                    IsVisible="{Binding NeedsSetup}"
+                                                    Name="CreateSetupButton">
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <c:Icon Classes="Small" Drawing="{StaticResource General.Add}" />
+                                                        <TextBlock Text="{l:Tr QueueCreateSetup}" />
+                                                    </StackPanel>
+                                                </Button>
+                                                <Button
+                                                    Classes="Primary"
+                                                    Command="{Binding AddCommand}"
+                                                    Grid.Column="1"
+                                                    IsVisible="{Binding CanQueue}"
+                                                    Name="AddButton">
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <c:Icon Classes="Small" Drawing="{StaticResource General.Add}" />
+                                                        <TextBlock Text="{l:Tr QueueAdd}" />
+                                                    </StackPanel>
+                                                </Button>
+                                            </Grid>
+                                            <Border Classes="ItemTip" IsVisible="{Binding IsOpen}">
+                                                <ContentControl Content="{Binding Card}" ContentTemplate="{StaticResource ItemTip}" />
+                                            </Border>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Panel>
+            </DockPanel>
+        </Border>
+        <!--  The queue: its objects in the order the run cycles through them, one attempt each, until each is done.  -->
+        <Border
+            Classes="Card"
+            Grid.Column="1"
+            Name="QueuePanel"
+            Padding="12">
+            <DockPanel>
+                <Grid
+                    ColumnDefinitions="Auto,*,Auto"
+                    ColumnSpacing="12"
+                    DockPanel.Dock="Top"
+                    Height="36"
+                    Margin="0,0,0,12">
+                    <TextBlock
+                        Classes="SectionTitle"
+                        Text="{l:Tr QueueTitle}"
+                        VerticalAlignment="Center" />
+                    <StackPanel
+                        Grid.Column="1"
+                        IsVisible="{Binding HasRows}"
+                        Name="QueueFigures"
+                        Orientation="Horizontal"
+                        Spacing="8"
+                        VerticalAlignment="Center">
+                        <TextBlock Classes="Muted Figures" Text="{Binding Total}" />
+                        <TextBlock Classes="Dim" Text="·" />
+                        <TextBlock Classes="Muted Figures" Text="{Binding DoneCount}" />
+                        <TextBlock Classes="Dim" Text="·" />
+                        <TextBlock Classes="Muted Figures" Text="{Binding Kamas}" />
+                    </StackPanel>
+                    <StackPanel
+                        Grid.Column="2"
+                        Orientation="Horizontal"
+                        Spacing="4"
+                        VerticalAlignment="Center">
+                        <Button
+                            Classes="Primary"
+                            Command="{Binding StartCommand}"
+                            IsVisible="{Binding !IsRunning}"
+                            Name="QueueStart"
+                            ToolTip.ShowOnDisabled="True"
+                            ToolTip.Tip="{Binding StartTip}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <c:Icon Classes="Small" Drawing="{StaticResource Run.Run}" />
+                                <TextBlock Text="{Binding StartText}" />
+                            </StackPanel>
+                        </Button>
+                        <Button
+                            AutomationProperties.Name="{l:Tr QueuePause}"
+                            Classes="Outline"
+                            Command="{Binding PauseCommand}"
+                            IsVisible="{Binding IsRunning}"
+                            Name="QueuePause"
+                            ToolTip.Tip="{l:Tr QueuePauseTip}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <c:Icon Classes="Small" Drawing="{StaticResource Run.Pause}" />
+                                <TextBlock Text="{l:Tr QueuePause}" />
+                            </StackPanel>
+                        </Button>
+                        <Button
+                            AutomationProperties.Name="{l:Tr QueueStop}"
+                            Classes="Tool"
+                            Command="{Binding StopCommand}"
+                            Name="QueueStop"
+                            ToolTip.Tip="{l:Tr QueueStopTip}">
+                            <c:Icon Drawing="{StaticResource Run.Stop}" />
+                        </Button>
+                        <Button
+                            AutomationProperties.Name="{l:Tr QueueClear}"
+                            Classes="Tool"
+                            Command="{Binding ClearCommand}"
+                            Name="QueueClear"
+                            ToolTip.Tip="{l:Tr QueueClear}">
+                            <c:Icon Drawing="{StaticResource General.Delete}" />
+                        </Button>
+                    </StackPanel>
+                </Grid>
+                <Panel>
+                    <StackPanel
+                        Classes="EmptyState"
+                        IsVisible="{Binding ShowsNoRows}"
+                        Name="NoRows">
+                        <TextBlock Classes="EmptyTitle" Text="{l:Tr QueueEmptyTitle}" />
+                        <TextBlock Text="{l:Tr QueueEmpty}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <ScrollViewer
+                        IsVisible="{Binding HasRows}"
+                        Name="QueueScroller"
+                        Padding="0,0,12,0">
+                        <ItemsControl
+                            c:ReorderDrag.Command="{Binding ReorderCommand}"
+                            ItemsSource="{Binding Rows}"
+                            Name="QueueRows">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="8" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="ch:QueueRowViewModel">
+                                    <Border
+                                        Classes="QueueCard"
+                                        Classes.Done="{Binding IsDone}"
+                                        Classes.Running="{Binding IsRunning}"
+                                        ToolTip.Placement="LeftEdgeAlignedTop"
+                                        ToolTip.ShowDelay="350">
+                                        <ToolTip.Tip>
+                                            <ContentControl
+                                                Content="{Binding Card}"
+                                                ContentTemplate="{StaticResource ItemTip}"
+                                                Width="256" />
+                                        </ToolTip.Tip>
+                                        <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="8">
+                                            <TextBlock
+                                                Classes="Dim Figures"
+                                                FontSize="11"
+                                                MinWidth="16"
+                                                Text="{Binding Place}"
+                                                TextAlignment="Center"
+                                                VerticalAlignment="Center" />
+                                            <Border
+                                                Background="{DynamicResource GhostColor}"
+                                                BorderBrush="{DynamicResource BorderColor}"
+                                                BorderThickness="1"
+                                                CornerRadius="6"
+                                                Grid.Column="1"
+                                                Height="40"
+                                                VerticalAlignment="Top"
+                                                Width="40">
+                                                <Image
+                                                    Height="32"
+                                                    RenderOptions.BitmapInterpolationMode="HighQuality"
+                                                    Source="{Binding Card.Icon}"
+                                                    Width="32" />
+                                            </Border>
+                                            <StackPanel Grid.Column="2" Spacing="4">
+                                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                                    <TextBlock
+                                                        Classes="Bright"
+                                                        FontWeight="SemiBold"
+                                                        Text="{Binding Card.Name}"
+                                                        TextTrimming="CharacterEllipsis"
+                                                        VerticalAlignment="Center" />
+                                                    <Panel Grid.Column="1">
+                                                        <Border Classes="Badge" IsVisible="{Binding IsWaiting}">
+                                                            <TextBlock Text="{Binding Status}" />
+                                                        </Border>
+                                                        <Border Classes="Badge Live" IsVisible="{Binding IsRunning}">
+                                                            <TextBlock FontWeight="SemiBold" Text="{Binding Status}" />
+                                                        </Border>
+                                                        <Border Classes="Badge Good" IsVisible="{Binding IsDone}">
+                                                            <TextBlock FontWeight="SemiBold" Text="{Binding Status}" />
+                                                        </Border>
+                                                        <Border Classes="Badge Bad" IsVisible="{Binding IsMissing}">
+                                                            <TextBlock FontWeight="SemiBold" Text="{Binding Status}" />
+                                                        </Border>
+                                                    </Panel>
+                                                </Grid>
+                                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                                    <ComboBox
+                                                        AutomationProperties.Name="{l:Tr QueueSetup}"
+                                                        ItemsSource="{Binding Setups}"
+                                                        Width="150"
+                                                        SelectedItem="{Binding ChosenSetup}">
+                                                        <ComboBox.ItemTemplate>
+                                                            <DataTemplate x:DataType="s:OptionViewModel">
+                                                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                                            </DataTemplate>
+                                                        </ComboBox.ItemTemplate>
+                                                    </ComboBox>
+                                                    <TextBlock
+                                                        Classes="Muted Figures"
+                                                        Classes.Gain="{Binding IsAllReached}"
+                                                        FontSize="11"
+                                                        Grid.Column="1"
+                                                        Text="{Binding Reached}"
+                                                        TextTrimming="CharacterEllipsis"
+                                                        VerticalAlignment="Center" />
+                                                </Grid>
+                                                <TextBlock
+                                                    Classes="Muted Figures"
+                                                    FontSize="11"
+                                                    Text="{Binding Figures}"
+                                                    TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <Grid
+                                                ColumnDefinitions="Auto,Auto"
+                                                Grid.Column="3"
+                                                RowDefinitions="Auto,Auto"
+                                                VerticalAlignment="Center">
+                                                <Button
+                                                    AutomationProperties.Name="{l:Tr QueueMoveUp}"
+                                                    Classes="Tool Small"
+                                                    Command="{Binding MoveUpCommand}"
+                                                    ToolTip.Tip="{l:Tr QueueMoveUp}">
+                                                    <c:Icon Drawing="{StaticResource General.MoveUp}" />
+                                                </Button>
+                                                <Button
+                                                    AutomationProperties.Name="{l:Tr QueueMoveDown}"
+                                                    Classes="Tool Small"
+                                                    Command="{Binding MoveDownCommand}"
+                                                    Grid.Row="1"
+                                                    ToolTip.Tip="{l:Tr QueueMoveDown}">
+                                                    <c:Icon Drawing="{StaticResource General.MoveDown}" />
+                                                </Button>
+                                                <Button
+                                                    AutomationProperties.Name="{l:Tr QueueEditSetup}"
+                                                    Classes="Tool Small"
+                                                    Command="{Binding EditSetupCommand}"
+                                                    Grid.Column="1"
+                                                    ToolTip.Tip="{l:Tr QueueEditSetup}">
+                                                    <c:Icon Drawing="{StaticResource General.Edit}" />
+                                                </Button>
+                                                <Button
+                                                    AutomationProperties.Name="{l:Tr QueueRemove}"
+                                                    Classes="Tool Small"
+                                                    Command="{Binding RemoveCommand}"
+                                                    Grid.Column="1"
+                                                    Grid.Row="1"
+                                                    ToolTip.Tip="{l:Tr QueueRemove}">
+                                                    <c:Icon Drawing="{StaticResource General.Remove}" />
+                                                </Button>
+                                            </Grid>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Panel>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

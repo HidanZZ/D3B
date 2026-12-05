@@ -4,7 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace D3B.App.ViewModels.Characters;
 
-/// <summary>An item whose smithmagic setup is saved, as the workspace lists them: its picture, its name, what the setup does, and what may be done of it: started from anywhere, copied, deleted (D603, D606, D609).</summary>
+/// <summary>A saved smithmagic setup, as the workspace lists them under their item: its item's picture, name and level above its item's first, its own name, what it does, and what may be done of it: started from anywhere, copied, deleted (D603, D606, D609, D629).</summary>
 internal sealed partial class SavedSetupViewModel : ObservableObject
 {
     private readonly Action _delete;
@@ -20,10 +20,19 @@ internal sealed partial class SavedSetupViewModel : ObservableObject
     /// <summary>Gets the item's picture, if the pack holds it.</summary>
     public IImage? Icon { get; init; }
 
-    /// <summary>Gets what the setup does, said short: its level, run and lines.</summary>
+    /// <summary>Gets the item's level, said.</summary>
+    public string Level { get; init; } = "";
+
+    /// <summary>Gets the setup's own name, such as « Exo PM ».</summary>
+    public string SetupName { get; init; } = "";
+
+    /// <summary>Gets whether the row says its item above it: the first of its item's setups.</summary>
+    public bool ShowsItem { get; init; }
+
+    /// <summary>Gets what the setup does, said short: its run and lines.</summary>
     public string Detail { get; init; } = "";
 
-    /// <summary>Gets whether it is the setup of the item in the workshop.</summary>
+    /// <summary>Gets whether it is the setup the workshop's editor shows.</summary>
     public bool IsCurrent { get; init; }
 
     /// <summary>Gets whether it may be copied to the item in the workshop, another of its type.</summary>

@@ -522,9 +522,9 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         Assert.Equal((TestPlay.RingTwinId, false, true, (decimal?)40, (decimal?)180, true), copied);
         Assert.Equal(TestPlay.RingTwinId, SmithmagicSetups.Import(exported).ItemId);
         Assert.Equal(50_000, setups.Find(TestPlay.AmuletId)!.MaxKamas);
-        Assert.Contains("Setup of Meulou Ring copied to Gobball Ring: save it to keep it", toasts);
+        Assert.Contains("Setup of Meulou Ring copied to Padgref Ring: save it to keep it", toasts);
         Assert.Contains("Setup of Moss Amulet imported", toasts);
-        Assert.Contains("Setup of Gobball Ring loaded for Gobball Ring: save it to keep it", toasts);
+        Assert.Contains("Setup of Padgref Ring loaded for Padgref Ring: save it to keep it", toasts);
         Assert.Equal(180, imported);
     }
 
@@ -1110,7 +1110,7 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
 
         Assert.Equal(3, idle.Count);
         Assert.All(idle, row => Assert.True(row.Item1));
-        Assert.Contains(idle, row => row.Item2.StartsWith("Start a run of Moss Amulet from here", StringComparison.Ordinal));
+        Assert.Contains(idle, row => row.Item2.StartsWith("Start a run of Moss Amulet · Standard from here", StringComparison.Ordinal));
         Assert.EndsWith(" is not in the bags: put one there first, it is not taken from the bank", refused, StringComparison.Ordinal);
         Assert.EndsWith(": 2 in the bags, the first one taken (id 951)", started, StringComparison.Ordinal);
         Assert.All(busy, row => Assert.Equal((false, "The character is busy with another activity or a trip"), row));
@@ -1208,6 +1208,170 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         Assert.Contains("Prix le plus ancien vu il y a 3 h", reading);
         Assert.Contains(reading, text => text.StartsWith("Relevé des prix : ", StringComparison.Ordinal) && text.EndsWith(", 3 sur 4", StringComparison.Ordinal));
         Assert.DoesNotContain(connection.Sent, request => request is MarketBuyRequest);
+    }
+
+    // A Padgref ring of the bags, each line rolled at a share of its range.
+    private static ObjectItem Padgref(int uid, double share)
+    {
+        var item = new ObjectItem { Uid = uid, ItemId = TestPlay.RingTwinId, Quantity = 1 };
+
+        foreach (var line in TestPlay.RingLines)
+            item.Effects.Add(new ObjectEffect { ActionId = line.Effect, Integer = line.Least + (int)Math.Round((Math.Max(line.Most, line.Least) - line.Least) * share) });
+
+        return item;
+    }
+
+    // The Padgref ring's setup: each line to the middle of its range, then an exo.
+    private static SmithmagicSetup PadgrefSetup(string name, ExoTarget exo)
+    {
+        return new SmithmagicSetup
+        {
+            Id = Guid.NewGuid(),
+            Name = name,
+            ItemId = TestPlay.RingTwinId,
+            Lines = [.. TestPlay.RingLines.Select(line => new RuneLine { Characteristic = line.Characteristic, Floor = line.Least + ((Math.Max(line.Most, line.Least) - line.Least + 1) / 2) })],
+            Run = SmithmagicRun.Exo,
+            Exo = exo,
+            RefreshPrices = false,
+        };
+    }
+
+    [Fact]
+    public async Task TheQueueListsTheBagsObjectsWithTheirCardAndCyclesFiveRingsOnTwoSetupsAndSaysEachEmptyState()
+    {
+        using var host = await HostAsync();
+        var setups = host.Services.GetRequiredService<SmithmagicSetups>();
+        var queues = host.Services.GetRequiredService<SmithmagicQueues>();
+        var items = host.Services.GetRequiredService<SmithmagicItems>();
+        var runner = await TestHosts.RunningAsync(host);
+        var (connection, bot) = await _play.EnterAsync(TestPlay.TreeCell + 14);
+
+        connection.Server(Beside(TestPlay.TreeCell + 14));
+        await bot.ProcessedAsync();
+
+        // Before the bags are read: the queue asks to connect.
+        var unread = new List<string>();
+
+        await DrawAsync(runner, bot, "smithmagic-queue-map", (tab, _, both) =>
+        {
+            tab.ShowQueueCommand.Execute(null);
+            unread = both("smithmagic-queue-unread");
+        });
+
+        // Runes alone in the bags: nothing to forge.
+        var bags = new InventoryContentEvent { Kamas = 4_000_000 };
+
+        bags.Objects.Add(new[] { (508, TestPlay.ActionRuneId), (509, TestPlay.MovementRuneId) }.Select(rune => new InventoryObject { Item = new ObjectItem { Uid = rune.Item1, ItemId = rune.Item2, Quantity = 40 }, Position = InventoryItem.NotWorn }));
+        connection.Server(bags);
+        await bot.ProcessedAsync();
+
+        var runesOnly = new List<string>();
+
+        await DrawAsync(runner, bot, "smithmagic-queue-runes", (tab, _, both) =>
+        {
+            tab.ShowQueueCommand.Execute(null);
+            runesOnly = both("smithmagic-queue-no-equipment");
+        });
+
+        // Five Padgref rings and the amulet: the ring's two setups, none of the amulet's.
+        var rings = new[] { (1_001, 1.0), (1_002, 0.2), (1_003, 0.6), (1_004, 0.4), (1_005, 0.8) };
+
+        foreach (var (uid, share) in rings)
+            connection.Server(new ObjectAddedEvent { Object = new InventoryObject { Item = Padgref(uid, share), Position = InventoryItem.NotWorn } });
+
+        connection.Server(new ObjectAddedEvent { Object = new InventoryObject { Item = Amulet(16, 19, 1), Position = InventoryItem.NotWorn } });
+        await bot.ProcessedAsync();
+
+        var action = setups.Save(PadgrefSetup("Exo PA", ExoTarget.ActionPoints));
+        var movement = setups.Save(PadgrefSetup("Exo PM", ExoTarget.MovementPoints));
+        var (empty, card, open) = (new List<string>(), new List<string>(), (InventoryCardViewModel?)null);
+
+        await DrawAsync(runner, bot, "smithmagic-queue-bags", (tab, _, both) =>
+        {
+            tab.ShowQueueCommand.Execute(null);
+            empty = both("smithmagic-queue-empty");
+            open = tab.Queue.Cards.Single(card => card.Uid == 1_001);
+            open.OpenCommand.Execute(null);
+            card = both("smithmagic-queue-card");
+        });
+
+        // Queued on its two setups, one ring done, one no longer in the bags; their totals so far.
+        foreach (var (uid, index) in rings.Select((ring, index) => (ring.Item1, index)))
+            queues.Update(bot.State.Key, queue => queue.Add(new SmithmagicQueueEntry { ItemUid = uid, ItemId = TestPlay.RingTwinId, SetupId = index % 2 == 0 ? action.Id : movement.Id }));
+
+        queues.Update(bot.State.Key, queue => queue.With(1_005, entry => entry with { Status = SmithmagicQueueStatus.Done }).Add(new SmithmagicQueueEntry { ItemUid = 1_006, ItemId = TestPlay.RingTwinId, SetupId = movement.Id }));
+
+        var at = _play.Time.GetUtcNow();
+
+        foreach (var (uid, runes) in new[] { (1_001, 6), (1_002, 3), (1_005, 9) })
+        {
+            for (var rune = 0; rune < runes; rune++)
+                items.Add(new SmithmagicItemKey(uid, TestPlay.RingTwinId), new SmithmagicStep(TestPlay.ActionRuneId, 1, 0, 0, ForgeOutcome.EC, 0, 180_000, at), TimeSpan.FromSeconds(2), (1, 180_000, Guid.Empty));
+        }
+
+        // The queue's run: the first ring put in the open workshop, its exo rune passed, its result not back yet.
+        connection.Server(new WorkshopStartedEvent { SkillId = TestPlay.JewelmagusSkillId });
+        await bot.ProcessedAsync();
+
+        var activity = new SmithmagicActivity(_play.Tables, setups, _prices, null, null, _game.Texts, items, queues);
+        var run = bot.StartActivity(activity);
+
+        Assert.Equal(new ExchangeObjectMoveRequest { Uid = 1_001, Quantity = 1 }, await TestWalks.SentAsync(_play, connection, 1));
+
+        var added = new ExchangeObjectsAddedEvent { MagicPool = 0 };
+
+        added.Objects.Add(new InventoryObject { Item = Padgref(1_001, 1.0), Position = InventoryItem.NotWorn });
+        connection.Server(added);
+        Assert.Equal(508, Assert.IsType<ExchangeObjectUseInWorkshopRequest>(await TestWalks.SentAsync(_play, connection, 2)).Uid);
+
+        // The sixth was not found as the cycle passed it.
+        queues.Update(bot.State.Key, queue => queue.With(1_006, entry => entry with { Status = SmithmagicQueueStatus.Missing }));
+
+        var (queued, rows, picker) = (new List<string>(), (IReadOnlyList<QueueRowViewModel>)[], new List<string>());
+
+        await DrawAsync(runner, bot, "smithmagic-queue-workshop", (tab, _, both) =>
+        {
+            tab.ShowQueueCommand.Execute(null);
+            queued = both("smithmagic-queue-running");
+            rows = tab.Queue.Rows;
+
+            // The second ring's setup, opened from its row: the editor, its setup picker above it.
+            rows[1].EditSetupCommand.Execute(null);
+            picker = both("smithmagic-queue-picker");
+        });
+
+        run.Stop();
+        connection.Server(Result(SmithmagicResult.Failure, Padgref(1_001, 1.0)));
+        await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion);
+
+        Assert.Contains("Sac pas encore lu", unread);
+        Assert.Contains("Rien à forgemager", runesOnly);
+        Assert.Contains("La file est vide", empty);
+        Assert.Equal(["Amulette en Mousse", "Anneau de Padgref"], empty.Where(text => text is "Anneau de Padgref" or "Amulette en Mousse").Distinct());
+        Assert.Contains("Créer un réglage", empty);
+
+        // The open card, as the game's tooltip: its set in yellow, then its effects.
+        Assert.NotNull(open);
+        Assert.Contains("Panoplie de Padgref", card);
+        Assert.Contains("EFFETS", card);
+        Assert.Contains("100 Vitalité", card);
+        Assert.Contains("Niveau 110 · Anneau", card);
+
+        // The rows in the queue's order, the first running, the last done.
+        Assert.Equal([1_001, 1_002, 1_003, 1_004, 1_005, 1_006], rows.Select(row => row.Uid));
+        Assert.Equal((true, false, true, true), (rows[0].IsRunning, rows[1].IsRunning, rows[4].IsDone, rows[5].IsMissing));
+        Assert.Contains("Introuvable", queued);
+        Assert.Contains("En cours", queued);
+        Assert.Contains("Terminé", queued);
+        Assert.Contains("10/10 à l'objectif", queued);
+        Assert.Contains("Exo PM", queued);
+        Assert.Contains("Exo PM", picker);
+        Assert.Contains("Retour à la file", picker);
+    }
+
+    private static SmithmagicResultEvent Result(SmithmagicResult result, ObjectItem item)
+    {
+        return new SmithmagicResultEvent { Result = result, Details = new SmithmagicDetails { Item = item, MagicPool = 0, Change = SmithmagicDetails.Types.MagicPoolChange.Unchanged } };
     }
 
     // What is on the workshop's map, the character beside its tree, which the tests list as the workshop.

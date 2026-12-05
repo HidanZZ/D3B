@@ -1298,3 +1298,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D626](decisions/d623-smithmagic-fixes.md#d626-a-marketplace-is-left-once-the-client-had-its-display-time-a-profiles-smithmagic-shows-its-costs-and-a-restock-lists-only-the-runes-it-buys) A marketplace is left once the client had its display time, a profile's smithmagic shows its costs, and a restock lists only the runes it buys (2026-12-04)
 - [D627](decisions/d623-smithmagic-fixes.md#d627-each-objects-smithmagic-totals-are-kept-by-its-uid-and-a-run-started-again-on-it-goes-on-with-them) Each object's smithmagic totals are kept by its uid, and a run started again on it goes on with them (2026-12-04)
 - [D628](decisions/d623-smithmagic-fixes.md#d628-a-journey-tries-a-change-again-up-to-3-times-when-the-client-did-not-follow-its-walk-as-when-another-player-goes-through-the-same-door) A journey tries a change again, up to 3 times, when the client did not follow its walk, as when another player goes through the same door (2026-12-04)
+
+## The smithmagic queue (D629)
+
+- [D629](decisions/d629-smithmagic-queue.md#d629-a-characters-smithmagic-queue-cycles-through-objects-of-its-bags-one-attempt-each-until-each-is-done-and-an-item-keeps-several-named-setups) A character's smithmagic queue cycles through objects of its bags, one attempt each, until each is done, and an item keeps several named setups (2026-12-05)

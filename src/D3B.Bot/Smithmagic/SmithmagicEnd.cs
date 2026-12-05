@@ -33,4 +33,7 @@ public enum SmithmagicEnd
 
     /// <summary>A rune the run chose was out, and its setup does not restock: <see cref="SmithmagicSession.EndCharacteristic"/> is its line (D625).</summary>
     RuneOut,
+
+    /// <summary>Every object of the character's queue is done, or was not found (D629).</summary>
+    QueueDone,
 }

@@ -625,7 +625,14 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   replaced whole after each rune (D606). A profile plays it through its behavior: the app reads the run's
   `BotActivity.Playing`, the activity a behavior's node plays or last played, for its panel (D626). Each rune is added to
   its object's totals, by its uid and item (`SmithmagicItems`, kept in the database's `SmithmagicItems` by
-  `SmithmagicItemRecorder`), which a run started again on the object goes on with, its exo run too (D627).
+  `SmithmagicItemRecorder`), which a run started again on the object goes on with, its exo run too (D627). An item keeps
+  several named setups, one chosen (`SmithmagicSetups`: `studio/smithmagic/<itemId>.json` holding `{ ItemId, Chosen,
+  Setups[] }`, a file of one setup read as the first, named from its run, and written again; D629). A character's queue
+  (`SmithmagicQueues`, `SmithmagicQueueState`, `studio/smithmagic/queues/<account>-<character>.json`) lists objects of its
+  bags by uid, each with a setup of its item; a run of a character whose queue holds an object not done plays it
+  (`SmithmagicActivity.PlaysQueue`): one attempt an object, the lines then one exo rune for an exo setup, the whole run for a
+  standard one, the workshop's object taken back to the bags (`WorkshopEntry.TakeOutAsync`) and the next put in, cycling
+  until each is done, an object not found passed with a note, each object with its own session (D629).
 - **The marketplaces' prices** (D605), in `D3B.Bot.Market`, registered by `MarketModule`: `MarketObserver`, a game observer,
   records every item's offers a marketplace lists through D3B, the player's browsing included, as its cheapest price of one and
   the lot it comes from (`MarketPrices.Cheapest`), into `ItemPrices`, by game server (`GameAccount.ServerId`, from the connection
@@ -925,6 +932,8 @@ Built at step 2 (D24 to D33):
   is never used.
 - Items' possible effects (D603), pack format 17: `ItemEffectCatalog` (`items/effects`), every item's `possibleEffects`, effect and
   dice, which smithmagic reads equipment's lines and runes' bonuses from (`SmithmagicTables`).
+- Item sets (D629), an optional entry of pack format 17: `ItemSetCatalog` (`items/sets`), each set's name and its items,
+  which the smithmagic queue's item cards name; a pack written before has none, and the cards then show no set.
 
 ## Desktop app
 
@@ -1266,6 +1275,16 @@ bottom panel and the Details hidden until needed.
   idle bot on a price trip (`IPriceTrips`, « Fetch prices at the HDV »), disabled with its reason otherwise; the run's panel
   follows that trip as a run's (« Reading prices 12/40 »), the workspace staying while it goes; the costs say the oldest price's
   age, and the Restock section holds the setup's refresh before a run and its hours.
+- The smithmagic queue (D629): the character's tab has a third segment, Queue, beside Workshop and Map
+  (`SmithmagicQueueView`, `SmithmagicQueueViewModel`), chosen until the player picks another. Its inventory lists the
+  forgeable objects of the bags as cards, searched by name or set and filtered by type, each opening the game's tooltip
+  (`ItemCardViewModel`, `EffectLineViewModel`: picture, name, level and type, its set from the pack's `items/sets`, its
+  effects as the client's descriptions say them, `EffectTemplate`), queued with a setup of its item or given one first; its
+  queue lists the rows in order (`QueueRowViewModel`: its setup, its lines at target, exo tries and kamas from
+  `SmithmagicItems`, its status, the one forged now lit), moved by drag or arrows, removed, or emptied after a question; the
+  header sums them and starts, pauses and stops the run. A setup made or edited from the queue opens in the workspace's
+  editor, a bar leading back. The workspace's editor picks the item's setup, makes one (empty or a copy), renames and
+  deletes it; its saved setups are grouped by item.
 - **The craft and farming pages** (D611, `D3B.App.ViewModels.Crafting`, `D3B.App.ViewModels.Farming`, `CraftView`, `FarmingView`):
   two tabs of the editor, opened by the Library's header (a hammer, crossed swords), the View menu and the palette, read while
   they show, made again only when an input, a price, the loot or the language changed. They read the host through

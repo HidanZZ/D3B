@@ -5331,4 +5331,208 @@ Historique des ventes lu {5}</value>
   <data name="ItemTotalsResetConfirm" xml:space="preserve">
     <value>Remettre à zéro</value>
   </data>
+  <data name="SetupPickerLabel" xml:space="preserve">
+    <value>Réglage</value>
+  </data>
+  <data name="SetupRename" xml:space="preserve">
+    <value>Renommer le réglage</value>
+  </data>
+  <data name="SetupRenameConfirm" xml:space="preserve">
+    <value>Garder ce nom</value>
+  </data>
+  <data name="SetupNew" xml:space="preserve">
+    <value>Nouveau réglage</value>
+  </data>
+  <data name="SetupNewTip" xml:space="preserve">
+    <value>Nouveau réglage pour cet objet, depuis les valeurs par défaut</value>
+  </data>
+  <data name="SetupNewName" xml:space="preserve">
+    <value>Nouveau réglage</value>
+  </data>
+  <data name="SetupDuplicate" xml:space="preserve">
+    <value>Dupliquer le réglage</value>
+  </data>
+  <data name="SetupDuplicateTip" xml:space="preserve">
+    <value>Nouveau réglage, copie de celui-ci</value>
+  </data>
+  <data name="SetupCopyName" xml:space="preserve">
+    <value>{0} (copie)</value>
+  </data>
+  <data name="SetupDelete" xml:space="preserve">
+    <value>Supprimer le réglage</value>
+  </data>
+  <data name="SetupDeleteTitle" xml:space="preserve">
+    <value>Supprimer ce réglage ?</value>
+  </data>
+  <data name="SetupDeleteDetail" xml:space="preserve">
+    <value>Le réglage « {0} » de {1} sera supprimé. Un objet de la file qui l'utilise sera forgé avec un autre réglage de son objet.</value>
+  </data>
+  <data name="SetupDeleteConfirm" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="SummaryQueueDone" xml:space="preserve">
+    <value>File terminée : chaque objet est terminé</value>
+  </data>
+  <data name="ToastSmithmagicQueueDone" xml:space="preserve">
+    <value>{0} : file de forgemagie terminée</value>
+  </data>
+  <data name="EffectNamed" xml:space="preserve">
+    <value>Effet {0} : {1}</value>
+  </data>
+  <data name="QueueEditing" xml:space="preserve">
+    <value>Réglage ouvert depuis la file, pour un objet du sac.</value>
+  </data>
+  <data name="QueueBack" xml:space="preserve">
+    <value>Retour à la file</value>
+  </data>
+  <data name="QueueTab" xml:space="preserve">
+    <value>File d'attente</value>
+  </data>
+  <data name="QueueTitle" xml:space="preserve">
+    <value>File</value>
+  </data>
+  <data name="QueueInventory" xml:space="preserve">
+    <value>Inventaire</value>
+  </data>
+  <data name="QueueAllTypes" xml:space="preserve">
+    <value>Tous les types</value>
+  </data>
+  <data name="QueueSearch" xml:space="preserve">
+    <value>Objet ou panoplie</value>
+  </data>
+  <data name="QueueTypeFilter" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="QueueEffects" xml:space="preserve">
+    <value>EFFETS</value>
+  </data>
+  <data name="QueueDetails" xml:space="preserve">
+    <value>Voir les effets</value>
+  </data>
+  <data name="QueueSetup" xml:space="preserve">
+    <value>Réglage</value>
+  </data>
+  <data name="QueueNoSetup" xml:space="preserve">
+    <value>Aucun réglage</value>
+  </data>
+  <data name="QueueNoSetupYet" xml:space="preserve">
+    <value>Aucun réglage pour cet objet</value>
+  </data>
+  <data name="QueueCreateSetup" xml:space="preserve">
+    <value>Créer un réglage</value>
+  </data>
+  <data name="QueueAdd" xml:space="preserve">
+    <value>Ajouter</value>
+  </data>
+  <data name="QueueQueued" xml:space="preserve">
+    <value>Dans la file</value>
+  </data>
+  <data name="QueueStatusDone" xml:space="preserve">
+    <value>Terminé</value>
+  </data>
+  <data name="QueueStatusMissing" xml:space="preserve">
+    <value>Introuvable</value>
+  </data>
+  <data name="QueueStatusRunning" xml:space="preserve">
+    <value>En cours</value>
+  </data>
+  <data name="QueueStatusWaiting" xml:space="preserve">
+    <value>En attente</value>
+  </data>
+  <data name="QueueTotalOne" xml:space="preserve">
+    <value>{0:N0} objet</value>
+  </data>
+  <data name="QueueTotalOther" xml:space="preserve">
+    <value>{0:N0} objets</value>
+  </data>
+  <data name="QueueDoneCount" xml:space="preserve">
+    <value>{0}/{1} terminés</value>
+  </data>
+  <data name="QueueNoRune" xml:space="preserve">
+    <value>Aucune rune passée</value>
+  </data>
+  <data name="QueueMoreEffects" xml:space="preserve">
+    <value>+{0}</value>
+  </data>
+  <data name="QueueStart" xml:space="preserve">
+    <value>Lancer</value>
+  </data>
+  <data name="QueueResume" xml:space="preserve">
+    <value>Reprendre</value>
+  </data>
+  <data name="QueueStartTip" xml:space="preserve">
+    <value>Forgemager les objets de la file, un essai chacun à tour de rôle, jusqu'à ce que chacun soit terminé</value>
+  </data>
+  <data name="QueueResumeTip" xml:space="preserve">
+    <value>Reprendre à l'objet où la file en était</value>
+  </data>
+  <data name="QueueStartOffline" xml:space="preserve">
+    <value>Connectez le personnage pour lancer la file</value>
+  </data>
+  <data name="QueueStartRunning" xml:space="preserve">
+    <value>La file est en cours</value>
+  </data>
+  <data name="QueueStartNothing" xml:space="preserve">
+    <value>Chaque objet de la file est terminé</value>
+  </data>
+  <data name="QueuePause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="QueuePauseTip" xml:space="preserve">
+    <value>Mettre en pause : la file reprendra à cet objet</value>
+  </data>
+  <data name="QueueStop" xml:space="preserve">
+    <value>Arrêter</value>
+  </data>
+  <data name="QueueStopTip" xml:space="preserve">
+    <value>Arrêter : la file repartira de son premier objet en attente</value>
+  </data>
+  <data name="QueueClear" xml:space="preserve">
+    <value>Vider la file</value>
+  </data>
+  <data name="QueueClearTitle" xml:space="preserve">
+    <value>Vider la file ?</value>
+  </data>
+  <data name="QueueClearDetailOne" xml:space="preserve">
+    <value>{0:N0} objet sera retiré de la file. Ses totaux sont conservés.</value>
+  </data>
+  <data name="QueueClearDetailOther" xml:space="preserve">
+    <value>{0:N0} objets seront retirés de la file. Leurs totaux sont conservés.</value>
+  </data>
+  <data name="QueueClearConfirm" xml:space="preserve">
+    <value>Vider</value>
+  </data>
+  <data name="QueueEmptyTitle" xml:space="preserve">
+    <value>La file est vide</value>
+  </data>
+  <data name="QueueEmpty" xml:space="preserve">
+    <value>Ajoutez des objets depuis l'inventaire : le bot les forgemage un essai chacun, à tour de rôle, jusqu'à ce que chacun soit terminé.</value>
+  </data>
+  <data name="QueueNoInventoryTitle" xml:space="preserve">
+    <value>Sac pas encore lu</value>
+  </data>
+  <data name="QueueNoInventory" xml:space="preserve">
+    <value>Connectez le personnage : son sac est lu à son entrée en jeu.</value>
+  </data>
+  <data name="QueueNoEquipmentTitle" xml:space="preserve">
+    <value>Rien à forgemager</value>
+  </data>
+  <data name="QueueNoEquipment" xml:space="preserve">
+    <value>Le sac ne contient aucun équipement forgemageable. Les objets équipés ne sont pas listés.</value>
+  </data>
+  <data name="QueueNoMatch" xml:space="preserve">
+    <value>Aucun objet ne correspond à la recherche</value>
+  </data>
+  <data name="QueueMoveUp" xml:space="preserve">
+    <value>Monter</value>
+  </data>
+  <data name="QueueMoveDown" xml:space="preserve">
+    <value>Descendre</value>
+  </data>
+  <data name="QueueEditSetup" xml:space="preserve">
+    <value>Modifier le réglage</value>
+  </data>
+  <data name="QueueRemove" xml:space="preserve">
+    <value>Retirer</value>
+  </data>
 </root>

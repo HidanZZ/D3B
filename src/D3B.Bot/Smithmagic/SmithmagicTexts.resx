@@ -263,4 +263,31 @@
   <data name="NoteSlotLeft" xml:space="preserve">
     <value>{0} stayed in the workshop's rune slot: the workshop is opened again before the next rune</value>
   </data>
+  <data name="SetupStandard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="SetupExo" xml:space="preserve">
+    <value>Exo {0}</value>
+  </data>
+  <data name="SetupExoActionPoints" xml:space="preserve">
+    <value>AP</value>
+  </data>
+  <data name="SetupExoMovementPoints" xml:space="preserve">
+    <value>MP</value>
+  </data>
+  <data name="SetupExoRange" xml:space="preserve">
+    <value>Range</value>
+  </data>
+  <data name="SetupExoSummons" xml:space="preserve">
+    <value>Summon</value>
+  </data>
+  <data name="SetupExoSpellDamage" xml:space="preserve">
+    <value>Spell Dmg</value>
+  </data>
+  <data name="NoteQueueMissing" xml:space="preserve">
+    <value>{0} is neither in the bags nor in the workshop: the queue goes on without it</value>
+  </data>
+  <data name="EndedQueue" xml:space="preserve">
+    <value>Queue done: {0} items finished after {1} runes</value>
+  </data>
 </root>

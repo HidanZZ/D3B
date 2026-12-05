@@ -204,6 +204,29 @@
             RowDefinitions="Auto,Auto"
             RowSpacing="16">
             <StackPanel Name="Main" Spacing="12">
+                <!--  The editor opened from the queue for an item of the bags: what it shows, and the way back (D629).  -->
+                <Border
+                    Classes="Notice"
+                    IsVisible="{Binding IsEditingQueued}"
+                    Name="QueueEditBar">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                        <c:Icon
+                            Classes="Small"
+                            Drawing="{StaticResource Status.Info}"
+                            VerticalAlignment="Center" />
+                        <TextBlock
+                            Grid.Column="1"
+                            Text="{l:Tr QueueEditing}"
+                            TextWrapping="Wrap"
+                            VerticalAlignment="Center" />
+                        <Button
+                            Classes="Outline"
+                            Command="{Binding ReturnToQueueCommand}"
+                            Content="{l:Tr QueueBack}"
+                            Grid.Column="2"
+                            Name="QueueBackButton" />
+                    </Grid>
+                </Border>
                 <!--  No item in a workshop: what to do (D543); while a restock takes it out, where it is (D607).  -->
                 <Border Classes="Panel" IsVisible="{Binding ShowsEmpty}">
                     <StackPanel Classes="EmptyState" Margin="0,24">
@@ -322,6 +345,108 @@
                                     <ToolTip.Tip>
                                         <c:KeyTip Keys="Ctrl S" Text="{l:Tr ItemSetupSaveTip}" />
                                     </ToolTip.Tip>
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                        <!--  The item's setups: the one opened, a new one or a copy, renamed or deleted (D629).  -->
+                        <Grid
+                            ColumnDefinitions="Auto,*,Auto"
+                            ColumnSpacing="8"
+                            Name="SetupPicker">
+                            <TextBlock
+                                Classes="Muted"
+                                Text="{l:Tr SetupPickerLabel}"
+                                VerticalAlignment="Center" />
+                            <ComboBox
+                                AutomationProperties.Name="{l:Tr SetupPickerLabel}"
+                                Grid.Column="1"
+                                HorizontalAlignment="Stretch"
+                                IsVisible="{Binding !IsRenaming}"
+                                ItemsSource="{Binding SetupChoices}"
+                                Name="SetupChoice"
+                                SelectedItem="{Binding ChosenSetup}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="s:OptionViewModel">
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <TextBlock
+                                                FontWeight="SemiBold"
+                                                Text="{Binding Name}"
+                                                TextTrimming="CharacterEllipsis" />
+                                            <TextBlock
+                                                Classes="Muted"
+                                                FontSize="11"
+                                                IsVisible="{Binding Detail, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                Text="{Binding Detail}"
+                                                VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <TextBox
+                                AutomationProperties.Name="{l:Tr SetupRename}"
+                                Grid.Column="1"
+                                IsVisible="{Binding IsRenaming}"
+                                MaxLength="40"
+                                Name="SetupRenameBox"
+                                Text="{Binding RenameText}">
+                                <TextBox.KeyBindings>
+                                    <KeyBinding Command="{Binding CommitRenameCommand}" Gesture="Enter" />
+                                    <KeyBinding Command="{Binding CancelRenameCommand}" Gesture="Escape" />
+                                </TextBox.KeyBindings>
+                            </TextBox>
+                            <StackPanel
+                                Grid.Column="2"
+                                IsVisible="{Binding !IsRenaming}"
+                                Orientation="Horizontal"
+                                Spacing="2">
+                                <Button
+                                    AutomationProperties.Name="{l:Tr SetupNew}"
+                                    Classes="Tool"
+                                    Command="{Binding NewSetupCommand}"
+                                    Name="SetupNewButton"
+                                    ToolTip.Tip="{l:Tr SetupNewTip}">
+                                    <c:Icon Drawing="{StaticResource General.Add}" />
+                                </Button>
+                                <Button
+                                    AutomationProperties.Name="{l:Tr SetupDuplicate}"
+                                    Classes="Tool"
+                                    Command="{Binding CopySetupCommand}"
+                                    ToolTip.Tip="{l:Tr SetupDuplicateTip}">
+                                    <c:Icon Drawing="{StaticResource General.Copy}" />
+                                </Button>
+                                <Button
+                                    AutomationProperties.Name="{l:Tr SetupRename}"
+                                    Classes="Tool"
+                                    Command="{Binding StartRenameCommand}"
+                                    ToolTip.Tip="{l:Tr SetupRename}">
+                                    <c:Icon Drawing="{StaticResource General.Edit}" />
+                                </Button>
+                                <Button
+                                    AutomationProperties.Name="{l:Tr SetupDelete}"
+                                    Classes="Tool"
+                                    Command="{Binding DeleteSetupCommand}"
+                                    ToolTip.Tip="{l:Tr SetupDelete}">
+                                    <c:Icon Drawing="{StaticResource General.Delete}" />
+                                </Button>
+                            </StackPanel>
+                            <StackPanel
+                                Grid.Column="2"
+                                IsVisible="{Binding IsRenaming}"
+                                Orientation="Horizontal"
+                                Spacing="2">
+                                <Button
+                                    AutomationProperties.Name="{l:Tr SetupRenameConfirm}"
+                                    Classes="Tool"
+                                    Command="{Binding CommitRenameCommand}"
+                                    ToolTip.Tip="{l:Tr SetupRenameConfirm}">
+                                    <c:Icon Drawing="{StaticResource Status.Success}" />
+                                </Button>
+                                <Button
+                                    AutomationProperties.Name="{l:Tr Cancel}"
+                                    Classes="Tool"
+                                    Command="{Binding CancelRenameCommand}"
+                                    ToolTip.Tip="{l:Tr Cancel}">
+                                    <c:Icon Drawing="{StaticResource General.Close}" />
                                 </Button>
                             </StackPanel>
                         </Grid>
@@ -1490,55 +1615,80 @@
                         <ItemsControl ItemsSource="{Binding SavedSetups}" Name="SavedRows">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="ch:SavedSetupViewModel">
-                                    <Border Classes="SavedRow" Classes.Current="{Binding IsCurrent}">
-                                        <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="8">
+                                    <StackPanel Spacing="4">
+                                        <Grid
+                                            ColumnDefinitions="Auto,*,Auto"
+                                            ColumnSpacing="8"
+                                            IsVisible="{Binding ShowsItem}"
+                                            Margin="0,4,0,0">
                                             <Image
                                                 Height="24"
                                                 RenderOptions.BitmapInterpolationMode="HighQuality"
                                                 Source="{Binding Icon}"
                                                 VerticalAlignment="Center"
                                                 Width="24" />
-                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                <TextBlock
-                                                    FontSize="12"
-                                                    Text="{Binding Name}"
-                                                    TextTrimming="CharacterEllipsis"
-                                                    ToolTip.Tip="{Binding Name}" />
-                                                <TextBlock
-                                                    Classes="Muted"
-                                                    FontSize="11"
-                                                    Text="{Binding Detail}"
-                                                    TextTrimming="CharacterEllipsis" />
-                                            </StackPanel>
-                                            <Button
-                                                AutomationProperties.Name="{l:Tr SetupStart}"
-                                                Classes="Tool Small"
-                                                Command="{Binding StartCommand}"
+                                            <TextBlock
+                                                FontSize="12"
+                                                FontWeight="SemiBold"
+                                                Grid.Column="1"
+                                                Text="{Binding Name}"
+                                                TextTrimming="CharacterEllipsis"
+                                                ToolTip.Tip="{Binding Name}"
+                                                VerticalAlignment="Center" />
+                                            <TextBlock
+                                                Classes="Muted Figures"
+                                                FontSize="11"
                                                 Grid.Column="2"
-                                                Name="SetupStartButton"
-                                                ToolTip.ShowOnDisabled="True"
-                                                ToolTip.Tip="{Binding StartTip}">
-                                                <c:Icon Drawing="{StaticResource Run.Run}" />
-                                            </Button>
-                                            <Button
-                                                AutomationProperties.Name="{Binding CopyTip}"
-                                                Classes="Tool Small"
-                                                Command="{Binding CopyHereCommand}"
-                                                Grid.Column="3"
-                                                IsVisible="{Binding CanCopyHere}"
-                                                ToolTip.Tip="{Binding CopyTip}">
-                                                <c:Icon Drawing="{StaticResource General.Copy}" />
-                                            </Button>
-                                            <Button
-                                                AutomationProperties.Name="{l:Tr ItemSetupDelete}"
-                                                Classes="Tool Small"
-                                                Command="{Binding DeleteCommand}"
-                                                Grid.Column="4"
-                                                ToolTip.Tip="{l:Tr ItemSetupDelete}">
-                                                <c:Icon Drawing="{StaticResource General.Delete}" />
-                                            </Button>
+                                                Text="{Binding Level}"
+                                                VerticalAlignment="Center" />
                                         </Grid>
-                                    </Border>
+                                        <Border
+                                            Classes="SavedRow"
+                                            Classes.Current="{Binding IsCurrent}"
+                                            Margin="32,0,0,0">
+                                            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8">
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock
+                                                        FontSize="12"
+                                                        Text="{Binding SetupName}"
+                                                        TextTrimming="CharacterEllipsis"
+                                                        ToolTip.Tip="{Binding SetupName}" />
+                                                    <TextBlock
+                                                        Classes="Muted"
+                                                        FontSize="11"
+                                                        Text="{Binding Detail}"
+                                                        TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                                <Button
+                                                    AutomationProperties.Name="{l:Tr SetupStart}"
+                                                    Classes="Tool Small"
+                                                    Command="{Binding StartCommand}"
+                                                    Grid.Column="1"
+                                                    Name="SetupStartButton"
+                                                    ToolTip.ShowOnDisabled="True"
+                                                    ToolTip.Tip="{Binding StartTip}">
+                                                    <c:Icon Drawing="{StaticResource Run.Run}" />
+                                                </Button>
+                                                <Button
+                                                    AutomationProperties.Name="{Binding CopyTip}"
+                                                    Classes="Tool Small"
+                                                    Command="{Binding CopyHereCommand}"
+                                                    Grid.Column="2"
+                                                    IsVisible="{Binding CanCopyHere}"
+                                                    ToolTip.Tip="{Binding CopyTip}">
+                                                    <c:Icon Drawing="{StaticResource General.Copy}" />
+                                                </Button>
+                                                <Button
+                                                    AutomationProperties.Name="{l:Tr ItemSetupDelete}"
+                                                    Classes="Tool Small"
+                                                    Command="{Binding DeleteCommand}"
+                                                    Grid.Column="3"
+                                                    ToolTip.Tip="{l:Tr ItemSetupDelete}">
+                                                    <c:Icon Drawing="{StaticResource General.Delete}" />
+                                                </Button>
+                                            </Grid>
+                                        </Border>
+                                    </StackPanel>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>

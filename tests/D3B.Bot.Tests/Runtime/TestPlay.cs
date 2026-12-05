@@ -202,6 +202,13 @@ internal sealed class TestPlay : IAsyncDisposable
     // Another ring, of the same lines, which a ring's setup is copied to.
     public const int RingTwinId = 9_001;
 
+    // The other ring's set, and its name's text, which the app's texts give (D629).
+    public const int RingSetId = 1;
+    public const int RingSetNameId = 1_201;
+
+    // An effect's description is the text of this plus its id: « #1{{~1~2 à }}#2 Vitalité », which the app's texts give (D629).
+    public const int EffectDescriptions = 2_000;
+
     public static readonly (int Effect, int Characteristic, float PowerRate, int Least, int Most, int Rune, int Bonus)[] RingLines =
     [
         (118, 10, 1, 26, 40, 1_519, 1),
@@ -570,12 +577,13 @@ internal sealed class TestPlay : IAsyncDisposable
             [
                 new(97, 0, 0, '\0', 2, 1, 0, 0, 0, 0, EffectProperties.UseInFight),
                 new(108, 0, 0, '\0', 2, 2, 0, 0, 0, 0, EffectProperties.UseInFight),
-                new(ActionEffect, 0, 1, '+', 0, -1, 1, 0, 100, 0, EffectProperties.None),
-                new(ChanceEffect, 0, 13, '+', 0, -1, 1, 0, 1, 0, EffectProperties.None),
-                new(VitalityEffect, 0, 11, '+', 0, -1, 1, 0, 0.2f, 0, EffectProperties.None),
-                new(MovementEffect, 0, 23, '+', 0, -1, 1, 0, 90, 0, EffectProperties.None),
-                .. RingLines.Where(line => line.Effect != VitalityEffect).Select(line => new Effect(line.Effect, 0, line.Characteristic, '+', 0, -1, 1, 0, line.PowerRate, 0, EffectProperties.None)),
+                new(ActionEffect, EffectDescriptions + ActionEffect, 1, '+', 0, -1, 1, 0, 100, 0, EffectProperties.None),
+                new(ChanceEffect, EffectDescriptions + ChanceEffect, 13, '+', 0, -1, 1, 0, 1, 0, EffectProperties.None),
+                new(VitalityEffect, EffectDescriptions + VitalityEffect, 11, '+', 0, -1, 1, 0, 0.2f, 0, EffectProperties.None),
+                new(MovementEffect, EffectDescriptions + MovementEffect, 23, '+', 0, -1, 1, 0, 90, 0, EffectProperties.None),
+                .. RingLines.Where(line => line.Effect != VitalityEffect).Select(line => new Effect(line.Effect, EffectDescriptions + line.Effect, line.Characteristic, '+', 0, -1, 1, 0, line.PowerRate, 0, EffectProperties.None)),
             ]).OrderBy(effect => effect.Id).ToArray()));
+            writer.Add(ItemSetCatalog.EntryName, new ItemSetCatalog(new[] { new ItemSet(RingSetId, RingSetNameId) }, new[] { new ItemSetMember(RingTwinId, RingSetId) }));
             writer.Add(MonsterCatalog.EntryName, new MonsterCatalog(
                 new[] { new Monster { Id = LarvaId, FirstGrade = 0, GradeCount = 2 }, new Monster { Id = MuldoId, Race = MuldoRace, FirstGrade = 2, GradeCount = 1 }, new Monster { Id = ArchmonsterId, Properties = MonsterProperties.IsMiniBoss, FirstGrade = 3, GradeCount = 1 } },
                 new[] { new MonsterGrade { Grade = 1, Level = 10 }, new MonsterGrade { Grade = 2, Level = 14 }, new MonsterGrade { Grade = 1, Level = 62 }, new MonsterGrade { Grade = 1, Level = 12 } },

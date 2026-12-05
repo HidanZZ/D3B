@@ -5331,4 +5331,208 @@ Historial de ventas leído {5}</value>
   <data name="ItemTotalsResetConfirm" xml:space="preserve">
     <value>Poner a cero</value>
   </data>
+  <data name="SetupPickerLabel" xml:space="preserve">
+    <value>Ajuste</value>
+  </data>
+  <data name="SetupRename" xml:space="preserve">
+    <value>Renombrar el ajuste</value>
+  </data>
+  <data name="SetupRenameConfirm" xml:space="preserve">
+    <value>Guardar este nombre</value>
+  </data>
+  <data name="SetupNew" xml:space="preserve">
+    <value>Nuevo ajuste</value>
+  </data>
+  <data name="SetupNewTip" xml:space="preserve">
+    <value>Nuevo ajuste para este objeto, desde los valores por defecto</value>
+  </data>
+  <data name="SetupNewName" xml:space="preserve">
+    <value>Nuevo ajuste</value>
+  </data>
+  <data name="SetupDuplicate" xml:space="preserve">
+    <value>Duplicar el ajuste</value>
+  </data>
+  <data name="SetupDuplicateTip" xml:space="preserve">
+    <value>Nuevo ajuste, copia de este</value>
+  </data>
+  <data name="SetupCopyName" xml:space="preserve">
+    <value>{0} (copia)</value>
+  </data>
+  <data name="SetupDelete" xml:space="preserve">
+    <value>Eliminar el ajuste</value>
+  </data>
+  <data name="SetupDeleteTitle" xml:space="preserve">
+    <value>¿Eliminar este ajuste?</value>
+  </data>
+  <data name="SetupDeleteDetail" xml:space="preserve">
+    <value>El ajuste «{0}» de {1} se eliminará. Un objeto de la cola que lo use se forjará con otro ajuste de su objeto.</value>
+  </data>
+  <data name="SetupDeleteConfirm" xml:space="preserve">
+    <value>Eliminar</value>
+  </data>
+  <data name="SummaryQueueDone" xml:space="preserve">
+    <value>Cola terminada: cada objeto está terminado</value>
+  </data>
+  <data name="ToastSmithmagicQueueDone" xml:space="preserve">
+    <value>{0}: cola de forjamagia terminada</value>
+  </data>
+  <data name="EffectNamed" xml:space="preserve">
+    <value>Efecto {0}: {1}</value>
+  </data>
+  <data name="QueueEditing" xml:space="preserve">
+    <value>Ajuste abierto desde la cola, para un objeto de la bolsa.</value>
+  </data>
+  <data name="QueueBack" xml:space="preserve">
+    <value>Volver a la cola</value>
+  </data>
+  <data name="QueueTab" xml:space="preserve">
+    <value>Cola</value>
+  </data>
+  <data name="QueueTitle" xml:space="preserve">
+    <value>Cola</value>
+  </data>
+  <data name="QueueInventory" xml:space="preserve">
+    <value>Inventario</value>
+  </data>
+  <data name="QueueAllTypes" xml:space="preserve">
+    <value>Todos los tipos</value>
+  </data>
+  <data name="QueueSearch" xml:space="preserve">
+    <value>Objeto o set</value>
+  </data>
+  <data name="QueueTypeFilter" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="QueueEffects" xml:space="preserve">
+    <value>EFECTOS</value>
+  </data>
+  <data name="QueueDetails" xml:space="preserve">
+    <value>Ver los efectos</value>
+  </data>
+  <data name="QueueSetup" xml:space="preserve">
+    <value>Ajuste</value>
+  </data>
+  <data name="QueueNoSetup" xml:space="preserve">
+    <value>Sin ajuste</value>
+  </data>
+  <data name="QueueNoSetupYet" xml:space="preserve">
+    <value>Ningún ajuste para este objeto</value>
+  </data>
+  <data name="QueueCreateSetup" xml:space="preserve">
+    <value>Crear un ajuste</value>
+  </data>
+  <data name="QueueAdd" xml:space="preserve">
+    <value>Añadir</value>
+  </data>
+  <data name="QueueQueued" xml:space="preserve">
+    <value>En la cola</value>
+  </data>
+  <data name="QueueStatusDone" xml:space="preserve">
+    <value>Terminado</value>
+  </data>
+  <data name="QueueStatusMissing" xml:space="preserve">
+    <value>No encontrado</value>
+  </data>
+  <data name="QueueStatusRunning" xml:space="preserve">
+    <value>En curso</value>
+  </data>
+  <data name="QueueStatusWaiting" xml:space="preserve">
+    <value>En espera</value>
+  </data>
+  <data name="QueueTotalOne" xml:space="preserve">
+    <value>{0:N0} objeto</value>
+  </data>
+  <data name="QueueTotalOther" xml:space="preserve">
+    <value>{0:N0} objetos</value>
+  </data>
+  <data name="QueueDoneCount" xml:space="preserve">
+    <value>{0}/{1} terminados</value>
+  </data>
+  <data name="QueueNoRune" xml:space="preserve">
+    <value>Ninguna runa aún</value>
+  </data>
+  <data name="QueueMoreEffects" xml:space="preserve">
+    <value>+{0}</value>
+  </data>
+  <data name="QueueStart" xml:space="preserve">
+    <value>Iniciar</value>
+  </data>
+  <data name="QueueResume" xml:space="preserve">
+    <value>Reanudar</value>
+  </data>
+  <data name="QueueStartTip" xml:space="preserve">
+    <value>Forjamagiar los objetos de la cola, un intento cada uno por turnos, hasta que cada uno esté terminado</value>
+  </data>
+  <data name="QueueResumeTip" xml:space="preserve">
+    <value>Seguir desde el objeto en que estaba la cola</value>
+  </data>
+  <data name="QueueStartOffline" xml:space="preserve">
+    <value>Conecta el personaje para iniciar la cola</value>
+  </data>
+  <data name="QueueStartRunning" xml:space="preserve">
+    <value>La cola está en curso</value>
+  </data>
+  <data name="QueueStartNothing" xml:space="preserve">
+    <value>Cada objeto de la cola está terminado</value>
+  </data>
+  <data name="QueuePause" xml:space="preserve">
+    <value>Pausa</value>
+  </data>
+  <data name="QueuePauseTip" xml:space="preserve">
+    <value>Pausar: la cola seguirá desde este objeto</value>
+  </data>
+  <data name="QueueStop" xml:space="preserve">
+    <value>Detener</value>
+  </data>
+  <data name="QueueStopTip" xml:space="preserve">
+    <value>Detener: la cola empezará de nuevo desde su primer objeto en espera</value>
+  </data>
+  <data name="QueueClear" xml:space="preserve">
+    <value>Vaciar la cola</value>
+  </data>
+  <data name="QueueClearTitle" xml:space="preserve">
+    <value>¿Vaciar la cola?</value>
+  </data>
+  <data name="QueueClearDetailOne" xml:space="preserve">
+    <value>{0:N0} objeto saldrá de la cola. Sus totales se conservan.</value>
+  </data>
+  <data name="QueueClearDetailOther" xml:space="preserve">
+    <value>{0:N0} objetos saldrán de la cola. Sus totales se conservan.</value>
+  </data>
+  <data name="QueueClearConfirm" xml:space="preserve">
+    <value>Vaciar</value>
+  </data>
+  <data name="QueueEmptyTitle" xml:space="preserve">
+    <value>La cola está vacía</value>
+  </data>
+  <data name="QueueEmpty" xml:space="preserve">
+    <value>Añade objetos desde el inventario: el bot los forjamagia un intento cada uno, por turnos, hasta que cada uno esté terminado.</value>
+  </data>
+  <data name="QueueNoInventoryTitle" xml:space="preserve">
+    <value>Bolsa aún no leída</value>
+  </data>
+  <data name="QueueNoInventory" xml:space="preserve">
+    <value>Conecta el personaje: su bolsa se lee al entrar en el juego.</value>
+  </data>
+  <data name="QueueNoEquipmentTitle" xml:space="preserve">
+    <value>Nada que forjamagiar</value>
+  </data>
+  <data name="QueueNoEquipment" xml:space="preserve">
+    <value>La bolsa no contiene ningún equipo forjamagiable. Los objetos equipados no aparecen.</value>
+  </data>
+  <data name="QueueNoMatch" xml:space="preserve">
+    <value>Ningún objeto coincide con la búsqueda</value>
+  </data>
+  <data name="QueueMoveUp" xml:space="preserve">
+    <value>Subir</value>
+  </data>
+  <data name="QueueMoveDown" xml:space="preserve">
+    <value>Bajar</value>
+  </data>
+  <data name="QueueEditSetup" xml:space="preserve">
+    <value>Editar el ajuste</value>
+  </data>
+  <data name="QueueRemove" xml:space="preserve">
+    <value>Quitar</value>
+  </data>
 </root>

@@ -24,6 +24,7 @@ public sealed class GameTables
     private readonly Lazy<ItemCatalog> _items;
     private readonly Lazy<WeaponCatalog> _weapons;
     private readonly Lazy<ItemEffectCatalog> _itemEffects;
+    private readonly Lazy<ItemSetCatalog> _itemSets;
     private readonly Lazy<JobCatalog> _jobs;
     private readonly Lazy<ForgemagusCatalog> _forgemagus;
     private readonly Lazy<RecipeCatalog> _recipes;
@@ -110,6 +111,11 @@ public sealed class GameTables
     /// <exception cref="PackFormatException">Their entry is damaged.</exception>
     public IconTable CharacteristicIcons => _characteristicIcons.Value;
 
+    /// <summary>Gets the items' sets, which an item's card names (D629).</summary>
+    /// <exception cref="KeyNotFoundException">The pack holds none: it was written before them.</exception>
+    /// <exception cref="PackFormatException">Their entry is damaged.</exception>
+    public ItemSetCatalog ItemSets => _itemSets.Value;
+
     /// <summary>Gets the hints of the world map, their categories and their pictures (D414).</summary>
     /// <exception cref="KeyNotFoundException">The pack holds no hints.</exception>
     /// <exception cref="PackFormatException">Their entry is damaged.</exception>
@@ -170,6 +176,7 @@ public sealed class GameTables
         _items = new Lazy<ItemCatalog>(() => pack.Read<ItemCatalog>(ItemCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _weapons = new Lazy<WeaponCatalog>(() => pack.Read<WeaponCatalog>(WeaponCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _itemEffects = new Lazy<ItemEffectCatalog>(() => pack.Read<ItemEffectCatalog>(ItemEffectCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
+        _itemSets = new Lazy<ItemSetCatalog>(() => pack.Read<ItemSetCatalog>(ItemSetCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _jobs = new Lazy<JobCatalog>(() => pack.Read<JobCatalog>(JobCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _forgemagus = new Lazy<ForgemagusCatalog>(() => pack.Read<ForgemagusCatalog>(ForgemagusCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);
         _recipes = new Lazy<RecipeCatalog>(() => pack.Read<RecipeCatalog>(RecipeCatalog.EntryName), LazyThreadSafetyMode.PublicationOnly);

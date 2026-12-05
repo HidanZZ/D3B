@@ -9,12 +9,13 @@ using D3B.Bot.Smithmagic;
 
 namespace D3B.App.ViewModels.Characters;
 
-/// <summary>The smithmagic setup of the item a character's workshop holds, as its workspace edits it: a row a line, the run, its exo, the line whose drop stops it, its budgets, its pace, its restock and its prices' refresh (D603, D606, D607, D608).</summary>
+/// <summary>A smithmagic setup of the item a character's workshop holds, one of its item's, as its workspace edits it: its name, a row a line, the run, its exo, the line whose drop stops it, its budgets, its pace, its restock and its prices' refresh (D603, D606, D607, D608, D629).</summary>
 /// <remarks>
 /// An item with no setup saved shows the earlier tool's defaults, and the run spends no rune until it is saved. A setup saved
 /// is read by the run before each rune: a change applies from the next one, never to the one in flight. The pace of a setup
 /// saved, and its custom pause, are saved as soon as chosen, so that a run speeds up or slows down without the rest of the
-/// edits being saved; each preset says the pause it waits at the bot's pause now (D624).
+/// edits being saved; each preset says the pause it waits at the bot's pause now (D624). The picker opens another setup of the
+/// item, makes a new one or a copy, renames or deletes the one shown (D629): the one opened is the item's chosen one, which a run reads.
 /// </remarks>
 internal sealed partial class ItemSetupViewModel : ObservableObject
 {
@@ -26,6 +27,7 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     private ImmutableSortedDictionary<int, int> _lots = ImmutableSortedDictionary<int, int>.Empty;
     private bool _reading;
     private BotDelays _delays = BotDelays.Measured;
+    private Guid _id;
 
     /// <summary>Gets the least custom pause, in milliseconds, which a pause under it is raised to.</summary>
     public static decimal LeastPause { get; } = (decimal)SmithmagicActivity.LeastAfterRune.TotalMilliseconds;
@@ -169,6 +171,30 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     [ObservableProperty]
     public partial decimal? CustomPause { get; set; }
 
+    /// <summary>Gets the setup's name, such as « Exo PM ».</summary>
+    [ObservableProperty]
+    public partial string SetupName { get; private set; } = "";
+
+    /// <summary>Gets the item's setups the picker offers, the one shown among them, saved or not.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<OptionViewModel> SetupChoices { get; private set; } = [];
+
+    /// <summary>Gets or sets the setup the picker shows chosen; choosing another opens it.</summary>
+    [ObservableProperty]
+    public partial OptionViewModel? ChosenSetup { get; set; }
+
+    /// <summary>Gets or sets whether the setup's name is being edited.</summary>
+    [ObservableProperty]
+    public partial bool IsRenaming { get; set; }
+
+    /// <summary>Gets or sets the name typed for the setup.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CommitRenameCommand))]
+    public partial string RenameText { get; set; } = "";
+
+    /// <summary>Gets the window's dialogs, which a setup's deletion is confirmed in, if the app shows them.</summary>
+    public Dialogs? Dialogs { get; init; }
+
     /// <summary>Gets whether the setup is saved.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Badge), nameof(HasUnsavedChanges))]
@@ -201,6 +227,9 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     /// <summary>Gets the badge saying whether the setup is saved.</summary>
     public string Badge => IsSaved ? _localizer["BadgeSaved"] : _localizer["BadgeNotSaved"];
 
+    /// <summary>Gets the setup's id among its item's, saved or not.</summary>
+    public Guid SetupId => _id;
+
     /// <summary>Gets whether the run is a standard one.</summary>
     public bool IsStandard => !IsExo;
 
@@ -215,7 +244,8 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     /// <param name="setups">The items' saved setups.</param>
     /// <param name="rowOf">Makes a line's row from the line, its range and what tells the setup it changed.</param>
     /// <param name="localizer">The app's texts.</param>
-    public ItemSetupViewModel(int item, string itemName, IReadOnlyList<NaturalRange> ranges, IReadOnlyList<RuneDefinition> catalog, SmithmagicSetups setups, Func<RuneLine, NaturalRange, Action, RuneLineRowViewModel> rowOf, Localizer localizer)
+    /// <param name="setupId">The setup to open, one of the item's; its chosen one when none is given or it is gone.</param>
+    public ItemSetupViewModel(int item, string itemName, IReadOnlyList<NaturalRange> ranges, IReadOnlyList<RuneDefinition> catalog, SmithmagicSetups setups, Func<RuneLine, NaturalRange, Action, RuneLineRowViewModel> rowOf, Localizer localizer, Guid? setupId = null)
     {
         _setups = setups;
         _ranges = ranges;
@@ -224,17 +254,20 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
         ItemId = item;
         ItemName = itemName;
 
-        var saved = setups.Find(item);
+        var saved = (setupId is { } id ? setups.Find(id) : null) ?? setups.Find(item);
         var setup = (saved ?? new SmithmagicSetup { ItemId = item }).Reconcile(ranges, catalog);
 
         _reading = true;
         Rows = [.. setup.Lines.Select(line => rowOf(line, ranges.First(range => range.CharacteristicId == line.Characteristic), Changed))];
         Exos = [.. Enum.GetValues<ExoTarget>().Select(exo => new OptionViewModel(exo, localizer["Exo" + exo]))];
         Drops = [.. Enum.GetValues<DropStop>().Select(drop => new OptionViewModel(drop, localizer["Drop" + drop]))];
+        _id = saved?.Id ?? Guid.NewGuid();
+        SetupName = saved?.Name ?? setup.DefaultName(localizer.Culture);
         Fill(setup);
         IsSaved = saved is not null;
         _reading = false;
         IsDirty = saved is null || !Same(saved, setup);
+        ListSetups();
         Count();
     }
 
@@ -242,6 +275,8 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     public SmithmagicSetup Setup => new()
     {
         ItemId = ItemId,
+        Id = _id,
+        Name = SetupName,
         Lines = [.. Rows.Select(row => row.Line)],
         Run = IsExo ? SmithmagicRun.Exo : SmithmagicRun.Standard,
         Exo = Exo is { } exo ? (ExoTarget)exo.Value : ExoTarget.ActionPoints,
@@ -341,6 +376,23 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
         Changed();
     }
 
+    /// <summary>Lists the item's setups again, as another view or a bot may have changed them.</summary>
+    public void ListSetups()
+    {
+        var setups = _setups.Of(ItemId);
+        var shown = setups.Any(setup => setup.Id == _id) ? setups : [.. setups, Setup];
+        IReadOnlyList<OptionViewModel> choices = [.. shown.Select(setup => new OptionViewModel(setup.Id, setup.Id == _id ? SetupName : setup.Name, setup.Id == _id && !IsSaved ? _localizer["BadgeNotSaved"] : null))];
+
+        // Made again only when a name, the setups or the one shown changed: the picker keeps its open list otherwise.
+        if (choices.Select(choice => (choice.Value, choice.Name, choice.Detail)).SequenceEqual(SetupChoices.Select(choice => (choice.Value, choice.Name, choice.Detail))))
+            return;
+
+        _reading = true;
+        SetupChoices = choices;
+        ChosenSetup = choices.FirstOrDefault(choice => (Guid)choice.Value == _id);
+        _reading = false;
+    }
+
     private void Fill(SmithmagicSetup setup)
     {
         Exo = Exos.First(option => (ExoTarget)option.Value == setup.Exo);
@@ -411,7 +463,7 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
         // left as they are.
         var custom = Setup.CustomPause;
 
-        if (!_reading && _setups.Find(ItemId) is { } saved && (saved.Pace != pace || saved.CustomPause != custom))
+        if (!_reading && Saved is { } saved && (saved.Pace != pace || saved.CustomPause != custom))
             _setups.Save(saved with { Pace = pace, CustomPause = custom });
 
         Changed();
@@ -436,7 +488,7 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
         if (_reading)
             return;
 
-        IsDirty = _setups.Find(ItemId) is not { } saved || !Same(saved, Setup);
+        IsDirty = Saved is not { } saved || !Same(saved, Setup);
         Count();
     }
 
@@ -555,34 +607,156 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
         Changed();
     }
 
+    // The setup as saved under the id shown, or none while it is not saved.
+    private SmithmagicSetup? Saved => _setups.Find(_id) is { } saved && saved.ItemId == ItemId ? saved : null;
+
     private bool CanRevert => IsSaved && IsDirty;
 
     [RelayCommand(CanExecute = nameof(CanRevert))]
     private void Revert()
     {
-        if (_setups.Find(ItemId)?.Reconcile(_ranges, _catalog) is not { } saved)
-            return;
-
-        _reading = true;
-
-        foreach (var row in Rows)
-        {
-            var line = saved.Lines.First(line => line.Characteristic == row.Characteristic);
-
-            row.Set(line.Floor, line.Ignored);
-        }
-
-        Fill(saved);
-        _reading = false;
-        IsDirty = false;
-        Count();
+        if (Saved is { } saved)
+            Open(saved, true);
     }
 
     [RelayCommand(CanExecute = nameof(IsDirty))]
     private void Save()
     {
-        _setups.Save(Setup);
+        var saved = _setups.Save(Setup);
+
+        SetupName = saved.Name;
         IsSaved = true;
         IsDirty = false;
+        ListSetups();
+    }
+
+    // Shows a setup of the item in place of the one shown: its lines, run, stops and the rest, its id and name.
+    private void Open(SmithmagicSetup setup, bool saved)
+    {
+        var read = setup.Reconcile(_ranges, _catalog);
+
+        _reading = true;
+
+        foreach (var row in Rows)
+        {
+            var line = read.Lines.First(line => line.Characteristic == row.Characteristic);
+
+            row.Set(line.Floor, line.Ignored);
+        }
+
+        _id = setup.Id;
+        SetupName = setup.Name;
+        IsRenaming = false;
+        Fill(read);
+        IsSaved = saved;
+        _reading = false;
+        IsDirty = !saved || !Same(setup, read);
+
+        if (saved)
+            _setups.Choose(setup.Id);
+
+        ListSetups();
+        Count();
+    }
+
+    partial void OnChosenSetupChanged(OptionViewModel? value)
+    {
+        if (_reading || value is null || (Guid)value.Value == _id || _setups.Find((Guid)value.Value) is not { } setup)
+            return;
+
+        Open(setup, true);
+    }
+
+    // A name the item's setups do not have yet: « New setup », then « New setup 2 », and so on.
+    private string FreeName(string name)
+    {
+        var taken = _setups.Of(ItemId).Select(setup => setup.Name).ToHashSet(StringComparer.CurrentCultureIgnoreCase);
+        var free = name;
+
+        for (var index = 2; taken.Contains(free); index++)
+            free = $"{name} {index}";
+
+        return free;
+    }
+
+    [RelayCommand]
+    private void NewSetup()
+    {
+        Open(new SmithmagicSetup { ItemId = ItemId, Id = Guid.NewGuid(), Name = FreeName(_localizer["SetupNewName"]) }, false);
+    }
+
+    [RelayCommand]
+    private void CopySetup()
+    {
+        Open(Setup with { Id = Guid.NewGuid(), Name = FreeName(_localizer.Format("SetupCopyName", SetupName)) }, false);
+    }
+
+    [RelayCommand]
+    private void StartRename()
+    {
+        RenameText = SetupName;
+        IsRenaming = true;
+    }
+
+    private bool CanCommitRename => !string.IsNullOrWhiteSpace(RenameText);
+
+    [RelayCommand(CanExecute = nameof(CanCommitRename))]
+    private void CommitRename()
+    {
+        var name = RenameText.Trim();
+
+        if (name.Length == 0)
+            return;
+
+        if (IsSaved)
+            _setups.Rename(_id, name);
+
+        SetupName = name;
+        IsRenaming = false;
+        ListSetups();
+    }
+
+    [RelayCommand]
+    private void CancelRename()
+    {
+        IsRenaming = false;
+    }
+
+    // A setup saved is asked about first: a queue naming it then forges with its item's chosen one.
+    [RelayCommand]
+    private void DeleteSetup()
+    {
+        if (!IsSaved)
+        {
+            OpenChosen();
+
+            return;
+        }
+
+        var id = _id;
+
+        void Delete()
+        {
+            _setups.Delete(id);
+            OpenChosen();
+        }
+
+        if (Dialogs is null)
+        {
+            Delete();
+
+            return;
+        }
+
+        Dialogs.Ask(new QuestionViewModel(Dialogs, _localizer["SetupDeleteTitle"], _localizer.Format("SetupDeleteDetail", SetupName, ItemName), _localizer["SetupDeleteConfirm"], _localizer["Cancel"], Delete, destructive: true));
+    }
+
+    // The item's chosen setup, or a new one when it has none left.
+    private void OpenChosen()
+    {
+        if (_setups.Find(ItemId) is { } chosen)
+            Open(chosen, true);
+        else
+            Open(new SmithmagicSetup { ItemId = ItemId, Id = Guid.NewGuid(), Name = new SmithmagicSetup { ItemId = ItemId }.DefaultName(_localizer.Culture) }, false);
     }
 }

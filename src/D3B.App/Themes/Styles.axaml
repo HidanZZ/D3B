@@ -651,6 +651,12 @@
     <Style Selector="Border.Badge.Warn > TextBlock">
         <Setter Property="Foreground" Value="{DynamicResource WarningTextColor}" />
     </Style>
+    <Style Selector="Border.Badge.Live">
+        <Setter Property="Background" Value="{DynamicResource AccentSoftColor}" />
+    </Style>
+    <Style Selector="Border.Badge.Live > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource AccentTextColor}" />
+    </Style>
     <!--  Over a map, a pill of glass: what the map shows, a layer's menu, a preview's way back (D560).  -->
     <Style Selector="Border.Pill">
         <Setter Property="Height" Value="28" />
@@ -976,6 +982,41 @@
     </Style>
     <Style Selector="TextBlock.Stale">
         <Setter Property="Foreground" Value="{DynamicResource WarningTextColor}" />
+    </Style>
+    <!--  An object as the game's tooltip shows it: its set in yellow, its effects in green, a malus in red, an exo in the accent (D629).  -->
+    <Style Selector="Border.ItemTip">
+        <Setter Property="Background" Value="{DynamicResource RecessColor}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="12" />
+    </Style>
+    <Style Selector="TextBlock.SetName">
+        <Setter Property="Foreground" Value="{DynamicResource WarningTextColor}" />
+    </Style>
+    <Style Selector="TextBlock.Exo">
+        <Setter Property="Foreground" Value="{DynamicResource AccentTextColor}" />
+    </Style>
+    <!--  The smithmagic queue's cards and rows, lit on hover; the card open and the object forged now in the accent (D629).  -->
+    <Style Selector="Border.QueueCard">
+        <Setter Property="Background" Value="{DynamicResource ClearColor}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="8" />
+    </Style>
+    <Style Selector="Border.QueueCard:pointerover">
+        <Setter Property="Background" Value="{DynamicResource HoverColor}" />
+    </Style>
+    <Style Selector="Border.QueueCard.Open">
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentEdgeColor}" />
+    </Style>
+    <Style Selector="Border.QueueCard.Running">
+        <Setter Property="Background" Value="{DynamicResource AccentSoftColor}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentColor}" />
+    </Style>
+    <Style Selector="Border.QueueCard.Done">
+        <Setter Property="Opacity" Value="0.7" />
     </Style>
     <!--  A split button: its action, then the arrow opening its other actions, joined on one border (D614).  -->
     <Style Selector="Button.SplitStart">

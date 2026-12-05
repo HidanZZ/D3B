@@ -201,8 +201,8 @@
     </UserControl.Styles>
     <DockPanel>
         <Grid ColumnDefinitions="320,*">
-            <!--  The workspace under a slim bar holding the switch to the map, so that the switch never covers its content.  -->
-            <DockPanel Grid.Column="1" IsVisible="{Binding ShowsWorkshop}">
+            <!--  The workspace or the queue under a slim bar holding the switch between them and the map, so that the switch never covers their content.  -->
+            <DockPanel Grid.Column="1" IsVisible="{Binding ShowsSmithmagic}">
                 <Border
                     BorderBrush="{DynamicResource BorderColor}"
                     BorderThickness="0,0,0,1"
@@ -215,21 +215,35 @@
                                 Classes="Segment Small"
                                 Classes.Selected="{Binding ShowsWorkshop}"
                                 Command="{Binding ShowWorkshopCommand}"
-                                Content="{l:Tr Workshop}" />
+                                Content="{l:Tr Workshop}"
+                                IsVisible="{Binding OffersWorkshop}" />
                             <Button
                                 Classes="Segment Small"
-                                Classes.Selected="{Binding PrefersMap}"
+                                Classes.Selected="{Binding PrefersQueue}"
+                                Command="{Binding ShowQueueCommand}"
+                                Content="{l:Tr QueueTab}"
+                                Name="QueueSegment" />
+                            <Button
+                                Classes="Segment Small"
+                                Classes.Selected="{Binding ShowsMap}"
                                 Command="{Binding ShowMapCommand}"
                                 Content="{l:Tr Map}" />
                         </StackPanel>
                     </Border>
                 </Border>
-                <v:SmithmagicWorkspaceView DataContext="{Binding Workshop}" />
+                <Panel>
+                    <Panel IsVisible="{Binding ShowsWorkshop}">
+                        <v:SmithmagicWorkspaceView DataContext="{Binding Workshop}" />
+                    </Panel>
+                    <Panel IsVisible="{Binding PrefersQueue}">
+                        <v:SmithmagicQueueView DataContext="{Binding Queue}" />
+                    </Panel>
+                </Panel>
             </DockPanel>
             <Panel
                 ClipToBounds="True"
                 Grid.Column="1"
-                IsVisible="{Binding !ShowsWorkshop}"
+                IsVisible="{Binding ShowsMap}"
                 Name="Surface">
                 <Panel.Background>
                     <RadialGradientBrush Center="50%,45%" GradientOrigin="50%,45%" RadiusX="75%" RadiusY="75%">
@@ -457,12 +471,12 @@
                     </StackPanel>
                 </Border>
             </Panel>
-            <!--  The map shown in place of the workspace: the way back floats over the map alone.  -->
+            <!--  The map shown in place of the workspace: the way back floats over the map alone, the queue's with it (D629).  -->
             <Border
                 Classes="Glass"
                 Grid.Column="1"
                 HorizontalAlignment="Center"
-                IsVisible="{Binding PrefersMap}"
+                IsVisible="{Binding ShowsMap}"
                 Margin="12"
                 Name="WorkshopSwitch"
                 VerticalAlignment="Bottom">
@@ -471,10 +485,16 @@
                         Classes="Segment Small"
                         Classes.Selected="{Binding ShowsWorkshop}"
                         Command="{Binding ShowWorkshopCommand}"
-                        Content="{l:Tr Workshop}" />
+                        Content="{l:Tr Workshop}"
+                        IsVisible="{Binding OffersWorkshop}" />
                     <Button
                         Classes="Segment Small"
-                        Classes.Selected="{Binding PrefersMap}"
+                        Command="{Binding ShowQueueCommand}"
+                        Content="{l:Tr QueueTab}"
+                        Name="MapQueueSegment" />
+                    <Button
+                        Classes="Segment Small"
+                        Classes.Selected="{Binding ShowsMap}"
                         Command="{Binding ShowMapCommand}"
                         Content="{l:Tr Map}" />
                 </StackPanel>

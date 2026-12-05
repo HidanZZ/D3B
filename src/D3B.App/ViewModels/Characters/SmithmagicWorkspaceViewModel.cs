@@ -76,7 +76,9 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     private IReadOnlyList<SmithmagicSetup> _saved = [];
     private int? _workshopItem;
     private int _savedVersion;
-    private (int Version, int? Item, int? Type, string Filter, CultureInfo Culture)? _savedKey;
+    private (int Version, int? Item, Guid? Setup, int? Type, string Filter, CultureInfo Culture)? _savedKey;
+    private int _listedVersion = -1;
+    private (int ItemId, int Uid, Guid? SetupId)? _editing;
     private (ActivityRun Run, SmithmagicSession Session, CultureInfo Culture, int Items)? _summaryKey;
     private (int Count, CultureInfo Culture)? _purchasesKey;
 
@@ -84,6 +86,13 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasSetup), nameof(ShowsEmpty), nameof(ShowsAway))]
     public partial ItemSetupViewModel? Setup { get; private set; }
+
+    /// <summary>Gets whether the editor shows an item of the bags the queue asked for, not the workshop's (D629).</summary>
+    [ObservableProperty]
+    public partial bool IsEditingQueued { get; private set; }
+
+    /// <summary>Gets or sets what the way back to the queue does, which the character's tab sets.</summary>
+    public Action? BackToQueue { get; set; }
 
     /// <summary>Gets the setups saved the filter keeps, the item in the workshop's first.</summary>
     [ObservableProperty]
@@ -417,9 +426,63 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         return _tables is not null && _tables.Items.TryGetItem(itemId, out var item) ? item.TypeId : null;
     }
 
+    /// <summary>Shows the setup of an item of the bags in the editor, in place of the workshop's, as the queue asks: its chosen one, or one given, or a new one when it has none (D629).</summary>
+    /// <param name="itemId">The item, by its identifier in the client's table.</param>
+    /// <param name="uid">The object, whose lines the rows show as it is now.</param>
+    /// <param name="setupId">The setup to open, or <see langword="null"/> for its chosen one.</param>
+    public void Edit(int itemId, int uid, Guid? setupId)
+    {
+        Keep();
+        _editing = (itemId, uid, setupId);
+        IsEditingQueued = true;
+
+        // Made again on the next read, for the item asked for.
+        Setup = null;
+    }
+
+    /// <summary>Shows the workshop's item in the editor again, if it holds one.</summary>
+    public void StopEditing()
+    {
+        if (_editing is null)
+            return;
+
+        Keep();
+        _editing = null;
+        IsEditingQueued = false;
+        Setup = null;
+    }
+
+    [RelayCommand]
+    private void ReturnToQueue()
+    {
+        StopEditing();
+        BackToQueue?.Invoke();
+    }
+
+    // A setup changed and not saved is kept while the editor shows another item, as when its item leaves the workshop.
+    private void Keep()
+    {
+        if (Setup is { IsDirty: true } shown)
+            _drafts[shown.ItemId] = shown.Setup;
+    }
+
+    // The item the editor shows: one of the bags the queue asked for, as the workshop holds it if it does, else the workshop's.
+    private ForgeItem? EditedOf(CharacterState state)
+    {
+        if (_editing is not { } editing)
+            return state.Workshop?.Item;
+
+        if (state.Workshop?.Item is { } held && held.InstanceId == editing.Uid)
+            return held;
+
+        return state.Inventory.TryGetValue(editing.Uid, out var stack) && stack.ItemId == editing.ItemId
+            ? new ForgeItem { TemplateId = stack.ItemId, InstanceId = stack.Uid, Effects = stack.Effects }
+            : new ForgeItem { TemplateId = editing.ItemId, InstanceId = editing.Uid };
+    }
+
     private void RefreshSetup(CharacterState state, GameTextFormatter says)
     {
-        var item = state.Workshop?.Item;
+        var item = EditedOf(state);
         var shown = Setup;
         var swapped = shown is not null && shown.ItemId != item?.TemplateId;
 
@@ -448,11 +511,12 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
                 _drafts[shown.ItemId] = shown.Setup;
 
             _setupCulture = _localizer.Culture;
-            Setup = ranges.Count is 0 ? null : new ItemSetupViewModel(item.TemplateId, says.Item(item.TemplateId), ranges, _smithmagic!.Catalog, _setups!, (line, range, changed) => RowOf(line, range, changed, says), _localizer)
+            Setup = ranges.Count is 0 ? null : new ItemSetupViewModel(item.TemplateId, says.Item(item.TemplateId), ranges, _smithmagic!.Catalog, _setups!, (line, range, changed) => RowOf(line, range, changed, says), _localizer, _editing?.SetupId)
             {
                 Icon = _icons?.Item(item.TemplateId),
                 Level = _tables!.Items.TryGetItem(item.TemplateId, out var known) ? _localizer.Format("ItemLevel", known.Level) : "",
                 TypeId = known.TypeId,
+                Dialogs = _dialogs,
             };
 
             if (Setup is { } made && _drafts.Remove(item.TemplateId, out var draft))
@@ -461,6 +525,13 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
 
         if (Setup is not { } setup)
             return;
+
+        // Another view, or a queue, may have saved, renamed or deleted one of the item's setups.
+        if (Volatile.Read(ref _savedVersion) != _listedVersion)
+        {
+            _listedVersion = Volatile.Read(ref _savedVersion);
+            setup.ListSetups();
+        }
 
         setup.Show(_smithmagic!.ValuesOf(item));
         setup.ShowPauses(_bots?.Delays ?? BotDelays.Measured);
@@ -513,8 +584,8 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         HasSavedSetups = saved.Count > 0;
         SavedCount = saved.Count.ToString(_localizer.Culture);
 
-        // Made again only when the setups, the item in the workshop, the filter or the language changed: read every 250 ms.
-        var key = (Volatile.Read(ref _savedVersion), _workshopItem, Setup?.TypeId, filter, _localizer.Culture);
+        // Made again only when the setups, the one shown, the filter or the language changed: read every 250 ms.
+        var key = (Volatile.Read(ref _savedVersion), _workshopItem, Setup?.SetupId, Setup?.TypeId, filter, _localizer.Culture);
 
         if (key == _savedKey)
             return;
@@ -524,30 +595,33 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
 
         var here = Setup;
 
-        SavedSetups =
-        [
-            .. saved
-                .Select(setup => (Setup: setup, Name: says.Item(setup.ItemId)))
-                .Where(pair => filter.Length == 0 || pair.Name.Contains(filter, StringComparison.CurrentCultureIgnoreCase))
-                .OrderByDescending(pair => pair.Setup.ItemId == here?.ItemId)
-                .ThenBy(pair => pair.Name, StringComparer.Create(_localizer.Culture, true))
-                .Select(pair => SavedOf(pair.Setup, pair.Name, here)),
-        ];
+        // Each item's setups follow its name, the item in the workshop's first: the item said once, above its first.
+        var rows = saved
+            .Select(setup => (Setup: setup, Name: says.Item(setup.ItemId)))
+            .Where(pair => filter.Length == 0 || pair.Name.Contains(filter, StringComparison.CurrentCultureIgnoreCase) || pair.Setup.Name.Contains(filter, StringComparison.CurrentCultureIgnoreCase))
+            .OrderByDescending(pair => pair.Setup.ItemId == here?.ItemId)
+            .ThenBy(pair => pair.Name, StringComparer.Create(_localizer.Culture, true))
+            .ThenBy(pair => pair.Setup.ItemId)
+            .ToList();
+
+        SavedSetups = [.. rows.Select((pair, index) => SavedOf(pair.Setup, pair.Name, here, index == 0 || rows[index - 1].Setup.ItemId != pair.Setup.ItemId))];
     }
 
-    private SavedSetupViewModel SavedOf(SmithmagicSetup setup, string name, ItemSetupViewModel? here)
+    private SavedSetupViewModel SavedOf(SmithmagicSetup setup, string name, ItemSetupViewModel? here, bool first)
     {
         var known = _tables!.Items.TryGetItem(setup.ItemId, out var item);
-        var copyable = here is not null && here.ItemId != setup.ItemId && known && item.TypeId == here.TypeId;
-        var level = known ? _localizer.Format("ItemLevel", item.Level) : "";
+        var copyable = here is not null && here.SetupId != setup.Id && known && item.TypeId == here.TypeId;
         var lines = setup.Lines.Count(line => !line.Ignored);
 
-        return new SavedSetupViewModel(setup.ItemId, name, () => _setups!.Delete(setup.ItemId), () => StartSaved(setup, name), copyable ? () => CopyHere(setup, name) : null)
+        return new SavedSetupViewModel(setup.ItemId, name, () => _setups!.Delete(setup.Id), () => StartSaved(setup, name), copyable ? () => CopyHere(setup, name) : null)
         {
+            SetupName = setup.Name,
+            ShowsItem = first,
             Icon = _icons?.Item(setup.ItemId),
-            Detail = string.Join(" · ", new[] { level, _localizer["Run" + setup.Run], _localizer.Plural("SetupLines", lines) }.Where(part => part.Length > 0)),
-            IsCurrent = here?.ItemId == setup.ItemId,
-            CopyTip = here is null ? "" : _localizer.Format("SetupCopyTip", name, here.ItemName),
+            Level = known ? _localizer.Format("ItemLevel", item.Level) : "",
+            Detail = string.Join(" · ", new[] { _localizer["Run" + setup.Run], _localizer.Plural("SetupLines", lines) }),
+            IsCurrent = here?.SetupId == setup.Id,
+            CopyTip = here is null ? "" : _localizer.Format("SetupCopyTip", $"{name} · {setup.Name}", here.ItemName),
         };
     }
 
@@ -561,7 +635,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
             : null;
 
         foreach (var saved in SavedSetups)
-            saved.Allow(block is null, block is null ? _localizer.Format("SetupStartTip", saved.Name) : _localizer[block]);
+            saved.Allow(block is null, block is null ? _localizer.Format("SetupStartTip", $"{saved.Name} · {saved.SetupName}") : _localizer[block]);
     }
 
     // Starts a run of a saved setup on the first of its item in the bags, or the one in the workshop, which the run takes to the nearest workshop for it (D609).
@@ -585,6 +659,8 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
 
         try
         {
+            // The run reads its item's chosen setup: the one started becomes it.
+            _setups.Choose(setup.Id);
             bot.StartActivity(new SmithmagicActivity(_tables, _setups, _prices, new SmithmagicStart(setup.ItemId, uid), _exoRuns, _texts, _items));
         }
         catch (Exception exception) when (exception is InvalidOperationException or ObjectDisposedException)
@@ -595,8 +671,8 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         }
 
         _toasts?.Show(inWorkshop is null && copies.Count > 1
-            ? new Toast(_localizer.Format("SetupStartFirstOf", name, copies.Count, uid), Tone.Info)
-            : new Toast(_localizer.Format("SetupStarted", name), Tone.Success));
+            ? new Toast(_localizer.Format("SetupStartFirstOf", $"{name} · {setup.Name}", copies.Count, uid), Tone.Info)
+            : new Toast(_localizer.Format("SetupStarted", $"{name} · {setup.Name}"), Tone.Success));
     }
 
     private void CopyHere(SmithmagicSetup setup, string name)
@@ -868,6 +944,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
             SmithmagicEnd.Prices => (_localizer["SummaryPrices"], outcome is ActivityOutcome.Failed ? Tone.Danger : Tone.Warning),
             SmithmagicEnd.Workshop => (_localizer["SummaryWorkshop"], Tone.Danger),
             SmithmagicEnd.RuneOut => (_localizer.Format("SummaryRuneOut", line), Tone.Danger),
+            SmithmagicEnd.QueueDone => (_localizer["SummaryQueueDone"], Tone.Success),
             _ => outcome is ActivityOutcome.Failed ? (_localizer["SummaryFailed"], Tone.Danger) : (_localizer["SummaryStopped"], Tone.Warning),
         };
         var culture = _localizer.Culture;

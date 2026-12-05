@@ -5331,4 +5331,208 @@ Sales history read {5}</value>
   <data name="ItemTotalsResetConfirm" xml:space="preserve">
     <value>Reset</value>
   </data>
+  <data name="SetupPickerLabel" xml:space="preserve">
+    <value>Setup</value>
+  </data>
+  <data name="SetupRename" xml:space="preserve">
+    <value>Rename the setup</value>
+  </data>
+  <data name="SetupRenameConfirm" xml:space="preserve">
+    <value>Keep this name</value>
+  </data>
+  <data name="SetupNew" xml:space="preserve">
+    <value>New setup</value>
+  </data>
+  <data name="SetupNewTip" xml:space="preserve">
+    <value>New setup for this item, from the defaults</value>
+  </data>
+  <data name="SetupNewName" xml:space="preserve">
+    <value>New setup</value>
+  </data>
+  <data name="SetupDuplicate" xml:space="preserve">
+    <value>Duplicate the setup</value>
+  </data>
+  <data name="SetupDuplicateTip" xml:space="preserve">
+    <value>New setup, a copy of this one</value>
+  </data>
+  <data name="SetupCopyName" xml:space="preserve">
+    <value>{0} (copy)</value>
+  </data>
+  <data name="SetupDelete" xml:space="preserve">
+    <value>Delete the setup</value>
+  </data>
+  <data name="SetupDeleteTitle" xml:space="preserve">
+    <value>Delete this setup?</value>
+  </data>
+  <data name="SetupDeleteDetail" xml:space="preserve">
+    <value>The setup “{0}” of {1} will be deleted. A queued object that uses it will be forged with another setup of its item.</value>
+  </data>
+  <data name="SetupDeleteConfirm" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="SummaryQueueDone" xml:space="preserve">
+    <value>Queue finished: every object is done</value>
+  </data>
+  <data name="ToastSmithmagicQueueDone" xml:space="preserve">
+    <value>{0}: smithmagic queue finished</value>
+  </data>
+  <data name="EffectNamed" xml:space="preserve">
+    <value>Effect {0}: {1}</value>
+  </data>
+  <data name="QueueEditing" xml:space="preserve">
+    <value>Setup opened from the queue, for an object of the bags.</value>
+  </data>
+  <data name="QueueBack" xml:space="preserve">
+    <value>Back to the queue</value>
+  </data>
+  <data name="QueueTab" xml:space="preserve">
+    <value>Queue</value>
+  </data>
+  <data name="QueueTitle" xml:space="preserve">
+    <value>Queue</value>
+  </data>
+  <data name="QueueInventory" xml:space="preserve">
+    <value>Inventory</value>
+  </data>
+  <data name="QueueAllTypes" xml:space="preserve">
+    <value>All types</value>
+  </data>
+  <data name="QueueSearch" xml:space="preserve">
+    <value>Item or set</value>
+  </data>
+  <data name="QueueTypeFilter" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="QueueEffects" xml:space="preserve">
+    <value>EFFECTS</value>
+  </data>
+  <data name="QueueDetails" xml:space="preserve">
+    <value>Show the effects</value>
+  </data>
+  <data name="QueueSetup" xml:space="preserve">
+    <value>Setup</value>
+  </data>
+  <data name="QueueNoSetup" xml:space="preserve">
+    <value>No setup</value>
+  </data>
+  <data name="QueueNoSetupYet" xml:space="preserve">
+    <value>No setup for this item yet</value>
+  </data>
+  <data name="QueueCreateSetup" xml:space="preserve">
+    <value>Create a setup</value>
+  </data>
+  <data name="QueueAdd" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="QueueQueued" xml:space="preserve">
+    <value>In the queue</value>
+  </data>
+  <data name="QueueStatusDone" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="QueueStatusMissing" xml:space="preserve">
+    <value>Not found</value>
+  </data>
+  <data name="QueueStatusRunning" xml:space="preserve">
+    <value>In progress</value>
+  </data>
+  <data name="QueueStatusWaiting" xml:space="preserve">
+    <value>Waiting</value>
+  </data>
+  <data name="QueueTotalOne" xml:space="preserve">
+    <value>{0:N0} object</value>
+  </data>
+  <data name="QueueTotalOther" xml:space="preserve">
+    <value>{0:N0} objects</value>
+  </data>
+  <data name="QueueDoneCount" xml:space="preserve">
+    <value>{0}/{1} done</value>
+  </data>
+  <data name="QueueNoRune" xml:space="preserve">
+    <value>No rune yet</value>
+  </data>
+  <data name="QueueMoreEffects" xml:space="preserve">
+    <value>+{0}</value>
+  </data>
+  <data name="QueueStart" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="QueueResume" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="QueueStartTip" xml:space="preserve">
+    <value>Forge the queue's objects one attempt each, in turn, until each is done</value>
+  </data>
+  <data name="QueueResumeTip" xml:space="preserve">
+    <value>Go on from the object the queue was at</value>
+  </data>
+  <data name="QueueStartOffline" xml:space="preserve">
+    <value>Connect the character to start the queue</value>
+  </data>
+  <data name="QueueStartRunning" xml:space="preserve">
+    <value>The queue is running</value>
+  </data>
+  <data name="QueueStartNothing" xml:space="preserve">
+    <value>Every object of the queue is done</value>
+  </data>
+  <data name="QueuePause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="QueuePauseTip" xml:space="preserve">
+    <value>Pause: the queue goes on from this object</value>
+  </data>
+  <data name="QueueStop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="QueueStopTip" xml:space="preserve">
+    <value>Stop: the queue starts again from its first object waiting</value>
+  </data>
+  <data name="QueueClear" xml:space="preserve">
+    <value>Empty the queue</value>
+  </data>
+  <data name="QueueClearTitle" xml:space="preserve">
+    <value>Empty the queue?</value>
+  </data>
+  <data name="QueueClearDetailOne" xml:space="preserve">
+    <value>{0:N0} object will leave the queue. Its totals are kept.</value>
+  </data>
+  <data name="QueueClearDetailOther" xml:space="preserve">
+    <value>{0:N0} objects will leave the queue. Their totals are kept.</value>
+  </data>
+  <data name="QueueClearConfirm" xml:space="preserve">
+    <value>Empty</value>
+  </data>
+  <data name="QueueEmptyTitle" xml:space="preserve">
+    <value>The queue is empty</value>
+  </data>
+  <data name="QueueEmpty" xml:space="preserve">
+    <value>Add objects from the inventory: the bot forges them one attempt each, in turn, until each is done.</value>
+  </data>
+  <data name="QueueNoInventoryTitle" xml:space="preserve">
+    <value>Bags not read yet</value>
+  </data>
+  <data name="QueueNoInventory" xml:space="preserve">
+    <value>Connect the character: its bags are read as it enters the game.</value>
+  </data>
+  <data name="QueueNoEquipmentTitle" xml:space="preserve">
+    <value>Nothing to smithmagic</value>
+  </data>
+  <data name="QueueNoEquipment" xml:space="preserve">
+    <value>The bags hold no equipment smithmagic works on. Worn items are not listed.</value>
+  </data>
+  <data name="QueueNoMatch" xml:space="preserve">
+    <value>No object matches the search</value>
+  </data>
+  <data name="QueueMoveUp" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="QueueMoveDown" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="QueueEditSetup" xml:space="preserve">
+    <value>Edit the setup</value>
+  </data>
+  <data name="QueueRemove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
 </root>

@@ -59,4 +59,13 @@ internal static partial class SmithmagicLog
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Bot {Character}: {Runes} runes stayed in the workshop's slot after rune {Rune}: smithmagic opens it again")]
     public static partial void SlotLeft(ILogger logger, long character, int rune, int runes);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Bot {Character}: smithmagic's queue passes item {Item}, uid {Uid}: neither the bags nor the workshop hold it")]
+    public static partial void QueueMissing(ILogger logger, long character, int item, int uid);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: smithmagic's queue is done with uid {Uid}")]
+    public static partial void QueueItemDone(ILogger logger, long character, int uid);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: smithmagic's queue is over, {Done} objects done after {Runes} runes")]
+    public static partial void QueueDone(ILogger logger, long character, int done, int runes);
 }

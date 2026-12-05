@@ -65,6 +65,14 @@ namespace D3B.Bot.Smithmagic;
 /// exo not taken. A run started again on the same object goes on with its exo run, which <see cref="SmithmagicItems"/> names.
 /// </para>
 /// <para>
+/// Given the characters' queues (D629), a run of a character whose queue holds objects to forge plays the queue: it takes each
+/// object in turn to the workshop, the one it held taken back to the bags, and makes one attempt on it with its setup, the whole
+/// run for a standard setup, the lines then one exo rune for an exo setup; then it goes on to the next object still waiting, from
+/// the queue's start again past its end, until each is done. An object neither the bags nor the workshop holds is passed, noted
+/// in the journal. Each object has its own session, so that its budgets are its own; a budget, a drop or a rune out stops the
+/// queue as it stops a run, its cycle kept where it was.
+/// </para>
+/// <para>
 /// Each rune passed is added, as it is passed, to the totals of its object, by its uid (D627): a run that stops on an error and
 /// is started again on the same object goes on with them, until the player sets them back to zero.
 /// </para>
@@ -76,7 +84,13 @@ public sealed class SmithmagicActivity : BotActivity
     private readonly IItemPrices? _prices;
     private readonly ExoRuns? _exoRuns;
     private readonly SmithmagicItems? _items;
+    private readonly SmithmagicQueues? _queues;
+    private readonly Dictionary<int, SmithmagicSession> _sessions = [];
     private readonly GameTexts? _texts;
+
+    // The exo runs of the objects in the workshop, by uid, recorded as they go (D618): each its run, the kamas spent before its
+    // first rune as this run counts them, and its exo runes and kamas from the runs before this one on the object (D627).
+    private readonly Dictionary<int, (ExoRun Run, long KamasBefore, int AttemptsBefore, long ExoKamasBefore)> _exoRunOf = [];
     private SmithmagicTables? _smithmagic;
     private (int TemplateId, int InstanceId)? _target;
     private int _runes;
@@ -91,10 +105,9 @@ public sealed class SmithmagicActivity : BotActivity
     private SmithmagicStart? _start;
     private TimeSpan? _pause;
     private int _impossible;
-
-    // The exo run of the object in the workshop, recorded as it goes (D618): its object, the kamas spent before its first rune
-    // as this run counts them, and its exo runes and kamas from the runs before this one on the object (D627).
-    private (ExoRun Run, int InstanceId, long KamasBefore, int AttemptsBefore, long ExoKamasBefore)? _exoRun;
+    private bool? _queued;
+    private SmithmagicQueueEntry? _current;
+    private bool _attempted;
 
     /// <summary>Initializes a new instance of the <see cref="SmithmagicActivity"/> class.</summary>
     /// <param name="tables">The pack's tables.</param>
@@ -104,7 +117,8 @@ public sealed class SmithmagicActivity : BotActivity
     /// <param name="exoRuns">The exo runs, which an exo run is recorded in as it goes, if the host keeps them (D618).</param>
     /// <param name="texts">The game's texts, which name the runes and lines of the journal's notes, if the host has them (D623).</param>
     /// <param name="items">The objects' totals, which each rune is added to as it is passed, if the host keeps them (D627).</param>
-    public SmithmagicActivity(GameTables tables, SmithmagicSetups setups, IItemPrices? prices = null, SmithmagicStart? start = null, ExoRuns? exoRuns = null, GameTexts? texts = null, SmithmagicItems? items = null)
+    /// <param name="queues">The characters' smithmagic queues, which a run plays when its character's holds an object to forge, if the host keeps them (D629).</param>
+    public SmithmagicActivity(GameTables tables, SmithmagicSetups setups, IItemPrices? prices = null, SmithmagicStart? start = null, ExoRuns? exoRuns = null, GameTexts? texts = null, SmithmagicItems? items = null, SmithmagicQueues? queues = null)
     {
         ArgumentNullException.ThrowIfNull(tables);
         ArgumentNullException.ThrowIfNull(setups);
@@ -116,6 +130,7 @@ public sealed class SmithmagicActivity : BotActivity
         _exoRuns = exoRuns;
         _items = items;
         _texts = texts;
+        _queues = queues;
     }
 
     /// <summary>Gets the least pause after a rune, whatever the pace: above the server's slowest answer measured, 137 ms (D623).</summary>
@@ -141,6 +156,12 @@ public sealed class SmithmagicActivity : BotActivity
 
     /// <summary>Gets whether the app asked the run for a price trip it has not made yet (<see cref="RefreshPrices"/>).</summary>
     public bool IsRefreshAsked => Volatile.Read(ref _pricesAsked) is not null;
+
+    /// <summary>Gets whether the run plays its character's queue (D629); known from its first step.</summary>
+    public bool PlaysQueue => _queued is true;
+
+    /// <summary>Gets the object of the queue the run is at, by its uid, or <see langword="null"/> before its first or out of a queue.</summary>
+    public int? QueueItemUid => Volatile.Read(ref _current)?.ItemUid;
 
     /// <summary>Gets the pause a preset lets pass after a rune's result, before the next rune: one rune in flight at a time (D623).</summary>
     /// <param name="pace">The preset: x1, x2 or x3.</param>
@@ -246,6 +267,12 @@ public sealed class SmithmagicActivity : BotActivity
         if (Interlocked.Exchange(ref _start, null) is { } start && state.Workshop?.Item?.InstanceId != start.ItemUid)
             return await ToWorkshopAsync(context, start, cancellationToken).ConfigureAwait(false);
 
+        // A queue takes its next object to the workshop when the attempt on the one there is over (D629).
+        if (Queued(context) && await QueueStepAsync(context, cancellationToken).ConfigureAwait(false) is { } moved)
+            return moved;
+
+        state = context.State;
+
         // Until the player opens the workshop and puts an item in, or saves the setup of the one there, the run spends nothing and waits.
         if (state.Workshop is not { Item: { } item })
             return await WaitAsync(context, GameText.Of(SmithmagicTexts.Text("WaitingItem")), now => now.Workshop?.Item is not null, cancellationToken).ConfigureAwait(false);
@@ -256,11 +283,11 @@ public sealed class SmithmagicActivity : BotActivity
         if (ranges.Count == 0)
             throw Paused(context, null, GameText.Of(SmithmagicTexts.Text("PauseNoLines"), GameTextValue.Item(item.TemplateId)), $"The pack gives item {item.TemplateId} no line.");
 
-        if (_setups.Find(item.TemplateId) is not { } saved)
+        if (SetupOf(item) is not { } saved)
         {
             var waiting = GameText.Of(SmithmagicTexts.Text("WaitingSetup"), GameTextValue.Item(item.TemplateId));
 
-            return await WaitAsync(context, waiting, now => now.Workshop?.Item?.InstanceId != item.InstanceId || _setups.Find(item.TemplateId) is not null, cancellationToken).ConfigureAwait(false);
+            return await WaitAsync(context, waiting, now => now.Workshop?.Item?.InstanceId != item.InstanceId || SetupOf(item) is not null, cancellationToken).ConfigureAwait(false);
         }
 
         var setup = saved.Reconcile(ranges, smithmagic.Catalog);
@@ -314,6 +341,11 @@ public sealed class SmithmagicActivity : BotActivity
                 throw RuneOut(context, Shown(before, reading), missing, smithmagic.Catalog.FirstOrDefault(rune => rune.TemplateId == missing)?.CharacteristicId ?? exo ?? 0, pause.Reason);
             case StrategyPause pause:
                 throw Paused(context, Shown(before, reading), GameText.Of(SmithmagicTexts.Text("PauseWorkshop"), GameTextValue.Of(pause.Reason)), pause.Reason);
+            // In a queue, the object is done and the cycle goes on with the next (D629).
+            case StrategyDone when IsQueued(item):
+                Finish(context, item.InstanceId);
+
+                return true;
             case StrategyDone done:
                 {
                     var ended = exo is { } found
@@ -448,8 +480,18 @@ public sealed class SmithmagicActivity : BotActivity
             Ends(SmithmagicEnd.ExoFound, line);
             Show(Shown(after, reading), applied, found);
 
-            return false;
+            if (!IsQueued(item))
+                return false;
+
+            Finish(context, item.InstanceId);
+            _pause = PauseOf(setup, context.Delays);
+
+            return true;
         }
+
+        // An exo rune that did not take ends the object's attempt: the cycle goes on with the next (D629).
+        if (action.IsExo && IsQueued(item))
+            _attempted = true;
 
         if (setup.Run is SmithmagicRun.Standard && setup.StopOnDrop is not DropStop.Never)
         {
@@ -490,7 +532,7 @@ public sealed class SmithmagicActivity : BotActivity
     // The budget the next rune would go past, if any: its number of runes, or the kamas, a rune of no known price costing none.
     private SmithmagicEnd? Budget(SmithmagicSetup setup, long? price)
     {
-        if (setup.MaxRunes is { } most && Runes >= most)
+        if (setup.MaxRunes is { } most && Session.Runes >= most)
             return SmithmagicEnd.RunesBudget;
 
         return setup.MaxKamas is { } kamas && Session.KamasSpent + Session.KamasBought + (price ?? 0) > kamas ? SmithmagicEnd.KamasBudget : null;
@@ -629,13 +671,13 @@ public sealed class SmithmagicActivity : BotActivity
     // Returns what the rune added to the run as recorded, for the object's totals, or null while no exo rune was passed.
     private (int Attempts, long Kamas, Guid Run)? RecordExo(ForgeItem item, int characteristic, bool isExo, bool found, long spentBefore, DateTimeOffset now)
     {
-        if (_exoRun is not { } current || current.InstanceId != item.InstanceId || current.Run.Characteristic != characteristic || current.Run.Success)
+        if (!_exoRunOf.TryGetValue(item.InstanceId, out var current) || current.Run.Characteristic != characteristic || current.Run.Success)
         {
             var kept = _items?.Find(new SmithmagicItemKey(item.InstanceId, item.TemplateId))?.ExoRunId is { } id ? _exoRuns?.Find(id) : null;
 
             current = kept is { Success: false } && kept.ItemId == item.TemplateId && kept.Characteristic == characteristic
-                ? (kept, item.InstanceId, spentBefore - kept.Kamas, kept.Attempts, kept.Kamas)
-                : (new ExoRun { Id = Guid.NewGuid(), ItemId = item.TemplateId, Characteristic = characteristic, Attempts = 0, Kamas = 0, Success = false, StartedAt = now, EndedAt = now }, item.InstanceId, spentBefore, 0, 0);
+                ? (kept, spentBefore - kept.Kamas, kept.Attempts, kept.Kamas)
+                : (new ExoRun { Id = Guid.NewGuid(), ItemId = item.TemplateId, Characteristic = characteristic, Attempts = 0, Kamas = 0, Success = false, StartedAt = now, EndedAt = now }, spentBefore, 0, 0);
         }
 
         var run = current.Run with
@@ -646,7 +688,7 @@ public sealed class SmithmagicActivity : BotActivity
             EndedAt = now,
         };
 
-        _exoRun = (run, current.InstanceId, current.KamasBefore, current.AttemptsBefore, current.ExoKamasBefore);
+        _exoRunOf[item.InstanceId] = (run, current.KamasBefore, current.AttemptsBefore, current.ExoKamasBefore);
         Volatile.Write(ref _session, Session with { ExoAttempts = run.Attempts - current.AttemptsBefore, ExoKamas = run.Kamas - current.ExoKamasBefore });
 
         // The lines' runes before the first exo rune are its run's too, but no record is written until an exo rune is passed.
@@ -656,6 +698,116 @@ public sealed class SmithmagicActivity : BotActivity
         _exoRuns?.Record(run);
 
         return (run.Attempts - current.Run.Attempts, run.Kamas - (current.Run.Attempts > 0 ? current.Run.Kamas : 0), run.Id);
+    }
+
+    // Whether the run plays its character's queue: decided on its first step, an object not found before found again (D629).
+    private bool Queued(BotContext context)
+    {
+        if (_queued is { } queued)
+            return queued;
+
+        var key = context.State.Key;
+        var playing = _queues is not null && _queues.Of(key).Entries.Any(entry => entry.Status is not SmithmagicQueueStatus.Done);
+
+        if (playing)
+        {
+            _queues!.Update(key, queue => queue with
+            {
+                Entries = [.. queue.Entries.Select(entry => entry.Status is SmithmagicQueueStatus.Missing ? entry with { Status = SmithmagicQueueStatus.Waiting } : entry)],
+                Paused = false,
+            });
+        }
+
+        _queued = playing;
+
+        return playing;
+    }
+
+    // Whether the object in the workshop is the queue's own, whose attempt is the run's.
+    private bool IsQueued(ForgeItem item)
+    {
+        return _current?.ItemUid == item.InstanceId;
+    }
+
+    // The setup a step reads: the queue's for its object, its item's chosen one when it is deleted; its item's chosen one otherwise.
+    private SmithmagicSetup? SetupOf(ForgeItem item)
+    {
+        return (IsQueued(item) ? _setups.Find(_current!.SetupId) : null) ?? _setups.Find(item.TemplateId);
+    }
+
+    // Goes on with the queue's object, or takes the next to the workshop, passing those not found; null to forge the one in it,
+    // else the step's outcome: true once one was put in, false once none is left to forge (D629).
+    private async Task<bool?> QueueStepAsync(BotContext context, CancellationToken cancellationToken)
+    {
+        var key = context.State.Key;
+        var queues = _queues!;
+
+        if (!_attempted && _current is { } current && queues.Of(key).Find(current.ItemUid) is { Status: SmithmagicQueueStatus.Waiting } still)
+        {
+            // Its setup may have been changed in the app meanwhile.
+            _current = still;
+
+            return context.State.Workshop?.Item?.InstanceId == still.ItemUid ? null : await PutInAsync(context, still, cancellationToken).ConfigureAwait(false);
+        }
+
+        var queue = queues.Of(key);
+        var after = _current?.ItemUid;
+        var next = after is null && queue.Current is { } resumed && queue.Find(resumed) is { Status: SmithmagicQueueStatus.Waiting } at ? at : queue.NextAfter(after ?? queue.Current);
+
+        while (next is not null && !context.State.Inventory.ContainsKey(next.ItemUid) && context.State.Workshop?.Item?.InstanceId != next.ItemUid)
+        {
+            var missing = next;
+
+            SmithmagicLog.QueueMissing(context.Log, key.CharacterId, missing.ItemId, missing.ItemUid);
+            Note(context, "NoteQueueMissing", ItemName(missing.ItemId, CultureInfo.CurrentUICulture));
+            queue = queues.Update(key, now => now.With(missing.ItemUid, entry => entry with { Status = SmithmagicQueueStatus.Missing }));
+            next = queue.NextAfter(missing.ItemUid);
+        }
+
+        if (next is null)
+        {
+            var done = queue.Entries.Count(entry => entry.Status is SmithmagicQueueStatus.Done);
+            var ended = GameText.Of(SmithmagicTexts.Text("EndedQueue"), GameTextValue.Number(done), GameTextValue.Number(Runes));
+
+            SmithmagicLog.QueueDone(context.Log, key.CharacterId, done, Runes);
+            queues.Update(key, now => now with { Current = null });
+            Ends(SmithmagicEnd.QueueDone, null);
+            Show((Report?.Lines ?? [], 0), ended, ended);
+
+            return false;
+        }
+
+        // Each object has its own session: its budgets, its counts and its exo's are its own.
+        if (_current is { } left)
+            _sessions[left.ItemUid] = Session;
+
+        Volatile.Write(ref _session, _sessions.GetValueOrDefault(next.ItemUid) ?? new SmithmagicSession());
+        Volatile.Write(ref _current, next);
+        _attempted = false;
+        _impossible = 0;
+        queues.Update(key, now => now with { Current = next.ItemUid, Paused = false });
+
+        return context.State.Workshop?.Item?.InstanceId == next.ItemUid ? null : await PutInAsync(context, next, cancellationToken).ConfigureAwait(false);
+    }
+
+    // Takes the workshop's object back to the bags, the workshop left open, then puts the queue's in; the walk to a workshop
+    // leaves it instead when the server does not answer, or the object needs a workshop of another skill (D609, D629).
+    private async Task<bool> PutInAsync(BotContext context, SmithmagicQueueEntry entry, CancellationToken cancellationToken)
+    {
+        if (context.State.Workshop is { Item: { } held } && held.InstanceId != entry.ItemUid)
+            await WorkshopEntry.TakeOutAsync(context, held.InstanceId, cancellationToken).ConfigureAwait(false);
+
+        return await ToWorkshopAsync(context, new SmithmagicStart(entry.ItemId, entry.ItemUid), cancellationToken).ConfigureAwait(false);
+    }
+
+    // The queue's object is done: the cycle passes it from now on (D629).
+    private void Finish(BotContext context, int itemUid)
+    {
+        var key = context.State.Key;
+
+        SmithmagicLog.QueueItemDone(context.Log, key.CharacterId, itemUid);
+        _queues!.Update(key, queue => queue.With(itemUid, entry => entry with { Status = SmithmagicQueueStatus.Done }));
+        _attempted = true;
     }
 
     // Writes a note in the character's journal, in the app's language (D623).

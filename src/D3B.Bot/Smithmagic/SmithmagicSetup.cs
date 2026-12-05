@@ -1,11 +1,13 @@
 using System.Collections.Immutable;
+using System.Globalization;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>What smithmagic does of an item, saved once for every item of its kind: each line's floor or that it is ignored, the run, its exo, the line whose drop stops it, its budgets, its pace, its restock and how fresh its prices must be (D603, D606, D607, D608).</summary>
+/// <summary>What smithmagic does of an item, one of the setups of its kind, each named: each line's floor or that it is ignored, the run, its exo, the line whose drop stops it, its budgets, its pace, its restock and how fresh its prices must be (D603, D606, D607, D608, D629).</summary>
 /// <remarks>
 /// As the owner's earlier tool kept one setup by item, a setup is read against the item's lines as the pack gives them now
-/// (<see cref="Reconcile"/>): a line the item no longer has is left out, a new one takes its default.
+/// (<see cref="Reconcile"/>): a line the item no longer has is left out, a new one takes its default. An item may have several,
+/// such as « Exo PA » and « Exo PM » for one ring, each its own <see cref="Id"/> (D629).
 /// </remarks>
 public sealed record SmithmagicSetup
 {
@@ -14,6 +16,12 @@ public sealed record SmithmagicSetup
 
     /// <summary>Gets the item, by its identifier in the client's table.</summary>
     public required int ItemId { get; init; }
+
+    /// <summary>Gets the setup's own id among its item's, which a queued object names; none for a setup not saved yet, nor one written before (D629).</summary>
+    public Guid Id { get; init; }
+
+    /// <summary>Gets the player's name for it, such as « Exo PM »; empty for a setup written before, which <see cref="SmithmagicSetups"/> names from its run (D629).</summary>
+    public string Name { get; init; } = "";
 
     /// <summary>Gets what the run does of each line a rune raises, in the item's order.</summary>
     public ImmutableArray<RuneLine> Lines { get; init; } = [];
@@ -121,5 +129,20 @@ public sealed record SmithmagicSetup
         var plans = LinePlans.Build(ranges, Reconcile(ranges, catalog).Lines, catalog);
 
         return [.. DofusFm.UsableRunes(plans, catalog, Run is SmithmagicRun.Exo ? (int)Exo : null).Select(rune => rune.TemplateId)];
+    }
+
+    /// <summary>Gets the name a setup of no name of its player's is given: its run's, such as « Exo PM » or « Standard » (D629).</summary>
+    /// <param name="culture">The language to name it in.</param>
+    /// <returns>The name.</returns>
+    public string DefaultName(CultureInfo culture)
+    {
+        ArgumentNullException.ThrowIfNull(culture);
+
+        if (Run is not SmithmagicRun.Exo)
+            return SmithmagicTexts.Resources.GetString("SetupStandard", culture) ?? nameof(SmithmagicRun.Standard);
+
+        var exo = SmithmagicTexts.Resources.GetString("SetupExo" + Exo, culture) ?? Exo.ToString();
+
+        return string.Format(culture, SmithmagicTexts.Resources.GetString("SetupExo", culture) ?? "Exo {0}", exo);
     }
 }

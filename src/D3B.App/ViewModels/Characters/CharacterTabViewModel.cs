@@ -193,16 +193,33 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
 
     /// <summary>Gets whether the character smithmagics, or is in a workshop: the tab then offers the smithmagic workspace in place of the map (D603).</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsWorkshop))]
+    [NotifyPropertyChangedFor(nameof(ShowsWorkshop), nameof(ShowsMap), nameof(ShowsSmithmagic), nameof(OffersWorkshop))]
     public partial bool InWorkshop { get; private set; }
 
     /// <summary>Gets whether the person chose the map over the workspace for as long as the character stays in the workshop.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsWorkshop))]
+    [NotifyPropertyChangedFor(nameof(ShowsWorkshop), nameof(ShowsMap), nameof(ShowsSmithmagic))]
     public partial bool PrefersMap { get; private set; }
 
-    /// <summary>Gets whether the main area shows the smithmagic workspace, which it does by default while the character is in a workshop.</summary>
-    public bool ShowsWorkshop => InWorkshop && !PrefersMap;
+    /// <summary>Gets whether the person opened the smithmagic queue, which stays open, in a workshop or not, until they leave it (D629).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsWorkshop), nameof(ShowsMap), nameof(ShowsSmithmagic))]
+    public partial bool PrefersQueue { get; private set; }
+
+    /// <summary>Gets whether the main area shows the smithmagic workspace, which it does by default while the character is in a workshop, and while it edits a setup the queue asked for.</summary>
+    public bool ShowsWorkshop => (InWorkshop || Workshop.IsEditingQueued) && !PrefersMap && !PrefersQueue;
+
+    /// <summary>Gets whether the main area shows the workspace or the queue, under the bar that switches between them and the map.</summary>
+    public bool ShowsSmithmagic => ShowsWorkshop || PrefersQueue;
+
+    /// <summary>Gets whether the main area shows the map.</summary>
+    public bool ShowsMap => !ShowsSmithmagic;
+
+    /// <summary>Gets whether the switch offers the workspace: the character is in a workshop, or a setup the queue asked for is edited.</summary>
+    public bool OffersWorkshop => InWorkshop || Workshop.IsEditingQueued;
+
+    /// <summary>Gets the character's smithmagic queue (D629).</summary>
+    public SmithmagicQueueViewModel Queue { get; }
 
     /// <summary>Gets whether the session counted a resource.</summary>
     public bool HasTiles => Tiles.Count > 0;
@@ -256,7 +273,8 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
         _showTrace = showTrace;
         Key = key;
         Map = new MapViewModel(localizer, key);
-        Workshop = new SmithmagicWorkspaceViewModel(localizer, key, toasts, exoDefaults, dialogs);
+        Workshop = new SmithmagicWorkspaceViewModel(localizer, key, toasts, exoDefaults, dialogs) { BackToQueue = ShowQueue };
+        Queue = new SmithmagicQueueViewModel(localizer, key, toasts, dialogs) { EditSetup = EditQueued };
     }
 
     /// <summary>Reads the character again, in the language chosen.</summary>
@@ -365,12 +383,39 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
     private void ShowWorkshop()
     {
         PrefersMap = false;
+        PrefersQueue = false;
+    }
+
+    [RelayCommand]
+    private void ShowQueue()
+    {
+        Workshop.StopEditing();
+        PrefersMap = false;
+        PrefersQueue = true;
+        OnPropertyChanged(nameof(ShowsWorkshop));
+        OnPropertyChanged(nameof(OffersWorkshop));
     }
 
     [RelayCommand]
     private void ShowMap()
     {
+        Workshop.StopEditing();
+        PrefersQueue = false;
         PrefersMap = true;
+        OnPropertyChanged(nameof(ShowsWorkshop));
+        OnPropertyChanged(nameof(OffersWorkshop));
+    }
+
+    // The queue opens the workspace's editor on an object of the bags, the way back to the queue above it.
+    private void EditQueued(int itemId, int uid, Guid? setupId)
+    {
+        Workshop.Edit(itemId, uid, setupId);
+        PrefersMap = false;
+        PrefersQueue = false;
+        OnPropertyChanged(nameof(ShowsWorkshop));
+        OnPropertyChanged(nameof(ShowsSmithmagic));
+        OnPropertyChanged(nameof(ShowsMap));
+        OnPropertyChanged(nameof(OffersWorkshop));
     }
 
     private void RefreshNow(BotViewModel bot)
@@ -413,6 +458,10 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
             PrefersMap = false;
 
         Workshop.Refresh(services, bot, NowDetail);
+
+        // Read only while shown: its lists are made again from the bags.
+        if (PrefersQueue)
+            Queue.Refresh(services, bot);
     }
 
     private string EndOf(ActivityRun? run, ActivityProgress? progress)

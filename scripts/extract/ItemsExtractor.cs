@@ -34,7 +34,7 @@ internal static class ItemsExtractor
     // The effect that gives life back, "Rend #1 à #2 points de vie".
     private const int HealEffect = 110;
 
-    private static readonly string[] _tables = ["items", "itemtypes"];
+    private static readonly string[] _tables = ["items", "itemtypes", "itemsets"];
 
     // Life, energy, bound to the character and exchangeable: an item whose use does anything else is never eaten for its
     // life. Measured on 3.7.12.12: potions change a class, a sex or a name (854, 852, 850), breads launch a fight (905) or
@@ -46,7 +46,7 @@ internal static class ItemsExtractor
         return [.. _tables.Select(table => UnityDataTable.PathOf(client, table))];
     }
 
-    public static (ItemCatalog Items, WeaponCatalog Weapons, ItemEffectCatalog Effects) Read(ClientInstall client, EffectCatalog effects)
+    public static (ItemCatalog Items, WeaponCatalog Weapons, ItemEffectCatalog Effects, ItemSetCatalog Sets) Read(ClientInstall client, EffectCatalog effects)
     {
         try
         {
@@ -93,13 +93,37 @@ internal static class ItemsExtractor
 
             var weapons = Weapons(records, references, typeRecords, catalog, effects);
             var itemEffects = PossibleEffects(records, references);
+            var sets = Sets(client, records);
 
-            return (catalog, weapons, itemEffects);
+            return (catalog, weapons, itemEffects, sets);
         }
         catch (Exception exception) when (exception is ArgumentException or OverflowException or KeyNotFoundException)
         {
             throw new InvalidDataException($"The items' tables do not fit what the extractor measured: {exception.Message}", exception);
         }
+    }
+
+    // An item names its set by itemSetId, -1 or 0 for none in client 3.7.14.18; a set keeps its id and name (D629). A set an
+    // item names and the client lacks fails the extraction, rather than name a set of another.
+    private static ItemSetCatalog Sets(ClientInstall client, IReadOnlyList<UnityFields> items)
+    {
+        var sets = UnityDataTable.ReadById(client, "itemsets")
+            .Select(record => new ItemSet(record.Int32("id"), record.Int32("nameId")))
+            .OrderBy(set => set.Id)
+            .ToArray();
+        var known = sets.Select(set => set.Id).ToHashSet();
+        var members = items
+            .Where(record => record.Int16("itemSetId") > 0)
+            .Select(record => new ItemSetMember(record.Int32("id"), record.Int16("itemSetId")))
+            .OrderBy(member => member.ItemId)
+            .ToArray();
+
+        if (members.FirstOrDefault(member => !known.Contains(member.SetId)) is { SetId: > 0 } lost)
+            throw new InvalidDataException($"Item {lost.ItemId} is of set {lost.SetId}, which the client lacks.");
+
+        Console.WriteLine($"Sets: {sets.Length:N0}, holding {members.Length:N0} items");
+
+        return new ItemSetCatalog(sets, members);
     }
 
     private static (ushort Min, ushort Max) Heal(UnityFields record, IReadOnlyDictionary<long, UnityFields> references)

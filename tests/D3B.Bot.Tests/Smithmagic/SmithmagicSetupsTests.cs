@@ -153,4 +153,62 @@ public sealed class SmithmagicSetupsTests : IDisposable
         Assert.Equal([new RuneLine { Characteristic = 11, Floor = 19 }, new RuneLine { Characteristic = 18, Floor = 2 }], copy.Lines);
         Assert.Equal((SmithmagicRun.Exo, ExoTarget.Range, (int?)50, SmithmagicPace.X2), (copy.Run, copy.Exo, copy.MaxRunes, copy.Pace));
     }
+
+    // Before D629 an item's file held its one setup: it is read as the item's first, named from its run, then written in the new shape.
+    [Fact]
+    public void AnItemsSetupSavedBeforeSeveralIsReadAsItsFirstNamedFromItsRunAndKeepsItsIdOnceWrittenAgain()
+    {
+        var folder = _directory.Combine("smithmagic");
+
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, "8253.json"), "{ \"ItemId\": 8253, \"Lines\": [ { \"Characteristic\": 11, \"Floor\": 19 } ], \"Run\": \"Exo\", \"Exo\": \"MovementPoints\" }");
+
+        var read = Assert.Single(new SmithmagicSetups(folder).Of(8_253));
+        var again = Assert.Single(new SmithmagicSetups(folder).Of(8_253));
+
+        Assert.NotEqual(Guid.Empty, read.Id);
+        Assert.Equal(read.DefaultName(System.Globalization.CultureInfo.CurrentUICulture), read.Name);
+        Assert.Equal((SmithmagicRun.Exo, ExoTarget.MovementPoints, 19), (read.Run, read.Exo, read.Lines[0].Floor));
+        Assert.Equal((read.Id, read.Name), (again.Id, again.Name));
+        Assert.Contains("\"Setups\"", File.ReadAllText(Path.Combine(folder, "8253.json")), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TwoSetupsOfOneItemAreKeptApartAndTheChosenIsTheOneARunReads()
+    {
+        var folder = _directory.Combine("smithmagic");
+        var setups = new SmithmagicSetups(folder);
+        var action = setups.Save(new SmithmagicSetup { Id = Guid.NewGuid(), Name = "Exo PA", ItemId = 8_253, Run = SmithmagicRun.Exo, Exo = ExoTarget.ActionPoints });
+        var movement = setups.Save(new SmithmagicSetup { Id = Guid.NewGuid(), Name = "Exo PM", ItemId = 8_253, Run = SmithmagicRun.Exo, Exo = ExoTarget.MovementPoints });
+
+        setups.Choose(action.Id);
+
+        var read = new SmithmagicSetups(folder);
+
+        Assert.Equal([("Exo PA", ExoTarget.ActionPoints), ("Exo PM", ExoTarget.MovementPoints)], read.Of(8_253).Select(setup => (setup.Name, setup.Exo)));
+        Assert.Equal(action.Id, read.Find(8_253)!.Id);
+        Assert.Equal(ExoTarget.MovementPoints, read.Find(movement.Id)!.Exo);
+
+        read.Delete(action.Id);
+
+        Assert.Equal(movement.Id, Assert.Single(new SmithmagicSetups(folder).Of(8_253)).Id);
+    }
+
+    [Fact]
+    public void AnExportWrittenBeforeSeveralSetupsIsImportedAsANewSetupBesideTheItemsOthers()
+    {
+        var folder = _directory.Combine("smithmagic");
+        var file = _directory.Combine("old.json");
+        var setups = new SmithmagicSetups(folder);
+        var kept = setups.Save(new SmithmagicSetup { Id = Guid.NewGuid(), Name = "Exo PA", ItemId = 8_253, Run = SmithmagicRun.Exo, Exo = ExoTarget.ActionPoints });
+
+        File.WriteAllText(file, "{ \"ItemId\": 8253, \"Lines\": [ { \"Characteristic\": 11, \"Floor\": 19 } ], \"Run\": \"Standard\", \"MaxRunes\": 300 }");
+
+        var imported = setups.Save(SmithmagicSetups.Import(file));
+
+        Assert.NotEqual(kept.Id, imported.Id);
+        Assert.Equal(imported.DefaultName(System.Globalization.CultureInfo.CurrentUICulture), imported.Name);
+        Assert.Equal([kept.Id, imported.Id], new SmithmagicSetups(folder).Of(8_253).Select(setup => setup.Id));
+        Assert.Equal((int?)300, imported.MaxRunes);
+    }
 }

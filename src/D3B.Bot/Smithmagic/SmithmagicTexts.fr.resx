@@ -263,4 +263,31 @@
   <data name="NoteSlotLeft" xml:space="preserve">
     <value>{0} est restée dans l'emplacement de rune de l'atelier : l'atelier est rouvert avant la rune suivante</value>
   </data>
+  <data name="SetupStandard" xml:space="preserve">
+    <value>Standard</value>
+  </data>
+  <data name="SetupExo" xml:space="preserve">
+    <value>Exo {0}</value>
+  </data>
+  <data name="SetupExoActionPoints" xml:space="preserve">
+    <value>PA</value>
+  </data>
+  <data name="SetupExoMovementPoints" xml:space="preserve">
+    <value>PM</value>
+  </data>
+  <data name="SetupExoRange" xml:space="preserve">
+    <value>PO</value>
+  </data>
+  <data name="SetupExoSummons" xml:space="preserve">
+    <value>Invo</value>
+  </data>
+  <data name="SetupExoSpellDamage" xml:space="preserve">
+    <value>Do So</value>
+  </data>
+  <data name="NoteQueueMissing" xml:space="preserve">
+    <value>{0} n'est ni dans l'inventaire ni dans l'atelier : la file continue sans lui</value>
+  </data>
+  <data name="EndedQueue" xml:space="preserve">
+    <value>File terminée : {0} objets finis après {1} runes</value>
+  </data>
 </root>

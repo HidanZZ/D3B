@@ -1,6 +1,7 @@
 using D3B.App.Localization;
 using D3B.Bot.Localization;
 using D3B.Data;
+using D3B.Data.Packs;
 using D3B.Data.Texts;
 using D3B.Data.World;
 
@@ -120,6 +121,38 @@ internal sealed class GameTextFormatter
     public string SubAreaName(int subAreaId)
     {
         return SubArea(subAreaId);
+    }
+
+    /// <summary>Names the set an item belongs to, such as « Panoplie de Padgref ».</summary>
+    /// <param name="itemId">The item.</param>
+    /// <returns>Its set's name, or <see langword="null"/> when it is in none, or the pack was written before the sets (D629).</returns>
+    public string? ItemSet(int itemId)
+    {
+        if (_tables is null)
+            return null;
+
+        try
+        {
+            return _tables.ItemSets.TryGetSetOf(itemId, out var set) ? Text(set.NameId) : null;
+        }
+        catch (Exception exception) when (exception is KeyNotFoundException or PackFormatException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Says an item's effect as the game's tooltip does, such as « 246 Vitalité » or « 10% Résistance Neutre ».</summary>
+    /// <param name="effectId">The effect.</param>
+    /// <param name="value">Its value, as the server sent it.</param>
+    /// <returns>Its line, from the effect's description in the pack's texts, else its id and value.</returns>
+    public string Effect(int effectId, int value)
+    {
+        var culture = _localizer.Culture;
+
+        if (_tables is null || !_tables.Effects.TryGetEffect(effectId, out var effect) || Text(effect.DescriptionId) is not { } template)
+            return _localizer.Format("EffectNamed", effectId, value.ToString("N0", culture));
+
+        return EffectTemplate.Fill(template, Math.Abs(value), culture);
     }
 
     private string Job(int jobId)

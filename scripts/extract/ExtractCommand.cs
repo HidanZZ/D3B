@@ -137,7 +137,7 @@ internal static class ExtractCommand
         var maps = MapsExtractor.Read(client);
         var graph = WorldExtractor.ReadGraph(client);
         var effects = EffectsExtractor.Read(client);
-        var (items, weapons, itemEffects) = ItemsExtractor.Read(client, effects);
+        var (items, weapons, itemEffects, itemSets) = ItemsExtractor.Read(client, effects);
         var jobs = JobsExtractor.Read(client, items);
         var forgemagus = JobsExtractor.ReadForgemagus(client, items);
         var recipes = RecipesExtractor.Read(client, items, jobs);
@@ -161,7 +161,7 @@ internal static class ExtractCommand
 
         WorldExtractor.Check(graph, atlas, maps);
 
-        var texts = TextsExtractor.Read(client, TextsExtractor.Named(atlas, items, jobs, interactives, banks, npcs, hints, challenges, dungeons, fights, worldMaps));
+        var texts = TextsExtractor.Read(client, TextsExtractor.Named(atlas, items, itemSets, jobs, interactives, banks, npcs, hints, challenges, dungeons, fights, worldMaps));
 
         Console.WriteLine($"Read in {reading.Elapsed.TotalSeconds:F1} s");
 
@@ -190,6 +190,7 @@ internal static class ExtractCommand
             writer.Add(ItemCatalog.EntryName, items);
             writer.Add(WeaponCatalog.EntryName, weapons);
             writer.Add(ItemEffectCatalog.EntryName, itemEffects);
+            writer.Add(ItemSetCatalog.EntryName, itemSets);
             writer.Add(JobCatalog.EntryName, jobs);
             writer.Add(ForgemagusCatalog.EntryName, forgemagus);
             writer.Add(RecipeCatalog.EntryName, recipes);

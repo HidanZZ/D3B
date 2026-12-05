@@ -301,8 +301,15 @@ public static class CharacterEvents
             TemplateId = item.ItemId,
             InstanceId = item.Uid,
             Quantity = item.Quantity,
-            Effects = [.. item.Effects.Select(effect => new ForgeEffect(effect.ActionId, effect.ValueCase is ObjectEffect.ValueOneofCase.Integer ? effect.Integer : null, effect.ValueCase is not ObjectEffect.ValueOneofCase.Integer))],
+            Effects = EffectsOf(item),
         };
+    }
+
+    private static ImmutableArray<ForgeEffect> EffectsOf(ObjectItem item)
+    {
+        return item.Effects.Count == 0
+            ? []
+            : [.. item.Effects.Select(effect => new ForgeEffect(effect.ActionId, effect.ValueCase is ObjectEffect.ValueOneofCase.Integer ? effect.Integer : null, effect.ValueCase is not ObjectEffect.ValueOneofCase.Integer))];
     }
 
     private static OpenMarketplace MarketplaceOf(bool buying, MarketDescriptor? descriptor)
@@ -410,7 +417,7 @@ public static class CharacterEvents
 
     private static InventoryItem Stack(InventoryObject item)
     {
-        return new InventoryItem(item.Item.Uid, item.Item.ItemId, item.Item.Quantity, item.Position);
+        return new InventoryItem(item.Item.Uid, item.Item.ItemId, item.Item.Quantity, item.Position) { Effects = EffectsOf(item.Item) };
     }
 
     private static ImmutableSortedDictionary<int, StorageItem> Stored(IEnumerable<InventoryObject> objects)

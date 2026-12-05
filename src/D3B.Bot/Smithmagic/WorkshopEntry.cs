@@ -64,4 +64,20 @@ internal static class WorkshopEntry
             ? null
             : WorkshopEnd.NotPut;
     }
+
+    /// <summary>Takes the workshop's item back to the bags, the workshop left open for the next (D629).</summary>
+    /// <remarks>
+    /// Not measured: the bank takes an item back with a move of a negative quantity, which the workshop is asked the same way.
+    /// Without the server's answer in time, the caller leaves the workshop instead, which gives the item back as measured (D609).
+    /// </remarks>
+    /// <param name="context">The behavior's context.</param>
+    /// <param name="itemUid">The item's own id.</param>
+    /// <param name="cancellationToken">The behavior's token.</param>
+    /// <returns>Whether the workshop is empty and the item back in the bags.</returns>
+    public static async Task<bool> TakeOutAsync(BotContext context, int itemUid, CancellationToken cancellationToken)
+    {
+        await context.SendAsync(new ExchangeObjectMoveRequest { Uid = itemUid, Quantity = -1 }, cancellationToken).ConfigureAwait(false);
+
+        return await context.WaitUntilAsync(now => now.Workshop is { Item: null } && now.Inventory.ContainsKey(itemUid), context.Delays.Answer, cancellationToken).ConfigureAwait(false);
+    }
 }
