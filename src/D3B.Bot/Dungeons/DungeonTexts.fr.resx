@@ -225,30 +225,15 @@
     <value>Ne pas combattre le boss</value>
   </data>
   <data name="SkipBossHelp" xml:space="preserve">
-    <value>Toutes les salles sauf celle du boss sont combattues ; depuis la salle du boss, le perso sort avec un objet de sortie et recommence à la porte. Chaque boucle utilise une clef et un objet de sortie, pour chaque membre du groupe.</value>
-  </data>
-  <data name="LeaveItems" xml:space="preserve">
-    <value>Sortir avec</value>
-  </data>
-  <data name="LeaveItemsHelp" xml:space="preserve">
-    <value>Potions de téléportation, la première portée utilisée : une potion de rappel ramène le perso à son zaap sauvegardé.</value>
-  </data>
-  <data name="RuleLeaveItems" xml:space="preserve">
-    <value>Choisis au moins un objet pour sortir du donjon.</value>
+    <value>Toutes les salles sauf celle du boss sont combattues ; depuis la salle du boss, le perso sort par le bouton « Quitter le donjon » du jeu et recommence à la porte. Chaque boucle utilise une clef pour chaque membre du groupe.</value>
   </data>
   <data name="DoingLeave" xml:space="preserve">
     <value>Sort du donjon avant le boss</value>
   </data>
-  <data name="FailNoLeaveItem" xml:space="preserve">
-    <value>Le perso n'a aucun des objets du profil pour sortir du donjon avant le boss.</value>
-  </data>
-  <data name="FailFollowerNoLeaveItem" xml:space="preserve">
-    <value>{0}, qui suit le perso, n'a aucun des objets du profil pour sortir du donjon avant le boss.</value>
-  </data>
   <data name="FailLeave" xml:space="preserve">
-    <value>L'objet utilisé n'a pas fait sortir le perso du donjon.</value>
+    <value>La demande de quitter le donjon n'a pas fait sortir le perso du donjon.</value>
   </data>
   <data name="NoteBossSkipped" xml:space="preserve">
-    <value>Boss non combattu, sortie par {0}</value>
+    <value>Boss non combattu, sortie par le bouton « Quitter le donjon »</value>
   </data>
 </root>

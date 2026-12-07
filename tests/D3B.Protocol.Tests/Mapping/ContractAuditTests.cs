@@ -10,8 +10,8 @@ namespace D3B.Protocol.Tests.Mapping;
 public sealed class ContractAuditTests
 {
     // The readable protocol's size, which the audit checks whole: messages, fields, enums and enum values.
-    private const int ReadableMessages = 303;
-    private const int ReadableFields = 663;
+    private const int ReadableMessages = 305;
+    private const int ReadableFields = 667;
     private const int ReadableEnums = 43;
     private const int ReadableValues = 272;
 

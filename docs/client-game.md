@@ -1703,6 +1703,12 @@ every request the player's client's.
   room 66850816, though its first room visited is 66846720, which the table lists last. No teleport potion (type 43: Potion de
   Rappel 548, bound 27482; Brâkmar 6964 and 27480, Bonta 6965 and 27481) was ever used in a capture: what the server answers to
   one, and in a dungeon room, is not measured.
+- **The leave button** (D631), measured on the owner's captures of 3 and 7 December 2026 (client 3.7.14.18) through mapping
+  32: in a dungeon the map's bar shows a leave button (`btn_leaveDungeon`), whose click sends `kgy`, the client's
+  `DungeonExitRequest`, 0 bytes: a bool and a nested message of a bool and an optional int32, none set. Three clicks, all in
+  dungeon 37, two from its boss's room 66850816 before the boss's fight and one from its first room 66846720: each time the
+  server answered 64, 73 and 74 ms later with `MapCurrentEvent` for 66192641, the keeper's map, no other request between. No
+  refusal was seen.
 
 ## The game, transferred
 

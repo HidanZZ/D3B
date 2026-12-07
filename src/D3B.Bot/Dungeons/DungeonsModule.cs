@@ -28,11 +28,6 @@ public sealed class DungeonsModule : IModule
         settings.Dungeons(s => s.Dungeons, DungeonTexts.Text("Dungeons")).Help(DungeonTexts.Text("DungeonsHelp"));
         settings.Number(s => s.Runs, DungeonTexts.Text("Runs"), 0, 1_000).Unit(DungeonTexts.Text("RunsUnit")).Help(DungeonTexts.Text("RunsHelp"));
         settings.Flag(s => s.SkipBoss, DungeonTexts.Text("SkipBoss")).Help(DungeonTexts.Text("SkipBossHelp"));
-        settings.Items(s => s.LeaveItems, DungeonTexts.Text("LeaveItems"))
-            .Ordered()
-            .OfItemTypes(DungeonSettings.TeleportPotionType)
-            .Help(DungeonTexts.Text("LeaveItemsHelp"))
-            .VisibleWhen(s => s.SkipBoss);
 
         settings.Section(DungeonTexts.Text("SectionBank"));
         settings.Flag(s => s.GoOnFull, DungeonTexts.Text("GoOnFull")).Help(DungeonTexts.Text("GoOnFullHelp"));
@@ -45,7 +40,6 @@ public sealed class DungeonsModule : IModule
         settings.Flag(s => s.RestartAfterFailure, DungeonTexts.Text("RestartAfterFailure")).Help(DungeonTexts.Text("RestartAfterFailureHelp")).Advanced();
 
         settings.Rule(s => s.Dungeons.Count > 0, DungeonTexts.Text("RuleDungeons"));
-        settings.Rule(s => !s.SkipBoss || s.LeaveItems.Count > 0, DungeonTexts.Text("RuleLeaveItems"));
     }
 
     /// <inheritdoc/>

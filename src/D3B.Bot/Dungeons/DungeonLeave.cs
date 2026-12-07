@@ -1,16 +1,16 @@
 using D3B.Bot.Characters;
-using D3B.Bot.Inventory;
 using D3B.Bot.Runtime;
 using D3B.Data.Dungeons;
+using D3B.Protocol.Game;
 
 namespace D3B.Bot.Dungeons;
 
-/// <summary>A dungeon left from its boss's room, the boss not fought, with an item such as the recall potion, by a character alone or each member of a group by itself (D621).</summary>
+/// <summary>A dungeon left from its boss's room, the boss not fought, by the game's leave button, by a character alone or each member of a group by itself (D621, D631).</summary>
 /// <remarks>
-/// Measured on the owner's captures of client 3.7.14.18: the rooms of dungeon 36 hold no NPC and no element, so the client
-/// offers no way out before the boss's room but an item; the boss's room is the one whose group holds a boss of the
-/// dungeon's table, in all of the 139 times each room was shown. No capture holds a teleport potion used: that the server
-/// answers the object's use, as food's, with the stack's quantity and moves the character to another map, is not measured.
+/// Measured on the owner's captures of client 3.7.14.18: the boss's room is the one whose group holds a boss of the
+/// dungeon's table, in all of the 139 times each room was shown (D621). The player's leave button of the map's bar sends
+/// <see cref="DungeonExitRequest"/>, no field set; three times out of three the server answered 64 to 74 ms later with the
+/// map of the dungeon's door, twice from the boss's room of dungeon 37 before its fight and once from its first room (D631).
 /// </remarks>
 internal static class DungeonLeave
 {
@@ -41,54 +41,18 @@ internal static class DungeonLeave
         return false;
     }
 
-    /// <summary>Gets the stack the character leaves with: of the first item it carries, the stack of the lowest id.</summary>
-    /// <param name="state">The character.</param>
-    /// <param name="items">The items, in the order of preference.</param>
-    /// <returns>The stack; none when it carries none of them.</returns>
-    public static InventoryItem? StackOf(CharacterState state, IReadOnlyList<int> items)
-    {
-        ArgumentNullException.ThrowIfNull(state);
-        ArgumentNullException.ThrowIfNull(items);
-
-        foreach (var item in items)
-        {
-            InventoryItem? found = null;
-
-            foreach (var stack in state.Inventory.Values)
-            {
-                if (stack.ItemId == item && !stack.IsWorn && stack.Quantity > 0 && (found is null || stack.Uid < found.Uid))
-                    found = stack;
-            }
-
-            if (found is not null)
-                return found;
-        }
-
-        return null;
-    }
-
-    /// <summary>Uses a stack's item and waits for the character to change maps.</summary>
+    /// <summary>Leaves the dungeon the character is in, as the player's leave button does, and waits for it to change maps.</summary>
     /// <param name="context">The character's behavior context, in the dungeon.</param>
-    /// <param name="stack">The stack of the item it leaves with.</param>
     /// <param name="cancellationToken">The step's token.</param>
-    /// <returns><see cref="DoorOutcome.Through"/> once on another map; <see cref="DoorOutcome.Refused"/> when the server refused the use; else <see cref="DoorOutcome.Unanswered"/>.</returns>
-    public static async Task<DoorOutcome> LeaveAsync(BotContext context, InventoryItem stack, CancellationToken cancellationToken)
+    /// <returns><see cref="DoorOutcome.Through"/> once on another map, the dungeon's door; else <see cref="DoorOutcome.Unanswered"/>.</returns>
+    public static async Task<DoorOutcome> LeaveAsync(BotContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
-        ArgumentNullException.ThrowIfNull(stack);
 
         var mapId = context.State.MapId;
-        var used = await context.UseObjectAsync(stack.Uid, cancellationToken).ConfigureAwait(false);
 
-        if (used is ObjectUseOutcome.Refused)
-            return DoorOutcome.Refused;
-
-        if (used is ObjectUseOutcome.NotCarried or ObjectUseOutcome.Busy)
-            return DoorOutcome.Unanswered;
-
-        // Unmeasured: the new map may come before the stack's quantity, or without it, so the map is waited for whatever the answer.
-        if (context.State.MapId == mapId)
-            await context.WaitUntilAsync(state => state.MapId != mapId, context.Delays.Placed, cancellationToken).ConfigureAwait(false);
+        await context.SendAsync(new DungeonExitRequest(), cancellationToken).ConfigureAwait(false);
+        await context.WaitUntilAsync(state => state.MapId != mapId, context.Delays.Placed, cancellationToken).ConfigureAwait(false);
 
         return context.State.MapId != mapId ? DoorOutcome.Through : DoorOutcome.Unanswered;
     }

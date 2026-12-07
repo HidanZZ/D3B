@@ -550,15 +550,14 @@ public sealed class DungeonActivityTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task SkippingTheBossTheRoomsAreWonThenTheBosssRoomIsLeftWithARecallPotionTheRunCountedAndTheNextStartsAtTheDoor()
+    public async Task SkippingTheBossTheRoomsAreWonThenTheBosssRoomIsLeftByTheLeaveRequestTheRunCountedAndTheNextStartsAtTheDoor()
     {
-        var (connection, bot) = await InARoomAsync(TestPlay.OtherInsideMapId, true, Stack(12, TestPlay.DungeonKeyId, 1), Stack(15, DungeonSettings.RecallPotionId, 2));
+        var (connection, bot) = await InARoomAsync(TestPlay.OtherInsideMapId, true, Stack(12, TestPlay.DungeonKeyId, 1));
         var run = await InTheBosssRoomAsync(connection, bot, SkippingTheBoss());
 
-        // The boss not attacked: the potion is used, and takes the character out of the dungeon, here to its door.
-        Assert.Equal(new ObjectUseRequest { Uid = 15 }, await TestWalks.SentAsync(_play, connection, 3));
-        connection.Server(new ObjectQuantityEvent { Object = new ObjectQuantity { Uid = 15, Quantity = 1 } });
-        connection.Server(new InventoryWeightEvent { Weight = 100, MaxWeight = 1_000 });
+        // The boss not attacked: the leave request, no field set as the game's button sends it, and the server's answer is the
+        // dungeon's door, as measured (D631).
+        Assert.Equal(new DungeonExitRequest(), await TestWalks.SentAsync(_play, connection, 3));
         TestWalks.Arrive(connection, TestPlay.InsideMapId, 300);
 
         Assert.Equal(new NpcActionRequest { Action = 3, MapId = TestPlay.InsideMapId, NpcActorId = TestPlay.WayActorId }, await TestWalks.SentAsync(_play, connection, 4));
@@ -567,43 +566,33 @@ public sealed class DungeonActivityTests : IAsyncDisposable
         Assert.Equal(ActivityOutcome.Stopped, await run.Completion);
         Assert.Contains("1 dungeon done", CountsOf(run));
         Assert.Contains("1 room won", CountsOf(run));
-        Assert.Contains(bot.Journal.All(), entry => entry is NoteEntry note && note.Text.EndsWith(DungeonSettings.RecallPotionId.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal));
+        Assert.Contains(bot.Journal.All(), entry => entry is NoteEntry { Text: "Boss not fought, left by the leave-dungeon button" });
+        Assert.DoesNotContain(connection.Sent, sent => sent is ObjectUseRequest);
     }
 
     [Fact]
     public async Task NotSkippingTheBossTheBosssGroupIsAttackedAsAnyRooms()
     {
-        var (connection, bot) = await InARoomAsync(TestPlay.OtherInsideMapId, true, Stack(12, TestPlay.DungeonKeyId, 1), Stack(15, DungeonSettings.RecallPotionId, 2));
+        var (connection, bot) = await InARoomAsync(TestPlay.OtherInsideMapId, true, Stack(12, TestPlay.DungeonKeyId, 1));
         var run = await InTheBosssRoomAsync(connection, bot, SkippingTheBoss(skip: false));
 
         Assert.Equal(new AttackMonsterRequest { MonsterGroupId = -4 }, await TestWalks.SentAsync(_play, connection, 3));
 
         run.Stop();
         Assert.Equal(ActivityOutcome.Stopped, await run.Completion);
-        Assert.DoesNotContain(connection.Sent, sent => sent is ObjectUseRequest);
+        Assert.DoesNotContain(connection.Sent, sent => sent is DungeonExitRequest);
     }
 
     [Fact]
-    public async Task SkippingTheBossACharacterWithoutALeaveItemIsNotTakenToTheDungeon()
-    {
-        var (connection, bot) = await CarryingAsync(TestPlay.MapId, 300, Stack(12, TestPlay.DungeonKeyId, 1));
-        var run = bot.StartActivity(SkippingTheBoss());
-
-        Assert.Equal(ActivityOutcome.Failed, await run.Completion);
-        Assert.Equal("The character carries none of the profile's items to leave the dungeon before its boss.", Said(run));
-        Assert.True(Assert.IsType<ActivityException>(run.Failure).IsFinal);
-        Assert.Empty(connection.Sent);
-    }
-
-    [Fact]
-    public async Task SkippingTheBossTheBosssRoomWithoutALeaveItemFailsTheRunTheBossNotAttacked()
+    public async Task SkippingTheBossALeaveRequestUnansweredThriceFailsTheRunTheBossNotAttacked()
     {
         var (connection, bot) = await InARoomAsync(TestPlay.OtherInsideMapId, true, Stack(12, TestPlay.DungeonKeyId, 1));
         var run = await InTheBosssRoomAsync(connection, bot, SkippingTheBoss());
 
         Assert.Equal(ActivityOutcome.Failed, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
-        Assert.Equal("The character carries none of the profile's items to leave the dungeon before its boss.", Said(run));
-        Assert.Equal(2, connection.Sent.Count);
+        Assert.Equal("The leave-dungeon request did not take the character out of the dungeon.", Said(run));
+        Assert.Equal(3, connection.Sent.Count(sent => sent is DungeonExitRequest));
+        Assert.DoesNotContain(connection.Sent.Skip(2), sent => sent is AttackMonsterRequest);
     }
 
     [Fact]

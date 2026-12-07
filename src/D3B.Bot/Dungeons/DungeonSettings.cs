@@ -3,26 +3,14 @@ namespace D3B.Bot.Dungeons;
 /// <summary>The dungeon activity's settings: which dungeons, how the character goes there (D520, D524), and whether it leaves before their boss (D621).</summary>
 public sealed class DungeonSettings
 {
-    /// <summary>The Potion de Rappel, item 548 of client 3.7.14.18, which takes the character to its saved zaap.</summary>
-    public const int RecallPotionId = 548;
-
-    /// <summary>The Potion de Rappel (liée), item 27482 of client 3.7.14.18, the recall potion bound to its account.</summary>
-    public const int BoundRecallPotionId = 27_482;
-
-    /// <summary>The type of the teleport potions, 43 in client 3.7.14.18, "Potion de téléportation": the recall's, the cities' and the others.</summary>
-    public const int TeleportPotionType = 43;
-
     /// <summary>Gets or sets the dungeons, by their ids in the client's table, entered in turn in this order (D524).</summary>
     public IReadOnlyList<int> Dungeons { get; set; } = [];
 
     /// <summary>Gets or sets how many runs the activity makes, a dungeon left by its exit each; 0 goes on until no dungeon of the profile can be entered (D526).</summary>
     public int Runs { get; set; }
 
-    /// <summary>Gets or sets whether the character leaves each dungeon from its boss's room, the boss not fought, with one of <see cref="LeaveItems"/>, its run counted (D621).</summary>
+    /// <summary>Gets or sets whether the character leaves each dungeon from its boss's room, the boss not fought, by the game's leave button, its run counted (D621, D631).</summary>
     public bool SkipBoss { get; set; }
-
-    /// <summary>Gets or sets the items the character leaves a dungeon with before its boss, the first it carries used: the recall potion and its bound one by default (D621).</summary>
-    public IReadOnlyList<int> LeaveItems { get; set; } = [RecallPotionId, BoundRecallPotionId];
 
     /// <summary>Gets or sets the share of its life, in percent, the character regenerates to before each room's fight (D525).</summary>
     public int LifeShare { get; set; } = 80;

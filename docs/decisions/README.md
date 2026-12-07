@@ -202,3 +202,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [Smithmagic's fixes after the owner's runs (D623 to D628)](d623-smithmagic-fixes.md): 6 decisions, 15 KB.
 - [The smithmagic queue (D629)](d629-smithmagic-queue.md): 1 decision, 5 KB.
 - [The smithmagic restock's top-up (D630)](d630-smithmagic-restock-top-up.md): 1 decision, 2 KB.
+- [A dungeon left by the game's button (D631)](d631-dungeon-leave-button.md): 1 decision, 3 KB.

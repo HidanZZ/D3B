@@ -1,6 +1,5 @@
 using D3B.Bot.Activities;
 using D3B.Bot.Characters;
-using D3B.Bot.Dungeons;
 using D3B.Bot.Groups;
 using D3B.Bot.Runtime;
 using D3B.Bot.Tests.Activities;
@@ -254,16 +253,13 @@ public sealed class FollowActivityDungeonTests
     }
 
     [Fact]
-    public async Task AFollowerInTheBosssRoomItsMasterLeftWithAnItemLeavesWithItsOwnThenFollowsItOut()
+    public async Task AFollowerInTheBosssRoomItsMasterLeftSendsTheLeaveRequestThenFollowsItOut()
     {
-        // No NPC stands in a room (D621): the follower uses its own recall potion, as its master did.
+        // No NPC stands in a room (D621): the follower sends the game's leave request itself, as its master did (D631).
         await using var play = new TestPlay();
         var (masterConnection, master) = await TestGroup.MasterAsync(play, 300, TestPlay.NorthMapId);
         var (connection, follower) = await TestGroup.FollowerAsync(play, 301, TestPlay.NorthMapId);
-
-        await CarryAsync(connection, follower, DungeonSettings.RecallPotionId);
-
-        var inside = new DungeonMasterActivity { Inside = TestPlay.DungeonId, LeaveItems = [DungeonSettings.RecallPotionId] };
+        var inside = new DungeonMasterActivity { Inside = TestPlay.DungeonId, SkipsBoss = true };
         var leading = master.StartActivity(inside);
         var run = Follow(play, follower);
 
@@ -272,34 +268,11 @@ public sealed class FollowActivityDungeonTests
         inside.Inside = null;
         TestGroup.Arrive(masterConnection, TestGroup.MasterId, TestPlay.InsideMapId, 300);
 
-        Assert.Equal(new ObjectUseRequest { Uid = 12 }, await TestGroup.SentAsync(play, connection, 1));
-        connection.Server(new ObjectDeletedEvent { Uid = 12 });
-        connection.Server(new InventoryWeightEvent { Weight = 100, MaxWeight = 1_000 });
+        Assert.Equal(new DungeonExitRequest(), await TestGroup.SentAsync(play, connection, 1));
         TestGroup.Arrive(connection, TestGroup.FollowerId, TestPlay.InsideMapId, 301);
 
         await TestGroup.UntilAsync(play, () => Doing(run) == "Follows Master", "following its master out");
         Assert.Equal(TestPlay.InsideMapId, follower.State.MapId);
-        run.Stop();
-        leading.Stop();
-    }
-
-    [Fact]
-    public async Task AFollowerWithoutALeaveItemInTheBosssRoomItsMasterLeftWaitsSayingSo()
-    {
-        await using var play = new TestPlay();
-        var (masterConnection, master) = await TestGroup.MasterAsync(play, 300, TestPlay.NorthMapId);
-        var (connection, follower) = await TestGroup.FollowerAsync(play, 301, TestPlay.NorthMapId);
-        var inside = new DungeonMasterActivity { Inside = TestPlay.DungeonId, LeaveItems = [DungeonSettings.RecallPotionId] };
-        var leading = master.StartActivity(inside);
-        var run = Follow(play, follower);
-
-        await TestGroup.UntilAsync(play, () => Doing(run) == "Follows Master", "following its master in the dungeon");
-
-        inside.Inside = null;
-        TestGroup.Arrive(masterConnection, TestGroup.MasterId, TestPlay.InsideMapId, 300);
-
-        await TestGroup.UntilAsync(play, () => Doing(run) == "Waits in the dungeon: no item to leave it behind Master", "waiting without a leave item");
-        Assert.Empty(connection.Sent);
         run.Stop();
         leading.Stop();
     }

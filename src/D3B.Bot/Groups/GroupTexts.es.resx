@@ -158,7 +158,4 @@
   <data name="MuleHelp" xml:space="preserve">
     <value>En los combates que juega la IA, el seguidor se coloca lo más lejos posible de los monstruos, se pone listo y pasa cada uno de sus turnos sin actuar; la IA de su maestro no cuenta con él.</value>
   </data>
-  <data name="DoingNoLeaveItem" xml:space="preserve">
-    <value>Espera en la mazmorra: no tiene objeto para salir detrás de {0}</value>
-  </data>
 </root>

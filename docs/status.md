@@ -117,9 +117,10 @@ As of 2026-12-01, after D602 (the app's 1.4.0, main's last release: D598 to D601
   four settings, `FightConduct` holding them; a room's still-standing group tried as D619 says, main's held walk let go and exit
   found after a restart kept; mapping format 32 (`mapping-32.binpb`) and pack format 17 (`data-17.pack`), both written on the
   development machine and not published.
-- **A dungeon left before its boss** (D621): a dungeon profile's « Don't fight the boss » wins every room but the boss's, told
-  by the boss in its group, then leaves with the first carried of its leave items, a recall potion by default, the run
-  counted and noted in the journal, the next starting at the door; each follower leaves with its own; no item, no entry.
+- **A dungeon left before its boss** (D621, D631): a dungeon profile's « Don't fight the boss » wins every room but the
+  boss's, told by the boss in its group, then leaves by the game's leave-dungeon request, as the map bar's button does, to the
+  dungeon's door; the run counted and noted in the journal, the next starting there; each follower sends its own; no item
+  asked for. Mapping format 33 (`mapping-33.binpb`), written on the development machine and not published.
 
 ## Not measured in game
 - Smithmagic (D603): measured on one capture of the client's own runes, tested on the fake game; the bot's runes never sent in game.
@@ -166,9 +167,9 @@ As of 2026-12-01, after D602 (the app's 1.4.0, main's last release: D598 to D601
   The exit reply 11563 « Prendre l'Étoile du Sapik et sortir. » counts once the pack is extracted again.
 - The fight's options in a party (D620): tested on the fake game and seen in headless drawings only; the friend joining, the
   server's answer to a client's toggle of the party's lock (option 1) and why the owner's fight was closed not measured in game.
-- A dungeon left before its boss (D621): the rooms with no NPC and the boss's room told by its group measured on the owner's
-  captures (dungeon 36, 139 of 139); no teleport potion was ever used in a capture, so the potion's use in a room, the server's
-  answer and the map it leads to are tested on the fake game only, never in game, nor the followers' leave.
+- A dungeon left before its boss (D621, D631): the rooms with no NPC and the boss's room told by its group measured on the
+  owner's captures (dungeon 36, 139 of 139); the leave request and its answer measured three times in dungeon 37, twice from the
+  boss's room; the bot's own request, in dungeon 36 and from a follower, tested on the fake game only, never sent in game.
 
 - The harvest's current tier alone (D599): tested on the fake game only. To see in game: the owner's « Balanced jobs » with its
   `Excluded` lists replaced by `"CurrentTierOnly": true`, each profession's lower tiers left on the maps and on the way, and the

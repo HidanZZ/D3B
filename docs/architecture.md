@@ -486,7 +486,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   A master in a dungeon says which (`BotActivity.DungeonInside`): the follower goes to its door and talks to its keeper with
   its own key or keyring, waits there without one or turned away, and inside a dungeon its master left talks to the exit's NPC
   of its map (D528, `DungeonDoors`, shared with the dungeon's own activity), or in a room of one its master's profile leaves
-  before the boss uses its own item of `BotActivity.DungeonLeaveItems` (D621, `DungeonLeave`). The other way, a master gives a follower what it
+  before the boss sends the game's leave request itself, as `BotActivity.SkipsDungeonBosses` says (D621, D631, `DungeonLeave`). The other way, a master gives a follower what it
   lacks by an exchange the follower asks once a round (`GroupDirectory.Hand`, `GroupHanding`), the master moving its stacks in
   and saying it is ready first (`GroupHand`), such as a dungeon's key at the door (D569).
 - **Fighting** (D236, D241, D245 to D249, D259), in `D3B.Bot.Fighting`, registered by `FightingModule`: `FightActivity`, its
@@ -539,8 +539,8 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   the map of the dungeon's sub-area the boss's win leads to, which an activity begun there knows by an NPC shown (D598), it talks
   to the NPCs there until one lets it out by a reply of the pack's exits,
   and counts the run (D526), done once the profile's `Runs` are. A profile that skips the boss (`SkipBoss`, D621) leaves a
-  dungeon whose table names a boss from the room whose group holds it, with the first of its `LeaveItems` the character carries
-  (`DungeonLeave`), the run counted as by the exit; it enters no such dungeon without one, nor its followers. Out of every dungeon it banks the loot of its fights, keys and
+  dungeon whose table names a boss from the room whose group holds it, by the game's leave request, `DungeonExitRequest`, as the
+  map bar's button sends it (`DungeonLeave`, D631), the run counted as by the exit. Out of every dungeon it banks the loot of its fights, keys and
   the keyring kept, once its weight and the most a run of the next dungeon brought reach the banking share (D527); never inside.
   The keeper's and the exit's talks are `DungeonDoors`', which a follower uses too. A master leaves out of its turn a dungeon one
   of its followers connected and not left behind cannot enter, its level, or its key when its own spare keys, beyond what its
@@ -848,6 +848,8 @@ Built in session 3b (D35 to D38): the relay of the connection phase, in `D3B.Net
   (`GameAccount.ServerId`). A purchase (D607): `MarketBuyRequest`, `MarketOfferUpdatedEvent`, `MarketBuyResultEvent` and the
   offer's id (`MarketOffer.uid`), measured on the same capture and pinned, mapping format 31. An equipment's offer also gives
   its type and its objects' effects (`MarketOffer.item_type`, `effects`, the inventory's `ObjectEffect`, D618), mapping format 32.
+- The dungeon's leave button (D631): `DungeonExitRequest`, measured on the owner's captures of 3 and 7 December, the server
+  answering with the map of the dungeon's door, pinned for 3.7.14.18, mapping format 33.
 
 ## Game data
 

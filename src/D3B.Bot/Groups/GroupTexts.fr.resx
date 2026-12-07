@@ -158,7 +158,4 @@
   <data name="MuleHelp" xml:space="preserve">
     <value>Dans les combats que l'IA joue, le suiveur se place le plus loin possible des monstres, se met prêt et passe chacun de ses tours sans agir ; l'IA de son maître ne compte pas sur lui.</value>
   </data>
-  <data name="DoingNoLeaveItem" xml:space="preserve">
-    <value>Attend dans le donjon : pas d'objet pour en sortir derrière {0}</value>
-  </data>
 </root>

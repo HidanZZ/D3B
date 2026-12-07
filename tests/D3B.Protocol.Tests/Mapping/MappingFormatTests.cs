@@ -49,6 +49,7 @@ public sealed class MappingFormatTests
         // 29 to 31: the smithmagic branch's own formats 28 to 30 (D603, D605, D607), never published, renumbered after main's 28
         // and folded into 32, which holds them, its own 31's equipment listings (D618) and main's 28 (D594, D622).
         (32, "04dca90321216a56787d75b50b93d7c4965fe69a23c75f198e1150a1d95e3af2"),
+        (33, "520defb45a6de3b8d8bec3ff7c4614bb1485e6f134580cb15e32bb0523b78f58"),
     ];
 
     private static string Contract()

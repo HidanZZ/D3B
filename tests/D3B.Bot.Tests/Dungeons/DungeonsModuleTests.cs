@@ -59,19 +59,14 @@ public sealed class DungeonsModuleTests
     }
 
     [Fact]
-    public void ADungeonsProfileMaySkipTheBossLeavingWithTeleportPotionsShownOnlyThen()
+    public void ADungeonsProfileMaySkipTheBossWithNoItemToPick()
     {
-        // D621: off by default; the recall potion and its bound one picked among the teleport potions, at least one when on.
+        // D621, D631: off by default; the game's leave request takes the character out, so no leave item is asked for.
         var settings = Dungeons().Settings;
-        var leave = Assert.Single(settings.All, setting => setting.Key == nameof(DungeonSettings.LeaveItems));
 
         Assert.Equal(SettingKind.Flag, Assert.Single(settings.All, setting => setting.Key == nameof(DungeonSettings.SkipBoss)).Kind);
-        Assert.Equal((SettingKind.Item, true), (leave.Kind, leave.IsList));
-        Assert.Equal([DungeonSettings.TeleportPotionType], leave.ItemTypes!);
-        Assert.Equal([DungeonSettings.RecallPotionId, DungeonSettings.BoundRecallPotionId], new DungeonSettings().LeaveItems);
-        Assert.False(leave.IsVisible(new DungeonSettings()));
-        Assert.True(leave.IsVisible(new DungeonSettings { SkipBoss = true }));
-        Assert.NotEmpty(settings.Check(new DungeonSettings { Dungeons = [1], SkipBoss = true, LeaveItems = [] }));
+        Assert.False(new DungeonSettings().SkipBoss);
+        Assert.DoesNotContain(settings.All, setting => setting.Kind is SettingKind.Item);
         Assert.Empty(settings.Check(new DungeonSettings { Dungeons = [1], SkipBoss = true }));
     }
 }

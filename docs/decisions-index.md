@@ -1306,3 +1306,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The smithmagic restock's top-up (D630)
 
 - [D630](decisions/d630-smithmagic-restock-top-up.md#d630-a-smithmagic-restocks-trip-also-tops-up-each-usable-rune-under-a-share-of-its-lot-25--unless-the-setup-says-otherwise-the-queues-other-objects-runes-too) A smithmagic restock's trip also tops up each usable rune under a share of its lot, 25 % unless the setup says otherwise, the queue's other objects' runes too (2026-12-05)
+
+## A dungeon left by the game's button (D631)
+
+- [D631](decisions/d631-dungeon-leave-button.md#d631-a-dungeon-profile-that-skips-the-boss-leaves-the-bosss-room-by-the-games-leave-dungeon-request-no-item-carried) A dungeon profile that skips the boss leaves the boss's room by the game's leave-dungeon request, no item carried (2026-12-07)

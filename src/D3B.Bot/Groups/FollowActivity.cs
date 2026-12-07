@@ -57,7 +57,7 @@ namespace D3B.Bot.Groups;
 /// A master in a dungeon (<see cref="BotActivity.DungeonInside"/>) is followed in by the follower itself, as measured in every
 /// captured party (D528): it goes to that dungeon's door and talks to its keeper with its own key or keyring, then follows
 /// its master from room to room as anywhere; inside a dungeon its master left, it talks to the exit's NPC of its map, or, in a
-/// room of one its master's profile leaves before the boss, uses its own leave item (<see cref="BotActivity.DungeonLeaveItems"/>, D621).
+/// room of one its master's profile leaves before the boss, sends the game's leave request itself (<see cref="BotActivity.SkipsDungeonBosses"/>, D621, D631).
 /// </para>
 /// </remarks>
 public sealed class FollowActivity : BotActivity, IDisposable
@@ -118,11 +118,11 @@ public sealed class FollowActivity : BotActivity, IDisposable
     private int _failedChanges;
     private bool _healing;
 
-    // The dungeon the follower is in behind its master, one whose keeper turned it away while its master is in it (D528), and the
-    // items its master's profile leaves that dungeon with before its boss, which it leaves with too (D621).
+    // The dungeon the follower is in behind its master, one whose keeper turned it away while its master is in it (D528), and
+    // whether its master's profile leaves that dungeon before its boss, by the game's leave request it sends too (D621, D631).
     private int? _dungeon;
     private int? _turnedAway;
-    private IReadOnlyList<int> _leaveItems = [];
+    private bool _skipsBoss;
 
     private volatile IDisposable? _membership;
     private volatile ImmutableHashSet<int> _turnedAwayFrom = [];
@@ -266,7 +266,7 @@ public sealed class FollowActivity : BotActivity, IDisposable
         if (dungeon is { } inside && DungeonDoors.IsInside(state, _tables.Dungeons, inside))
         {
             _dungeon = inside.Id;
-            _leaveItems = seen.Bot.Activity?.Activity.DungeonLeaveItems ?? [];
+            _skipsBoss = seen.Bot.Activity?.Activity.SkipsDungeonBosses ?? false;
         }
 
         if (dungeon?.Id != _turnedAway)
@@ -396,9 +396,9 @@ public sealed class FollowActivity : BotActivity, IDisposable
     }
 
     // Whether it acted for a dungeon this step (D528): inside one its master left, it talks to the exit's NPC of its map, or, in a
-    // room its master's profile leaves with an item, uses its own (D621); its master in one it is not in, it goes to its door, then
-    // talks to its keeper with its own key or keyring. Measured (client-game.md): each character of a party talked to the keeper
-    // and to the exit's NPC itself.
+    // room its master's profile leaves before the boss, sends the game's leave request (D621, D631); its master in one it is not
+    // in, it goes to its door, then talks to its keeper with its own key or keyring. Measured (client-game.md): each character of
+    // a party talked to the keeper and to the exit's NPC itself.
     private async Task<bool> DungeonAsync(BotContext context, Dungeon? masters, Task changed, BotSeen mine, BotSeen master, GameTextValue name, CancellationToken cancellationToken)
     {
         var dungeons = _tables.Dungeons;
@@ -414,25 +414,10 @@ public sealed class FollowActivity : BotActivity, IDisposable
             {
                 Publish(GameText.Of(GroupTexts.Text("DoingLeavesDungeon"), name));
 
-                DoorOutcome outcome;
-
-                // No NPC stands in a room (D621): its master left the boss's room with an item, and it leaves with its own.
-                if (_leaveItems.Count > 0 && dungeons.BossesOf(left).Length > 0 && state.MapId is { } room && dungeons.RoomsOf(left).Contains(room))
-                {
-                    if (DungeonLeave.StackOf(state, _leaveItems) is not { } stack)
-                    {
-                        Publish(GameText.Of(GroupTexts.Text("DoingNoLeaveItem"), name));
-                        await WaitAsync(context, changed, mine, master, cancellationToken).ConfigureAwait(false);
-
-                        return true;
-                    }
-
-                    outcome = await DungeonLeave.LeaveAsync(context, stack, cancellationToken).ConfigureAwait(false);
-                }
-                else
-                {
-                    outcome = await DungeonDoors.ExitAsync(context, _tables, cancellationToken).ConfigureAwait(false);
-                }
+                // No NPC stands in a room (D621): its master left the boss's room by the game's leave request, and it leaves by its own.
+                var outcome = _skipsBoss && dungeons.BossesOf(left).Length > 0 && state.MapId is { } room && dungeons.RoomsOf(left).Contains(room)
+                    ? await DungeonLeave.LeaveAsync(context, cancellationToken).ConfigureAwait(false)
+                    : await DungeonDoors.ExitAsync(context, _tables, cancellationToken).ConfigureAwait(false);
 
                 if (outcome is DoorOutcome.Through)
                     _dungeon = null;
