@@ -22,6 +22,7 @@ public sealed class FightChallengeOfTests
     private static readonly int[] _none = [];
     private static readonly string[] _completions = ["TM=1,0", "CK~1", "Ma=1", "SC=hc0,e,s", "SF=1", "TD>1,hc0,e1", "CO=e0,m1,tk,n"];
     private static readonly string[] _activations = ["GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0", "GL>4,0"];
+    private static readonly string[] _oneActivation = ["GL>4,0"];
     private static readonly HashSet<int> _noneLeft = [];
 
     private static readonly ChallengeCatalog _catalog = new(
@@ -139,5 +140,36 @@ public sealed class FightChallengeOfTests
 
         Assert.Null(FightPlay.Refreshed(played, Fight(Challenge(First, succeeded: false)), _catalog, Self));
         Assert.Equal(played, FightPlay.Refreshed(played, Fight(), _catalog, Self));
+    }
+
+    // The 23 criteria the AI keeps (D466, D497), which a dungeon profile's « Tenter les défis simples » plays for (D633).
+    public static TheoryData<string> Supported { get; } =
+    [
+        "TM=1,0", "Tm<1,0", "TM=m,0&TT=0,0", "SAt0", "TD<2,hc0,hc0", "TD>1,hc0,hc0", "TD>1,hc0,e1", "TD<2,hc0,e1", "TD<2,hc0,whb",
+        "SP=te,l,hc0,hc0", "SP=te,d,hc0,hc0", "SV=te,hc0,e1,s1,a", "SV=te,hc0,e1,s0,v", "CK~1", "Ck~1", "SL<1", "SL>1", "CC=e0,m1,k,k",
+        "SC=hc0,e,s", "SO!e0,hc0,h", "CK~!,1", "SF=1", "CO=e0,m1,tk,n",
+    ];
+
+    [Theory]
+    [MemberData(nameof(Supported))]
+    public void EachSupportedChallengeIsPlayedForUntilTheCharactersLifeFallsUnderFortyPercent(string completion)
+    {
+        var catalog = new ChallengeCatalog(new Challenge[] { new(500, 1, 1, 1, 1, 0, 0, 0) }, _none, new[] { completion }, _oneActivation);
+        var healthy = Fight(Challenge(500)) with { Fighters = ImmutableSortedDictionary<long, Fighter>.Empty.Add(Self, new Fighter { Id = Self, Life = 40, MaxLife = 100 }) };
+        var hurt = healthy with { Fighters = healthy.Fighters.SetItem(Self, healthy.Fighters[Self] with { Life = 39 }) };
+
+        Assert.Equal(500, FightPlay.ChallengeOf(healthy, catalog, ChallengePlay.Easy, false, _noneLeft, Self)?.Id);
+        Assert.False(FightPlay.IsEndangered(healthy, Self));
+
+        // D633: the turn would still play for it, but the character's life under 40 % leaves it for the fight.
+        Assert.Equal(500, FightPlay.ChallengeOf(hurt, catalog, ChallengePlay.Easy, false, _noneLeft, Self)?.Id);
+        Assert.True(FightPlay.IsEndangered(hurt, Self));
+    }
+
+    [Fact]
+    public void ACharacterWhoseLifeTheServerDidNotGiveIsNotEndangered()
+    {
+        Assert.False(FightPlay.IsEndangered(Fight(), Self));
+        Assert.False(FightPlay.IsEndangered(Fight() with { Fighters = ImmutableSortedDictionary<long, Fighter>.Empty.Add(Self, new Fighter { Id = Self }) }, Self));
     }
 }

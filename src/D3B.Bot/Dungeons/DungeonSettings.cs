@@ -12,8 +12,16 @@ public sealed class DungeonSettings
     /// <summary>Gets or sets whether the character leaves each dungeon from its boss's room, the boss not fought, by the game's leave button, its run counted (D621, D631).</summary>
     public bool SkipBoss { get; set; }
 
+    /// <summary>Gets or sets whether the AI tries the fights' simple challenges, those the hunts' Easy plays for (D466, D497), leaving them once the character's life falls under 40 % (D633).</summary>
+    /// <remarks>Off by default; a profile stored before reads it off.</remarks>
+    public bool Challenges { get; set; }
+
     /// <summary>Gets or sets the share of its life, in percent, the character regenerates to before each room's fight (D525).</summary>
     public int LifeShare { get; set; } = 80;
+
+    /// <summary>Gets or sets the consumables whose buff the character keeps up, such as a drop rate's: before each room's fight, one is used when none of its alterations is active (D632).</summary>
+    /// <remarks>Empty by default, the option off; a profile stored before reads it empty.</remarks>
+    public IReadOnlyList<int> Consumables { get; set; } = [];
 
     /// <summary>Gets or sets whether the journey to the dungeon's door may teleport to a zaap.</summary>
     public bool UseZaaps { get; set; } = true;

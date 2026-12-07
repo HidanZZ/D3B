@@ -46,12 +46,16 @@ public sealed class GameReferences
     private readonly Lazy<Dictionary<int, int>> _superRaceOfMonster;
     private readonly Lazy<IReadOnlyList<GameReference>> _monsters;
     private readonly Lazy<IReadOnlyList<GameReference>> _dungeons;
+    private readonly Lazy<IReadOnlyList<GameReference>> _boosts;
 
     /// <summary>Gets the professions whose skills gather a resource, <c>Base</c> last, whose resources no profession needs (D150, D165).</summary>
     public IReadOnlyList<GameReference> GatheringJobs => _gathering.Value;
 
     /// <summary>Gets the monsters' super races, whose monsters a monster setting offers (D236).</summary>
     public IReadOnlyList<GameReference> SuperRaces => _superRaces.Value;
+
+    /// <summary>Gets the consumables whose use grants an alteration, such as a candy's buff, which a boost setting offers (D632).</summary>
+    public IReadOnlyList<GameReference> Boosts => _boosts.Value;
 
     /// <summary>Initializes a new instance of the <see cref="GameReferences"/> class.</summary>
     /// <param name="atlas">The world's areas and sub-areas.</param>
@@ -62,6 +66,7 @@ public sealed class GameReferences
     /// <param name="graphics">What the host learned of the graphics, with <paramref name="places"/>.</param>
     /// <param name="monsters">The monsters and their races; without them, no monster is offered.</param>
     /// <param name="dungeons">The dungeons; without them, none is offered.</param>
+    /// <param name="itemEffects">The items' possible effects, which say the consumables granting an alteration; without them, none is offered.</param>
     public GameReferences(
         WorldAtlas atlas,
         JobCatalog jobs,
@@ -70,7 +75,8 @@ public sealed class GameReferences
         GraphicPlaces? places = null,
         GraphicSkills? graphics = null,
         MonsterCatalog? monsters = null,
-        DungeonCatalog? dungeons = null)
+        DungeonCatalog? dungeons = null,
+        ItemEffectCatalog? itemEffects = null)
     {
         ArgumentNullException.ThrowIfNull(atlas);
         ArgumentNullException.ThrowIfNull(jobs);
@@ -99,6 +105,7 @@ public sealed class GameReferences
         _items = new Lazy<IReadOnlyList<GameReference>>(() => [.. items.Items.ToArray().Select(item => new GameReference(item.Id, item.NameId, item.Level))]);
         _itemTypes = new Lazy<Dictionary<int, int>>(() => items.Items.ToArray().ToDictionary(item => item.Id, item => (int)item.TypeId));
         _dungeons = new Lazy<IReadOnlyList<GameReference>>(() => dungeons is null ? [] : [.. dungeons.Dungeons.ToArray().Select(dungeon => new GameReference(dungeon.Id, dungeon.NameId, dungeon.MinLevel))]);
+        _boosts = new Lazy<IReadOnlyList<GameReference>>(() => BoostsOf(items, itemEffects));
         _types = new Lazy<IReadOnlyList<GameReference>>(() =>
         {
             var held = _itemTypes.Value.Values.ToHashSet();
@@ -151,6 +158,29 @@ public sealed class GameReferences
         }
 
         return found;
+    }
+
+    // Only what the inventory's consumables tab holds: of the 290 items granting an alteration on 3.7.14.18, the quests' idols
+    // and the special soul stones are not used from the bag (D632). In the order of the items' ids, as the catalog's lists are.
+    private static List<GameReference> BoostsOf(ItemCatalog items, ItemEffectCatalog? itemEffects)
+    {
+        if (itemEffects is null)
+            return [];
+
+        var boosts = new List<GameReference>();
+
+        foreach (var list in itemEffects.Lists.Span)
+        {
+            if (items.TryGetItem(list.ItemId, out var item)
+                && items.TryGetType(item.TypeId, out var type)
+                && type.CategoryId == (int)ItemCategory.Consumable
+                && itemEffects.AlterationsOf(item.Id).Count > 0)
+            {
+                boosts.Add(new GameReference(item.Id, item.NameId, item.Level));
+            }
+        }
+
+        return boosts;
     }
 
     private static GameReference MonsterOf(MonsterCatalog monsters, int id)
@@ -301,6 +331,14 @@ public sealed class GameReferences
         ArgumentNullException.ThrowIfNull(types);
 
         return _itemTypes.Value.TryGetValue(item, out var type) && types.Contains(type);
+    }
+
+    /// <summary>Tells whether an item is a consumable whose use grants an alteration (D632).</summary>
+    /// <param name="item">The item.</param>
+    /// <returns>Whether it is.</returns>
+    public bool IsBoost(int item)
+    {
+        return _boosts.Value.Any(boost => boost.Id == item);
     }
 
     /// <summary>Tells whether a resource is one only skills of <c>Base</c> gather, which no profession needs and no sub-area lists (D150).</summary>

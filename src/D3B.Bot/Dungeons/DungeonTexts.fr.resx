@@ -119,6 +119,18 @@
   <data name="CountLostMany" xml:space="preserve">
     <value>{0} combats perdus</value>
   </data>
+  <data name="CountChallengeWonOne" xml:space="preserve">
+    <value>{0} défi réussi</value>
+  </data>
+  <data name="CountChallengeWonMany" xml:space="preserve">
+    <value>{0} défis réussis</value>
+  </data>
+  <data name="CountChallengeLostOne" xml:space="preserve">
+    <value>{0} défi raté</value>
+  </data>
+  <data name="CountChallengeLostMany" xml:space="preserve">
+    <value>{0} défis ratés</value>
+  </data>
   <data name="FailLost" xml:space="preserve">
     <value>Un combat a été perdu dans le donjon : il est laissé pour la session.</value>
   </data>
@@ -179,6 +191,15 @@
   <data name="LifeShareHelp" xml:space="preserve">
     <value>Le perso régénère jusqu'à cette part de sa vie avant d'attaquer le groupe d'une salle.</value>
   </data>
+  <data name="Consumables" xml:space="preserve">
+    <value>Consommable de butin</value>
+  </data>
+  <data name="ConsumablesHelp" xml:space="preserve">
+    <value>Avant le combat de chaque salle, le perso utilise un de ces consommables de son sac quand le jeu montre son bonus absent, comme celui d'un taux de butin. S'il n'en a pas, le parcours continue sans.</value>
+  </data>
+  <data name="NoteConsumableMissing" xml:space="preserve">
+    <value>{0} n'est pas dans le sac : le parcours continue sans son bonus</value>
+  </data>
   <data name="UseZaaps" xml:space="preserve">
     <value>Prendre les zaaps</value>
   </data>
@@ -226,6 +247,12 @@
   </data>
   <data name="SkipBossHelp" xml:space="preserve">
     <value>Toutes les salles sauf celle du boss sont combattues ; depuis la salle du boss, le perso sort par le bouton « Quitter le donjon » du jeu et recommence à la porte. Chaque boucle utilise une clef pour chaque membre du groupe.</value>
+  </data>
+  <data name="Challenges" xml:space="preserve">
+    <value>Tenter les défis simples</value>
+  </data>
+  <data name="ChallengesHelp" xml:space="preserve">
+    <value>L'IA tente les défis du combat qu'elle sait tenir (Statue, Zombie, Nomade, Versatile, Prudent, Hardi, Focus…) tant que les tenir coûte peu à son tour ; elle les abandonne dans un combat jugé risqué ou dès que la vie du perso passe sous 40 %. Le résumé compte les défis réussis et ratés.</value>
   </data>
   <data name="DoingLeave" xml:space="preserve">
     <value>Sort du donjon avant le boss</value>

@@ -452,4 +452,7 @@
   <data name="MuleHelp" xml:space="preserve">
     <value>In the fights the AI plays, the character is placed as far from the monsters as it can, says it is ready and passes each of its turns without acting; its allies' AI does not count on it.</value>
   </data>
+  <data name="NoteChallengesLeft" xml:space="preserve">
+    <value>Challenges left for this fight: the character's life fell under {0} %.</value>
+  </data>
 </root>

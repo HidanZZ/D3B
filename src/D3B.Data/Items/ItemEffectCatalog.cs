@@ -17,6 +17,13 @@ public sealed partial class ItemEffectCatalog
     /// <summary>The name of the pack entry holding the catalog.</summary>
     public const string EntryName = "items/effects";
 
+    /// <summary>The effect by which an item's use grants an alteration, its <see cref="ItemEffect.DiceNum"/> the alteration's id.</summary>
+    /// <remarks>
+    /// Measured on client 3.7.14.18 (D632): 290 items hold it; the Minor Uchronic Elixir names 50, the alteration D501 measured,
+    /// and the Nowel gifts' distribution 423, the alteration the owner's captured uses of it granted.
+    /// </remarks>
+    public const int AlterationEffectId = 2_892;
+
     /// <summary>Gets the items' lists, in ascending order of their item's identifier.</summary>
     public ReadOnlyMemory<ItemEffectList> Lists { get; }
 
@@ -45,5 +52,21 @@ public sealed partial class ItemEffectCatalog
         return Tables.TryFind(Lists.Span, itemId, static list => list.ItemId, out var list)
             ? Effects.Span.Slice(list.FirstEffect, list.EffectCount)
             : [];
+    }
+
+    /// <summary>Gets the alterations an item's use grants: its effects of <see cref="AlterationEffectId"/>, each naming one by its dice (D632).</summary>
+    /// <param name="itemId">The item's identifier.</param>
+    /// <returns>The alterations' ids, in the order the client lists them; none for an item whose use grants none.</returns>
+    public IReadOnlyList<int> AlterationsOf(int itemId)
+    {
+        List<int>? alterations = null;
+
+        foreach (var effect in EffectsOf(itemId))
+        {
+            if (effect.EffectId is AlterationEffectId)
+                (alterations ??= []).Add(effect.DiceNum);
+        }
+
+        return alterations ?? [];
     }
 }

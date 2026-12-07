@@ -181,4 +181,14 @@ public sealed class SettingBuilder<TSettings>
 
         return this;
     }
+
+    /// <summary>Restricts an item setting to the consumables whose use grants an alteration, such as a candy's buff (D632).</summary>
+    /// <returns>This builder.</returns>
+    /// <exception cref="InvalidOperationException">The setting holds no item.</exception>
+    public SettingBuilder<TSettings> OfBoosts()
+    {
+        _setting.SetBoosts();
+
+        return this;
+    }
 }

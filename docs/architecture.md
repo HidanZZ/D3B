@@ -366,7 +366,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   ended for it and what it gained (`FightEnd`). `FightEvents`, pure functions, take every fight message before the
   character's do, so that a fighter's walk, the character's among them, moves it with no path to confirm; AP and MP come from
   the characteristics alone, life from the losses and heals announced. The journal writes a fight's end once
-  (`FightEndEntry`). The client acknowledges the sequences and says it is ready for each turn by itself; the bot sends
+  (`FightEndEntry`, with its challenges won and lost since D633). The client acknowledges the sequences and says it is ready for each turn by itself; the bot sends
   nothing in a fight until 9e. Since 9d (D193), each fighter also holds its characteristics as the server last gave them,
   its buffs (`FightBuff`), from which its states and spells' modifiers come, each ending as the turn the server named
   begins or as the server ends it (`FightBuffEndEvent`, D225), a removal of a spell's buffs taking that spell's alone and
@@ -387,7 +387,9 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   keep it at any price (`TurnChallenge.KeptThisTurn`). Since D497, the owner's eleven more challenges of the blows and the
   kills too: `FightState.FirstElements` keeps the element of each fighter's first blow on the other team and
   `FightState.StruckEnemyId` the enemy the character's team struck last, and `FightChallenges.TurnOf` fills them in with the
-  target the server named, read again before each plan of the turn.
+  target the server named, read again before each plan of the turn. Since D633, a turn whose character holds less than 40 % of
+  its life leaves the fight's challenges for the fight (`FightPlay.IsEndangered`), logged and noted in the journal once, and
+  the fight's end (`FightEnd`, the journal's `FightEndEntry`) counts the challenges the server said won and lost.
 - **The bot fights** (D198, D202, D235, D244), in `D3B.Bot.Fights`: `FightPilot`, one per bot, made by `Bots`, waits for
   a fight not over that the AI plays (`BotActor.Fights`): every fight under the host's `Fights:Alone`
   (`BotActor.FightsAlone`), else the running activity's own as its profile says (`BotActivity.FightsItsFights`); out of an
@@ -540,7 +542,11 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   to the NPCs there until one lets it out by a reply of the pack's exits,
   and counts the run (D526), done once the profile's `Runs` are. A profile that skips the boss (`SkipBoss`, D621) leaves a
   dungeon whose table names a boss from the room whose group holds it, by the game's leave request, `DungeonExitRequest`, as the
-  map bar's button sends it (`DungeonLeave`, D631), the run counted as by the exit. Out of every dungeon it banks the loot of its fights, keys and
+  map bar's button sends it (`DungeonLeave`, D631), the run counted as by the exit. A profile that tries the simple
+  challenges (`Challenges`, D633) has the AI play for the hunts' easy ones (`ChallengePlay.Easy`), its card counting the
+  challenges won and lost. Before each room's fight the profile's
+  consumables (`Consumables`, D632) whose alterations, as the pack's effect 2892 names them, `CharacterState.Alterations` does
+  not show running are used from the bag, a missing one noted once a run, and kept from the bank. Out of every dungeon it banks the loot of its fights, keys and
   the keyring kept, once its weight and the most a run of the next dungeon brought reach the banking share (D527); never inside.
   The keeper's and the exit's talks are `DungeonDoors`', which a follower uses too. A master leaves out of its turn a dungeon one
   of its followers connected and not left behind cannot enter, its level, or its key when its own spare keys, beyond what its

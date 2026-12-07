@@ -202,4 +202,23 @@ public sealed class BotJournalTests
 
         Assert.Equal((FightOutcome.Won, 77, 7, 2), (end.Outcome, end.Experience, end.Kamas, end.Objects));
     }
+
+    [Fact]
+    public async Task AFightsEndCountsTheChallengesTheServerSaidWonAndLost()
+    {
+        // Measured (D461, D633): a dungeon's fight now holds two challenges, each result said before the fight's end.
+        await using var play = new TestPlay();
+        var (connection, bot) = await play.EnterAsync(300);
+
+        connection.Server(new ContextCreationEvent { Context = ContextCreationEvent.Types.GameContext.Fight });
+        connection.Server(new ChallengeListEvent { Challenges = { new ChallengeInformation { ChallengeId = 40, Bonus = 70 }, new ChallengeInformation { ChallengeId = 964, Bonus = 70 } } });
+        connection.Server(new ChallengeResultEvent { ChallengeId = 964, Success = false });
+        connection.Server(new ChallengeResultEvent { ChallengeId = 40, Success = true });
+        connection.Server(new FightEndEvent { Results = { new FightResult { Outcome = FightOutcome.Won, Fighter = new FightResultFighter { FighterId = TestPlay.CharacterId } } } });
+        await bot.ProcessedAsync();
+
+        var end = Assert.IsType<FightEndEntry>(Assert.Single(AfterConnecting(bot), entry => entry is FightEndEntry));
+
+        Assert.Equal((1, 1), (end.ChallengesWon, end.ChallengesLost));
+    }
 }

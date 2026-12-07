@@ -452,4 +452,7 @@
   <data name="MuleHelp" xml:space="preserve">
     <value>En los combates que juega la IA, el personaje se coloca lo más lejos posible de los monstruos, se pone listo y pasa cada uno de sus turnos sin actuar; la IA de sus aliados no cuenta con él.</value>
   </data>
+  <data name="NoteChallengesLeft" xml:space="preserve">
+    <value>Retos abandonados en este combate: la vida del personaje bajó del {0} %.</value>
+  </data>
 </root>

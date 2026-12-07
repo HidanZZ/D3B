@@ -119,6 +119,18 @@
   <data name="CountLostMany" xml:space="preserve">
     <value>{0} combates perdidos</value>
   </data>
+  <data name="CountChallengeWonOne" xml:space="preserve">
+    <value>{0} reto logrado</value>
+  </data>
+  <data name="CountChallengeWonMany" xml:space="preserve">
+    <value>{0} retos logrados</value>
+  </data>
+  <data name="CountChallengeLostOne" xml:space="preserve">
+    <value>{0} reto fallado</value>
+  </data>
+  <data name="CountChallengeLostMany" xml:space="preserve">
+    <value>{0} retos fallados</value>
+  </data>
   <data name="FailLost" xml:space="preserve">
     <value>Se perdió un combate en la mazmorra: se descarta durante el resto de la ejecución.</value>
   </data>
@@ -179,6 +191,15 @@
   <data name="LifeShareHelp" xml:space="preserve">
     <value>El personaje se regenera hasta esta parte de su vida antes de atacar al grupo de una sala.</value>
   </data>
+  <data name="Consumables" xml:space="preserve">
+    <value>Consumible de botín</value>
+  </data>
+  <data name="ConsumablesHelp" xml:space="preserve">
+    <value>Antes del combate de cada sala, el personaje usa uno de estos consumibles de su bolsa cuando el juego muestra que falta su bonificación, como la de una tasa de botín. Si no tiene ninguno, la partida sigue sin ella.</value>
+  </data>
+  <data name="NoteConsumableMissing" xml:space="preserve">
+    <value>{0} no está en la bolsa: la partida sigue sin su bonificación</value>
+  </data>
   <data name="UseZaaps" xml:space="preserve">
     <value>Usar los zaaps</value>
   </data>
@@ -226,6 +247,12 @@
   </data>
   <data name="SkipBossHelp" xml:space="preserve">
     <value>Se combaten todas las salas menos la del jefe; desde la sala del jefe, el personaje sale con el botón «Salir de la mazmorra» del juego y vuelve a empezar en la puerta. Cada vuelta gasta una llave por cada miembro del grupo.</value>
+  </data>
+  <data name="Challenges" xml:space="preserve">
+    <value>Intentar los retos sencillos</value>
+  </data>
+  <data name="ChallengesHelp" xml:space="preserve">
+    <value>La IA intenta los retos del combate que sabe cumplir (Estatua, Zombi, Nómada, Versátil, Prudente, Audaz, Focus…) mientras cumplirlos cueste poco a su turno; los abandona en un combate juzgado arriesgado o en cuanto la vida del personaje baja del 40 %. El resumen cuenta los retos logrados y fallados.</value>
   </data>
   <data name="DoingLeave" xml:space="preserve">
     <value>Sale de la mazmorra antes del jefe</value>

@@ -8,4 +8,6 @@ namespace D3B.Bot.Journal;
 /// <param name="Experience">The experience the fight gave.</param>
 /// <param name="Kamas">The kamas gained.</param>
 /// <param name="Objects">How many objects were gained, of every item.</param>
-public sealed record FightEndEntry(DateTimeOffset At, FightOutcome Outcome, long Experience, long Kamas, int Objects) : JournalEntry(At, 0);
+/// <param name="ChallengesWon">How many of the fight's challenges were won (D633).</param>
+/// <param name="ChallengesLost">How many of the fight's challenges were lost (D633).</param>
+public sealed record FightEndEntry(DateTimeOffset At, FightOutcome Outcome, long Experience, long Kamas, int Objects, int ChallengesWon = 0, int ChallengesLost = 0) : JournalEntry(At, 0);

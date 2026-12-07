@@ -373,8 +373,11 @@ internal sealed partial class SettingsEditor : ObservableObject
         if (Game is null)
             return [];
 
-        // An item setting may offer some types alone, such as food's (D148).
-        var references = setting.Kind is SettingKind.Item && setting.ItemTypes is { } types ? Game.ItemsOf(types) : Game.Options(setting.Kind, within);
+        // An item setting may offer some types alone, such as food's (D148), or the consumables granting a buff (D632).
+        var references = setting.Kind is not SettingKind.Item ? Game.Options(setting.Kind, within)
+            : setting.IsBoosts ? Game.Boosts
+            : setting.ItemTypes is { } types ? Game.ItemsOf(types)
+            : Game.Options(setting.Kind, within);
         var options = references.Select(reference => Option(setting.Kind, reference));
 
         if (setting.Kind is SettingKind.Resource && within is not null)

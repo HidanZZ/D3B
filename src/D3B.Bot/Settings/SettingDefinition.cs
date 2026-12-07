@@ -91,6 +91,9 @@ public sealed class SettingDefinition
     /// <summary>Gets the item types an item setting offers alone, such as food's (D148); every item when none.</summary>
     public IReadOnlySet<int>? ItemTypes { get; private set; }
 
+    /// <summary>Gets whether an item setting offers alone the consumables whose use grants an alteration, as a dungeon's boosts (D632).</summary>
+    public bool IsBoosts { get; private set; }
+
     private Type ElementType => Kind switch
     {
         SettingKind.Choice => _enum!,
@@ -364,6 +367,16 @@ public sealed class SettingDefinition
         ItemTypes = types.ToHashSet();
     }
 
+    internal void SetBoosts()
+    {
+        ThrowIfFrozen();
+
+        if (Kind is not SettingKind.Item)
+            throw new InvalidOperationException($"The setting {Key} holds no item: only an item setting is restricted to boosts.");
+
+        IsBoosts = true;
+    }
+
     internal void Freeze()
     {
         _frozen = true;
@@ -481,7 +494,7 @@ public sealed class SettingDefinition
         if (game is null)
             return null;
 
-        if (ids.Any(item => !(IsGathering ? game.IsGathering((int)item) : game.Exists(Kind, (int)item)) || (ItemTypes is { } types && !game.IsItemOf((int)item, types))))
+        if (ids.Any(item => !(IsGathering ? game.IsGathering((int)item) : game.Exists(Kind, (int)item)) || (ItemTypes is { } types && !game.IsItemOf((int)item, types)) || (IsBoosts && !game.IsBoost((int)item))))
             return Problem(SettingProblemKind.Unknown);
 
         if (Within?.GetValue(settings) is int within && ids.Any(item => !game.IsWithin(Kind, (int)item, within)))

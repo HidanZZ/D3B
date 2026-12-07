@@ -452,4 +452,7 @@
   <data name="MuleHelp" xml:space="preserve">
     <value>Dans les combats que l'IA joue, le perso se place le plus loin possible des monstres, se met prêt et passe chacun de ses tours sans agir ; l'IA de ses alliés ne compte pas sur lui.</value>
   </data>
+  <data name="NoteChallengesLeft" xml:space="preserve">
+    <value>Défis abandonnés pour ce combat : la vie du personnage est passée sous {0} %.</value>
+  </data>
 </root>

@@ -174,6 +174,10 @@ internal sealed class TestPlay : IAsyncDisposable
     public const int ConfirmReplyId = 20_904;
     public const int DungeonExitReplyId = 15_920;
 
+    // The Nowel gifts' distribution, whose use grants alteration 423 for an hour, as client 3.7.14.18 and the owner's captures have it (D632).
+    public const int NowelBoostId = 29_469;
+    public const int NowelAlteration = 423;
+
     // Smithmagic's item and runes, as client 3.7.14.18 numbers them (D603): an amulet rolling 16 to 20 vitality and chance and
     // 0 to 1 MP, then the vitality's, chance's and MP's runes, and the AP's, which no line of the amulet's raises.
     public const int AmuletId = 8_253;
@@ -617,6 +621,7 @@ internal sealed class TestPlay : IAsyncDisposable
             (RaVitalityRuneId, [(VitalityEffect, 50, 0)]),
             (RaChanceRuneId, [(ChanceEffect, 10, 0)]),
             (MovementRuneId, [(MovementEffect, 1, 0)]),
+            (NowelBoostId, [(ItemEffectCatalog.AlterationEffectId, NowelAlteration, 0)]),
             (AmuletId, [(VitalityEffect, 16, 20), (ChanceEffect, 16, 20), (MovementEffect, 0, 1)]),
             (RingId, [.. RingLines.Select(line => (line.Effect, line.Least, line.Most))]),
             (RingTwinId, [.. RingLines.Select(line => (line.Effect, line.Least, line.Most))]),

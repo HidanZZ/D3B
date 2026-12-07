@@ -18,4 +18,10 @@ public sealed record FightEnd(FightOutcome Outcome, long Experience, long Kamas,
 
     /// <summary>Gets the character's level once the fight's experience is counted, as its result gives it, or <see langword="null"/> when it gives none (D593).</summary>
     public int? Level { get; init; }
+
+    /// <summary>Gets how many of the fight's challenges the server said won before its end (D461, D633).</summary>
+    public int ChallengesWon { get; init; }
+
+    /// <summary>Gets how many of the fight's challenges the server said lost before its end (D461, D633).</summary>
+    public int ChallengesLost { get; init; }
 }

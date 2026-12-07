@@ -1310,3 +1310,11 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## A dungeon left by the game's button (D631)
 
 - [D631](decisions/d631-dungeon-leave-button.md#d631-a-dungeon-profile-that-skips-the-boss-leaves-the-bosss-room-by-the-games-leave-dungeon-request-no-item-carried) A dungeon profile that skips the boss leaves the boss's room by the game's leave-dungeon request, no item carried (2026-12-07)
+
+## A dungeon's loot consumable (D632)
+
+- [D632](decisions/d632-dungeon-loot-consumable.md#d632-a-dungeon-profile-keeps-up-a-loot-consumables-buff-used-before-a-rooms-fight-when-the-server-shows-it-missing) A dungeon profile keeps up a loot consumable's buff, used before a room's fight when the server shows it missing (2026-12-07)
+
+## A dungeon profile's challenges (D633)
+
+- [D633](decisions/d633-dungeon-challenges.md#d633-a-dungeon-profile-may-try-the-simple-challenges-the-hunts-easy-ones-left-once-the-characters-life-falls-under-40-) A dungeon profile may try the simple challenges, the hunts' easy ones, left once the character's life falls under 40 % (2026-12-07)

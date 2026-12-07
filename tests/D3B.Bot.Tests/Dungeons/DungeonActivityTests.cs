@@ -748,6 +748,24 @@ public sealed class DungeonActivityTests : IAsyncDisposable
     }
 
     [Fact]
+    public void AProfileThatTriesTheChallengesPlaysForTheEasyOnesAndCountsTheirResults()
+    {
+        // D633: off, as a profile stored before reads it, the AI plays for none and the summary counts none.
+        var off = Activity(TestPlay.DungeonId);
+        var on = new DungeonActivity(new DungeonSettings { Dungeons = [TestPlay.DungeonId], Challenges = true, RestartAfterFailure = false }, _play.Tables);
+        var ended = new FightEnd(FightOutcome.Won, 0, 0, ImmutableSortedDictionary<int, int>.Empty) { ChallengesWon = 1, ChallengesLost = 1 };
+
+        off.OnFightOver(ended, InterruptionResponse.Resume);
+        on.OnFightOver(ended, InterruptionResponse.Resume);
+        on.OnFightOver(ended with { ChallengesWon = 0, ChallengesLost = 2 }, InterruptionResponse.Resume);
+
+        Assert.Equal((ChallengePlay.None, ChallengePlay.Easy), (off.Challenges, on.Challenges));
+        Assert.DoesNotContain(CountsOf(off), count => count.Contains("challenge", StringComparison.Ordinal));
+        Assert.Contains("1 challenge won", CountsOf(on));
+        Assert.Contains("3 challenges lost", CountsOf(on));
+    }
+
+    [Fact]
     public void ADungeonKeepsTheEquipmentOfItsLootUnlessItsProfileSaysOtherwise()
     {
         // D592: kept as a dungeon's key is, so that a group's followers keep theirs too (D529).
@@ -905,9 +923,14 @@ public sealed class DungeonActivityTests : IAsyncDisposable
 
     private static string[] CountsOf(ActivityRun run)
     {
+        return CountsOf(run.Activity);
+    }
+
+    private static string[] CountsOf(BotActivity activity)
+    {
         var english = CultureInfo.GetCultureInfo("en");
 
         // English counts 1 as singular alone, as the app does.
-        return [.. run.Activity.Report!.Counts.Select(count => string.Format(english, (count.Text.Count is 1 || count.Text.Many is null ? count.Text.Format : count.Text.Many).In(english), [.. count.Text.Values.Select(value => (object)value.Id)]))];
+        return [.. activity.Report!.Counts.Select(count => string.Format(english, (count.Text.Count is 1 || count.Text.Many is null ? count.Text.Format : count.Text.Many).In(english), [.. count.Text.Values.Select(value => (object)value.Id)]))];
     }
 }

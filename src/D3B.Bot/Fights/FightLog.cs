@@ -24,6 +24,9 @@ internal static partial class FightLog
     [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: leaves challenge {Challenge}, which would cost its turn more than its bonus pays")]
     public static partial void ChallengeLeft(ILogger logger, long character, int challenge);
 
+    [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: leaves challenge {Challenge} and the fight's others, its life under {Share} %")]
+    public static partial void ChallengesEndangered(ILogger logger, long character, int challenge, int share);
+
     [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: placed on cell {Cell}")]
     public static partial void Placed(ILogger logger, long character, int cell);
 

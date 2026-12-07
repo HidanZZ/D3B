@@ -66,7 +66,32 @@ public sealed class DungeonsModuleTests
 
         Assert.Equal(SettingKind.Flag, Assert.Single(settings.All, setting => setting.Key == nameof(DungeonSettings.SkipBoss)).Kind);
         Assert.False(new DungeonSettings().SkipBoss);
-        Assert.DoesNotContain(settings.All, setting => setting.Kind is SettingKind.Item);
+        Assert.DoesNotContain(settings.All, setting => setting.Kind is SettingKind.Item && setting.Key != nameof(DungeonSettings.Consumables));
         Assert.Empty(settings.Check(new DungeonSettings { Dungeons = [1], SkipBoss = true }));
+    }
+
+    [Fact]
+    public void ADungeonsProfileMayTryTheSimpleChallengesOffForAProfileStoredBefore()
+    {
+        // D633: a flag, off by default; the owner's « dj noel » profile as stored before the option reads it off.
+        var settings = Dungeons().Settings;
+
+        Assert.Equal(SettingKind.Flag, Assert.Single(settings.All, setting => setting.Key == nameof(DungeonSettings.Challenges)).Kind);
+        Assert.False(Assert.IsType<DungeonSettings>(settings.Read("""{ "Dungeons": [36], "LifeShare": 55 }""").Settings).Challenges);
+        Assert.True(Assert.IsType<DungeonSettings>(settings.Read("""{ "Dungeons": [36], "Challenges": true }""").Settings).Challenges);
+        Assert.Equal("Tenter les défis simples", Assert.Single(settings.All, setting => setting.Key == nameof(DungeonSettings.Challenges)).Name.In(CultureInfo.GetCultureInfo("fr")));
+    }
+
+    [Fact]
+    public void ADungeonsProfileMayKeepUpALootConsumableOffForAProfileStoredBefore()
+    {
+        // D632: the consumables granting a buff alone are offered; a profile stored before the option reads none, the option off.
+        var settings = Dungeons().Settings;
+        var consumables = Assert.Single(settings.All, setting => setting.Key == nameof(DungeonSettings.Consumables));
+
+        Assert.Equal((SettingKind.Item, true, true), (consumables.Kind, consumables.IsList, consumables.IsBoosts));
+        Assert.Equal("Consommable de butin", consumables.Name.In(CultureInfo.GetCultureInfo("fr")));
+        Assert.Empty(Assert.IsType<DungeonSettings>(settings.Read("""{ "Dungeons": [36], "LifeShare": 55 }""").Settings).Consumables);
+        Assert.Equal([29_469], Assert.IsType<DungeonSettings>(settings.Read("""{ "Dungeons": [36], "Consumables": [29469] }""").Settings).Consumables);
     }
 }

@@ -1,6 +1,7 @@
 using D3B.Bot.Interactives;
 using D3B.Bot.Settings;
 using D3B.Bot.Tests.Runtime;
+using D3B.Data.Items;
 using D3B.Data.Jobs;
 using D3B.Data.Monsters;
 
@@ -153,6 +154,34 @@ public sealed class GameReferencesTests
         Assert.False(_game.Exists(SettingKind.Item, 9_999));
         Assert.True(_game.IsItemOf(TestReferences.Iron, iron));
         Assert.False(_game.IsItemOf(TestReferences.Ash, iron));
+    }
+
+    [Fact]
+    public void TheBoostsOfferedAreTheConsumablesWhoseUseGrantsAnAlteration()
+    {
+        // D632: the Nowel gifts grant alteration 423; an idol of category 3 grants one too, and a potion none.
+        const int Nowel = 29_469;
+        const int Idol = 16_000;
+        const int Potion = 548;
+        Item[] held = [new(Potion, 9_548, 12, 1, 1, 0), new(Idol, 9_000, 178, 1, 1, 0), new(Nowel, 9_469, 94, 1, 1, 0)];
+        ItemType[] types = [new(12, 1_012, 6, 1), new(94, 1_094, 6, 1), new(178, 1_178, 6, 3)];
+        var items = new ItemCatalog(held, types);
+        var effect = ItemEffectCatalog.AlterationEffectId;
+        var effects = new ItemEffectCatalog(
+            new[]
+            {
+                new ItemEffectList { ItemId = Potion, FirstEffect = 0, EffectCount = 1 },
+                new ItemEffectList { ItemId = Idol, FirstEffect = 1, EffectCount = 1 },
+                new ItemEffectList { ItemId = Nowel, FirstEffect = 2, EffectCount = 1 },
+            },
+            new[] { new ItemEffect { EffectId = 110, DiceNum = 20 }, new ItemEffect { EffectId = effect, DiceNum = 77 }, new ItemEffect { EffectId = effect, DiceNum = 423 } });
+        var game = new GameReferences(TestReferences.Atlas(), TestReferences.Jobs(), items, itemEffects: effects);
+
+        Assert.Equal([new GameReference(Nowel, 9_469, 1)], game.Boosts);
+        Assert.True(game.IsBoost(Nowel));
+        Assert.False(game.IsBoost(Idol));
+        Assert.False(game.IsBoost(Potion));
+        Assert.Empty(_game.Boosts);
     }
 
     [Fact]

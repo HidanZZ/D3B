@@ -203,3 +203,5 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [The smithmagic queue (D629)](d629-smithmagic-queue.md): 1 decision, 5 KB.
 - [The smithmagic restock's top-up (D630)](d630-smithmagic-restock-top-up.md): 1 decision, 2 KB.
 - [A dungeon left by the game's button (D631)](d631-dungeon-leave-button.md): 1 decision, 3 KB.
+- [A dungeon's loot consumable (D632)](d632-dungeon-loot-consumable.md): 1 decision, 3 KB.
+- [A dungeon profile's challenges (D633)](d633-dungeon-challenges.md): 1 decision, 5 KB.

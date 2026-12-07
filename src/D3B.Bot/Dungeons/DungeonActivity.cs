@@ -6,12 +6,14 @@ using D3B.Bot.Characters;
 using D3B.Bot.Fighting;
 using D3B.Bot.Fights;
 using D3B.Bot.Groups;
+using D3B.Bot.Inventory;
 using D3B.Bot.Journal;
 using D3B.Bot.Localization;
 using D3B.Bot.Movement;
 using D3B.Bot.Runtime;
 using D3B.Data;
 using D3B.Data.Dungeons;
+using D3B.Data.Texts;
 using D3B.Protocol.Game;
 
 namespace D3B.Bot.Dungeons;
@@ -69,6 +71,9 @@ public sealed class DungeonActivity : BotActivity
     // The tries at a room's group that stands but could not be attacked, before the run fails for the restart (D619).
     private const int MostUnfought = 12;
 
+    // Uses of a profile's consumable in a row that brought no buff, before the activity stops using it (D632), as the elixir's (D501).
+    private const int MostFailedBoosts = 3;
+
     // Tenths of a second a life point takes, when the server did not say: as measured in every capture (D153).
     private const int RegainPoll = 5;
 
@@ -92,6 +97,9 @@ public sealed class DungeonActivity : BotActivity
     private readonly RecoveryLadder _bankings = new();
     private readonly BankingPreferences _banking;
     private readonly Bots? _bots;
+    private readonly GameTexts? _texts;
+    private readonly HashSet<int> _unheld = [];
+    private readonly Dictionary<int, int> _failedBoosts = [];
     private ActivityReport? _report;
     private GameText? _full;
     private int? _inside;
@@ -107,11 +115,14 @@ public sealed class DungeonActivity : BotActivity
     private int _entered;
     private int _rooms;
     private int _lost;
+    private int _challengesWon;
+    private int _challengesLost;
     private int _runs;
     private int _banks;
     private int? _weightAtEntry;
     private bool _estimateWaived;
     private int _next;
+    private bool _waitedForAlterations;
 
     /// <inheritdoc/>
     public override bool RestartsAfterFailure => _settings.RestartAfterFailure;
@@ -147,6 +158,10 @@ public sealed class DungeonActivity : BotActivity
     /// <inheritdoc/>
     public override bool FightsAsMule => _settings.Mule;
 
+    /// <inheritdoc/>
+    /// <remarks>The profile's option (D633): the hunts' easy challenges, or none as before.</remarks>
+    public override ChallengePlay Challenges => _settings.Challenges ? ChallengePlay.Easy : ChallengePlay.None;
+
     private int? Inside
     {
         get => _inside;
@@ -162,7 +177,8 @@ public sealed class DungeonActivity : BotActivity
     /// <param name="tables">The installed build's tables: the dungeons, and the bankers no keeper is.</param>
     /// <param name="banking">The general banking settings (D405); the defaults when none is given.</param>
     /// <param name="bots">The host's bots, whose followers of the character must each be able to enter a dungeon too (D528); none for a character alone.</param>
-    public DungeonActivity(DungeonSettings settings, GameTables tables, BankingPreferences? banking = null, Bots? bots = null)
+    /// <param name="texts">The game's texts, which name a consumable the bag lacks in the journal (D632); its id without them.</param>
+    public DungeonActivity(DungeonSettings settings, GameTables tables, BankingPreferences? banking = null, Bots? bots = null, GameTexts? texts = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(tables);
@@ -171,6 +187,7 @@ public sealed class DungeonActivity : BotActivity
         _tables = tables;
         _banking = banking ?? new BankingPreferences();
         _bots = bots;
+        _texts = texts;
         _report = new ActivityReport { Doing = GameText.Of(DungeonTexts.Text("DoingStart")) };
     }
 
@@ -225,6 +242,17 @@ public sealed class DungeonActivity : BotActivity
     private static ActivityException Impossible(string message, GameText reason)
     {
         return new ActivityException(message, reason) { IsFinal = true };
+    }
+
+    private static bool Boosted(CharacterState state, IReadOnlyList<int> alterations)
+    {
+        foreach (var alteration in alterations)
+        {
+            if (state.Alterations.TryGetValue(alteration, out var remaining) && remaining > 0)
+                return true;
+        }
+
+        return false;
     }
 
     /// <inheritdoc/>
@@ -300,6 +328,9 @@ public sealed class DungeonActivity : BotActivity
         {
             foreach (var (item, quantity) in end.Items)
                 _loot[item] = _loot.GetValueOrDefault(item) + quantity;
+
+            _challengesWon += end.ChallengesWon;
+            _challengesLost += end.ChallengesLost;
         }
 
         if (ending is { Outcome: FightOutcome.Lost })
@@ -384,13 +415,13 @@ public sealed class DungeonActivity : BotActivity
     /// <inheritdoc/>
     /// <remarks>
     /// A dungeon's key and the keyring, which each member of a group enters by itself with (D528, D529); the equipment it does
-    /// not wear, when the profile keeps it (D592).
+    /// not wear, when the profile keeps it (D592); the consumables whose buff it keeps up (D632).
     /// </remarks>
     public override bool Keeps(InventoryItem stack)
     {
         ArgumentNullException.ThrowIfNull(stack);
 
-        return IsKey(stack.ItemId) || (_settings.KeepEquipment && _tables.Items.IsEquipment(stack.ItemId));
+        return IsKey(stack.ItemId) || (_settings.KeepEquipment && _tables.Items.IsEquipment(stack.ItemId)) || _settings.Consumables.Contains(stack.ItemId);
     }
 
     /// <inheritdoc/>
@@ -696,6 +727,8 @@ public sealed class DungeonActivity : BotActivity
             if (await RegainAsync(context, cancellationToken).ConfigureAwait(false))
                 return true;
 
+            await KeepBoostsAsync(context, cancellationToken).ConfigureAwait(false);
+
             // An attack is no walk: a walk the client did not follow is let go of first (D89, D598).
             await context.ReleaseHeldWalkAsync(cancellationToken).ConfigureAwait(false);
 
@@ -781,6 +814,59 @@ public sealed class DungeonActivity : BotActivity
             _rooms++;
     }
 
+    // Before each room's fight, the buff of each consumable of the profile is kept up from the server's word (D632): measured on
+    // the owner's captures of 3 to 5 December, a use grants its alteration in the use's answer, its end time as what is left;
+    // the server says the end with information 1665 at that time, and the next snapshot no longer lists it, while the snapshot
+    // on entering the game lists it still running. One of a consumable is used when none of the alterations it grants is
+    // shown; a use while one runs the server refuses with information 691, nothing spent.
+    private async Task KeepBoostsAsync(BotContext context, CancellationToken cancellationToken)
+    {
+        if (_settings.Consumables.Count is 0)
+            return;
+
+        // The snapshot comes as the character enters the game: until it came, a buff running would read missing.
+        if (!_waitedForAlterations && !context.State.HasAlterationSnapshot)
+        {
+            _waitedForAlterations = true;
+            await context.WaitUntilAsync(state => state.HasAlterationSnapshot, context.Delays.Answer, cancellationToken).ConfigureAwait(false);
+        }
+
+        foreach (var itemId in _settings.Consumables)
+        {
+            var alterations = _tables.ItemEffects.AlterationsOf(itemId);
+
+            if (alterations.Count is 0 || _failedBoosts.GetValueOrDefault(itemId) >= MostFailedBoosts || Boosted(context.State, alterations))
+                continue;
+
+            var stack = context.State.Inventory.Values.FirstOrDefault(carried => carried.ItemId == itemId && !carried.IsWorn && carried.Quantity > 0);
+
+            if (stack is null)
+            {
+                // Once a run: the fights go on without the buff.
+                if (_unheld.Add(itemId))
+                    NoteMissing(context, itemId);
+
+                continue;
+            }
+
+            var granted = await context.UseObjectAsync(stack.Uid, cancellationToken).ConfigureAwait(false) is ObjectUseOutcome.Used
+                && await context.WaitUntilAsync(state => Boosted(state, alterations), context.Delays.Answer, cancellationToken).ConfigureAwait(false);
+
+            _failedBoosts[itemId] = granted ? 0 : _failedBoosts.GetValueOrDefault(itemId) + 1;
+        }
+    }
+
+    private void NoteMissing(BotContext context, int itemId)
+    {
+        var culture = CultureInfo.CurrentUICulture;
+        var name = _texts is not null && _tables.Items.TryGetItem(itemId, out var item) && _texts.TryGet(TextLanguages.Of(culture.TwoLetterISOLanguageName), item.NameId, out var named)
+            ? named
+            : itemId.ToString(culture);
+        var note = string.Format(culture, DungeonTexts.Text("NoteConsumableMissing").In(culture), name);
+
+        context.Actor.Journal.Add(new NoteEntry(context.Time.GetUtcNow(), context.Actor.Activity?.Activity.Name ?? Name, note));
+    }
+
     // Before a room's fight the character regenerates to its share of life, a point each interval the server gave (D153).
     private async Task<bool> RegainAsync(BotContext context, CancellationToken cancellationToken)
     {
@@ -842,6 +928,7 @@ public sealed class DungeonActivity : BotActivity
                 _weightAtEntry = context.State.Weight;
                 Inside = dungeon.Id;
                 _won.Clear();
+                _unheld.Clear();
                 Publish("DoingRooms");
 
                 return true;
@@ -875,10 +962,23 @@ public sealed class DungeonActivity : BotActivity
                 new ActivityCount(GameText.Counted(DungeonTexts.Text("CountEnteredOne"), DungeonTexts.Text("CountEnteredMany"), _entered)),
                 new ActivityCount(GameText.Counted(DungeonTexts.Text("CountRoomOne"), DungeonTexts.Text("CountRoomMany"), _rooms)),
                 new ActivityCount(GameText.Counted(DungeonTexts.Text("CountLostOne"), DungeonTexts.Text("CountLostMany"), _lost)),
+                .. ChallengeCounts(),
                 .. _loot.OrderByDescending(pair => pair.Value).Select(pair => new ActivityCount(GameText.Of(DungeonTexts.Text("CountLoot"), GameTextValue.Number(pair.Value), GameTextValue.Item(pair.Key)), pair.Key)),
             ],
             Warnings = WarningsOf(),
         });
+    }
+
+    // D633: the challenges' results, counted only for a profile that tries them.
+    private ActivityCount[] ChallengeCounts()
+    {
+        return _settings.Challenges
+            ?
+            [
+                new ActivityCount(GameText.Counted(DungeonTexts.Text("CountChallengeWonOne"), DungeonTexts.Text("CountChallengeWonMany"), _challengesWon)),
+                new ActivityCount(GameText.Counted(DungeonTexts.Text("CountChallengeLostOne"), DungeonTexts.Text("CountChallengeLostMany"), _challengesLost)),
+            ]
+            : [];
     }
 
     // Going on full, the card says the character is full (D578), as each step begins.

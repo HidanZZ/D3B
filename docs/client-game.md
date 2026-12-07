@@ -1578,6 +1578,19 @@ the session and never written down. The build's messages sit beside the bonus's,
 the challenge's description and target, and its state's enum. Format 22, 264 messages paired, no failure; without the
 captures, the pins and the structure pair the same.
 
+**Dungeons, December** (D633): the owner's 28 game connections of 3.7.14.18 recorded from 2 to 7 December, read through
+mapping 33 with a throwaway reader printing names, challenge ids, counts and times only, never committed. 3,679 fights, 3,658
+of them in a dungeon's room (dungeon 36: 3,611; dungeon 37: 47).
+
+- **Two challenges a dungeon fight**: 3,657 of the 3,658 named two of the fights' own (category 1) in two add events in
+  the same millisecond, then the list of both, after the client's bonus choice and before the fight's start. The 21 fights
+  out of a dungeon held one, as in November.
+- **The boss's fight** added the dungeon's own challenges (category 3) beside the two, each at a bonus of 0: Premier,
+  Statue, Duo, Chrono, Hardi, Blitzkrieg and a seasonal boss's, 23 adds in all.
+- **Each result** came once, before the fight's end, as in November: the two of a fight each their own event, apart.
+- **No proposal**: no proposals' request, event or selection in any of the 28 connections; the choice D461 measured
+  was never made.
+
 ## The game, a companion
 
 Read on 2026-11-18 from the schema of 3.7.14.18 alone (D443), by structure, for a player's report that the bot did not
@@ -1646,6 +1659,13 @@ writes, counting messages only.
   still list it at 0. None of the owner's connections holds a grant.
 - **An alteration ended.** Its end came with `TextInformationEvent` of the information kind, text 1665, whose field 4, the
   text's parameters, holds the alteration's id first.
+- **A timed alteration** (D632). On the owner's game connections of 3 to 5 December, read with `scripts/capture.cs
+  --messages --frames` through mapping 33 and a scratch reader printing ids and times only, never committed: each hand use of
+  item 29469 was answered 61 to 66 ms later by `AlterationAddedEvent` with alteration 423, before the stack's change and the
+  weight. Its field 1 is 2 (1 for the character's lasting alterations, which have no field 3), field 3 its end in
+  milliseconds since 1970, rounded to the minute, an hour after the use, field 4 the grant's time, field 5 its effects. Text
+  1665 naming 423 came at that end; the snapshots at entry and after fights listed it until then. A use while it ran was
+  refused with `TextInformationEvent` 691 of the error kind, nothing spent. The pack's effect 2892 on the item names 423.
 
 ## The game, a capture net and a soul stone worn
 

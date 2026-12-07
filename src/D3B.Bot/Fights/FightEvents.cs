@@ -478,6 +478,14 @@ public static class FightEvents
         // the one the fight's experience reached, a level gained included.
         var level = result.Fighter.Character is { Level: > 0 } character ? character.Level : (int?)null;
 
-        return new FightEnd(result.Outcome, experience, result.Loot?.Kamas ?? 0, items) { FromMapId = fight.FromMapId, HighestMonsterLevel = highest, Level = level };
+        // Measured (D461, D633): the server says each challenge's result before the fight's end.
+        return new FightEnd(result.Outcome, experience, result.Loot?.Kamas ?? 0, items)
+        {
+            FromMapId = fight.FromMapId,
+            HighestMonsterLevel = highest,
+            Level = level,
+            ChallengesWon = fight.Challenges.Count(challenge => challenge.Succeeded is true),
+            ChallengesLost = fight.Challenges.Count(challenge => challenge.Succeeded is false),
+        };
     }
 }

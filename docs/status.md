@@ -121,6 +121,12 @@ As of 2026-12-01, after D602 (the app's 1.4.0, main's last release: D598 to D601
   boss's, told by the boss in its group, then leaves by the game's leave-dungeon request, as the map bar's button does, to the
   dungeon's door; the run counted and noted in the journal, the next starting there; each follower sends its own; no item
   asked for. Mapping format 33 (`mapping-33.binpb`), written on the development machine and not published.
+- **A dungeon's loot consumable** (D632): a dungeon profile's « Consommable de butin » lists consumables whose use grants a
+  buff, from the pack's effect 2892; before each room's fight, one is used when the server shows none of its buff, noted once a
+  run when the bag has none, the fights going on; the item kept from the bank; the character running the profile alone.
+- **A dungeon profile's challenges** (D633): « Tenter les défis simples », off by default, has the AI play for the hunts' 23
+  easy challenges in a dungeon's fights; any profile's challenges are left once the character's life falls under 40 %, noted in
+  the journal; each fight's end counts its challenges won and lost, in the journal and on the dungeon card. No pin, no format change.
 
 ## Not measured in game
 - Smithmagic (D603): measured on one capture of the client's own runes, tested on the fake game; the bot's runes never sent in game.
@@ -170,6 +176,11 @@ As of 2026-12-01, after D602 (the app's 1.4.0, main's last release: D598 to D601
 - A dungeon left before its boss (D621, D631): the rooms with no NPC and the boss's room told by its group measured on the
   owner's captures (dungeon 36, 139 of 139); the leave request and its answer measured three times in dungeon 37, twice from the
   boss's room; the bot's own request, in dungeon 36 and from a follower, tested on the fake game only, never sent in game.
+- A dungeon's loot consumable (D632): the grant, the end and the snapshots measured on the owner's own uses of item 29469 in
+  the captures of 3 to 5 December; the bot's use tested on the fake game only, never sent in game; other consumables not measured.
+- A dungeon profile's challenges (D633): two challenges a dungeon fight and their results measured on the 3,658 dungeon fights of
+  2 to 7 December; tested on the engine and the fake game, not seen in game. Choosing among proposals not made: no December
+  capture holds one; to measure, ask the challenges' panel for proposals in a dungeon fight's placement and choose one, D3B recording.
 
 - The harvest's current tier alone (D599): tested on the fake game only. To see in game: the owner's « Balanced jobs » with its
   `Excluded` lists replaced by `"CurrentTierOnly": true`, each profession's lower tiers left on the maps and on the way, and the

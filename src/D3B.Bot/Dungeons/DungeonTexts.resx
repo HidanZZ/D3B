@@ -119,6 +119,18 @@
   <data name="CountLostMany" xml:space="preserve">
     <value>{0} fights lost</value>
   </data>
+  <data name="CountChallengeWonOne" xml:space="preserve">
+    <value>{0} challenge won</value>
+  </data>
+  <data name="CountChallengeWonMany" xml:space="preserve">
+    <value>{0} challenges won</value>
+  </data>
+  <data name="CountChallengeLostOne" xml:space="preserve">
+    <value>{0} challenge lost</value>
+  </data>
+  <data name="CountChallengeLostMany" xml:space="preserve">
+    <value>{0} challenges lost</value>
+  </data>
   <data name="FailLost" xml:space="preserve">
     <value>A fight was lost in the dungeon: it is left for the run.</value>
   </data>
@@ -179,6 +191,15 @@
   <data name="LifeShareHelp" xml:space="preserve">
     <value>The character regenerates to this share of its life before it attacks a room's group.</value>
   </data>
+  <data name="Consumables" xml:space="preserve">
+    <value>Loot consumable</value>
+  </data>
+  <data name="ConsumablesHelp" xml:space="preserve">
+    <value>Before each room's fight, the character uses one of these consumables from its bag when the game shows its buff missing, such as a drop rate's. None in the bag, the run goes on without it.</value>
+  </data>
+  <data name="NoteConsumableMissing" xml:space="preserve">
+    <value>{0} is not in the bag: the run goes on without its buff</value>
+  </data>
   <data name="UseZaaps" xml:space="preserve">
     <value>Take the zaaps</value>
   </data>
@@ -226,6 +247,12 @@
   </data>
   <data name="SkipBossHelp" xml:space="preserve">
     <value>Every room but the boss's is fought; from the boss's room the character leaves by the game's leave-dungeon button and starts again at the door. Each loop uses one key for each member of the group.</value>
+  </data>
+  <data name="Challenges" xml:space="preserve">
+    <value>Try the simple challenges</value>
+  </data>
+  <data name="ChallengesHelp" xml:space="preserve">
+    <value>The AI plays for the fight's challenges it knows how to keep (Statue, Zombie, Nomad, Versatile, Prudent, Bold, Focus…) while keeping one costs its turn little; it leaves them in a fight judged risky or once the character's life falls under 40 %. The summary counts the challenges won and lost.</value>
   </data>
   <data name="DoingLeave" xml:space="preserve">
     <value>Leaving the dungeon before its boss</value>

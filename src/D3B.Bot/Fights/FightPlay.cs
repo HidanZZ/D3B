@@ -1,6 +1,9 @@
 using System.Collections.Frozen;
 using System.Collections.Immutable;
+using System.Globalization;
 using D3B.Bot.Characters;
+using D3B.Bot.Fighting;
+using D3B.Bot.Journal;
 using D3B.Bot.Movement;
 using D3B.Bot.Runtime;
 using D3B.Data;
@@ -28,7 +31,8 @@ namespace D3B.Bot.Fights;
 /// With a profile's challenges (D466), each turn plays for the fight's challenge while it is one the AI keeps: of the
 /// character's own turns, its blows or its kills (<see cref="TurnChallenge"/>, D497): the search keeps it while what it costs the turn stays within what
 /// its bonus pays, and once a turn leaves it, it is left for the fight, a turn's challenge being lost then. A fight judged too
-/// risky plays for none.
+/// risky plays for none, and once the character's life falls under 40 % its challenges are left for the fight, which its
+/// journal notes (D633).
 /// </para>
 /// <para>
 /// A cast the server refuses with an error text is not weighed again this turn, on that cell, and the next turn weighs it anew:
@@ -50,6 +54,9 @@ public static class FightPlay
 
     // F2 (D510): the turns a spell goes unanswered before it is left out of the fight, the first maybe an answer lost.
     private const int UnansweredTurns = 2;
+
+    // D633: the share of its life, in percent, under which the character leaves the fight's challenges, the fight's safety first.
+    private const int LeastLifeShare = 40;
 
     private static readonly FrozenSet<int> _soulSpells = new[] { SoulCapture.SpellId }.ToFrozenSet();
 
@@ -78,6 +85,7 @@ public static class FightPlay
         var weights = mule ? TacticWeights.Mule : TacticWeights.Default;
         var judged = false;
         var risky = false;
+        var endangered = false;
         var unanswered = new Dictionary<int, int>();
         var challenged = new HashSet<int>();
         var left = new HashSet<int>();
@@ -157,7 +165,16 @@ public static class FightPlay
 
                 // The pack's challenges are read only once a turn may play for one.
                 var play = PlayOf(context);
-                var playedFor = play is ChallengePlay.None || risky || fight.Challenges.IsEmpty ? null : ChallengeOf(fight, tables.Challenges, play, risky, left, fight.PlayingId ?? self);
+                var playedFor = play is ChallengePlay.None || risky || endangered || fight.Challenges.IsEmpty ? null : ChallengeOf(fight, tables.Challenges, play, risky, left, fight.PlayingId ?? self);
+
+                // D633: once the character's life falls under its share, no challenge is worth the risk: they are left for the
+                // fight, which the journal says once.
+                if (playedFor is { } dropped && IsEndangered(fight, self))
+                {
+                    endangered = true;
+                    playedFor = null;
+                    Endangered(context, self, dropped.Id);
+                }
 
                 await PlayTurnAsync(context, tactics, searches, tables, map, weights, unanswered, playedFor, left, taming, cancellationToken).ConfigureAwait(false);
                 await context.WaitUntilAsync(next => next.Fight is not { IsOwnTurn: true }, context.Delays.Answer, cancellationToken).ConfigureAwait(false);
@@ -234,6 +251,17 @@ public static class FightPlay
             : played;
     }
 
+    /// <summary>Gets whether the character's life fell under the share at which its challenges are left for the fight (D633).</summary>
+    /// <param name="fight">The fight, as the bot knows it.</param>
+    /// <param name="characterId">The character, whose life counts even on its summons' turns.</param>
+    /// <returns>Whether it holds less than 40 % of its life; false while the server gave none.</returns>
+    internal static bool IsEndangered(FightState fight, long characterId)
+    {
+        ArgumentNullException.ThrowIfNull(fight);
+
+        return fight.Fighters.GetValueOrDefault(characterId) is { MaxLife: > 0 } character && 100L * character.Life < (long)LeastLifeShare * character.MaxLife;
+    }
+
     /// <summary>Gets whether the fighter playing tames the wild mounts: the main alone, on its own turns (D533).</summary>
     /// <param name="role">The character's role in its group's fight.</param>
     /// <param name="playing">The fighter whose turn it is.</param>
@@ -280,6 +308,15 @@ public static class FightPlay
     {
         // As the bonus (D438): only a fight its activity has the AI play, so none with the host's Fights:Alone.
         return context.Actor.Activity is { IsOver: false, Activity: { FightsItsFights: true } activity } ? activity.Challenges : ChallengePlay.None;
+    }
+
+    private static void Endangered(BotContext context, long self, int challenge)
+    {
+        var culture = CultureInfo.CurrentUICulture;
+        var note = string.Format(culture, FightTexts.Text("NoteChallengesLeft").In(culture), LeastLifeShare);
+
+        FightLog.ChallengesEndangered(context.Log, self, challenge, LeastLifeShare);
+        context.Actor.Journal.Add(new NoteEntry(context.Time.GetUtcNow(), context.Actor.Activity?.Activity.Name ?? string.Empty, note));
     }
 
     private static FightEnd? Ended(BotContext context, FightState? fight, HashSet<int> challenged)

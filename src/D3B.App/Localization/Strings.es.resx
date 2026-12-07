@@ -722,6 +722,9 @@
   <data name="JournalExperience" xml:space="preserve">
     <value>{0:N0} XP</value>
   </data>
+  <data name="JournalChallenges" xml:space="preserve">
+    <value>retos logrados: {0} de {1}</value>
+  </data>
   <data name="ObjectsOne" xml:space="preserve">
     <value>{0:N0} objeto</value>
   </data>

@@ -581,7 +581,7 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
         {
             _lastFightEnd = end;
             Volatile.Write(ref _lastEndedFight, Volatile.Read(ref _fightsBegun));
-            Journal.Add(new FightEndEntry(Time.GetUtcNow(), end.Outcome, end.Experience, end.Kamas, end.Items.Values.Sum()));
+            Journal.Add(new FightEndEntry(Time.GetUtcNow(), end.Outcome, end.Experience, end.Kamas, end.Items.Values.Sum(), end.ChallengesWon, end.ChallengesLost));
             Loot?.Record(Key, LootOf(state, end, Time.GetUtcNow(), FightBeganAt));
             _activity?.Count(end, state.Fight.Fighters.GetValueOrDefault(Key.CharacterId) is { IsAlive: false });
         }

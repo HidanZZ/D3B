@@ -1,4 +1,5 @@
 using D3B.Bot.Fights;
+using D3B.Bot.Journal;
 using D3B.Bot.Runtime;
 using D3B.Bot.Tests.Runtime;
 using D3B.Data.Tests;
@@ -609,6 +610,42 @@ public sealed class FightPlayTests : IAsyncDisposable
         await LoggedAsync($"Bot {Self}: ends its turn after 2 actions");
 
         Assert.DoesNotContain(_play.Log.GetSnapshot(), record => record.Message.Contains("leaves challenge", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public async Task ACharacterUnderFortyPercentOfItsLifeLeavesItsChallengesAndItsJournalSaysSo()
+    {
+        // D633: Prudent, which the best turn keeps (above), is left once a blow took the character to 68 of its 198 life.
+        var (connection, bot) = await _play.EnterAsync(Far);
+        var monster = Beside(Far, 8, 0);
+        var near = Beside(monster, -3, 0);
+
+        bot.StartActivity(new RewardActivity { Reward = ChallengeReward.Client, Play = ChallengePlay.Easy });
+        await bot.ProcessedAsync();
+
+        var sent = connection.Sent.Count;
+
+        Placement(connection, near, monster);
+        await SentAsync(connection, sent + 1);
+        connection.Server(new FightOptionUpdateEvent { Option = FightOption.Closed, Enabled = true });
+        await SentAsync(connection, sent + 2);
+        connection.Server(new FightOptionUpdateEvent { Option = FightOption.NoSpectators, Enabled = true });
+        await SentAsync(connection, sent + 3);
+        connection.Server(new EntitiesDispositionEvent { Dispositions = { new ActorDisposition { EntityId = Self, CellId = near } } });
+        await SentAsync(connection, sent + 4);
+        connection.Server(new FightHumanReadyStateEvent { CharacterId = Self, Ready = true });
+        connection.Server(new ChallengeAddEvent { Challenge = new ChallengeInformation { State = ChallengeState.Running, ChallengeId = TestPlay.PrudentChallenge, Bonus = 100 } });
+        connection.Server(new FightStartEvent());
+        connection.Server(new GameActionFightEvent { ActionId = 99, SourceId = Monster, LifeLost = new FightLifeLost { TargetId = Self, Loss = 130, Element = 3 } });
+        connection.Server(new FightNewRoundEvent { Round = 1 });
+        connection.Server(new FightTurnEvent { FighterId = Self, Duration = 300, Round = 1 });
+        connection.Server(new FightTurnStartPlayingEvent());
+
+        await LoggedAsync($"Bot {Self}: leaves challenge {TestPlay.PrudentChallenge} and the fight's others, its life under 40 %");
+
+        var note = Assert.IsType<NoteEntry>(Assert.Single(bot.Journal.All(), entry => entry is NoteEntry));
+
+        Assert.Contains("40", note.Text, StringComparison.Ordinal);
     }
 
     [Fact]
