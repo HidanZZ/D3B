@@ -1,4 +1,7 @@
+using System.Globalization;
+using System.Text.Json.Nodes;
 using D3B.Bot.Activities;
+using D3B.Bot.Localization;
 using D3B.Bot.Runtime;
 using D3B.Bot.Settings;
 using D3B.Core.Modules;
@@ -12,6 +15,9 @@ public sealed class DungeonsModule : IModule
 {
     /// <summary>The activity's id in the host's catalogue, which profiles name.</summary>
     public const string ActivityId = "dungeon";
+
+    // The most rooms a dungeon of the table has, 15 measured on 3.8.2.5: one is left after the 14th at most (D648).
+    private const int MostRoomsWon = 14;
 
     /// <summary>Registers what the module brings, for a host that builds its services apart, such as a test's.</summary>
     /// <param name="services">The host's services, which hold the installed build's tables.</param>
@@ -27,7 +33,11 @@ public sealed class DungeonsModule : IModule
         settings.Section(DungeonTexts.Text("SectionWhat"));
         settings.Dungeons(s => s.Dungeons, DungeonTexts.Text("Dungeons")).Help(DungeonTexts.Text("DungeonsHelp"));
         settings.Number(s => s.Runs, DungeonTexts.Text("Runs"), 0, 1_000).Unit(DungeonTexts.Text("RunsUnit")).Help(DungeonTexts.Text("RunsHelp"));
-        settings.Flag(s => s.SkipBoss, DungeonTexts.Text("SkipBoss")).Help(DungeonTexts.Text("SkipBossHelp"));
+        settings.Choice(s => s.Exit, DungeonTexts.Text("Exit"), exit => DungeonTexts.Text($"Exit{exit}")).Help(DungeonTexts.Text("ExitHelp")).Note(RoomsNote);
+        settings.Number(s => s.ExitAfterRoom, DungeonTexts.Text("ExitRoom"), 1, MostRoomsWon)
+            .Help(DungeonTexts.Text("ExitRoomHelp"))
+            .Note(WholeNote)
+            .VisibleWhen(s => s.Exit is DungeonExit.AfterRoom);
         settings.Flag(s => s.Challenges, DungeonTexts.Text("Challenges")).Help(DungeonTexts.Text("ChallengesHelp"));
 
         settings.Section(DungeonTexts.Text("SectionBank"));
@@ -42,6 +52,41 @@ public sealed class DungeonsModule : IModule
         settings.Flag(s => s.RestartAfterFailure, DungeonTexts.Text("RestartAfterFailure")).Help(DungeonTexts.Text("RestartAfterFailureHelp")).Advanced();
 
         settings.Rule(s => s.Dungeons.Count > 0, DungeonTexts.Text("RuleDungeons"));
+        settings.ReadsEarlier(ReadEarlier);
+    }
+
+    // Before D648 the profile skipped the boss or did not: on, it leaves before the boss; off, never.
+    private static void ReadEarlier(DungeonSettings settings, JsonObject stored)
+    {
+        if (!stored.ContainsKey(nameof(DungeonSettings.Exit))
+            && stored.TryGetPropertyValue("SkipBoss", out var node)
+            && node is JsonValue value
+            && value.TryGetValue(out bool skip)
+            && skip)
+        {
+            settings.Exit = DungeonExit.BeforeBoss;
+        }
+    }
+
+    // The fight rooms of the profile's dungeons, from their table (D648): one dungeon's count, or each's in the profile's order.
+    private static GameText? RoomsNote(DungeonSettings settings, GameReferences game)
+    {
+        var counts = settings.Dungeons.Select(game.RoomCountOf).OfType<int>().ToArray();
+
+        return counts.Length switch
+        {
+            0 => null,
+            1 => GameText.Counted(DungeonTexts.Text("NoteRoomsOne"), DungeonTexts.Text("NoteRoomsMany"), counts[0], GameTextValue.Number(counts[0])),
+            _ => GameText.Of(DungeonTexts.Text("NoteRoomsEach"), GameTextValue.Of(string.Join(", ", counts.Select(count => count.ToString(CultureInfo.InvariantCulture))))),
+        };
+    }
+
+    // A room too far for a dungeon of the profile, which is then fought whole, its boss included (D648).
+    private static GameText? WholeNote(DungeonSettings settings, GameReferences game)
+    {
+        var fewest = settings.Dungeons.Select(game.RoomCountOf).OfType<int>().DefaultIfEmpty(int.MaxValue).Min();
+
+        return settings.ExitAfterRoom >= fewest ? GameText.Of(DungeonTexts.Text("NoteWhole"), GameTextValue.Number(fewest - 1)) : null;
     }
 
     /// <inheritdoc/>

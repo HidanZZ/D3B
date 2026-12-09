@@ -311,11 +311,11 @@ internal sealed class TestPlay : IAsyncDisposable
     {
     }
 
-    private TestPlay(IReadOnlyList<IGameObserver> observers, IReadOnlyList<NpcWay> npcWays, int[] blocked, int[]? otherZone = null, bool otherZoneIsEntered = true, int[]? ledge = null, bool shutMap = false, bool insideLeft = false)
+    private TestPlay(IReadOnlyList<IGameObserver> observers, IReadOnlyList<NpcWay> npcWays, int[] blocked, int[]? otherZone = null, bool otherZoneIsEntered = true, int[]? ledge = null, bool shutMap = false, bool insideLeft = false, bool longDungeon = false)
     {
         var path = _directory.Combine("data-3.pack");
 
-        File.WriteAllBytes(path, Pack(blocked, otherZone ?? [], otherZoneIsEntered, ledge ?? [], shutMap, insideLeft));
+        File.WriteAllBytes(path, Pack(blocked, otherZone ?? [], otherZoneIsEntered, ledge ?? [], shutMap, insideLeft, longDungeon));
         _pack = GamePack.Open(path);
         Maps = new GameMaps(_pack);
         World = new GameWorld(_pack);
@@ -366,6 +366,12 @@ internal sealed class TestPlay : IAsyncDisposable
     public static TestPlay WithAnInsideLeft(IReadOnlyList<IGameObserver> observers)
     {
         return new TestPlay(observers, [], [], null, true, null, false, true);
+    }
+
+    /// <summary>A play whose <see cref="DungeonId"/> has three rooms, <see cref="OtherInsideMapId"/>, <see cref="NorthMapId"/> and <see cref="EastMapId"/>, the other dungeons none (D648).</summary>
+    public static TestPlay WithALongDungeon()
+    {
+        return new TestPlay([], [], [], null, true, null, false, false, true);
     }
 
     /// <summary>The character as the server's confirmation of the choice describes it.</summary>
@@ -508,14 +514,18 @@ internal sealed class TestPlay : IAsyncDisposable
             activations);
     }
 
-    private static DungeonCatalog Dungeons()
+    // A long dungeon makes DungeonId's rooms three, EastMapId its third, and leaves the other dungeons none (D648).
+    private static DungeonCatalog Dungeons(bool longDungeon)
     {
+        var rooms = longDungeon ? 3 : 2;
+        var otherRooms = longDungeon ? 0 : 1;
+
         return new DungeonCatalog(
             new Dungeon[]
             {
-                new(DungeonId, 52_011, 20, 30, InsideMapId, InsideMapId, true, 0, 2, 0, 1, 0, 1, 0, 0),
-                new(HighDungeonId, 52_012, 201, 201, InsideMapId, InsideMapId, false, 2, 0, 1, 1, 1, 0, 0, 0),
-                new(OtherDungeonId, 52_013, 1, 1, InsideMapId, InsideMapId, false, 2, 1, 2, 1, 1, 0, 0, 1),
+                new(DungeonId, 52_011, 20, 30, InsideMapId, InsideMapId, true, 0, rooms, 0, 1, 0, 1, 0, 0),
+                new(HighDungeonId, 52_012, 201, 201, InsideMapId, InsideMapId, false, rooms, 0, 1, 1, 1, 0, 0, 0),
+                new(OtherDungeonId, 52_013, 1, 1, InsideMapId, InsideMapId, false, rooms, otherRooms, 2, 1, 1, 0, 0, 1),
                 new(FarDungeonId, 52_014, 1, 1, AwayZaapMapId, AwayZaapMapId, false, 3, 0, 3, 0, 1, 0, 1, 0),
             },
             new[] { OtherInsideMapId, NorthMapId, EastMapId },
@@ -528,7 +538,7 @@ internal sealed class TestPlay : IAsyncDisposable
             new[] { DungeonExitReplyId });
     }
 
-    private static byte[] Pack(int[] blocked, int[] otherZone, bool otherZoneIsEntered, int[] ledge, bool shutMap, bool insideLeft)
+    private static byte[] Pack(int[] blocked, int[] otherZone, bool otherZoneIsEntered, int[] ledge, bool shutMap, bool insideLeft, bool longDungeon)
     {
         var cells = Enumerable.Range(0, MapData.CellCount).Select(cell => blocked.Contains(cell) ? Wall() : Walkable(cell, otherZone.Contains(cell) ? 2 : 1, ledge.Contains(cell) ? LedgeFloor : 0, ledge.Length > 0 && cell == StairCell ? 1 : 0)).ToArray();
         var open = Enumerable.Range(0, MapData.CellCount).Select(cell => Walkable(cell)).ToArray();
@@ -567,7 +577,7 @@ internal sealed class TestPlay : IAsyncDisposable
             writer.Add(IconCatalog.CharacteristicsEntryName, new IconTable(IconSize, (int[])[.. _characteristicHues.Keys], (byte[])[.. _characteristicHues.Values.SelectMany(hue => Disc(hue.Red, hue.Green, hue.Blue))]));
             writer.Add(SpellCatalog.EntryName, Spells());
             writer.Add(ChallengeCatalog.EntryName, Challenges());
-            writer.Add(DungeonCatalog.EntryName, Dungeons());
+            writer.Add(DungeonCatalog.EntryName, Dungeons(longDungeon));
             // The kinds the server names the tests' elements by: the tree, a smithmagic workshop, the door and the runes' marketplace.
             writer.Add(InteractiveCatalog.EntryName, new InteractiveCatalog(new Interactive[] { new(34, 90_034), new(120, 90_120), new(316, 90_316), new(318, 90_318) }));
             writer.Add(HintCatalog.EntryName, new HintCatalog(new[] { new Hint(2_926, 2, 220, 3_414, EastMapId, 1, 1, 0, 0), new Hint(2_927, 3, 308, 3_415, EastMapId, 1, 1, 0, 0), new Hint(2_928, 2, 226, 3_416, EastMapId, 1, 1, 0, 0), new Hint(2_929, 2, 228, 3_417, MapId, 1, 1, 0, 0), new Hint(2_930, 2, 227, 3_418, NorthMapId, 1, 1, 0, 0), new Hint(2_931, 2, 229, 3_419, NorthMapId, 1, 1, 0, 0) }, new[] { new HintCategory(2, 1), new HintCategory(3, 2) }, new IconTable(IconSize, Array.Empty<int>(), Array.Empty<byte>())));

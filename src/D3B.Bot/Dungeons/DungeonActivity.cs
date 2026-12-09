@@ -52,11 +52,12 @@ namespace D3B.Bot.Dungeons;
 /// entry needs (<see cref="DungeonKeys"/>, D569): a dungeon is left out only when its spare keys do not cover the followers.
 /// </para>
 /// <para>
-/// A profile that skips the boss (D633) leaves each dungeon whose table names a boss from the boss's room, the room whose
-/// group holds it, which the server moves the character to at the win of the room before: the boss not fought, the character
-/// sends the game's leave request, as the player's button of the map's bar does (D643), and the run is counted once it is on
-/// another map, the dungeon's door, the next starting there. Its followers each leave by the same request behind it
-/// (<see cref="BotActivity.SkipsDungeonBosses"/>).
+/// A profile that leaves before the end (D633, D648) leaves each dungeon from the boss's room, the room whose group holds a
+/// boss its table names, which the server moves the character to at the win of the room before; or from the room after the
+/// profile's last, once that many of the run's rooms are won. That room's fight not begun, the character sends the game's
+/// leave request, as the player's button of the map's bar does (D643), and the run is counted once it is on another map, the
+/// dungeon's door, the next starting there. Its followers each leave by the same request behind it
+/// (<see cref="BotActivity.LeavesDungeonEarly"/>).
 /// </para>
 /// </remarks>
 public sealed class DungeonActivity : BotActivity
@@ -143,7 +144,10 @@ public sealed class DungeonActivity : BotActivity
     public override int? DungeonInside => Volatile.Read(ref _shownInside) is > 0 and var id ? id : null;
 
     /// <inheritdoc/>
-    public override bool SkipsDungeonBosses => _settings.SkipBoss;
+    public override bool LeavesDungeonEarly(int dungeonId)
+    {
+        return _tables.Dungeons.TryGetDungeon(dungeonId, out var dungeon) && LeavesEarly(dungeon);
+    }
 
     /// <inheritdoc/>
     /// <remarks>
@@ -637,22 +641,46 @@ public sealed class DungeonActivity : BotActivity
         return false;
     }
 
-    // Only a dungeon whose table names a boss is left before it: its room is told by the boss in its group, measured (D633).
-    private bool SkipsBoss(Dungeon dungeon)
+    // Whether the profile leaves a dungeon before its end by the game's button: before the boss its table names, its room told by
+    // the boss in its group, measured (D633); or after a room that is not its last (D648).
+    private bool LeavesEarly(Dungeon dungeon)
     {
-        return _settings.SkipBoss && _tables.Dungeons.BossesOf(dungeon).Length > 0;
+        return _settings.Exit switch
+        {
+            DungeonExit.BeforeBoss => _tables.Dungeons.BossesOf(dungeon).Length > 0,
+            DungeonExit.AfterRoom => _settings.ExitAfterRoom < dungeon.RoomCount,
+            _ => false,
+        };
     }
 
-    // The boss's room, its boss not fought (D633): the character leaves by the game's button (D643), and the run is counted as by the exit.
-    private async Task<bool> LeaveAsync(BotContext context, Dungeon dungeon, CancellationToken cancellationToken)
+    // The room the character leaves from before its fight, by its place in the run, 0 for the boss's (D633); none for a room it fights.
+    // The server moves a winner on unasked, in an order the table does not give (D633): the run's rooms are its rooms won, so
+    // the room after the profile's last is the one whose fight was not won yet once that many are (D648).
+    private int? ExitRoom(BotContext context, Dungeon dungeon, long mapId)
+    {
+        if (!LeavesEarly(dungeon))
+            return null;
+
+        if (_settings.Exit is DungeonExit.BeforeBoss)
+            return DungeonLeave.InBossRoom(context.State, _tables.Dungeons, dungeon) ? 0 : null;
+
+        var won = _won.Count - (_won.Contains(mapId) ? 1 : 0);
+
+        return won >= _settings.ExitAfterRoom ? won + 1 : null;
+    }
+
+    // A room the profile leaves from, its fight not begun: the boss's (D633), or the one after the profile's last (D648). The character
+    // leaves by the game's button (D643), and the run is counted as by the exit.
+    private async Task<bool> LeaveAsync(BotContext context, Dungeon dungeon, int room, CancellationToken cancellationToken)
     {
         Publish("DoingLeave");
 
         if (await DungeonLeave.LeaveAsync(context, cancellationToken).ConfigureAwait(false) is DoorOutcome.Through)
         {
             var culture = CultureInfo.CurrentUICulture;
+            var note = room is 0 ? DungeonTexts.Text("NoteBossSkipped").In(culture) : string.Format(culture, DungeonTexts.Text("NoteExitAfterRoom").In(culture), room, room - 1);
 
-            context.Actor.Journal.Add(new NoteEntry(context.Time.GetUtcNow(), context.Actor.Activity?.Activity.Name ?? Name, DungeonTexts.Text("NoteBossSkipped").In(culture)));
+            context.Actor.Journal.Add(new NoteEntry(context.Time.GetUtcNow(), context.Actor.Activity?.Activity.Name ?? Name, note));
 
             return Done(context, dungeon);
         }
@@ -720,9 +748,9 @@ public sealed class DungeonActivity : BotActivity
 
         if (context.State.MonsterGroups.Count > 0)
         {
-            // The boss's room, which the room before's win led to: left before its fight (D633).
-            if (SkipsBoss(dungeon) && DungeonLeave.InBossRoom(context.State, _tables.Dungeons, dungeon))
-                return await LeaveAsync(context, dungeon, cancellationToken).ConfigureAwait(false);
+            // The boss's room, which the room before's win led to, or the room after the profile's last: left before its fight (D633, D648).
+            if (ExitRoom(context, dungeon, mapId) is { } exit)
+                return await LeaveAsync(context, dungeon, exit, cancellationToken).ConfigureAwait(false);
 
             if (await RegainAsync(context, cancellationToken).ConfigureAwait(false))
                 return true;

@@ -1365,3 +1365,11 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The branch on 3.8.2.5 measured (D647)
 
 - [D647](decisions/d646-merge-main-1-5-2.md#d647-the-branchs-messages-measured-on-3825-the-prices-answers-item-3-and-type-1-the-purchase-results-offer-1) The branch's messages measured on 3.8.2.5, the prices answer's item 3 and type 1, the purchase result's offer 1 (2026-12-09)
+
+## Where a dungeon profile leaves (D648)
+
+- [D648](decisions/d648-dungeon-exit-point.md#d648-a-dungeon-profile-leaves-never-before-the-boss-or-after-room-n-the-room-the-run-won-by-the-games-leave-dungeon-request) A dungeon profile leaves never, before the boss, or after room N, the room the run won, by the game's leave-dungeon request (2026-12-09)
+
+## The placement cells on client 3.8.2.5 (D649)
+
+- [D649](decisions/d649-placement-cells-3-8.md#d649-client-3825-sends-the-challengers-placement-cells-first-so-the-readable-protocol-swaps-the-two-lists-numbers) Client 3.8.2.5 sends the challengers' placement cells first, so the readable protocol swaps the two lists' numbers (2026-12-09)

@@ -19,6 +19,7 @@ public sealed class SettingDefinition
     private readonly Type? _enum;
     private Func<object, bool>? _visibleWhen;
     private Func<object, GameReferences, IReadOnlyList<int>>? _suggesting;
+    private Func<object, GameReferences, GameText?>? _note;
     private SettingKind _suggestingKind = SettingKind.Resource;
     private bool _frozen;
 
@@ -338,6 +339,35 @@ public sealed class SettingDefinition
             return [.. by.GetValues(settings).Cast<int>()];
 
         return by.Kind is SettingKind.Monster ? [] : [.. game.Options(SettingKind.Resource).Select(resource => resource.Id)];
+    }
+
+    /// <summary>Says what the activity reckons of the setting from the settings and the game's values, such as a dungeon's rooms (D648).</summary>
+    /// <param name="settings">The activity's settings.</param>
+    /// <param name="game">The game's values.</param>
+    /// <returns>What it says; nothing when it says nothing of the settings, or the reckoning throws.</returns>
+    public GameText? Note(object settings, GameReferences game)
+    {
+        ArgumentNullException.ThrowIfNull(settings);
+        ArgumentNullException.ThrowIfNull(game);
+
+        if (_note is not { } note)
+            return null;
+
+        try
+        {
+            return note(settings, game);
+        }
+        catch (Exception exception) when (exception is not OutOfMemoryException)
+        {
+            // An activity's reckoning runs in the app, which holds every client's connection (D91): it must not throw there.
+            return null;
+        }
+    }
+
+    internal void SetNote(Func<object, GameReferences, GameText?> note)
+    {
+        ThrowIfFrozen();
+        _note = note;
     }
 
     internal void SetAdvanced()

@@ -113,9 +113,14 @@ public abstract class BotActivity
     /// <remarks>Read from another thread than the activity's while it runs. None by default, and outside a dungeon.</remarks>
     public virtual int? DungeonInside => null;
 
-    /// <summary>Gets whether the character leaves a dungeon whose table names a boss from the boss's room, the boss not fought, by the game's leave button, as its followers do behind it, each by itself (D633, D643).</summary>
-    /// <remarks>Read from another thread than the activity's while it runs. No by default: the boss is fought, and the exit's NPC lets the character out.</remarks>
-    public virtual bool SkipsDungeonBosses => false;
+    /// <summary>Tells whether the character leaves a dungeon before its end by the game's leave button, the boss not fought, as its followers do behind it, each by itself (D633, D643, D648).</summary>
+    /// <param name="dungeonId">The dungeon, by its id in the client's table.</param>
+    /// <returns>Whether it does: from the boss's room, or after a room of the profile's (D648). No by default: the boss is fought, and the exit's NPC lets the character out.</returns>
+    /// <remarks>Asked from another thread than the activity's while it runs.</remarks>
+    public virtual bool LeavesDungeonEarly(int dungeonId)
+    {
+        return false;
+    }
 
     /// <summary>Gets whether a master's group banks together under the activity though it watches no pods, each member full as <see cref="IsFull"/> says of it (D529).</summary>
     /// <remarks>No by default: the group banks at the share of pods the activity watches, if any (D442).</remarks>

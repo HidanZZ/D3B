@@ -242,11 +242,38 @@
   <data name="MuleHelp" xml:space="preserve">
     <value>In the fights the AI plays, the character is placed as far from the monsters as it can, says it is ready and passes each of its turns without acting; its allies' AI does not count on it.</value>
   </data>
-  <data name="SkipBoss" xml:space="preserve">
-    <value>Don't fight the boss</value>
+  <data name="Exit" xml:space="preserve">
+    <value>Leave the dungeon</value>
   </data>
-  <data name="SkipBossHelp" xml:space="preserve">
-    <value>Every room but the boss's is fought; from the boss's room the character leaves by the game's leave-dungeon button and starts again at the door. Each loop uses one key for each member of the group.</value>
+  <data name="ExitNever" xml:space="preserve">
+    <value>Never</value>
+  </data>
+  <data name="ExitBeforeBoss" xml:space="preserve">
+    <value>Before the boss</value>
+  </data>
+  <data name="ExitAfterRoom" xml:space="preserve">
+    <value>After room N</value>
+  </data>
+  <data name="ExitHelp" xml:space="preserve">
+    <value>Never: every room is fought, the boss's included. Before the boss: every room but the boss's is fought; from the boss's room the character leaves by the game's leave-dungeon button and starts again at the door. After room N: once room N's fight is won, the character leaves the same way from the next room, before its fight. Each loop uses one key for each member of the group.</value>
+  </data>
+  <data name="ExitRoom" xml:space="preserve">
+    <value>Last room fought</value>
+  </data>
+  <data name="ExitRoomHelp" xml:space="preserve">
+    <value>The rooms are counted in the order the run goes through them, from 1: from 1 to the dungeon's fight rooms minus 1. At its last room or beyond, the dungeon is fought whole, its boss included.</value>
+  </data>
+  <data name="NoteRoomsOne" xml:space="preserve">
+    <value>This dungeon has {0} fight room.</value>
+  </data>
+  <data name="NoteRoomsMany" xml:space="preserve">
+    <value>This dungeon has {0} fight rooms.</value>
+  </data>
+  <data name="NoteRoomsEach" xml:space="preserve">
+    <value>Fight rooms of the dungeons, in the profile's order: {0}.</value>
+  </data>
+  <data name="NoteWhole" xml:space="preserve">
+    <value>Past room {0}, a dungeon of the profile is fought whole, its boss included.</value>
   </data>
   <data name="Challenges" xml:space="preserve">
     <value>Try the simple challenges</value>
@@ -255,12 +282,15 @@
     <value>The AI plays for the fight's challenges it knows how to keep (Statue, Zombie, Nomad, Versatile, Prudent, Bold, Focus…) while keeping one costs its turn little; it leaves them in a fight judged risky or once the character's life falls under 40 %. The summary counts the challenges won and lost.</value>
   </data>
   <data name="DoingLeave" xml:space="preserve">
-    <value>Leaving the dungeon before its boss</value>
+    <value>Leaving the dungeon by the leave-dungeon button</value>
   </data>
   <data name="FailLeave" xml:space="preserve">
     <value>The leave-dungeon request did not take the character out of the dungeon.</value>
   </data>
   <data name="NoteBossSkipped" xml:space="preserve">
     <value>Boss not fought, left by the leave-dungeon button</value>
+  </data>
+  <data name="NoteExitAfterRoom" xml:space="preserve">
+    <value>Left the dungeon from room {0}, room {1} won, by the leave-dungeon button</value>
   </data>
 </root>

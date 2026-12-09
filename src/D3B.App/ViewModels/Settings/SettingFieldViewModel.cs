@@ -31,6 +31,11 @@ internal abstract partial class SettingFieldViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasProblem))]
     public partial string? Problem { get; private set; }
 
+    /// <summary>Gets what the activity reckons of the setting from the settings and the game's values, such as a dungeon's rooms, if anything (D648).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNote))]
+    public partial string? Note { get; private set; }
+
     /// <summary>Gets whether the setting shows, as the activity says from the other settings.</summary>
     [ObservableProperty]
     public partial bool IsVisible { get; private set; } = true;
@@ -44,6 +49,9 @@ internal abstract partial class SettingFieldViewModel : ObservableObject
 
     /// <summary>Gets whether something is wrong with the setting's value.</summary>
     public bool HasProblem => Problem is not null;
+
+    /// <summary>Gets whether the activity reckons something of the setting.</summary>
+    public bool HasNote => Note is not null;
 
     /// <summary>Gets whether what was typed is no value at all, such as an empty number.</summary>
     public virtual bool HasInputProblem => false;
@@ -89,6 +97,7 @@ internal abstract partial class SettingFieldViewModel : ObservableObject
         IsChanged = Editor.Defaults is { } defaults && !Same(Definition.GetValue(Draft), Definition.GetValue(defaults));
         Quiet(RefreshOptions);
         Problem = InputProblem() ?? (problem is null ? null : Editor.ProblemText(problem));
+        Note = Editor.NoteOf(Definition);
     }
 
     /// <summary>Gives the setting the behavior's value back.</summary>

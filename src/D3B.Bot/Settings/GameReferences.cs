@@ -26,6 +26,7 @@ public sealed class GameReferences
     private readonly WorldAtlas _atlas;
     private readonly GraphicPlaces? _places;
     private readonly GraphicSkills? _graphics;
+    private readonly DungeonCatalog? _dungeonCatalog;
     private readonly Lazy<IReadOnlyList<GameReference>> _jobs;
     private readonly Lazy<IReadOnlyList<GameReference>> _gathering;
     private readonly Lazy<IReadOnlyList<GameReference>> _areas;
@@ -83,6 +84,7 @@ public sealed class GameReferences
         ArgumentNullException.ThrowIfNull(items);
 
         _atlas = atlas;
+        _dungeonCatalog = dungeons;
         _places = places;
         _graphics = graphics;
         _maps = new Lazy<ILookup<int, long>>(() => atlas.Positions.ToArray()
@@ -339,6 +341,14 @@ public sealed class GameReferences
     public bool IsBoost(int item)
     {
         return _boosts.Value.Any(boost => boost.Id == item);
+    }
+
+    /// <summary>Gets how many rooms a dungeon's table lists, each a fight (D648).</summary>
+    /// <param name="dungeon">The dungeon, by its id in the client's table.</param>
+    /// <returns>Its rooms; <see langword="null"/> for a dungeon the table lacks, or a host without the dungeons.</returns>
+    public int? RoomCountOf(int dungeon)
+    {
+        return _dungeonCatalog is not null && _dungeonCatalog.TryGetDungeon(dungeon, out var found) ? found.RoomCount : null;
     }
 
     /// <summary>Tells whether a resource is one only skills of <c>Base</c> gather, which no profession needs and no sub-area lists (D150).</summary>

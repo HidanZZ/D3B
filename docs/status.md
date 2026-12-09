@@ -123,6 +123,10 @@ As of 2026-12-09, after D647 (the branch's messages measured on 3.8.2.5's captur
   and pinned, none measured on a capture of 3.8.2.5: which field of a marketplace's prices answer names the item, and which
   of a purchase's result the offer, is not known, D3B taking either. Measured on the owner's capture of 2026-12-09 (D647):
   every number held, the sales history's too; the two fields named; mapping format 35.
+- **The placement cells on 3.8.2.5** (D649): the server sends the challengers' list first, so the character asked for
+  cells of the monsters' list and stayed on its default cell. Measured on the owner's capture of 2026-12-09: the
+  character started on the first list in each of its 5 fights, and on the second in each of 3,671 fights on 3.7.14.18.
+  `PlacementCells` swaps its two numbers. The mapping's contract is unchanged: format 35.
 - **A dungeon left before its boss** (D633, D643): a dungeon profile's « Don't fight the boss » wins every room but the
   boss's, told by the boss in its group, then leaves by the game's leave-dungeon request, as the map bar's button does, to the
   dungeon's door; the run counted and noted in the journal, the next starting there; each follower sends its own; no item
@@ -713,6 +717,8 @@ Q16 (casts and walks the server refuses that the rules allow), Q17 (numbers rewr
 - The harvest's safe journeys (D599): a sub-area's level stands for its monsters', since the client's data does not tell an
   aggressive group from another; a sub-area of the character's level may still hold aggressive groups, and one above it none.
   Which maps hold aggressive groups is to learn in game, from the groups seen, the aggressions met or the map's flag (D236).
+- The placement cells learned on 3.8.2.5 before D649 (D275) have the two teams swapped, kept as their own rows of
+  `FightPlacements`.
 
 - Dungeons (D526, D527, D598): what the activity knows of a run is its own memory, so that a host restarted with the character on
   the map the boss's win leads to leaves by its NPC (D598) but does not count what that run brought; and only the loot of

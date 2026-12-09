@@ -115,6 +115,7 @@ internal sealed class TestGameData : IDisposable
         (9_000, "Anneau du Meulou", "Meulou Ring", "Anillo del Meulou"),
         (9_001, "Anneau de Padgref", "Padgref Ring", "Anillo de Padgref"),
         (10_057, "Rune Pa Prospe", "Pa Prospe Rune", "Runa Pa Prospe"),
+        (52_011, "Donjon des Bouftous", "Gobball Dungeon", "Mazmorra de los Jalatós"),
     ];
 
     private static readonly int[] _hintPictures = [311, 410, 422];
@@ -122,7 +123,7 @@ internal sealed class TestGameData : IDisposable
     private readonly TemporaryDirectory _directory = new();
     private readonly GamePack _pack;
 
-    public GameReferences References { get; } = TestReferences.Game();
+    public GameReferences References { get; init; } = TestReferences.Game();
 
     public GameTexts Texts { get; }
 

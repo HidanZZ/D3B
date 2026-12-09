@@ -1,6 +1,6 @@
 namespace D3B.Bot.Dungeons;
 
-/// <summary>The dungeon activity's settings: which dungeons, how the character goes there (D520, D524), and whether it leaves before their boss (D633).</summary>
+/// <summary>The dungeon activity's settings: which dungeons, how the character goes there (D520, D524), and where it leaves them (D633, D648).</summary>
 public sealed class DungeonSettings
 {
     /// <summary>Gets or sets the dungeons, by their ids in the client's table, entered in turn in this order (D524).</summary>
@@ -9,8 +9,13 @@ public sealed class DungeonSettings
     /// <summary>Gets or sets how many runs the activity makes, a dungeon left by its exit each; 0 goes on until no dungeon of the profile can be entered (D526).</summary>
     public int Runs { get; set; }
 
-    /// <summary>Gets or sets whether the character leaves each dungeon from its boss's room, the boss not fought, by the game's leave button, its run counted (D633, D643).</summary>
-    public bool SkipBoss { get; set; }
+    /// <summary>Gets or sets where the character leaves each dungeon by the game's leave button, its run counted (D633, D643, D648): never, from the boss's room before its fight, or after a room.</summary>
+    /// <remarks>Never by default; a profile stored before with <c>SkipBoss</c> on reads <see cref="DungeonExit.BeforeBoss"/>.</remarks>
+    public DungeonExit Exit { get; set; }
+
+    /// <summary>Gets or sets, for <see cref="DungeonExit.AfterRoom"/>, how many of the run's rooms the character wins before it leaves, from the next room before its fight (D648).</summary>
+    /// <remarks>A dungeon of no more rooms than this is fought whole, its boss included.</remarks>
+    public int ExitAfterRoom { get; set; } = 1;
 
     /// <summary>Gets or sets whether the AI tries the fights' simple challenges, those the hunts' Easy plays for (D466, D497), leaving them once the character's life falls under 40 % (D645).</summary>
     /// <remarks>Off by default; a profile stored before reads it off.</remarks>

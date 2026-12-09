@@ -242,11 +242,38 @@
   <data name="MuleHelp" xml:space="preserve">
     <value>En los combates que juega la IA, el personaje se coloca lo más lejos posible de los monstruos, se pone listo y pasa cada uno de sus turnos sin actuar; la IA de sus aliados no cuenta con él.</value>
   </data>
-  <data name="SkipBoss" xml:space="preserve">
-    <value>No combatir al jefe</value>
+  <data name="Exit" xml:space="preserve">
+    <value>Salir de la mazmorra</value>
   </data>
-  <data name="SkipBossHelp" xml:space="preserve">
-    <value>Se combaten todas las salas menos la del jefe; desde la sala del jefe, el personaje sale con el botón «Salir de la mazmorra» del juego y vuelve a empezar en la puerta. Cada vuelta gasta una llave por cada miembro del grupo.</value>
+  <data name="ExitNever" xml:space="preserve">
+    <value>Nunca</value>
+  </data>
+  <data name="ExitBeforeBoss" xml:space="preserve">
+    <value>Antes del jefe</value>
+  </data>
+  <data name="ExitAfterRoom" xml:space="preserve">
+    <value>Tras la sala N</value>
+  </data>
+  <data name="ExitHelp" xml:space="preserve">
+    <value>Nunca: se combaten todas las salas, la del jefe incluida. Antes del jefe: se combaten todas las salas menos la del jefe; desde la sala del jefe, el personaje sale con el botón «Salir de la mazmorra» del juego y vuelve a empezar en la puerta. Tras la sala N: ganado el combate de la sala N, el personaje sale del mismo modo desde la sala siguiente, antes de su combate. Cada vuelta gasta una llave por cada miembro del grupo.</value>
+  </data>
+  <data name="ExitRoom" xml:space="preserve">
+    <value>Última sala combatida</value>
+  </data>
+  <data name="ExitRoomHelp" xml:space="preserve">
+    <value>Las salas se cuentan en el orden en que el recorrido las atraviesa, desde 1: de 1 al número de salas de combate de la mazmorra menos 1. En su última sala o más allá, la mazmorra se hace entera, jefe incluido.</value>
+  </data>
+  <data name="NoteRoomsOne" xml:space="preserve">
+    <value>Esta mazmorra tiene {0} sala de combate.</value>
+  </data>
+  <data name="NoteRoomsMany" xml:space="preserve">
+    <value>Esta mazmorra tiene {0} salas de combate.</value>
+  </data>
+  <data name="NoteRoomsEach" xml:space="preserve">
+    <value>Salas de combate de las mazmorras, en el orden del perfil: {0}.</value>
+  </data>
+  <data name="NoteWhole" xml:space="preserve">
+    <value>Más allá de la sala {0}, una mazmorra del perfil se hace entera, jefe incluido.</value>
   </data>
   <data name="Challenges" xml:space="preserve">
     <value>Intentar los retos sencillos</value>
@@ -255,12 +282,15 @@
     <value>La IA intenta los retos del combate que sabe cumplir (Estatua, Zombi, Nómada, Versátil, Prudente, Audaz, Focus…) mientras cumplirlos cueste poco a su turno; los abandona en un combate juzgado arriesgado o en cuanto la vida del personaje baja del 40 %. El resumen cuenta los retos logrados y fallados.</value>
   </data>
   <data name="DoingLeave" xml:space="preserve">
-    <value>Sale de la mazmorra antes del jefe</value>
+    <value>Sale de la mazmorra con el botón «Salir de la mazmorra»</value>
   </data>
   <data name="FailLeave" xml:space="preserve">
     <value>La petición de salir de la mazmorra no sacó al personaje de la mazmorra.</value>
   </data>
   <data name="NoteBossSkipped" xml:space="preserve">
     <value>Jefe no combatido, salida con el botón «Salir de la mazmorra»</value>
+  </data>
+  <data name="NoteExitAfterRoom" xml:space="preserve">
+    <value>Salida de la mazmorra desde la sala {0}, ganada la sala {1}, con el botón «Salir de la mazmorra»</value>
   </data>
 </root>

@@ -261,7 +261,7 @@ public sealed class FollowActivityDungeonTests
         await using var play = new TestPlay();
         var (masterConnection, master) = await TestGroup.MasterAsync(play, 300, TestPlay.NorthMapId);
         var (connection, follower) = await TestGroup.FollowerAsync(play, 301, TestPlay.NorthMapId);
-        var inside = new DungeonMasterActivity { Inside = TestPlay.DungeonId, SkipsBoss = true };
+        var inside = new DungeonMasterActivity { Inside = TestPlay.DungeonId, LeavesEarly = true };
         var leading = master.StartActivity(inside);
         var run = Follow(play, follower);
 

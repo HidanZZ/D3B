@@ -216,3 +216,5 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [A dungeon's loot consumable (D644)](d644-dungeon-loot-consumable.md): 1 decision, 3 KB.
 - [A dungeon profile's challenges (D645)](d645-dungeon-challenges.md): 1 decision, 5 KB.
 - [Main's 1.5.2 merged and measured (D646, D647)](d646-merge-main-1-5-2.md): 2 decisions, 7 KB.
+- [Where a dungeon profile leaves (D648)](d648-dungeon-exit-point.md): 1 decision, 3 KB.
+- [The placement cells on client 3.8.2.5 (D649)](d649-placement-cells-3-8.md): 1 decision, 3 KB.

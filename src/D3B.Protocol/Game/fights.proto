@@ -87,11 +87,12 @@ message FightPlacementPossiblePositionsEvent {
   FightTeam team = 2;
 }
 
-// The placement cells of both teams. Measured: the attacking character's cells are the second list, every cell the
-// player chose among them, and the monsters stood on the first's; the references name them the other way.
+// The placement cells of both teams. Measured on client 3.8.2.5 (D649): the attacking character, a challenger, stood on
+// the first list in each of the capture's 5 fights, the two cells the server moved it to among them, and the monsters on
+// the second's. Client 3.7.14.18 sent them the other way, the character's second in each of 3,671 fights.
 message PlacementCells {
-  repeated int32 defender_cells = 1;
-  repeated int32 challenger_cells = 2;
+  repeated int32 challenger_cells = 1;
+  repeated int32 defender_cells = 2;
 }
 
 // Moves a fighter to a placement cell: the server answers with every fighter's disposition.

@@ -170,6 +170,11 @@
                     VerticalAlignment="Center">
                     <ContentControl Content="{Binding}" />
                     <TextBlock
+                        Classes="Caption Muted"
+                        IsVisible="{Binding HasNote}"
+                        Text="{Binding Note}"
+                        TextWrapping="Wrap" />
+                    <TextBlock
                         Classes="Problem"
                         IsVisible="{Binding HasProblem}"
                         Text="{Binding Problem}"

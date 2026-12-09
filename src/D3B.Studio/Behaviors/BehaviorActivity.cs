@@ -116,7 +116,10 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
     public override int? DungeonInside => _visit?.Current?.DungeonInside;
 
     /// <inheritdoc/>
-    public override bool SkipsDungeonBosses => _visit?.Current?.SkipsDungeonBosses ?? false;
+    public override bool LeavesDungeonEarly(int dungeonId)
+    {
+        return _visit?.Current?.LeavesDungeonEarly(dungeonId) ?? false;
+    }
 
     /// <inheritdoc/>
     public override bool BanksTheGroup => _visit?.Current?.BanksTheGroup ?? false;

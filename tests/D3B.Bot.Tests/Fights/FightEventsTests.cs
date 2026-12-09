@@ -387,6 +387,26 @@ public sealed class FightEventsTests
     }
 
     [Fact]
+    public void TheAttackingCharactersPlacementCellsAreTheFirstListClient3825sServerSends()
+    {
+        // Fight 3230 of the owner's capture of 2026-12-09 (D649): the character, a challenger, stood on 233 of the first
+        // list, the four monsters on the second, where D3B asked for 482 and the server left it on 233.
+        int[] first = [233, 317, 232, 261, 345, 218, 246, 247, 330, 331];
+        int[] second = [396, 454, 395, 424, 482, 381, 409, 410, 467, 468];
+
+        var placed = Apply(
+            _chosen,
+            new ContextCreationEvent { Context = ContextCreationEvent.Types.GameContext.Fight },
+            new FightFighterShowEvent { Fighter = Character(233) },
+            new FightFighterShowEvent { Fighter = MonsterActor(Monster, 424, 21) },
+            new FightPlacementPossiblePositionsEvent { Cells = PlacementCellsOnTheWire(first, second) });
+
+        Assert.Equal(FightTeam.Challenger, placed.Fight!.Team);
+        Assert.Equal(first, placed.Fight.OwnCells);
+        Assert.Equal(second, placed.Fight.DefenderCells);
+    }
+
+    [Fact]
     public void TheFightersSynchronizedKeepWhatTheActionsToldAndTheOthersGo()
     {
         var hit = Apply(
@@ -539,6 +559,27 @@ public sealed class FightEventsTests
         }
 
         return SequenceStartEvent.Parser.ParseFrom(stream.ToArray());
+    }
+
+    // Both teams' placement cells as client 3.8.2.5's server sends them, two packed lists on fields 1 and 2. Built from the
+    // numbers, not from the readable message, so that a wrong number in the .proto fails here.
+    private static PlacementCells PlacementCellsOnTheWire(int[] first, int[] second)
+    {
+        using var stream = new MemoryStream();
+
+        using (var output = new CodedOutputStream(stream, leaveOpen: true))
+        {
+            foreach (var (number, cells) in new[] { (1, first), (2, second) })
+            {
+                output.WriteTag(number, WireFormat.WireType.LengthDelimited);
+                output.WriteLength(cells.Sum(CodedOutputStream.ComputeInt32Size));
+
+                foreach (var cell in cells)
+                    output.WriteInt32(cell);
+            }
+        }
+
+        return PlacementCells.Parser.ParseFrom(stream.ToArray());
     }
 
     [Fact]

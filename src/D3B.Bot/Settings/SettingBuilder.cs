@@ -159,6 +159,18 @@ public sealed class SettingBuilder<TSettings>
         return this;
     }
 
+    /// <summary>Says something of the setting the activity reckons from the settings and the game's values, below it in the app, such as a dungeon's rooms (D648).</summary>
+    /// <param name="note">Reckons it, or nothing while the settings say too little; it must be quick.</param>
+    /// <returns>This builder.</returns>
+    public SettingBuilder<TSettings> Note(Func<TSettings, GameReferences, GameText?> note)
+    {
+        ArgumentNullException.ThrowIfNull(note);
+
+        _setting.SetNote((settings, game) => note((TSettings)settings, game));
+
+        return this;
+    }
+
     /// <summary>Makes a number a percentage, which the app shows as a bar (D127).</summary>
     /// <returns>This builder.</returns>
     /// <exception cref="InvalidOperationException">The setting is not a number between 0 and 100.</exception>

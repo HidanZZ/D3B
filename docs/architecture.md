@@ -87,7 +87,8 @@ replaced them (D116, D119). Mods come as blueprints at step 7, after step 6 (Mod
   an earlier version stored read once the rest is (`ReadsEarlier`), the professions that gather, `Base`'s among them
   (`Gathering`), a list of resources leaving out (`Excluding`), sub-areas suggested by resources the activity reckons, a
   number's unit, a preview telling each character playing the settings what they lead to for it (`PreviewPlayer`,
-  `PreviewPlayerNote`), and presets, settings ready to play that D3B stores once as profiles (`Preset`, D165 to D168).
+  `PreviewPlayerNote`), presets, settings ready to play that D3B stores once as profiles (`Preset`, D165 to D168), and a
+  setting's note, a line under its control the module reckons from the settings and the game's values (`Note`, D648).
   `ActivitySettings` reads and writes them as JSON and checks them, with the game's values (`GameReferences`) once the pack
   is there; the activity receives them through its constructor.
 - The activities the app starts are listed by the `ActivityCatalog`: the modules' activities, fixed once the host is
@@ -495,7 +496,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   A master in a dungeon says which (`BotActivity.DungeonInside`): the follower goes to its door and talks to its keeper with
   its own key or keyring, waits there without one or turned away, and inside a dungeon its master left talks to the exit's NPC
   of its map (D528, `DungeonDoors`, shared with the dungeon's own activity), or in a room of one its master's profile leaves
-  before the boss sends the game's leave request itself, as `BotActivity.SkipsDungeonBosses` says (D633, D643, `DungeonLeave`). The other way, a master gives a follower what it
+  early sends the game's leave request itself, as `BotActivity.LeavesDungeonEarly` says (D633, D643, D648, `DungeonLeave`). The other way, a master gives a follower what it
   lacks by an exchange the follower asks once a round (`GroupDirectory.Hand`, `GroupHanding`), the master moving its stacks in
   and saying it is ready first (`GroupHand`), such as a dungeon's key at the door (D569).
 - **Fighting** (D236, D241, D245 to D249, D259), in `D3B.Bot.Fighting`, registered by `FightingModule`: `FightActivity`, its
@@ -548,8 +549,9 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   the map of the dungeon's sub-area the boss's win leads to, which an activity begun there knows by an NPC shown (D598), it talks
   to the NPCs there until one lets it out by a reply of the pack's exits,
   a story's single replies taken as at the door (D603),
-  and counts the run (D526), done once the profile's `Runs` are. A profile that skips the boss (`SkipBoss`, D633) leaves a
-  dungeon whose table names a boss from the room whose group holds it, by the game's leave request, `DungeonExitRequest`, as the
+  and counts the run (D526), done once the profile's `Runs` are. A profile's `Exit` (D648) may leave a dungeon early: before
+  the boss, from the room whose group holds the boss its table names (D633), or after room N, from the room after the N
+  rooms the run won, N under the table's fight rooms; by the game's leave request, `DungeonExitRequest`, as the
   map bar's button sends it (`DungeonLeave`, D643), the run counted as by the exit. A profile that tries the simple
   challenges (`Challenges`, D645) has the AI play for the hunts' easy ones (`ChallengePlay.Easy`), its card counting the
   challenges won and lost. Before each room's fight the profile's

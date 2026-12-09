@@ -2,6 +2,7 @@ using System.Globalization;
 using D3B.Bot.Activities;
 using D3B.Bot.Dungeons;
 using D3B.Bot.Settings;
+using D3B.Bot.Tests.Runtime;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace D3B.Bot.Tests.Dungeons;
@@ -59,15 +60,53 @@ public sealed class DungeonsModuleTests
     }
 
     [Fact]
-    public void ADungeonsProfileMaySkipTheBossWithNoItemToPick()
+    public void ADungeonsProfileChoosesWhereItLeavesWithNoItemToPickAnOldProfileReadByItsSkippedBoss()
     {
-        // D633, D643: off by default; the game's leave request takes the character out, so no leave item is asked for.
+        // D648: a choice, never by default, and the room after which it leaves while that choice is made; D643: no leave item.
         var settings = Dungeons().Settings;
+        var exit = Assert.Single(settings.All, setting => setting.Key == nameof(DungeonSettings.Exit));
+        var room = Assert.Single(settings.All, setting => setting.Key == nameof(DungeonSettings.ExitAfterRoom));
+        var french = CultureInfo.GetCultureInfo("fr");
 
-        Assert.Equal(SettingKind.Flag, Assert.Single(settings.All, setting => setting.Key == nameof(DungeonSettings.SkipBoss)).Kind);
-        Assert.False(new DungeonSettings().SkipBoss);
+        Assert.Equal(SettingKind.Choice, exit.Kind);
+        Assert.Equal("Quitter le donjon", exit.Name.In(french));
+        Assert.Equal(["Jamais", "Avant le boss", "Après la salle N"], exit.Options.Select(option => option.Text.In(french)));
+        Assert.Equal((SettingKind.Number, 1, 14), (room.Kind, room.Minimum, room.Maximum));
+        Assert.False(settings.IsVisible(room, new DungeonSettings { Exit = DungeonExit.BeforeBoss }));
+        Assert.True(settings.IsVisible(room, new DungeonSettings { Exit = DungeonExit.AfterRoom }));
         Assert.DoesNotContain(settings.All, setting => setting.Kind is SettingKind.Item && setting.Key != nameof(DungeonSettings.Consumables));
-        Assert.Empty(settings.Check(new DungeonSettings { Dungeons = [1], SkipBoss = true }));
+        Assert.Empty(settings.Check(new DungeonSettings { Dungeons = [1], Exit = DungeonExit.AfterRoom, ExitAfterRoom = 3 }));
+
+        // The owner's « dj noel » profile as stored before: the boss skipped leaves before it, else never.
+        Assert.Equal(DungeonExit.BeforeBoss, Assert.IsType<DungeonSettings>(settings.Read("""{ "Dungeons": [36], "SkipBoss": true }""").Settings).Exit);
+        Assert.Equal(DungeonExit.Never, Assert.IsType<DungeonSettings>(settings.Read("""{ "Dungeons": [36], "SkipBoss": false }""").Settings).Exit);
+        Assert.Equal(DungeonExit.Never, Assert.IsType<DungeonSettings>(settings.Read("""{ "Dungeons": [36] }""").Settings).Exit);
+        Assert.Equal(
+            (DungeonExit.AfterRoom, 2),
+            Assert.IsType<DungeonSettings>(settings.Read("""{ "Dungeons": [36], "Exit": "AfterRoom", "ExitAfterRoom": 2 }""").Settings) is var read ? (read.Exit, read.ExitAfterRoom) : default);
+    }
+
+    [Fact]
+    public async Task TheExitSaysTheDungeonsRoomsFromItsTable()
+    {
+        // D648: the rooms the table lists, each a fight; a room past a dungeon's last leaves it fought whole.
+        await using var play = new TestPlay();
+        var game = new GameReferences(play.World.Atlas, play.Tables.Jobs, play.Tables.Items, dungeons: play.Tables.Dungeons);
+        var settings = Dungeons().Settings;
+        var exit = Assert.Single(settings.All, setting => setting.Key == nameof(DungeonSettings.Exit));
+        var room = Assert.Single(settings.All, setting => setting.Key == nameof(DungeonSettings.ExitAfterRoom));
+        var english = CultureInfo.GetCultureInfo("en");
+
+        string? Said(SettingDefinition setting, DungeonSettings dungeon)
+        {
+            return setting.Note(dungeon, game) is { } note ? string.Format(english, (note.Count is 1 ? note.Format : note.Many ?? note.Format).In(english), [.. note.Values.Select(value => value.Text ?? (object)value.Id)]) : null;
+        }
+
+        Assert.Null(Said(exit, new DungeonSettings()));
+        Assert.Equal("This dungeon has 2 fight rooms.", Said(exit, new DungeonSettings { Dungeons = [TestPlay.DungeonId] }));
+        Assert.Equal("Fight rooms of the dungeons, in the profile's order: 2, 1.", Said(exit, new DungeonSettings { Dungeons = [TestPlay.DungeonId, TestPlay.OtherDungeonId] }));
+        Assert.Null(Said(room, new DungeonSettings { Dungeons = [TestPlay.DungeonId], ExitAfterRoom = 1 }));
+        Assert.Equal("Past room 1, a dungeon of the profile is fought whole, its boss included.", Said(room, new DungeonSettings { Dungeons = [TestPlay.DungeonId], ExitAfterRoom = 2 }));
     }
 
     [Fact]

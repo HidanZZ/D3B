@@ -302,6 +302,20 @@ internal sealed partial class SettingsEditor : ObservableObject
         };
     }
 
+    /// <summary>Says what the activity reckons of a setting from the settings and the game's values, in the app's language (D648).</summary>
+    /// <param name="setting">The setting.</param>
+    /// <returns>The text, or <see langword="null"/> when the activity says nothing of it, or the game's values are not known.</returns>
+    public string? NoteOf(SettingDefinition setting)
+    {
+        ArgumentNullException.ThrowIfNull(setting);
+
+        if (Draft is null || Game is null || setting.Note(Draft, Game) is not { } note)
+            return null;
+
+        // Without the host's services the values are said as numbers and texts, as the formatter says what the pack does not name.
+        return (Says ?? new GameTextFormatter(Localizer, null, null, null)).Say(note);
+    }
+
     /// <summary>Gets the value of the setting another is sought within.</summary>
     /// <param name="setting">The setting sought within another.</param>
     /// <returns>The other's value, or <see langword="null"/> when it has none, or the setting is sought within nothing.</returns>

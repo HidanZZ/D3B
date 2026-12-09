@@ -242,11 +242,38 @@
   <data name="MuleHelp" xml:space="preserve">
     <value>Dans les combats que l'IA joue, le perso se place le plus loin possible des monstres, se met prêt et passe chacun de ses tours sans agir ; l'IA de ses alliés ne compte pas sur lui.</value>
   </data>
-  <data name="SkipBoss" xml:space="preserve">
-    <value>Ne pas combattre le boss</value>
+  <data name="Exit" xml:space="preserve">
+    <value>Quitter le donjon</value>
   </data>
-  <data name="SkipBossHelp" xml:space="preserve">
-    <value>Toutes les salles sauf celle du boss sont combattues ; depuis la salle du boss, le perso sort par le bouton « Quitter le donjon » du jeu et recommence à la porte. Chaque boucle utilise une clef pour chaque membre du groupe.</value>
+  <data name="ExitNever" xml:space="preserve">
+    <value>Jamais</value>
+  </data>
+  <data name="ExitBeforeBoss" xml:space="preserve">
+    <value>Avant le boss</value>
+  </data>
+  <data name="ExitAfterRoom" xml:space="preserve">
+    <value>Après la salle N</value>
+  </data>
+  <data name="ExitHelp" xml:space="preserve">
+    <value>Jamais : toutes les salles sont combattues, boss compris. Avant le boss : toutes les salles sauf celle du boss sont combattues ; depuis la salle du boss, le perso sort par le bouton « Quitter le donjon » du jeu et recommence à la porte. Après la salle N : une fois le combat de la salle N gagné, le perso sort de la même façon depuis la salle suivante, avant son combat. Chaque boucle utilise une clef pour chaque membre du groupe.</value>
+  </data>
+  <data name="ExitRoom" xml:space="preserve">
+    <value>Dernière salle combattue</value>
+  </data>
+  <data name="ExitRoomHelp" xml:space="preserve">
+    <value>Les salles sont comptées dans l'ordre où le parcours les traverse, à partir de 1 : de 1 au nombre de salles de combat du donjon moins 1. À sa dernière salle ou au-delà, le donjon est fait en entier, boss compris.</value>
+  </data>
+  <data name="NoteRoomsOne" xml:space="preserve">
+    <value>Ce donjon compte {0} salle de combat.</value>
+  </data>
+  <data name="NoteRoomsMany" xml:space="preserve">
+    <value>Ce donjon compte {0} salles de combat.</value>
+  </data>
+  <data name="NoteRoomsEach" xml:space="preserve">
+    <value>Salles de combat des donjons, dans l'ordre du profil : {0}.</value>
+  </data>
+  <data name="NoteWhole" xml:space="preserve">
+    <value>Au-delà de la salle {0}, un donjon du profil est fait en entier, boss compris.</value>
   </data>
   <data name="Challenges" xml:space="preserve">
     <value>Tenter les défis simples</value>
@@ -255,12 +282,15 @@
     <value>L'IA tente les défis du combat qu'elle sait tenir (Statue, Zombie, Nomade, Versatile, Prudent, Hardi, Focus…) tant que les tenir coûte peu à son tour ; elle les abandonne dans un combat jugé risqué ou dès que la vie du perso passe sous 40 %. Le résumé compte les défis réussis et ratés.</value>
   </data>
   <data name="DoingLeave" xml:space="preserve">
-    <value>Sort du donjon avant le boss</value>
+    <value>Sort du donjon par le bouton « Quitter le donjon »</value>
   </data>
   <data name="FailLeave" xml:space="preserve">
     <value>La demande de quitter le donjon n'a pas fait sortir le perso du donjon.</value>
   </data>
   <data name="NoteBossSkipped" xml:space="preserve">
     <value>Boss non combattu, sortie par le bouton « Quitter le donjon »</value>
+  </data>
+  <data name="NoteExitAfterRoom" xml:space="preserve">
+    <value>Sortie du donjon depuis la salle {0}, la salle {1} gagnée, par le bouton « Quitter le donjon »</value>
   </data>
 </root>
