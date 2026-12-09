@@ -1361,3 +1361,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## Main's 1.5.2 merged (D646)
 
 - [D646](decisions/d646-merge-main-1-5-2.md#d646-mains-152-merged-the-branchs-decisions-after-mains-as-d615-to-d645-mapping-format-34-and-pack-format-18) Main's 1.5.2 merged, the branch's decisions after main's as D615 to D645, mapping format 34 and pack format 18 (2026-12-09)
+
+## The branch on 3.8.2.5 measured (D647)
+
+- [D647](decisions/d646-merge-main-1-5-2.md#d647-the-branchs-messages-measured-on-3825-the-prices-answers-item-3-and-type-1-the-purchase-results-offer-1) The branch's messages measured on 3.8.2.5, the prices answer's item 3 and type 1, the purchase result's offer 1 (2026-12-09)

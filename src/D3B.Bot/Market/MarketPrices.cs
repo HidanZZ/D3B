@@ -10,18 +10,6 @@ public static class MarketPrices
     /// <summary>Gets the lots every marketplace sells by, smallest first, which its prices list in order, as the earlier tool read them on client 3.6.</summary>
     public static IReadOnlyList<int> DefaultLotSizes { get; } = [1, 10, 100, 1000];
 
-    /// <summary>Gets whether what a marketplace lists answers the asking of an item (D646).</summary>
-    /// <param name="listed">What the marketplace lists: an item's offers, each naming the item, or none.</param>
-    /// <param name="itemId">The item asked.</param>
-    /// <returns>Whether its offers are the item's or, of no offer, one of the two fields naming the item and its type is the item.</returns>
-    /// <remarks>Which of the two is the item is not measured on client 3.8.2.5, whose client reads neither: an offer's item is.</remarks>
-    public static bool Lists(MarketItemPricesEvent listed, int itemId)
-    {
-        ArgumentNullException.ThrowIfNull(listed);
-
-        return listed.Offers.Count > 0 ? listed.Offers[0].ItemId == itemId : listed.Number1 == itemId || listed.Number3 == itemId;
-    }
-
     /// <summary>Gets an item's cheapest price of one out of a marketplace's offers of it.</summary>
     /// <param name="listed">What the marketplace lists of the item: its offers, each its price by lot.</param>
     /// <param name="lotSizes">The lots the marketplace sells by, in the order the prices list them; none for <see cref="DefaultLotSizes"/>.</param>
@@ -50,7 +38,7 @@ public static class MarketPrices
                 var unit = (price + size - 1) / size;
 
                 if (cheapest is null || unit < cheapest.UnitPrice || (unit == cheapest.UnitPrice && size < cheapest.LotSize))
-                    cheapest = new ItemPrice(offer.ItemId, unit, size, seenAt);
+                    cheapest = new ItemPrice(listed.ItemId, unit, size, seenAt);
             }
         }
 
@@ -134,7 +122,7 @@ public static class MarketPrices
             objects.Add(new ListedObject(offer.Uid, unitPrice, [.. effects]));
         }
 
-        return objects.Count > 0 ? new ItemListing(listed.Offers[0].ItemId, seenAt, objects.ToImmutable()) : null;
+        return objects.Count > 0 ? new ItemListing(listed.ItemId, seenAt, objects.ToImmutable()) : null;
     }
 
     /// <summary>Reads an item's sales history out of a marketplace's answer (D625).</summary>

@@ -64,7 +64,7 @@ internal sealed class MarketRefresh : IMarketRefresh
             asking?.Invoke(index);
 
             var answered = context.Expect((side, message, state) => side is RelayDirection.FromServer
-                && (message is MarketItemPricesEvent listed && MarketPrices.Lists(listed, itemId) || state.Marketplace is not { IsBuying: true }));
+                && (message is MarketItemPricesEvent listed && listed.ItemId == itemId || state.Marketplace is not { IsBuying: true }));
 
             if (followed is { } shown)
                 await context.SendAsync(new MarketItemPricesRequest { ItemId = shown }, cancellationToken).ConfigureAwait(false);

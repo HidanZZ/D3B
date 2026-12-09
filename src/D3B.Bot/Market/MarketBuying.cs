@@ -142,12 +142,6 @@ public static class MarketBuying
         return await left.WaitAsync(context.Delays.Answer, cancellationToken).ConfigureAwait(false) is not null && !context.State.IsInDialog;
     }
 
-    // The result names the offer in one of two fields, the other unset in 3.7's captures: which is not measured on 3.8.2.5 (D646).
-    private static bool Answers(MarketBuyResultEvent result, MarketLot lot)
-    {
-        return result.Number1 == lot.Uid || result.Number3 == lot.Uid;
-    }
-
     private static PurchaseOutcome Lost(BotContext context)
     {
         return context.State.Marketplace is { IsBuying: true } ? PurchaseOutcome.NoAnswer : PurchaseOutcome.Closed;
@@ -159,7 +153,7 @@ public static class MarketBuying
             return null;
 
         var listed = context.Expect((side, message, state) => side is RelayDirection.FromServer
-            && (message is MarketItemPricesEvent prices && MarketPrices.Lists(prices, itemId) || state.Marketplace is not { IsBuying: true }));
+            && (message is MarketItemPricesEvent prices && prices.ItemId == itemId || state.Marketplace is not { IsBuying: true }));
 
         await context.SendAsync(new MarketItemPricesRequest { ItemId = itemId, Follow = true }, cancellationToken).ConfigureAwait(false);
 
@@ -224,7 +218,7 @@ public static class MarketBuying
         var held = Held(state, itemId);
         var paid = context.Expect((side, message, _) => side is RelayDirection.FromServer && message is KamasUpdateEvent);
         var answered = context.Expect((side, message, now) => side is RelayDirection.FromServer
-            && (message is MarketBuyResultEvent result && Answers(result, lot) || now.Marketplace is not { IsBuying: true }));
+            && (message is MarketBuyResultEvent result && result.Uid == lot.Uid || now.Marketplace is not { IsBuying: true }));
 
         await context.SendAsync(new MarketBuyRequest { Quantity = lot.Size, Uid = lot.Uid, Price = lot.Price }, cancellationToken).ConfigureAwait(false);
 

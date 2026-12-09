@@ -56,3 +56,25 @@ client 3.8.2.5 is [D606](d606-migration-3-8-data.md) to [D609](d608-migration-3-
   - Format 32 for the merged mapping, as the branch's own: the branch's 32 and 33 read 3.7.14.18 and stay on the
     development machine that wrote them, and one number names one contract.
   - Pack format 17 for the merged pack: main's `data-17.pack` is published.
+
+## D647: The branch's messages measured on 3.8.2.5, the prices answer's item 3 and type 1, the purchase result's offer 1
+
+*2026-12-09, after D646, asked by the owner, who recorded a capture of 3.8.2.5 while D3B ran ccd0e34d. Refines D646;
+builds on D615, D617, D619, D625, D643.*
+
+- **Found.** The owner's capture of 2026-12-09, client 3.8.2.5, 3 minutes: a smithmagic workshop opened (skill 168), 10
+  runes applied, 11 results, failures and successes, the pool gained, kept and lost, the item taken out; the runes'
+  marketplace opened, 43 price requests and 30 answers, three lots bought; the dungeon left once.
+- **Confirmed.** Every number D646 read off the client's code holds on the wire: `WorkshopStartedEvent` 3,
+  `ExchangeObjectUseInWorkshopRequest` 1, 2 and 5, `ExchangeObjectsAddedEvent` 1 and 4, `ExchangeObjectRemovedEvent` 2,
+  `SmithmagicResultEvent` 3 and 2, `SmithmagicDetails` 1, 2 and 4, `ObjectItem`'s effects 2, `ObjectEffect` 8 and 2,
+  `MarketDescriptor` 3 and 9, `MarketItemPricesRequest` 1 and 2, `MarketOffer` 1 to 5, `MarketBuyRequest` 1 to 3,
+  `MarketOfferUpdatedEvent` 1, 3, 4 and 5, `DungeonExitRequest` empty, the map of the door 64 ms later.
+- **Named.** `MarketItemPricesEvent`'s type is field 1, 78 in each of the 30 answers of the runes' marketplace, and its item
+  field 3, the item of the request it answers, a stop's answer of no offer too. `MarketBuyResultEvent`'s offer is field 1,
+  the uid each of the three purchases named; field 3 none sets. D3B reads them again as before D646, the answer's item and
+  type, the result's offer: no more either field. Mapping format 35, the contract changed.
+- **Not measured.** The sales history's numbers (`MarketItemHistoryEvent` 2 and 3, `MarketSales` 1 to 4): the capture
+  asks for no history; they stay as the client's code gives them.
+- **Rejected.** Keeping the either-field reading: the capture names the fields, and an answer of no offer whose type is
+  the item asked would have answered for it.

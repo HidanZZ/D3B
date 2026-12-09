@@ -10,7 +10,7 @@ public sealed class MarketPricesTests
 
     private static MarketItemPricesEvent Listed(int itemId, params long[][] offers)
     {
-        var listed = new MarketItemPricesEvent { Number3 = itemId };
+        var listed = new MarketItemPricesEvent { ItemId = itemId };
 
         foreach (var prices in offers)
             listed.Offers.Add(new MarketOffer { ItemId = itemId, Prices = { prices } });

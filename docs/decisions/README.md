@@ -215,4 +215,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [A dungeon left by the game's button (D643)](d643-dungeon-leave-button.md): 1 decision, 3 KB.
 - [A dungeon's loot consumable (D644)](d644-dungeon-loot-consumable.md): 1 decision, 3 KB.
 - [A dungeon profile's challenges (D645)](d645-dungeon-challenges.md): 1 decision, 5 KB.
-- [Main's 1.5.2 merged (D646)](d646-merge-main-1-5-2.md): 1 decision, 3 KB.
+- [Main's 1.5.2 merged and measured (D646, D647)](d646-merge-main-1-5-2.md): 2 decisions, 7 KB.

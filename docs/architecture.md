@@ -865,8 +865,8 @@ Built in session 3b (D35 to D38): the relay of the connection phase, in `D3B.Net
 - The dungeon's leave button (D643): `DungeonExitRequest`, measured on the owner's captures of 3 and 7 December, the server
   answering with the map of the dungeon's door, pinned for 3.7.14.18, mapping format 33.
 - On 3.8.2.5 (D646): the smithmagic's, the marketplaces' and the dungeon's messages renumbered and pinned from the client's
-  code, mapping format 34; the item of a prices answer of no offer and the offer of a purchase's result are either of two
-  fields, which D3B both reads.
+  code, mapping format 34; measured on the owner's capture of 2026-12-09, the prices answer's item and type and the
+  purchase result's offer named, mapping format 35 (D647).
 
 ## Game data
 
