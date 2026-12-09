@@ -1,7 +1,7 @@
 // The marketplaces (« hôtels de vente »): one opened to buy, an item's offers asked and listed by lot, its sales'
 // history (D617), and a lot bought (D619). Measured on the owner's capture of 2026-11-29, client 3.7.14.18: the runes'
 // marketplace and the resources', 30 items' offers asked, one history, three lots bought. The numbers are 3.8.2.5's, read
-// off its client's code (D646) and measured on the owner's capture of 2026-12-09 but the history's (D647).
+// off its client's code (D646) and measured on the owner's capture of 2026-12-09 (D647).
 syntax = "proto3";
 
 package d3b.game;

@@ -74,7 +74,10 @@ builds on D615, D617, D619, D625, D643.*
   field 3, the item of the request it answers, a stop's answer of no offer too. `MarketBuyResultEvent`'s offer is field 1,
   the uid each of the three purchases named; field 3 none sets. D3B reads them again as before D646, the answer's item and
   type, the result's offer: no more either field. Mapping format 35, the contract changed.
-- **Not measured.** The sales history's numbers (`MarketItemHistoryEvent` 2 and 3, `MarketSales` 1 to 4): the capture
-  asks for no history; they stay as the client's code gives them.
+- **The history.** Measured later in the same capture, the owner opening two runes' sales history: `MarketItemHistoryRequest`
+  names the item on field 1, answered 61 and 62 ms later. `MarketItemHistoryEvent`'s days are field 2, 24 and 31 periods
+  a day apart over the last month, the last today's; its hours field 3, 2 and 25 periods over the last day; field 1 holds
+  one period, timed as the last sale, which no step reads. Each `MarketSales` holds its quantity on 1, its average price on
+  2, the item asked on 3 and its time on 4. The client's code gave each of these numbers.
 - **Rejected.** Keeping the either-field reading: the capture names the fields, and an answer of no offer whose type is
   the item asked would have answered for it.

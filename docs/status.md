@@ -122,7 +122,7 @@ As of 2026-12-09, after D647 (the branch's messages measured on 3.8.2.5's captur
   entries, both written on the development machine and not published. The branch's messages read off 3.8.2.5's client code
   and pinned, none measured on a capture of 3.8.2.5: which field of a marketplace's prices answer names the item, and which
   of a purchase's result the offer, is not known, D3B taking either. Measured on the owner's capture of 2026-12-09 (D647):
-  every number held but the history's, which no capture of 3.8.2.5 asks; the two fields named; mapping format 35.
+  every number held, the sales history's too; the two fields named; mapping format 35.
 - **A dungeon left before its boss** (D633, D643): a dungeon profile's « Don't fight the boss » wins every room but the
   boss's, told by the boss in its group, then leaves by the game's leave-dungeon request, as the map bar's button does, to the
   dungeon's door; the run counted and noted in the journal, the next starting there; each follower sends its own; no item
