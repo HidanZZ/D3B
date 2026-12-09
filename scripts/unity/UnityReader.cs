@@ -304,6 +304,28 @@ internal ref struct UnityReader
         return values;
     }
 
+    /// <summary>Reads an array, or a vector, of doubles.</summary>
+    public double[] ReadDoubleArray(int node)
+    {
+        var array = _tree.ArrayOf(node);
+        var item = _tree[_tree[array].Children[1]];
+
+        if (item.Type is not "double")
+            throw _tree.Unexpected(node, "an array of doubles");
+
+        var values = new double[Count(8)];
+
+        for (var i = 0; i < values.Length; i++)
+            values[i] = BinaryPrimitives.ReadDoubleLittleEndian(Take(8));
+
+        AlignAfter(array);
+
+        if (array != node)
+            AlignAfter(node);
+
+        return values;
+    }
+
     /// <summary>Reads an array, or a vector, of strings.</summary>
     public string[] ReadStringArray(int node)
     {

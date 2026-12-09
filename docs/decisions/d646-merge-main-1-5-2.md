@@ -22,6 +22,10 @@ client 3.8.2.5 is [D606](d606-migration-3-8-data.md) to [D609](d608-migration-3-
   inventory's `ObjectItem` keeps main's `uid` (field 4 of 3.8.2.5) and the branch's `effects`.
 - **The map's id.** 3.8.2.5 sends a map's id in `MapInformationRequest` as an `int32`, no more an `int64`: the branch's tests
   that build one cast it.
+- **The drops.** 3.8.2.5 gives a monster's drop its chances as one list of doubles, `percentDropsForGrades`, where
+  3.7.14.18 gave five floats, `percentDropForGrade1` to `5`: `extract.cs` reads the list, a grade past its end taking its
+  last chance, as the fifth did; the Unity reader reads a vector of doubles. 13,899 drops of 2,379 monsters, against
+  13,567 of 2,348.
 - **Rejected.**
   - Keeping the branch's numbers and renumbering main's: main's are published, in its releases and its players' reports.
   - Format 32 for the merged mapping, as the branch's own: the branch's 32 and 33 read 3.7.14.18 and stay on the

@@ -525,6 +525,9 @@ A monster's `drops`, measured on client 3.7.14.18 (D622): 13,567 drops of 2,348 
 `hiddenIfInvalidCriterions`, `specificDropCoefficient` (a coefficient by grade under a criterion, such as a 0.2 for `ST=2`) and
 `disableDropModificator`. No field gives a prospection threshold. `count` is 63 for 12,916 drops, 1 for 641, 2 and 100 for four
 each, its meaning not measured. A monster of more than five grades, such as monster 64 of eight, has still five chances.
+Client 3.8.2.5 gives the chances as one list, `percentDropsForGrades`, of doubles, and adds `minDropPercentage`,
+`maxDropPercentage`, `minDropPercentageGrade` and `maxDropPercentageGrade` (D646): 13,899 drops of 2,379 monsters,
+3,571 items, 8,815 with a criterion; `count` 63 for 13,200, 1 for 689, 2 and 100 for four each.
 `globalDrops` (an item, a criterion on the receiver, a least and a most chance) and `temporisDrops` are events' and not kept.
 
 **Flags**, as the client's code names each bit, with how many records set it:

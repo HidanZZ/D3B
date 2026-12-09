@@ -127,19 +127,25 @@ internal static class MonstersExtractor
 
     /// <summary>Reads one of a monster's drops: its chance at each of the monster's grades, its count and whether a criterion holds it.</summary>
     /// <remarks>
-    /// Client 3.7.14.18 gives a drop five chances, <c>percentDropForGrade1</c> to <c>5</c>, in percent, and no prospection's
-    /// threshold: the drop keeps 0. A monster of more grades than five, such as a boss of eight, is given the fifth's chance
-    /// at the grades above, which no capture has measured.
+    /// Client 3.8.2.5 gives a drop its chances as a list, <c>percentDropsForGrades</c>, in percent, one a grade; 3.7.14.18
+    /// gave five fields, <c>percentDropForGrade1</c> to <c>5</c>. Neither gives a prospection's
+    /// threshold: the drop keeps 0. A monster of more grades than the list, such as a boss of eight, is given the list's last
+    /// chance at the grades above, which no capture has measured.
     /// </remarks>
     private static MonsterDrop Drop(UnityFields record, int monster, int gradeCount)
     {
         if (record.Integer("monsterId") != monster)
             throw new InvalidDataException($"Monster {monster} holds a drop of monster {record.Integer("monsterId")}.");
 
+        var chances = record.DoubleArray("percentDropsForGrades");
+
+        if (chances.Length is 0)
+            throw new InvalidDataException($"A drop of monster {monster} lists no chance.");
+
         var percents = new double[gradeCount];
 
         for (var grade = 1; grade <= gradeCount; grade++)
-            percents[grade - 1] = Math.Round(record.Single($"percentDropForGrade{Math.Min(grade, 5)}"), 4);
+            percents[grade - 1] = Math.Round(chances[Math.Min(grade, chances.Length) - 1], 4);
 
         var threshold = record.Has("findCeil") ? checked((int)record.Integer("findCeil")) : 0;
 
