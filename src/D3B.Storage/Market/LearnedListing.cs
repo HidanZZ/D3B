@@ -1,6 +1,6 @@
 namespace D3B.Storage.Market;
 
-/// <summary>An equipment item's last objects on a server's marketplace, each with its lines, as a bot saw them listed (D618).</summary>
+/// <summary>An equipment item's last objects on a server's marketplace, each with its lines, as a bot saw them listed (D630).</summary>
 public sealed class LearnedListing
 {
     /// <summary>Gets the game server, as the connection phase numbers it, 0 when its selection was not seen.</summary>

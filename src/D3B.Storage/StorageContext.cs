@@ -11,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace D3B.Storage;
 
-/// <summary>D3B's database: the accounts and characters it saw, what the bots learned of the maps' graphics and resources, the NPCs, the fights' placement cells and the marketplaces' prices, the equipment listings and exo runs, the runs, and the variables the characters keep (D100, D138, D275, D298, D605, D618).</summary>
+/// <summary>D3B's database: the accounts and characters it saw, what the bots learned of the maps' graphics and resources, the NPCs, the fights' placement cells and the marketplaces' prices, the equipment listings and exo runs, the runs, and the variables the characters keep (D100, D138, D275, D298, D617, D630).</summary>
 /// <remarks>The profiles left it for the project's files at session 7b (D296, D304).</remarks>
 public sealed class StorageContext : DbContext
 {
@@ -48,22 +48,22 @@ public sealed class StorageContext : DbContext
     /// <summary>Gets the variables the characters keep (D298).</summary>
     public DbSet<KeptVariable> Variables => Set<KeptVariable>();
 
-    /// <summary>Gets the marketplaces' prices the bots saw, by server and item (D605).</summary>
+    /// <summary>Gets the marketplaces' prices the bots saw, by server and item (D617).</summary>
     public DbSet<LearnedPrice> Prices => Set<LearnedPrice>();
 
-    /// <summary>Gets the items' sales histories the bots read, by server and item (D613).</summary>
+    /// <summary>Gets the items' sales histories the bots read, by server and item (D625).</summary>
     public DbSet<LearnedHistory> Histories => Set<LearnedHistory>();
 
-    /// <summary>Gets the equipment items' objects the bots saw listed, by server and item (D618).</summary>
+    /// <summary>Gets the equipment items' objects the bots saw listed, by server and item (D630).</summary>
     public DbSet<LearnedListing> Listings => Set<LearnedListing>();
 
-    /// <summary>Gets the smithmagic activity's exo runs (D618).</summary>
+    /// <summary>Gets the smithmagic activity's exo runs (D630).</summary>
     public DbSet<KeptExoRun> ExoRuns => Set<KeptExoRun>();
 
-    /// <summary>Gets what the smithmagic runs did to each object, by its uid (D627).</summary>
+    /// <summary>Gets what the smithmagic runs did to each object, by its uid (D639).</summary>
     public DbSet<KeptSmithmagicItem> SmithmagicItems => Set<KeptSmithmagicItem>();
 
-    /// <summary>Gets every fight's loot the characters recorded (D610).</summary>
+    /// <summary>Gets every fight's loot the characters recorded (D622).</summary>
     public DbSet<KeptLoot> Loots => Set<KeptLoot>();
 
     /// <summary>Initializes a new instance of the <see cref="StorageContext"/> class.</summary>

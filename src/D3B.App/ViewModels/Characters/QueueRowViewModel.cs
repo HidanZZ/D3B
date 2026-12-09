@@ -4,7 +4,7 @@ using D3B.App.ViewModels.Settings;
 
 namespace D3B.App.ViewModels.Characters;
 
-/// <summary>An object of the smithmagic queue, as its list shows it: its card, its setup, chosen in place, how far its lines are, its totals, its status, and the ways to move or remove it (D627, D629).</summary>
+/// <summary>An object of the smithmagic queue, as its list shows it: its card, its setup, chosen in place, how far its lines are, its totals, its status, and the ways to move or remove it (D639, D641).</summary>
 internal sealed partial class QueueRowViewModel : ObservableObject
 {
     private readonly SmithmagicQueueViewModel _queue;
@@ -50,7 +50,7 @@ internal sealed partial class QueueRowViewModel : ObservableObject
     /// <summary>Gets whether every line reached its target.</summary>
     public bool IsAllReached { get; init; }
 
-    /// <summary>Gets what it cost so far, its exo's attempts and kamas, from its totals (D627).</summary>
+    /// <summary>Gets what it cost so far, its exo's attempts and kamas, from its totals (D639).</summary>
     public string Figures { get; init; } = "";
 
     /// <summary>Gets its status, said.</summary>

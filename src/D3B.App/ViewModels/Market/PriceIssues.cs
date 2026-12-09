@@ -2,7 +2,7 @@ using D3B.App.Localization;
 
 namespace D3B.App.ViewModels.Market;
 
-/// <summary>Says how many prices a page lacks and how many are old, and how many sales histories it lacks (D611, D613).</summary>
+/// <summary>Says how many prices a page lacks and how many are old, and how many sales histories it lacks (D623, D625).</summary>
 internal static class PriceIssues
 {
     /// <summary>Says the prices missing and old, and the histories missing, each only when some are.</summary>

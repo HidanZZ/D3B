@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace D3B.App.ViewModels.Crafting;
 
-/// <summary>A row of the craft page's exos tab: an item and an exo or overmage, the cheapest object with it, the base, the cost and the margin (D618).</summary>
+/// <summary>A row of the craft page's exos tab: an item and an exo or overmage, the cheapest object with it, the base, the cost and the margin (D630).</summary>
 internal sealed partial class ExoRowViewModel
 {
     private readonly Action<int> _open;

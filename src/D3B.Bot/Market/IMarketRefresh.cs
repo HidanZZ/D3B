@@ -2,7 +2,7 @@ using D3B.Bot.Characters;
 
 namespace D3B.Bot.Market;
 
-/// <summary>Asks the marketplace a character has open for items' prices, one after the other, as a player would (D605).</summary>
+/// <summary>Asks the marketplace a character has open for items' prices, one after the other, as a player would (D617).</summary>
 public interface IMarketRefresh
 {
     /// <summary>Raised with a character when its marketplace opens or closes, on the bot's thread.</summary>

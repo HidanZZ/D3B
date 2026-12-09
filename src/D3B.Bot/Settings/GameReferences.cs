@@ -54,7 +54,7 @@ public sealed class GameReferences
     /// <summary>Gets the monsters' super races, whose monsters a monster setting offers (D236).</summary>
     public IReadOnlyList<GameReference> SuperRaces => _superRaces.Value;
 
-    /// <summary>Gets the consumables whose use grants an alteration, such as a candy's buff, which a boost setting offers (D632).</summary>
+    /// <summary>Gets the consumables whose use grants an alteration, such as a candy's buff, which a boost setting offers (D644).</summary>
     public IReadOnlyList<GameReference> Boosts => _boosts.Value;
 
     /// <summary>Initializes a new instance of the <see cref="GameReferences"/> class.</summary>
@@ -161,7 +161,7 @@ public sealed class GameReferences
     }
 
     // Only what the inventory's consumables tab holds: of the 290 items granting an alteration on 3.7.14.18, the quests' idols
-    // and the special soul stones are not used from the bag (D632). In the order of the items' ids, as the catalog's lists are.
+    // and the special soul stones are not used from the bag (D644). In the order of the items' ids, as the catalog's lists are.
     private static List<GameReference> BoostsOf(ItemCatalog items, ItemEffectCatalog? itemEffects)
     {
         if (itemEffects is null)
@@ -333,7 +333,7 @@ public sealed class GameReferences
         return _itemTypes.Value.TryGetValue(item, out var type) && types.Contains(type);
     }
 
-    /// <summary>Tells whether an item is a consumable whose use grants an alteration (D632).</summary>
+    /// <summary>Tells whether an item is a consumable whose use grants an alteration (D644).</summary>
     /// <param name="item">The item.</param>
     /// <returns>Whether it is.</returns>
     public bool IsBoost(int item)

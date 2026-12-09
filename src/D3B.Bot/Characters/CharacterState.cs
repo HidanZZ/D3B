@@ -88,10 +88,10 @@ public sealed record CharacterState
     /// <summary>Gets the exchange between the character and another character, from its asking to its end (D442).</summary>
     public PlayerExchange? Exchange { get; init; }
 
-    /// <summary>Gets the smithmagic workshop the character is in, from the server's listing what it may use to the exchange's end (D603).</summary>
+    /// <summary>Gets the smithmagic workshop the character is in, from the server's listing what it may use to the exchange's end (D615).</summary>
     public SmithmagicWorkshop? Workshop { get; init; }
 
-    /// <summary>Gets the marketplace the character has open, from the server's opening it to the exchange's end (D605).</summary>
+    /// <summary>Gets the marketplace the character has open, from the server's opening it to the exchange's end (D617).</summary>
     public OpenMarketplace? Marketplace { get; init; }
 
     /// <summary>Gets whether the character is in a dialog with an NPC or a zaap, or an exchange with a storage, a workshop, a marketplace or an open one with another character, which a request to leave ends.</summary>

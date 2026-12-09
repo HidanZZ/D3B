@@ -2,7 +2,7 @@ using System.Collections.Frozen;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>The DofusFM strategy: a greedy choice of the next rune, and its exo (D603).</summary>
+/// <summary>The DofusFM strategy: a greedy choice of the next rune, and its exo (D615).</summary>
 /// <remarks>
 /// Ported from the owner's earlier tool, <c>choose_dofusfm_action</c> and <c>choose_dofusfm_exo_action</c>, which rebuilt
 /// DofusFM's choice from its code: an overmage is paid for first, then the goals are raised in the order of their completion,
@@ -204,7 +204,7 @@ public static class DofusFm
         return new StrategyDone("DofusFM reconstruction found no remaining legal rune.");
     }
 
-    /// <summary>Gets the runes <see cref="Choose"/> and <see cref="ChooseExo"/> may pick for the lines, whatever the item's values (D623).</summary>
+    /// <summary>Gets the runes <see cref="Choose"/> and <see cref="ChooseExo"/> may pick for the lines, whatever the item's values (D635).</summary>
     /// <remarks>
     /// Each goal is walked from nothing to its maximum: under the value DofusFM raises it to before its final pass, the tier
     /// its goal takes there, when it fits; from there, and wherever that tier does not fit, the tiers the pool left may restore

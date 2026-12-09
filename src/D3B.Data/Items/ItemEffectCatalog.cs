@@ -2,7 +2,7 @@ using MemoryPack;
 
 namespace D3B.Data.Items;
 
-/// <summary>The items' possible effects: what each piece of equipment rolls within, and each rune's bonus (D603).</summary>
+/// <summary>The items' possible effects: what each piece of equipment rolls within, and each rune's bonus (D615).</summary>
 /// <remarks>
 /// <para>
 /// The lists are sorted by item and found by binary search; an item's effects are a slice of one array (<see cref="Tables"/>).
@@ -19,7 +19,7 @@ public sealed partial class ItemEffectCatalog
 
     /// <summary>The effect by which an item's use grants an alteration, its <see cref="ItemEffect.DiceNum"/> the alteration's id.</summary>
     /// <remarks>
-    /// Measured on client 3.7.14.18 (D632): 290 items hold it; the Minor Uchronic Elixir names 50, the alteration D501 measured,
+    /// Measured on client 3.7.14.18 (D644): 290 items hold it; the Minor Uchronic Elixir names 50, the alteration D501 measured,
     /// and the Nowel gifts' distribution 423, the alteration the owner's captured uses of it granted.
     /// </remarks>
     public const int AlterationEffectId = 2_892;
@@ -54,7 +54,7 @@ public sealed partial class ItemEffectCatalog
             : [];
     }
 
-    /// <summary>Gets the alterations an item's use grants: its effects of <see cref="AlterationEffectId"/>, each naming one by its dice (D632).</summary>
+    /// <summary>Gets the alterations an item's use grants: its effects of <see cref="AlterationEffectId"/>, each naming one by its dice (D644).</summary>
     /// <param name="itemId">The item's identifier.</param>
     /// <returns>The alterations' ids, in the order the client lists them; none for an item whose use grants none.</returns>
     public IReadOnlyList<int> AlterationsOf(int itemId)

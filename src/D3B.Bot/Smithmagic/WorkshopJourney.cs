@@ -5,7 +5,7 @@ using D3B.Data;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>The walk of a run started from a saved setup to the nearest smithmagic workshop for its item, which it opens and puts the item in (D609).</summary>
+/// <summary>The walk of a run started from a saved setup to the nearest smithmagic workshop for its item, which it opens and puts the item in (D621).</summary>
 /// <remarks>
 /// The workshop is one offering the item's skill (<see cref="SmithmagicWorkshops.TryGetSkill"/>): the one the character
 /// stands in, or one of its map, at once; else the nearest of the workshops' maps (<see cref="SmithmagicWorkshops.Maps"/>),

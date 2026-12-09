@@ -3,7 +3,7 @@ using D3B.Data.Monsters;
 
 namespace D3B.Bot.Farming;
 
-/// <summary>Sets the fights a character won against the forecast, monster by monster and drop by drop (D611).</summary>
+/// <summary>Sets the fights a character won against the forecast, monster by monster and drop by drop (D623).</summary>
 /// <remarks>
 /// A fight's loot is the group's, not a monster's: an item that several of the group's monsters drop is counted for each of
 /// them, which overstates what each brings; one only a monster drops is that monster's alone.

@@ -3,7 +3,7 @@ using D3B.Bot.Localization;
 
 namespace D3B.Bot.Market;
 
-/// <summary>The marketplaces' trips' texts, in English, French and Spanish (<c>MarketTexts.resx</c>, <c>MarketTexts.fr.resx</c>, <c>MarketTexts.es.resx</c>), which the app shows in its language (D96, D610).</summary>
+/// <summary>The marketplaces' trips' texts, in English, French and Spanish (<c>MarketTexts.resx</c>, <c>MarketTexts.fr.resx</c>, <c>MarketTexts.es.resx</c>), which the app shows in its language (D96, D622).</summary>
 internal static class MarketTexts
 {
     /// <summary>Gets the texts' resources.</summary>

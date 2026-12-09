@@ -2,7 +2,7 @@ using Avalonia.Media;
 
 namespace D3B.App.ViewModels.Crafting;
 
-/// <summary>An item the craft buys, against what the character's bags hold (D611).</summary>
+/// <summary>An item the craft buys, against what the character's bags hold (D623).</summary>
 /// <param name="Icon">Its icon.</param>
 /// <param name="Name">Its name.</param>
 /// <param name="Need">How many the craft needs, said.</param>

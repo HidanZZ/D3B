@@ -1,6 +1,6 @@
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>Tells what a rune did from the workshop before it, the server's result and the workshop after it (D603).</summary>
+/// <summary>Tells what a rune did from the workshop before it, the server's result and the workshop after it (D615).</summary>
 /// <remarks>Ported from the owner's earlier tool, <c>classify_result</c>.</remarks>
 public static class ResultClassifier
 {

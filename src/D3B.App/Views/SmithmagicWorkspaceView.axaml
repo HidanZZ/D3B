@@ -204,7 +204,7 @@
             RowDefinitions="Auto,Auto"
             RowSpacing="16">
             <StackPanel Name="Main" Spacing="12">
-                <!--  The editor opened from the queue for an item of the bags: what it shows, and the way back (D629).  -->
+                <!--  The editor opened from the queue for an item of the bags: what it shows, and the way back (D641).  -->
                 <Border
                     Classes="Notice"
                     IsVisible="{Binding IsEditingQueued}"
@@ -227,7 +227,7 @@
                             Name="QueueBackButton" />
                     </Grid>
                 </Border>
-                <!--  No item in a workshop: what to do (D543); while a restock takes it out, where it is (D607).  -->
+                <!--  No item in a workshop: what to do (D543); while a restock takes it out, where it is (D619).  -->
                 <Border Classes="Panel" IsVisible="{Binding ShowsEmpty}">
                     <StackPanel Classes="EmptyState" Margin="0,24">
                         <TextBlock Classes="EmptyTitle" Text="{l:Tr WorkshopEmptyTitle}" />
@@ -286,7 +286,7 @@
                                         Height="18">
                                         <TextBlock FontWeight="SemiBold" Text="{Binding Badge}" />
                                     </Border>
-                                    <!--  The item's craft at the marketplace's prices, and with the runes spent (D611).  -->
+                                    <!--  The item's craft at the marketplace's prices, and with the runes spent (D623).  -->
                                     <StackPanel
                                         IsVisible="{Binding HasCraftCost}"
                                         Name="CraftCost"
@@ -348,7 +348,7 @@
                                 </Button>
                             </StackPanel>
                         </Grid>
-                        <!--  The item's setups: the one opened, a new one or a copy, renamed or deleted (D629).  -->
+                        <!--  The item's setups: the one opened, a new one or a copy, renamed or deleted (D641).  -->
                         <Grid
                             ColumnDefinitions="Auto,*,Auto"
                             ColumnSpacing="8"
@@ -450,7 +450,7 @@
                                 </Button>
                             </StackPanel>
                         </Grid>
-                        <!--  The exo aimed at against the marketplace: the cheapest object with it, the cost, the margin (D618).  -->
+                        <!--  The exo aimed at against the marketplace: the cheapest object with it, the cost, the margin (D630).  -->
                         <DockPanel
                             IsVisible="{Binding HasExoProfit}"
                             Name="ExoProfit"
@@ -714,7 +714,7 @@
                                     </ComboBox.ItemTemplate>
                                 </ComboBox>
                             </StackPanel>
-                            <!--  Empty, the craft page's chance and roll stand (D618).  -->
+                            <!--  Empty, the craft page's chance and roll stand (D630).  -->
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <TextBlock
                                     Classes="Caption Muted"
@@ -799,7 +799,7 @@
                                 Value="{Binding MaxKamas}"
                                 Width="110" />
                         </StackPanel>
-                        <!--  The pace: each preset its pause at the bot's pause now, or the player's own pause in ms, typed (D624).  -->
+                        <!--  The pace: each preset its pause at the bot's pause now, or the player's own pause in ms, typed (D636).  -->
                         <StackPanel
                             Name="PaceRow"
                             Orientation="Horizontal"
@@ -854,7 +854,7 @@
                         </StackPanel>
                     </WrapPanel>
                 </Border>
-                <!--  The restock: off unless turned on, its price rule, its spending limit, and each rune's lot and cap (D607, D609).  -->
+                <!--  The restock: off unless turned on, its price rule, its spending limit, and each rune's lot and cap (D619, D621).  -->
                 <Border
                     Classes="Panel"
                     DataContext="{Binding Setup}"
@@ -1011,7 +1011,7 @@
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
                         </StackPanel>
-                        <!--  The prices read before a run when one is missing or too old (D608).  -->
+                        <!--  The prices read before a run when one is missing or too old (D620).  -->
                         <StackPanel
                             Name="PricesOption"
                             Orientation="Horizontal"
@@ -1076,7 +1076,7 @@
                                 TextWrapping="Wrap"
                                 VerticalAlignment="Center" />
                         </Grid>
-                        <!--  A trip to the runes' marketplace: there, a restock's purchases, then the prices read, so far; back (D607, D608).  -->
+                        <!--  A trip to the runes' marketplace: there, a restock's purchases, then the prices read, so far; back (D619, D620).  -->
                         <StackPanel
                             IsVisible="{Binding IsRestocking}"
                             Name="RestockState"
@@ -1127,7 +1127,7 @@
                                     Values="{Binding Pools}" />
                             </StackPanel>
                         </Grid>
-                        <!--  An exo run's exo runes so far, and the kamas its runes cost (D623).  -->
+                        <!--  An exo run's exo runes so far, and the kamas its runes cost (D635).  -->
                         <TextBlock
                             Classes="Bright Figures"
                             IsVisible="{Binding HasExoTries}"
@@ -1432,7 +1432,7 @@
                                 Grid.Column="1"
                                 Text="{Binding Bought}" />
                         </Grid>
-                        <!--  The object's totals over its runs, which a run started again on it goes on with (D627).  -->
+                        <!--  The object's totals over its runs, which a run started again on it goes on with (D639).  -->
                         <Grid
                             ColumnDefinitions="*,Auto"
                             ColumnSpacing="8"

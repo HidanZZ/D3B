@@ -1,6 +1,6 @@
 namespace D3B.Storage.Smithmagic;
 
-/// <summary>An exo run of an item, as the smithmagic activity recorded it (D618).</summary>
+/// <summary>An exo run of an item, as the smithmagic activity recorded it (D630).</summary>
 public sealed class KeptExoRun
 {
     /// <summary>Gets the run's id.</summary>

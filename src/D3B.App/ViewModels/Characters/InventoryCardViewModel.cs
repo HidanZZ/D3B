@@ -4,7 +4,7 @@ using D3B.App.ViewModels.Settings;
 
 namespace D3B.App.ViewModels.Characters;
 
-/// <summary>An object of the bags smithmagic works on, as the queue's inventory lists them: its card, the setup it would be queued with, and the way to queue it or to make it a setup (D629).</summary>
+/// <summary>An object of the bags smithmagic works on, as the queue's inventory lists them: its card, the setup it would be queued with, and the way to queue it or to make it a setup (D641).</summary>
 internal sealed partial class InventoryCardViewModel : ObservableObject
 {
     private readonly Action<InventoryCardViewModel> _add;

@@ -1,6 +1,6 @@
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>A lot of runes a run bought on the marketplace (D607).</summary>
+/// <summary>A lot of runes a run bought on the marketplace (D619).</summary>
 /// <param name="Rune">The rune.</param>
 /// <param name="Quantity">How many came.</param>
 /// <param name="Paid">The kamas it cost.</param>

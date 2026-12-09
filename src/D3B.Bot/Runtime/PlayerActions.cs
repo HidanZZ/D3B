@@ -33,11 +33,11 @@ namespace D3B.Bot.Runtime;
 /// state: an inactive client passes the character's turns until the player clicks its OK (D366).
 /// </para>
 /// <para>
-/// In the smithmagic workshop, a rune the player applies is the player's (D603). An item the player puts in or takes out is
+/// In the smithmagic workshop, a rune the player applies is the player's (D615). An item the player puts in or takes out is
 /// not: the run waits for it, and forges the next item with its own setup.
 /// </para>
 /// <para>
-/// In a marketplace, the player's browsing and closing it are not the player's taking the character over (D605): the bot asks
+/// In a marketplace, the player's browsing and closing it are not the player's taking the character over (D617): the bot asks
 /// it for prices only while it stays open, and stops as it closes, the bot left free to act again.
 /// </para>
 /// <para>

@@ -19,9 +19,9 @@ public sealed class GamePack : IDisposable
     /// It changes whenever a pack written before would be misread or lack what this version reads: a new layout, a changed
     /// entry type, or an entry every pack must now hold, such as the texts of a new language (D554); and whenever an extraction
     /// fix changes the content of a published pack, which is never replaced (D33), such as more keepers' replies (D600); and when
-    /// two lines of D3B each made their own pack of the same format, the merged one taking the next (D622).
+    /// two lines of D3B each made their own pack of the same format, the merged one taking the next (D634).
     /// </remarks>
-    public const int FormatVersion = 17;
+    public const int FormatVersion = 18;
 
     private readonly SafeFileHandle _file;
     private readonly string _path;

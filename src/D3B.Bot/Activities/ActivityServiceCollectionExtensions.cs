@@ -25,7 +25,7 @@ public static class ActivityServiceCollectionExtensions
     /// <param name="services">The host's services.</param>
     /// <param name="id">The activity's id, unique in the host.</param>
     /// <param name="name">The activity's name, as the app shows it, in its language (D96).</param>
-    /// <param name="playsInOpenDialog">Whether the activity plays in the dialog or exchange the player left open, as smithmagic does in its workshop (D603).</param>
+    /// <param name="playsInOpenDialog">Whether the activity plays in the dialog or exchange the player left open, as smithmagic does in its workshop (D615).</param>
     /// <returns>The services.</returns>
     /// <exception cref="InvalidOperationException">An activity with the id is already registered.</exception>
     public static IServiceCollection AddActivity<TActivity>(this IServiceCollection services, string id, LocalizedText name, bool playsInOpenDialog = false)

@@ -5,7 +5,7 @@ using D3B.Bot.Smithmagic;
 
 namespace D3B.App.ViewModels.Characters;
 
-/// <summary>A rune of the setup, as its restock lists it: its picture and name, its price known said, the lot it is bought by once none is left, and the most one may cost (D607, D609).</summary>
+/// <summary>A rune of the setup, as its restock lists it: its picture and name, its price known said, the lot it is bought by once none is left, and the most one may cost (D619, D621).</summary>
 internal sealed partial class RestockCapViewModel : ObservableObject
 {
     private readonly Action<int, decimal?> _changed;

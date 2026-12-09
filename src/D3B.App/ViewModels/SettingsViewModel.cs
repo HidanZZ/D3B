@@ -25,7 +25,7 @@ namespace D3B.App.ViewModels;
 /// <para>
 /// The settings are the machine's, not a profile's, kept in the app's own file (<see cref="AppPreferences"/>) as the
 /// host's configuration names them, which the app gives the host as it starts. The bots' delays apply at once, to every
-/// bot's next wait, the price trips' pace to the next trip (D617) and the fights' conduct to each bot's next fight (D596, D622); the relay's and the captures from the host's next
+/// bot's next wait, the price trips' pace to the next trip (D629) and the fights' conduct to each bot's next fight (D596, D634); the relay's and the captures from the host's next
 /// start, the relay being built once.
 /// </para>
 /// <para>
@@ -89,7 +89,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
     /// <summary>Gets the relay's timeouts, which apply from the host's next start.</summary>
     public IReadOnlyList<DelayViewModel> RelayWaits { get; }
 
-    /// <summary>Gets the row of how fast the price trips ask the marketplaces (D617).</summary>
+    /// <summary>Gets the row of how fast the price trips ask the marketplaces (D629).</summary>
     public SettingsRowViewModel MarketPaceRow { get; }
 
     /// <summary>Gets the row of the share of pods at which the bots bank (D405).</summary>
@@ -104,13 +104,13 @@ internal sealed partial class SettingsViewModel : ObservableObject
     /// <summary>Gets the most share of pods the bots may bank at, for the box.</summary>
     public decimal BankFullAtMaximum { get; } = BankingPreferences.MostFullAt;
 
-    /// <summary>Gets the row of whether the bots close their fights to other players (D620).</summary>
+    /// <summary>Gets the row of whether the bots close their fights to other players (D632).</summary>
     public SettingsRowViewModel FightCloseRow { get; }
 
     /// <summary>Gets the row of whether the AI lets spectators watch the fights it sets up (D590).</summary>
     public SettingsRowViewModel FightSpectatorsRow { get; }
 
-    /// <summary>Gets the row of whether a bot in an in-game party leaves its fights open to the party's members (D620).</summary>
+    /// <summary>Gets the row of whether a bot in an in-game party leaves its fights open to the party's members (D632).</summary>
     public SettingsRowViewModel FightPartyRow { get; }
 
     /// <summary>Gets the row of whether the AI says it is ready as soon as it is placed (D590).</summary>
@@ -222,18 +222,18 @@ internal sealed partial class SettingsViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ResetBankZaapsCommand))]
     public partial bool BankUseZaaps { get; set; } = true;
 
-    /// <summary>Gets or sets whether the bots close their fights to other players, from each bot's next fight (D620, D622).</summary>
+    /// <summary>Gets or sets whether the bots close their fights to other players, from each bot's next fight (D632, D634).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsFightCloseOff))]
     [NotifyCanExecuteChangedFor(nameof(ResetFightCloseCommand))]
     public partial bool FightCloses { get; set; } = true;
 
-    /// <summary>Gets or sets whether the AI lets spectators watch the fights it sets up, from each bot's next fight (D590, D622).</summary>
+    /// <summary>Gets or sets whether the AI lets spectators watch the fights it sets up, from each bot's next fight (D590, D634).</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ResetFightSpectatorsCommand))]
     public partial bool FightSpectators { get; set; }
 
-    /// <summary>Gets or sets whether a bot in an in-game party leaves its fights open to the party's members, locked to the party (D620, D622).</summary>
+    /// <summary>Gets or sets whether a bot in an in-game party leaves its fights open to the party's members, locked to the party (D632, D634).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsFightPartyOff))]
     [NotifyCanExecuteChangedFor(nameof(ResetFightPartyCommand))]
@@ -289,7 +289,7 @@ internal sealed partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsSpanish { get; private set; }
 
-    /// <summary>Gets the price trips' paces, as segments, the one chosen selected (D617).</summary>
+    /// <summary>Gets the price trips' paces, as segments, the one chosen selected (D629).</summary>
     [ObservableProperty]
     public partial IReadOnlyList<SegmentViewModel> MarketPaces { get; private set; } = [];
 

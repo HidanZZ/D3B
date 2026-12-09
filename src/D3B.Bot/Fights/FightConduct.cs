@@ -4,7 +4,7 @@ namespace D3B.Bot.Fights;
 
 /// <summary>
 /// How the fight's AI sets up a fight it plays: whether it closes it, lets spectators in, leaves it to its in-game party, and
-/// says it is ready without its pace (D590, D620, D622).
+/// says it is ready without its pace (D590, D632, D634).
 /// </summary>
 /// <remarks>
 /// Kept as the host's configuration names them, <c>Fights:Close</c> and <c>Fights:OpenToParty</c>, on by default, and
@@ -36,7 +36,7 @@ public sealed record FightConduct
 
     /// <summary>
     /// Gets a value indicating whether a character in an in-game party with another member, any player's, leaves its fight open
-    /// to that party, locked to it, rather than closed (D620).
+    /// to that party, locked to it, rather than closed (D632).
     /// </summary>
     public bool OpensToParty { get; init; } = true;
 

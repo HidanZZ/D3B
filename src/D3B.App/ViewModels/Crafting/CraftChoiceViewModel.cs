@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace D3B.App.ViewModels.Crafting;
 
-/// <summary>A value of the batch's filters: an item type, a group of them such as the weapons, or a profession (D615).</summary>
+/// <summary>A value of the batch's filters: an item type, a group of them such as the weapons, or a profession (D627).</summary>
 internal sealed partial class CraftChoiceViewModel : ObservableObject
 {
     private readonly Action<CraftChoiceViewModel> _select;

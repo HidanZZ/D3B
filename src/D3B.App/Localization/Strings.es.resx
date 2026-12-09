@@ -4834,7 +4834,7 @@
 Probabilidad de un botín = mín(100 %, tasa del grado × prospección / 100 × (1 + bonificación / 100)), nada por debajo del umbral de prospección del botín.
 Esperado en N combates = N × probabilidad, como mucho N × el máximo por combate.
 Valor = esperado × el precio de uno en el mercadillo.
-La tasa es la media de los grados del botín salvo que se elija un grado (D611).</value>
+La tasa es la media de los grados del botín salvo que se elija un grado (D623).</value>
   </data>
   <data name="FarmingPerHourTip" xml:space="preserve">
     <value>El valor dividido entre las horas de los combates, al combate medio del personaje</value>

@@ -8,7 +8,7 @@ using Google.Protobuf;
 namespace D3B.Bot.Tests.Smithmagic;
 
 /// <summary>
-/// The server's side of a trip to the runes' marketplace (D607, D608): the amulet in the workshop, the tree of
+/// The server's side of a trip to the runes' marketplace (D619, D620): the amulet in the workshop, the tree of
 /// <see cref="TestPlay.MapId"/>; the walks walked, the maps entered, the marketplace, the bush of <see cref="TestPlay.EastMapId"/>,
 /// opened, its listings answered, and the workshop opened again.
 /// </summary>
@@ -29,7 +29,7 @@ internal sealed class TestRuneTrip
     private int _read;
 
     /// <summary>
-    /// Gets the runes DofusFM may pick for a setup of the amulet raising vitality and chance to 20 (D623): each line's Pa rune,
+    /// Gets the runes DofusFM may pick for a setup of the amulet raising vitality and chance to 20 (D635): each line's Pa rune,
     /// and its normal one, which pays for the overmage a Pa rune may make. No Ra rune: each would always go past 20; nor the
     /// movement's, whose line the setup read against the amulet adds at a target of 0.
     /// </summary>
@@ -254,7 +254,7 @@ internal sealed class TestRuneTrip
 
         Assert.Equal(new MapChangeRequest { MapId = (int)TestPlay.MapId }, await NextAsync());
         _connection.Server(new MapCurrentEvent { MapId = TestPlay.MapId });
-        _connection.Client(new MapInformationRequest { MapId = TestPlay.MapId });
+        _connection.Client(new MapInformationRequest { MapId = (int)TestPlay.MapId });
         _connection.Server(information);
     }
 
@@ -265,7 +265,7 @@ internal sealed class TestRuneTrip
         await OpenTheWorkshopAsync(bought);
     }
 
-    /// <summary>The workshop left and opened again where the character stands, the amulet put in again (D623).</summary>
+    /// <summary>The workshop left and opened again where the character stands, the amulet put in again (D635).</summary>
     public async Task ReopenAsync(int bought = 0)
     {
         await LeaveTheWorkshopAsync(bought);

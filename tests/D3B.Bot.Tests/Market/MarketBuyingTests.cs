@@ -7,7 +7,7 @@ using D3B.Protocol.Game;
 
 namespace D3B.Bot.Tests.Market;
 
-/// <summary>A lot bought on the open marketplace only at the price it lists just before, within its caps (D607).</summary>
+/// <summary>A lot bought on the open marketplace only at the price it lists just before, within its caps (D619).</summary>
 public sealed class MarketBuyingTests
 {
     private const int OfferUid = 31_667;

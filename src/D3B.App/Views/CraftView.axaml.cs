@@ -3,7 +3,7 @@ using Avalonia.Interactivity;
 
 namespace D3B.App.Views;
 
-/// <summary>The craft page: an item's recipe as a tree, the cheaper way to have each ingredient, the cost, the profit and what to buy (D611).</summary>
+/// <summary>The craft page: an item's recipe as a tree, the cheaper way to have each ingredient, the cost, the profit and what to buy (D623).</summary>
 internal sealed partial class CraftView : UserControl
 {
     /// <summary>Initializes a new instance of the <see cref="CraftView"/> class.</summary>

@@ -3,7 +3,7 @@ using MemoryPack;
 
 namespace D3B.Data.Monsters;
 
-/// <summary>What every monster may drop, found by monster and by item (D610).</summary>
+/// <summary>What every monster may drop, found by monster and by item (D622).</summary>
 /// <remarks>
 /// An entry of its own beside <see cref="MonsterCatalog"/>, so that a pack written before it still reads: it then has none,
 /// and only what needs it says so. Kept as flat arrays in the order of the monsters, then the client's; a drop's chances

@@ -1,6 +1,6 @@
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>Why a restock ended the run (D607).</summary>
+/// <summary>Why a restock ended the run (D619).</summary>
 public enum RestockEnd
 {
     /// <summary>The workshop's element is not on the map: the run could not come back to it, so it did not leave.</summary>

@@ -9,7 +9,7 @@
     xmlns:s="clr-namespace:D3B.App.ViewModels.Settings"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <UserControl.Resources>
-        <!--  An object as the game's tooltip shows it: picture, name in bold, level and type, set in yellow, then its effects (D629).  -->
+        <!--  An object as the game's tooltip shows it: picture, name in bold, level and type, set in yellow, then its effects (D641).  -->
         <DataTemplate x:DataType="ch:ItemCardViewModel" x:Key="ItemTip">
             <StackPanel Spacing="12">
                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">

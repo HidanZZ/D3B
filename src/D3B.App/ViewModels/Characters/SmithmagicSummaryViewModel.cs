@@ -2,7 +2,7 @@ using D3B.App.Controls;
 
 namespace D3B.App.ViewModels.Characters;
 
-/// <summary>What a smithmagic run did once it is over, as the workspace's card says it: why it stopped, how long it ran, its runes by kind and outcome, the kamas they cost, the runes bought, and the lines against their targets (D606, D607).</summary>
+/// <summary>What a smithmagic run did once it is over, as the workspace's card says it: why it stopped, how long it ran, its runes by kind and outcome, the kamas they cost, the runes bought, and the lines against their targets (D618, D619).</summary>
 internal sealed record SmithmagicSummaryViewModel
 {
     /// <summary>Gets why the run stopped, said.</summary>
@@ -26,13 +26,13 @@ internal sealed record SmithmagicSummaryViewModel
     /// <summary>Gets the kamas the runes cost, said, with those of no known price.</summary>
     public string Kamas { get; init; } = "";
 
-    /// <summary>Gets the exo runes an exo run passed and the kamas its runes cost, said, or nothing for a standard run (D623).</summary>
+    /// <summary>Gets the exo runes an exo run passed and the kamas its runes cost, said, or nothing for a standard run (D635).</summary>
     public string Exo { get; init; } = "";
 
-    /// <summary>Gets the object's totals over its runs, this one with them, said, or nothing when it has none (D627).</summary>
+    /// <summary>Gets the object's totals over its runs, this one with them, said, or nothing when it has none (D639).</summary>
     public string ItemTotals { get; init; } = "";
 
-    /// <summary>Gets the runes bought, the most bought first, apart from those used (D607).</summary>
+    /// <summary>Gets the runes bought, the most bought first, apart from those used (D619).</summary>
     public IReadOnlyList<UsedRuneViewModel> Purchases { get; init; } = [];
 
     /// <summary>Gets the kamas the purchases cost, said, or nothing when the run bought none.</summary>
@@ -59,7 +59,7 @@ internal sealed record SmithmagicSummaryViewModel
     /// <summary>Gets whether the card says the exo runes passed.</summary>
     public bool HasExo => Exo.Length > 0;
 
-    /// <summary>Gets whether the card says the object's totals (D627).</summary>
+    /// <summary>Gets whether the card says the object's totals (D639).</summary>
     public bool HasItemTotals => ItemTotals.Length > 0;
 
     /// <summary>Gets whether the run bought runes.</summary>

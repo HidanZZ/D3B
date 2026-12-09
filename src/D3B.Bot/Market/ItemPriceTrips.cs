@@ -6,7 +6,7 @@ using D3B.Data.Packs;
 
 namespace D3B.Bot.Market;
 
-/// <summary>Sends a character, its bot idle, through the nearest marketplace of each kind a list of items needs to read their prices, then back where it started (D610, D612).</summary>
+/// <summary>Sends a character, its bot idle, through the nearest marketplace of each kind a list of items needs to read their prices, then back where it started (D622, D624).</summary>
 /// <remarks>
 /// The items are grouped by the kind of marketplace that sells their type (<see cref="Marketplaces.KindOf(GameTables, int, out int)"/>);
 /// an item the pack lacks, or of a type no marketplace D3B saw open lists, is left out before leaving, and said. The trip is
@@ -14,18 +14,18 @@ namespace D3B.Bot.Market;
 /// that fails, saying why: from a workshop with an item in it, the item comes back in the same workshop. It goes only when the
 /// bot is idle, as <see cref="PriceTrips"/> does: connected, not fighting, not taken over, running no activity nor behavior.
 /// Each item's sales history is asked right after its price, while the item is still followed: by <see cref="ItemFetchMode.Prices"/>
-/// unless the item's on the bot's server is younger than <see cref="HistoryFreshFor"/> (D613), given the histories; by
+/// unless the item's on the bot's server is younger than <see cref="HistoryFreshFor"/> (D625), given the histories; by
 /// <see cref="ItemFetchMode.PricesForced"/> and <see cref="ItemFetchMode.Histories"/> however recent it is, a history-only
-/// trip following each item as the client does, so that the price that answers is recorded as by any trip (D614). The trip
+/// trip following each item as the client does, so that the price that answers is recorded as by any trip (D626). The trip
 /// asks at the pace the bots have as it leaves (<see cref="BotDelays.BetweenMarketRequests"/>), and its caller may end its
-/// reading, the character then coming back with what it read (D617).
+/// reading, the character then coming back with what it read (D629).
 /// </remarks>
 internal sealed class ItemPriceTrips : IItemPriceTrips
 {
-    /// <summary>How long a sales history is fresh enough that a trip does not ask it again (D613).</summary>
+    /// <summary>How long a sales history is fresh enough that a trip does not ask it again (D625).</summary>
     public static readonly TimeSpan HistoryFreshFor = TimeSpan.FromHours(6);
 
-    /// <summary>How long the server takes to answer a price or a history, measured in the captures (D605, D613): what <see cref="DurationOf"/> counts for each request.</summary>
+    /// <summary>How long the server takes to answer a price or a history, measured in the captures (D617, D625): what <see cref="DurationOf"/> counts for each request.</summary>
     public static readonly TimeSpan AnswerTakes = TimeSpan.FromMilliseconds(60);
 
     private readonly Bots _bots;

@@ -6,7 +6,7 @@ using Microsoft.Extensions.Time.Testing;
 
 namespace D3B.App.Tests.ViewModels.Crafting;
 
-/// <summary>The craft page's exos (D618): each item and exo or overmage, the cheapest object with it, the cost of making it and the margin.</summary>
+/// <summary>The craft page's exos (D630): each item and exo or overmage, the cheapest object with it, the cost of making it and the margin.</summary>
 public sealed class ExoRankingViewModelTests : IDisposable
 {
     private static readonly DateTimeOffset _now = new(2026, 12, 2, 18, 0, 0, TimeSpan.Zero);

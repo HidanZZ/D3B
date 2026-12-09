@@ -61,7 +61,7 @@ public sealed class DungeonsModuleTests
     [Fact]
     public void ADungeonsProfileMaySkipTheBossWithNoItemToPick()
     {
-        // D621, D631: off by default; the game's leave request takes the character out, so no leave item is asked for.
+        // D633, D643: off by default; the game's leave request takes the character out, so no leave item is asked for.
         var settings = Dungeons().Settings;
 
         Assert.Equal(SettingKind.Flag, Assert.Single(settings.All, setting => setting.Key == nameof(DungeonSettings.SkipBoss)).Kind);
@@ -73,7 +73,7 @@ public sealed class DungeonsModuleTests
     [Fact]
     public void ADungeonsProfileMayTryTheSimpleChallengesOffForAProfileStoredBefore()
     {
-        // D633: a flag, off by default; the owner's « dj noel » profile as stored before the option reads it off.
+        // D645: a flag, off by default; the owner's « dj noel » profile as stored before the option reads it off.
         var settings = Dungeons().Settings;
 
         Assert.Equal(SettingKind.Flag, Assert.Single(settings.All, setting => setting.Key == nameof(DungeonSettings.Challenges)).Kind);
@@ -85,7 +85,7 @@ public sealed class DungeonsModuleTests
     [Fact]
     public void ADungeonsProfileMayKeepUpALootConsumableOffForAProfileStoredBefore()
     {
-        // D632: the consumables granting a buff alone are offered; a profile stored before the option reads none, the option off.
+        // D644: the consumables granting a buff alone are offered; a profile stored before the option reads none, the option off.
         var settings = Dungeons().Settings;
         var consumables = Assert.Single(settings.All, setting => setting.Key == nameof(DungeonSettings.Consumables));
 

@@ -3,7 +3,7 @@ using Avalonia.Interactivity;
 
 namespace D3B.App.Views;
 
-/// <summary>The farming page: the monsters ranked by what their drops are worth, the resources and the fights against the forecast (D611).</summary>
+/// <summary>The farming page: the monsters ranked by what their drops are worth, the resources and the fights against the forecast (D623).</summary>
 internal sealed partial class FarmingView : UserControl
 {
     /// <summary>Initializes a new instance of the <see cref="FarmingView"/> class.</summary>

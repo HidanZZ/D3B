@@ -122,13 +122,13 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
     public override bool BanksTheGroup => _visit?.Current?.BanksTheGroup ?? false;
 
     /// <inheritdoc/>
-    /// <remarks>Asked as the run starts, before any step plays an activity: then whether one the behavior plays says so, smithmagic's in a profile (D603).</remarks>
+    /// <remarks>Asked as the run starts, before any step plays an activity: then whether one the behavior plays says so, smithmagic's in a profile (D615).</remarks>
     public override bool PlaysInOpenDialog => _visit?.Current?.PlaysInOpenDialog ?? _playsInOpenDialog;
 
     /// <inheritdoc/>
     /// <remarks>
     /// The activity an activity's node plays now, else the last one played, so that a profile's smithmagic keeps its run's
-    /// panel, its costs included, once its node is left or the behavior stopped (D626); the behavior itself before any.
+    /// panel, its costs included, once its node is left or the behavior stopped (D638); the behavior itself before any.
     /// </remarks>
     public override BotActivity Playing => _visit?.Current ?? _played ?? this;
 

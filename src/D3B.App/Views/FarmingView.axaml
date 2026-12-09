@@ -13,7 +13,7 @@
         <StyleInclude Source="avares://D3B.App/Themes/Panels.axaml" />
     </UserControl.Styles>
     <DockPanel>
-        <!--  The character whose level, prospecting and fights the page reads, what it shows, the search and the prices fetched (D611).  -->
+        <!--  The character whose level, prospecting and fights the page reads, what it shows, the search and the prices fetched (D623).  -->
         <Border Classes="Toolbar" DockPanel.Dock="Top">
             <Grid ColumnDefinitions="*,Auto">
                 <StackPanel IsEnabled="{Binding IsAvailable}">
@@ -422,7 +422,7 @@
                                         <TextBlock Text="{l:Tr FarmingEmpty}" />
                                     </StackPanel>
                                     <ScrollViewer>
-                                        <!--  Only the rows in sight are drawn, as the craft page's batch (D616).  -->
+                                        <!--  Only the rows in sight are drawn, as the craft page's batch (D628).  -->
                                         <ItemsControl ItemsSource="{Binding Monsters}" Name="Monsters">
                                             <ItemsControl.ItemsPanel>
                                                 <ItemsPanelTemplate>

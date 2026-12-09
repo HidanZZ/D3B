@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace D3B.Bot.Farming;
 
-/// <summary>What fighting a monster brings over the fights a forecast counts: each drop, and their worth (D611).</summary>
+/// <summary>What fighting a monster brings over the fights a forecast counts: each drop, and their worth (D623).</summary>
 /// <param name="MonsterId">The monster.</param>
 /// <param name="Fights">The fights counted.</param>
 /// <param name="Drops">Its drops, the most worth first, those without a price last.</param>

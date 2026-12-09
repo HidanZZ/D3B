@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace D3B.Bot.Market;
 
-/// <summary>A marketplace a trip of several stops skipped, and why: its items' prices were not read (D612).</summary>
+/// <summary>A marketplace a trip of several stops skipped, and why: its items' prices were not read (D624).</summary>
 /// <param name="Kind">The kind of marketplace.</param>
 /// <param name="End">Why it was skipped.</param>
 /// <param name="Items">How many items' prices were to be read there.</param>

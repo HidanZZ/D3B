@@ -8,7 +8,7 @@ using D3B.Protocol.Game;
 
 namespace D3B.Bot.Tests.Smithmagic;
 
-/// <summary>A run started from a saved setup anywhere: its item taken to the nearest workshop for it, put in, then forged; or ended saying why (D609).</summary>
+/// <summary>A run started from a saved setup anywhere: its item taken to the nearest workshop for it, put in, then forged; or ended saying why (D621).</summary>
 public sealed class SmithmagicStartTests : IDisposable
 {
     private readonly TemporaryDirectory _directory = new();

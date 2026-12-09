@@ -197,7 +197,7 @@ public sealed class WorldTravelTests
     }
 
     // The server shows D3B's n-th request, a walk, and the client never follows it, as when another player goes through the
-    // door the walk ends at (D628).
+    // door the walk ends at (D640).
     private static async Task ShownNotFollowedAsync(TestPlay play, TestConnection connection, int count)
     {
         var request = Assert.IsType<MapMovementRequest>(await TestWalks.SentAsync(play, connection, count));
@@ -209,7 +209,7 @@ public sealed class WorldTravelTests
     [Fact]
     public async Task ADoorWhoseWalkTheClientDidNotFollowIsTriedAgainWithANoteAndTheJourneyGoesOn()
     {
-        // Measured on the owner's smithmagic trips of 2026-12-04 (D628): the client did not follow the walk to a door another
+        // Measured on the owner's smithmagic trips of 2026-12-04 (D640): the client did not follow the walk to a door another
         // player went through at that moment; the door was the only way back, and the trip ended.
         await using var play = new TestPlay();
         var (connection, bot) = await play.EnterAsync(433);
@@ -313,7 +313,7 @@ public sealed class WorldTravelTests
         connection.Server(new MapCurrentEvent { MapId = TestPlay.EastMapId });
         connection.Server(new KamasUpdateEvent { Kamas = 490 });
         connection.Server(new DialogLeaveEvent { Type = DialogType.Teleport });
-        connection.Client(new MapInformationRequest { MapId = TestPlay.EastMapId });
+        connection.Client(new MapInformationRequest { MapId = (int)TestPlay.EastMapId });
         connection.Server(TestPlay.Information(253, TestPlay.EastMapId));
 
         Assert.Equal(TravelOutcome.Arrived, await TestWalks.AdvanceUntilDoneAsync(play.Time, journey));
@@ -496,7 +496,7 @@ public sealed class WorldTravelTests
         connection.Server(new NpcDialogQuestionEvent { MessageId = 30_636 });
         connection.Client(new DialogLeaveRequest());
         connection.Server(new DialogLeaveEvent { Type = DialogType.Npc });
-        connection.Client(new MapInformationRequest { MapId = TestPlay.NorthMapId });
+        connection.Client(new MapInformationRequest { MapId = (int)TestPlay.NorthMapId });
         connection.Server(TestPlay.Information(300, TestPlay.NorthMapId));
 
         Assert.Equal(TravelOutcome.Arrived, await TestWalks.AdvanceUntilDoneAsync(play.Time, journey));
@@ -516,7 +516,7 @@ public sealed class WorldTravelTests
         connection.Server(new MapCurrentEvent { MapId = TestPlay.NorthMapId });
         connection.Server(new NpcDialogCreationEvent { MapId = TestPlay.NorthMapId, NpcActorId = -20_005 });
         connection.Server(new NpcDialogQuestionEvent { MessageId = 30_636 });
-        connection.Client(new MapInformationRequest { MapId = TestPlay.NorthMapId });
+        connection.Client(new MapInformationRequest { MapId = (int)TestPlay.NorthMapId });
         connection.Server(TestPlay.Information(300, TestPlay.NorthMapId));
 
         Assert.IsType<DialogLeaveRequest>(await TestWalks.SentAsync(play, connection, 2));

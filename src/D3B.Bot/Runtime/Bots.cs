@@ -59,7 +59,7 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
     /// <summary>Gets the host's groups: which bot follows which master (D430, D437).</summary>
     public GroupDirectory Groups { get; } = new();
 
-    /// <summary>Gets every fight's loot of the bots, which each records into as its fight ends, the host's own when it gives one (D610).</summary>
+    /// <summary>Gets every fight's loot of the bots, which each records into as its fight ends, the host's own when it gives one (D622).</summary>
     public LootHistory Loot { get; init; } = new();
 
     /// <summary>Gets or sets how long every bot's behaviors wait: set, the next wait of each bot reads it, those running included (D151).</summary>
@@ -76,7 +76,7 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
         set => _restarts = value ?? throw new ArgumentNullException(nameof(value));
     }
 
-    /// <summary>Gets or sets how the AI sets up every bot's fights: the host's <c>Fights:Close</c>, <c>Fights:Spectators</c>, <c>Fights:OpenToParty</c> and <c>Fights:ReadyAtOnce</c> (D590, D622); set, the next fight of each bot reads it.</summary>
+    /// <summary>Gets or sets how the AI sets up every bot's fights: the host's <c>Fights:Close</c>, <c>Fights:Spectators</c>, <c>Fights:OpenToParty</c> and <c>Fights:ReadyAtOnce</c> (D590, D634); set, the next fight of each bot reads it.</summary>
     public FightConduct Conduct
     {
         get => _conduct;

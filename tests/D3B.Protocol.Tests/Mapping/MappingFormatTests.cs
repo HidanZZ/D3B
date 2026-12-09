@@ -45,11 +45,17 @@ public sealed class MappingFormatTests
         (26, "96af24d91cb46cd8a9a6d0ba8acd84c72e835a824f44e8b3efe63b008ce3e593"),
         (27, "cb52e5145dc1adb10ae507a12182a45d7383b2e55e48d436f803d944220d60a6"),
         (28, "91eb69e8d83da93d94f096b821f4e301d7563587173231dafae241413fc9e3b6"),
+        (29, "eeaed364a1a942d2f3938d1b88f82f24c7fa4d16569286e42d8e36b19de52e84"),
+        (30, "c93ba7ca313368e9a3b8e1999408e23d2dbd19c4ccfdb8e7c2ce2a58871e9b11"),
+        (31, "da1dc7e328ced3caa13bb7a9c8826c28b3bf796597841bac6ebb77811a0ba177"),
 
-        // 29 to 31: the smithmagic branch's own formats 28 to 30 (D603, D605, D607), never published, renumbered after main's 28
-        // and folded into 32, which holds them, its own 31's equipment listings (D618) and main's 28 (D594, D622).
+        // 32 and 33: the smithmagic branch's own contracts for client 3.7.14.18, never published: 32 folded its formats 28 to 30
+        // (D615, D617, D619), its equipment listings (D630) and main's 28 (D594, D634); 33 added the dungeon's leave request (D643).
         (32, "04dca90321216a56787d75b50b93d7c4965fe69a23c75f198e1150a1d95e3af2"),
         (33, "520defb45a6de3b8d8bec3ff7c4614bb1485e6f134580cb15e32bb0523b78f58"),
+
+        // Main's 31, client 3.8.2.5's numbers (D607, D613), with the smithmagic branch's messages pinned for 3.8.2.5 (D646).
+        (34, "d365e3fa0ed14f5d57f4f355e6b71548e70da552c2dbdc72b2562a807f7eb233"),
     ];
 
     private static string Contract()

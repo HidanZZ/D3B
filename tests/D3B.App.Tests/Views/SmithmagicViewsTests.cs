@@ -88,7 +88,7 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         builder.Services.AddSingleton<IMarketRefresh>(_market);
         builder.Services.AddSingleton<IPriceTrips>(new PriceTrips(_play.Bots, _play.Tables));
 
-        // The equipment's listings the marketplace's observer keeps (D618), which the workspace prices an exo against.
+        // The equipment's listings the marketplace's observer keeps (D630), which the workspace prices an exo against.
         if (listings)
             builder.Services.AddSingleton<IItemListings>(services => services.GetRequiredService<ItemListings>());
 
@@ -702,7 +702,7 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         foreach (var (rune, price) in new[] { (TestPlay.VitalityRuneId, 310L), (TestPlay.PaVitalityRuneId, 1_000L), (TestPlay.RaVitalityRuneId, 9_800L), (TestPlay.ChanceRuneId, 120L), (TestPlay.PaChanceRuneId, 640L), (TestPlay.RaChanceRuneId, 2_300L) })
             _prices.Set(rune, price, _play.Time.GetUtcNow().AddHours(-1));
 
-        // The prices are fresh but the movement rune's, which the run's own trip would read first: that trip is another test's (D608).
+        // The prices are fresh but the movement rune's, which the run's own trip would read first: that trip is another test's (D620).
         setups.Save(new SmithmagicSetup { ItemId = TestPlay.AmuletId, Lines = [new() { Characteristic = 11, Floor = 20 }, new() { Characteristic = 13, Floor = 20 }], RefreshPrices = false });
 
         RestockSetup? saved = null;
@@ -712,7 +712,7 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         var runes = new List<int>();
 
         // The restock turned on, the Pa Vi bought by a hundred, a margin of 25 %, then caps by hand, one set; saved. Listed, the
-        // runes DofusFM may pick only: no Ra rune, which would go past 20, nor the movement's, its target 0 (D623).
+        // runes DofusFM may pick only: no Ra rune, which would go past 20, nor the movement's, its target 0 (D635).
         var section = await DrawAsync(runner, bot, "smithmagic-restock", (tab, window, both) =>
         {
             var setup = tab.Workshop.Setup!;
@@ -744,7 +744,7 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         Assert.Contains("Compléter sous", section);
         Assert.Contains("% du lot", section);
 
-        // A setup naming no share shows the default one, 25 % of a lot (D630).
+        // A setup naming no share shows the default one, 25 % of a lot (D642).
         Assert.Equal(25m, topUpShown);
         Assert.Equal([TestPlay.VitalityRuneId, TestPlay.PaVitalityRuneId, TestPlay.ChanceRuneId, TestPlay.PaChanceRuneId], runes);
         Assert.Equal(4, caps);
@@ -843,7 +843,7 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         Assert.Equal(ActivityOutcome.Failed, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
         Assert.Empty(connection.Sent);
 
-        // The summary says it, and the card's problem, in the player's words (D625).
+        // The summary says it, and the card's problem, in the player's words (D637).
         var stopped = await DrawAsync(runner, bot, "smithmagic-rune-out");
 
         Assert.Contains("Arrêté : plus de runes pour Vitalité", stopped);
@@ -868,7 +868,7 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         };
 
         // As the owner's « fm » profile of 4 December 2026: its runes priced a minute before, the run played by the profile's
-        // behavior, whose panel said « 0 K » while its runes cost kamas (D626).
+        // behavior, whose panel said « 0 K » while its runes cost kamas (D638).
         foreach (var (rune, price) in stacks.Values)
             _prices.Set(rune, price, now.AddMinutes(-1));
 
@@ -931,7 +931,7 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         connection.Server(failed);
         Assert.IsType<ExchangeObjectUseInWorkshopRequest>(await TestWalks.SentAsync(_play, connection, 2));
 
-        // One exo rune passed, the second in flight: the counter beside the runes (D623).
+        // One exo rune passed, the second in flight: the counter beside the runes (D635).
         var running = await DrawAsync(runner, bot, "smithmagic-exo-run");
 
         Assert.Contains(running, text => text.StartsWith("Essais d'exo : 1 · 30", StringComparison.Ordinal) && text.EndsWith(" dépensés", StringComparison.Ordinal));

@@ -123,7 +123,7 @@ public sealed class SmithmagicSetupsTests : IDisposable
         Assert.Equal(((decimal?)null, (int?)null), (read.ExoChance, read.ExoMinimumRoll));
     }
 
-    // A setup saved before the custom pause keeps its preset, and the bot's default pause should the player choose Custom (D624).
+    // A setup saved before the custom pause keeps its preset, and the bot's default pause should the player choose Custom (D636).
     [Fact]
     public void ASetupSavedBeforeTheCustomPauseKeepsItsPresetAndWaitsAsBefore()
     {
@@ -154,7 +154,7 @@ public sealed class SmithmagicSetupsTests : IDisposable
         Assert.Equal((SmithmagicRun.Exo, ExoTarget.Range, (int?)50, SmithmagicPace.X2), (copy.Run, copy.Exo, copy.MaxRunes, copy.Pace));
     }
 
-    // Before D629 an item's file held its one setup: it is read as the item's first, named from its run, then written in the new shape.
+    // Before D641 an item's file held its one setup: it is read as the item's first, named from its run, then written in the new shape.
     [Fact]
     public void AnItemsSetupSavedBeforeSeveralIsReadAsItsFirstNamedFromItsRunAndKeepsItsIdOnceWrittenAgain()
     {

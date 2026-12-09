@@ -9,13 +9,13 @@ using D3B.Bot.Smithmagic;
 
 namespace D3B.App.ViewModels.Characters;
 
-/// <summary>A smithmagic setup of the item a character's workshop holds, one of its item's, as its workspace edits it: its name, a row a line, the run, its exo, the line whose drop stops it, its budgets, its pace, its restock and its prices' refresh (D603, D606, D607, D608, D629).</summary>
+/// <summary>A smithmagic setup of the item a character's workshop holds, one of its item's, as its workspace edits it: its name, a row a line, the run, its exo, the line whose drop stops it, its budgets, its pace, its restock and its prices' refresh (D615, D618, D619, D620, D641).</summary>
 /// <remarks>
 /// An item with no setup saved shows the earlier tool's defaults, and the run spends no rune until it is saved. A setup saved
 /// is read by the run before each rune: a change applies from the next one, never to the one in flight. The pace of a setup
 /// saved, and its custom pause, are saved as soon as chosen, so that a run speeds up or slows down without the rest of the
-/// edits being saved; each preset says the pause it waits at the bot's pause now (D624). The picker opens another setup of the
-/// item, makes a new one or a copy, renames or deletes the one shown (D629): the one opened is the item's chosen one, which a run reads.
+/// edits being saved; each preset says the pause it waits at the bot's pause now (D636). The picker opens another setup of the
+/// item, makes a new one or a copy, renames or deletes the one shown (D641): the one opened is the item's chosen one, which a run reads.
 /// </remarks>
 internal sealed partial class ItemSetupViewModel : ObservableObject
 {
@@ -48,7 +48,7 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     [ObservableProperty]
     public partial IReadOnlyList<SegmentViewModel> Runs { get; private set; } = [];
 
-    /// <summary>Gets what crafting the item costs at the marketplace's prices and, with the runes the run spent, what it costs in all, or nothing when it has no recipe (D611).</summary>
+    /// <summary>Gets what crafting the item costs at the marketplace's prices and, with the runes the run spent, what it costs in all, or nothing when it has no recipe (D623).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasCraftCost))]
     public partial string CraftCost { get; set; } = "";
@@ -60,7 +60,7 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     /// <summary>Gets whether the item's craft cost is said.</summary>
     public bool HasCraftCost => CraftCost.Length > 0;
 
-    /// <summary>Gets what the exo aimed at earns against the marketplace, said, or an empty text for a standard run (D618).</summary>
+    /// <summary>Gets what the exo aimed at earns against the marketplace, said, or an empty text for a standard run (D630).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasExoProfit))]
     public partial string ExoProfit { get; set; } = "";
@@ -80,11 +80,11 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     /// <summary>Gets whether what the exo earns is said.</summary>
     public bool HasExoProfit => ExoProfit.Length > 0;
 
-    /// <summary>Gets or sets the chance an exo rune takes on the item, in percent, or <see langword="null"/> for the app's (D618).</summary>
+    /// <summary>Gets or sets the chance an exo rune takes on the item, in percent, or <see langword="null"/> for the app's (D630).</summary>
     [ObservableProperty]
     public partial decimal? ExoChance { get; set; }
 
-    /// <summary>Gets or sets the least roll of a base, in percent, or <see langword="null"/> for the app's (D618).</summary>
+    /// <summary>Gets or sets the least roll of a base, in percent, or <see langword="null"/> for the app's (D630).</summary>
     [ObservableProperty]
     public partial decimal? ExoMinimumRoll { get; set; }
 
@@ -143,7 +143,7 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     [ObservableProperty]
     public partial decimal? RestockSpendLimit { get; set; }
 
-    /// <summary>Gets or sets the share of its lot under which a restock's trip tops a rune up, in percent, from 0 to 100 (D630).</summary>
+    /// <summary>Gets or sets the share of its lot under which a restock's trip tops a rune up, in percent, from 0 to 100 (D642).</summary>
     [ObservableProperty]
     public partial decimal? RestockTopUpBelow { get; set; }
 
@@ -151,7 +151,7 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     [ObservableProperty]
     public partial IReadOnlyList<RestockCapViewModel> RestockCaps { get; private set; } = [];
 
-    /// <summary>Gets or sets whether a run reads its runes' prices at the runes' marketplace before starting, when one is missing or too old (D608).</summary>
+    /// <summary>Gets or sets whether a run reads its runes' prices at the runes' marketplace before starting, when one is missing or too old (D620).</summary>
     [ObservableProperty]
     public partial bool RefreshPrices { get; set; }
 
@@ -171,7 +171,7 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     [ObservableProperty]
     public partial SmithmagicPace Pace { get; private set; } = SmithmagicPace.X3;
 
-    /// <summary>Gets or sets the custom pace's pause after a rune, in milliseconds, empty for D3B's default pause; a pause typed chooses the custom pace (D624).</summary>
+    /// <summary>Gets or sets the custom pace's pause after a rune, in milliseconds, empty for D3B's default pause; a pause typed chooses the custom pace (D636).</summary>
     [ObservableProperty]
     public partial decimal? CustomPause { get; set; }
 
@@ -325,7 +325,7 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
         Count();
     }
 
-    /// <summary>Says each preset's pause after a rune at the bot's pause between two steps now, made again only when it changed (D624).</summary>
+    /// <summary>Says each preset's pause after a rune at the bot's pause between two steps now, made again only when it changed (D636).</summary>
     /// <param name="delays">The bot's delays.</param>
     public void ShowPauses(BotDelays delays)
     {

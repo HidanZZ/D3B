@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace D3B.App.ViewModels.Crafting;
 
-/// <summary>An item of the craft page's batch: what one craft costs, what the item sells for, the difference and how much of it the marketplace sells (D615).</summary>
+/// <summary>An item of the craft page's batch: what one craft costs, what the item sells for, the difference and how much of it the marketplace sells (D627).</summary>
 internal sealed partial class CraftBatchRowViewModel
 {
     private readonly Action<int> _open;

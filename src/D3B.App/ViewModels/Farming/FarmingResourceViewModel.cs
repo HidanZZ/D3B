@@ -2,7 +2,7 @@ using Avalonia.Media;
 
 namespace D3B.App.ViewModels.Farming;
 
-/// <summary>A resource the monsters ranked drop, with the monster that drops it the most, and how much of it the marketplace sells (D611, D613).</summary>
+/// <summary>A resource the monsters ranked drop, with the monster that drops it the most, and how much of it the marketplace sells (D623, D625).</summary>
 internal sealed record FarmingResourceViewModel
 {
     /// <summary>Gets the resource.</summary>

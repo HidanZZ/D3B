@@ -4,7 +4,7 @@ using D3B.Bot.Smithmagic;
 
 namespace D3B.App.ViewModels.Crafting;
 
-/// <summary>Prices an exo or an overmage of an item as the craft page's exos tab and the smithmagic workspace show it, and says its figures (D618).</summary>
+/// <summary>Prices an exo or an overmage of an item as the craft page's exos tab and the smithmagic workspace show it, and says its figures (D630).</summary>
 internal static class ExoProfit
 {
     /// <summary>Prices an exo or an overmage of an item.</summary>

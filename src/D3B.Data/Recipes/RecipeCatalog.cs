@@ -3,7 +3,7 @@ using MemoryPack;
 
 namespace D3B.Data.Recipes;
 
-/// <summary>The items' recipes, one at most an item, by the item they craft (D610).</summary>
+/// <summary>The items' recipes, one at most an item, by the item they craft (D622).</summary>
 /// <remarks>
 /// An entry of its own, so that a pack written before it still reads: it then has none, and only what needs it says so.
 /// Kept as flat arrays sorted by the item crafted, an item's ingredients a slice of one array; the recipes are made once,

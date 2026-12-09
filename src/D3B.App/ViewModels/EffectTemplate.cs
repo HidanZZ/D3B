@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace D3B.App.ViewModels;
 
-/// <summary>Fills an effect's description of the pack's texts with an item's value, as the game's tooltip shows it (D629).</summary>
+/// <summary>Fills an effect's description of the pack's texts with an item's value, as the game's tooltip shows it (D641).</summary>
 /// <remarks>
 /// A description such as <c>#1{{~1~2 à }}#2 Vitalité</c> says a range from #1 to #2 when its values differ; an item's effect has
 /// one value, so the range's part and #2 go. <c>{{~ps}}</c> adds its letters when the value is above one, <c>{{~zs}}</c> when it

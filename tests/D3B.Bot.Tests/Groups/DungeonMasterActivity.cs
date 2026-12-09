@@ -9,7 +9,7 @@ internal sealed class DungeonMasterActivity : BotActivity
     /// <summary>Gets or sets the dungeon the master is in, if any.</summary>
     public int? Inside { get; set; }
 
-    /// <summary>Gets or sets whether the master's profile leaves a dungeon before its boss, by the game's leave request (D621, D631).</summary>
+    /// <summary>Gets or sets whether the master's profile leaves a dungeon before its boss, by the game's leave request (D633, D643).</summary>
     public bool SkipsBoss { get; set; }
 
     public override int? DungeonInside => Inside;

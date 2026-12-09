@@ -42,7 +42,7 @@ public abstract class BotActivity
     /// <summary>Gets the behavior's states and the one playing, when the activity runs a behavior (D325).</summary>
     public virtual BehaviorOutline? Outline => null;
 
-    /// <summary>Gets the activity whose work the app shows (D626): this one, or for a behavior the activity its node plays, or last played.</summary>
+    /// <summary>Gets the activity whose work the app shows (D638): this one, or for a behavior the activity its node plays, or last played.</summary>
     /// <remarks>Read from any thread, while the activity runs and once it is over, so that a run's panel keeps its figures.</remarks>
     public virtual BotActivity Playing => this;
 
@@ -69,7 +69,7 @@ public abstract class BotActivity
 
     /// <summary>Gets the pause the run lets pass after the step just played, before the next: D3B's pause between two steps by default (D154).</summary>
     /// <param name="delays">The bot's delays.</param>
-    /// <returns>The pause; a smithmagic rune's is its pace's (D623).</returns>
+    /// <returns>The pause; a smithmagic rune's is its pace's (D635).</returns>
     public virtual TimeSpan PauseAfterStep(BotDelays delays)
     {
         ArgumentNullException.ThrowIfNull(delays);
@@ -113,7 +113,7 @@ public abstract class BotActivity
     /// <remarks>Read from another thread than the activity's while it runs. None by default, and outside a dungeon.</remarks>
     public virtual int? DungeonInside => null;
 
-    /// <summary>Gets whether the character leaves a dungeon whose table names a boss from the boss's room, the boss not fought, by the game's leave button, as its followers do behind it, each by itself (D621, D631).</summary>
+    /// <summary>Gets whether the character leaves a dungeon whose table names a boss from the boss's room, the boss not fought, by the game's leave button, as its followers do behind it, each by itself (D633, D643).</summary>
     /// <remarks>Read from another thread than the activity's while it runs. No by default: the boss is fought, and the exit's NPC lets the character out.</remarks>
     public virtual bool SkipsDungeonBosses => false;
 
@@ -121,7 +121,7 @@ public abstract class BotActivity
     /// <remarks>No by default: the group banks at the share of pods the activity watches, if any (D442).</remarks>
     public virtual bool BanksTheGroup => false;
 
-    /// <summary>Gets whether the activity plays in the dialog or exchange the player left open as it starts, such as the smithmagic workshop, which its run then does not leave (D603).</summary>
+    /// <summary>Gets whether the activity plays in the dialog or exchange the player left open as it starts, such as the smithmagic workshop, which its run then does not leave (D615).</summary>
     /// <remarks>No by default: a run leaves at once what it finds open, no step of its own having opened it (D573).</remarks>
     public virtual bool PlaysInOpenDialog => false;
 

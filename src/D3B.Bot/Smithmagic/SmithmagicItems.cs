@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>What the smithmagic runs did to each object, by its uid, which a run started again on the same object goes on with (D627).</summary>
+/// <summary>What the smithmagic runs did to each object, by its uid, which a run started again on the same object goes on with (D639).</summary>
 /// <remarks>
 /// One per host, which <see cref="SmithmagicActivity"/> adds each rune to as it is passed and D3B's database keeps from one run
 /// of the app to the next. Safe across threads.

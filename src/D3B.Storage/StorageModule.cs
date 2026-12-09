@@ -43,12 +43,12 @@ namespace D3B.Storage;
 /// <see cref="SightingRecorder"/> what each map holds, as <see cref="HarvestSightings"/> (D584), the
 /// <see cref="PlacementRecorder"/> every fight's map and placement cells, as <see cref="FightPlacements"/> (D275), the
 /// <see cref="NpcRecorder"/> the NPCs of the maps and what the bots learned of their dialogs, as <see cref="KnownNpcs"/> (D383), the
-/// <see cref="PriceRecorder"/> the marketplaces' prices, by server and item, with each lot's, as <see cref="ItemPrices"/> (D605, D610), the
-/// <see cref="HistoryRecorder"/> the items' sales histories, by server and item, as <see cref="ItemHistories"/> (D613), the
+/// <see cref="PriceRecorder"/> the marketplaces' prices, by server and item, with each lot's, as <see cref="ItemPrices"/> (D617, D622), the
+/// <see cref="HistoryRecorder"/> the items' sales histories, by server and item, as <see cref="ItemHistories"/> (D625), the
 /// <see cref="ListingRecorder"/> the equipment items' objects listed, by server and item, as <see cref="ItemListings"/>, the
-/// <see cref="ExoRunRecorder"/> the smithmagic activity's exo runs, as <see cref="ExoRuns"/> (D618), the
-/// <see cref="SmithmagicItemRecorder"/> what its runs did to each object, by its uid, as <see cref="SmithmagicItems"/> (D627), the
-/// <see cref="LootRecorder"/> every fight's loot of the characters, as <see cref="LootHistory"/> (D610), and the
+/// <see cref="ExoRunRecorder"/> the smithmagic activity's exo runs, as <see cref="ExoRuns"/> (D630), the
+/// <see cref="SmithmagicItemRecorder"/> what its runs did to each object, by its uid, as <see cref="SmithmagicItems"/> (D639), the
+/// <see cref="LootRecorder"/> every fight's loot of the characters, as <see cref="LootHistory"/> (D622), and the
 /// <see cref="RunRecorder"/> each run of the bots' activities, which the <see cref="RunBook"/> gives the statistics (D146).
 /// </para>
 /// </remarks>

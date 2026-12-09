@@ -5,7 +5,7 @@ using D3B.App.ViewModels.Characters;
 
 namespace D3B.App.Views;
 
-/// <summary>The smithmagic workspace, in place of the character's map: the item's setup, the run as it goes, its costs and summary, and the setups saved (D603, D604, D606).</summary>
+/// <summary>The smithmagic workspace, in place of the character's map: the item's setup, the run as it goes, its costs and summary, and the setups saved (D615, D616, D618).</summary>
 /// <remarks>Its code picks the files a setup is exported to and imported from, and lays the run's column under the setup once the area is too narrow for both side by side.</remarks>
 internal sealed partial class SmithmagicWorkspaceView : UserControl
 {

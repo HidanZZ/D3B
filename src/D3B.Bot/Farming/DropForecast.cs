@@ -2,7 +2,7 @@ using D3B.Data.Monsters;
 
 namespace D3B.Bot.Farming;
 
-/// <summary>What a drop of a monster brings over the fights a forecast counts (D611).</summary>
+/// <summary>What a drop of a monster brings over the fights a forecast counts (D623).</summary>
 /// <param name="Drop">The drop, as the tables give it.</param>
 /// <param name="Percent">Its percentage at the grade the forecast assumes.</param>
 /// <param name="Chance">The chance one fight drops it, 0 to 1.</param>

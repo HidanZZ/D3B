@@ -2,7 +2,7 @@ using D3B.Bot.Smithmagic;
 
 namespace D3B.App.ViewModels.Characters;
 
-/// <summary>An outcome of a run's runes, as its chip says it: SC, SN or EC, how many and their share (D606).</summary>
+/// <summary>An outcome of a run's runes, as its chip says it: SC, SN or EC, how many and their share (D618).</summary>
 /// <param name="Kind">The outcome.</param>
 /// <param name="Label">Its short name.</param>
 /// <param name="Count">How many runes had it, said.</param>

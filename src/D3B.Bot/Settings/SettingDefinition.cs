@@ -91,7 +91,7 @@ public sealed class SettingDefinition
     /// <summary>Gets the item types an item setting offers alone, such as food's (D148); every item when none.</summary>
     public IReadOnlySet<int>? ItemTypes { get; private set; }
 
-    /// <summary>Gets whether an item setting offers alone the consumables whose use grants an alteration, as a dungeon's boosts (D632).</summary>
+    /// <summary>Gets whether an item setting offers alone the consumables whose use grants an alteration, as a dungeon's boosts (D644).</summary>
     public bool IsBoosts { get; private set; }
 
     private Type ElementType => Kind switch

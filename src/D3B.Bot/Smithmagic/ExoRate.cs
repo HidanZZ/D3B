@@ -1,6 +1,6 @@
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>What the exo runs of an item and a characteristic gave: how many, how many exo runes they passed, and how many took (D618).</summary>
+/// <summary>What the exo runs of an item and a characteristic gave: how many, how many exo runes they passed, and how many took (D630).</summary>
 /// <param name="Runs">The runs.</param>
 /// <param name="Attempts">Their exo runes.</param>
 /// <param name="Successes">The runs whose exo took.</param>

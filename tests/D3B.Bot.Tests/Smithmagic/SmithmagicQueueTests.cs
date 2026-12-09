@@ -12,7 +12,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace D3B.Bot.Tests.Smithmagic;
 
-/// <summary>A character's queue of objects, each forged one attempt at a time in turn, until each is done (D629).</summary>
+/// <summary>A character's queue of objects, each forged one attempt at a time in turn, until each is done (D641).</summary>
 public sealed class SmithmagicQueueTests : IDisposable
 {
     private const int First = 901;

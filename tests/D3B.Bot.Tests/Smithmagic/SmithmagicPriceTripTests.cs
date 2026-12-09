@@ -9,7 +9,7 @@ using D3B.Protocol.Game;
 
 namespace D3B.Bot.Tests.Smithmagic;
 
-/// <summary>The runes' prices read on a trip to the nearest runes' marketplace and back: asked by the app of an idle bot, before a run's first rune when they are too old, or between two runes (D608).</summary>
+/// <summary>The runes' prices read on a trip to the nearest runes' marketplace and back: asked by the app of an idle bot, before a run's first rune when they are too old, or between two runes (D620).</summary>
 public sealed class SmithmagicPriceTripTests : IDisposable
 {
     private static readonly GameAccount _account = TestPlay.Account with { ServerId = 401 };
@@ -131,7 +131,7 @@ public sealed class SmithmagicPriceTripTests : IDisposable
     public async Task ARunWhoseUsableRunesPricesAreFreshPassesItsFirstRuneAtOnceThoughTheRunesItNeverPicksHaveNone()
     {
         // As on 2026-12-03, the Ra runes and the movement's never listed, so never priced: each start went to the marketplace
-        // for them. Only the runes DofusFM may pick count (D623).
+        // for them. Only the runes DofusFM may pick count (D635).
         await using var play = new TestPlay();
         var (connection, bot) = await TestRuneTrip.InTheWorkshopAsync(play, bought: 10);
         var run = bot.StartActivity(Activity(play, Prices(play.Time.GetUtcNow().AddHours(-11))));

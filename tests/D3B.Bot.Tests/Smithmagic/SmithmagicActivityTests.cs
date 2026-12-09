@@ -33,7 +33,7 @@ public sealed class SmithmagicActivityTests : IDisposable
 
     private readonly TemporaryDirectory _directory = new();
 
-    // The prices refreshed before a run are the price trip's tests (D608): these runs start with the prices they have.
+    // The prices refreshed before a run are the price trip's tests (D620): these runs start with the prices they have.
     private static SmithmagicSetup Setup(SmithmagicRun run = SmithmagicRun.Standard, ExoTarget exo = ExoTarget.ActionPoints, DropStop drop = DropStop.Never, bool vitalityIgnored = false, bool chanceIgnored = false, int? maxRunes = null, long? maxKamas = null, SmithmagicPace pace = SmithmagicPace.X3, int customPause = SmithmagicSetup.DefaultCustomPause)
     {
         return new SmithmagicSetup
@@ -372,7 +372,7 @@ public sealed class SmithmagicActivityTests : IDisposable
         connection.Server(Result(SmithmagicResult.Failure, Amulet(20, 20)));
         Assert.Equal(Use(508), await TestWalks.SentAsync(play, connection, 2));
 
-        // The workshop's counter as the run goes: one exo rune passed, its price spent (D623).
+        // The workshop's counter as the run goes: one exo rune passed, its price spent (D635).
         Assert.Equal((1, 40_000L), (activity.Session.ExoAttempts, activity.Session.ExoKamas));
         connection.Server(Result(SmithmagicResult.Success, Amulet(20, 14, action: 1)));
         Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
@@ -501,7 +501,7 @@ public sealed class SmithmagicActivityTests : IDisposable
     }
 
     // x1 as before, three of the bot's pauses; x2 one of them, x3's time before; x3 two fifths of one, about half x3's time per
-    // rune before, the server's answer of about 64 ms measured on 2026-12-03 counted in (D623).
+    // rune before, the server's answer of about 64 ms measured on 2026-12-03 counted in (D635).
     [Theory]
     [InlineData(SmithmagicPace.X1, 500, 1_500)]
     [InlineData(SmithmagicPace.X2, 500, 500)]
@@ -516,7 +516,7 @@ public sealed class SmithmagicActivityTests : IDisposable
         Assert.Equal(TimeSpan.FromMilliseconds(milliseconds), SmithmagicActivity.PauseOf(pace, delays));
     }
 
-    // The player's own pause, whatever the bot's: raised to the least, lowered to the most (D624).
+    // The player's own pause, whatever the bot's: raised to the least, lowered to the most (D636).
     [Theory]
     [InlineData(800, 100, 800)]
     [InlineData(800, 2_000, 800)]

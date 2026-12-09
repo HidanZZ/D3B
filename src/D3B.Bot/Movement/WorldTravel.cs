@@ -22,7 +22,7 @@ namespace D3B.Bot.Movement;
 /// </para>
 /// <para>
 /// A change whose walk the client did not follow, the server still holding it, is tried again, up to 3 times, with a note in the journal,
-/// before its way is left out (D628): measured on the owner's smithmagic trips of 2026-12-04, the client did not follow 6 of 293 walks to
+/// before its way is left out (D640): measured on the owner's smithmagic trips of 2026-12-04, the client did not follow 6 of 293 walks to
 /// a door, each one as another player, whose walk there started first, went through it; a try a few seconds later finds the door free.
 /// </para>
 /// <para>
@@ -34,7 +34,7 @@ public static class WorldTravel
 {
     private const int MostFailures = 3;
 
-    // The tries of a change whose walk the client did not follow, after the first (D628).
+    // The tries of a change whose walk the client did not follow, after the first (D640).
     private const int MostWalkRetries = 3;
 
     /// <summary>Travels to a map, as the bot's behavior.</summary>
@@ -244,7 +244,7 @@ public static class WorldTravel
                     retries = 0;
                     break;
                 case MapChangeOutcome.NotWalked when context.State.IsWalkHeld && retries < MostWalkRetries:
-                    // The client did not follow the walk, which the server still holds: the next try lets it go first (D89, D628).
+                    // The client did not follow the walk, which the server still holds: the next try lets it go first (D89, D640).
                     retries++;
                     NoteRetry(context, mapId, retries);
                     await Task.Delay(context.Delays.Display, context.Time, cancellationToken).ConfigureAwait(false);
@@ -289,7 +289,7 @@ public static class WorldTravel
         }
     }
 
-    // Notes in the character's journal, in the app's language, that a change is tried again after a walk the client did not follow (D628).
+    // Notes in the character's journal, in the app's language, that a change is tried again after a walk the client did not follow (D640).
     private static void NoteRetry(BotContext context, long mapId, int retry)
     {
         var culture = CultureInfo.CurrentUICulture;

@@ -35,12 +35,12 @@ public sealed class FightPlayTests : IAsyncDisposable
 
     private static Characteristic Usable(int id, int left, int spent = 0)
     {
-        return new Characteristic { Id = id, Usable = new UsableCharacteristic { Number4 = left + spent, Number6 = -spent, Spent = spent } };
+        return new Characteristic { Id = id, Usable = new UsableCharacteristic { Base = left + spent, Temporary = -spent, Spent = spent } };
     }
 
     private static Characteristic Detailed(int id, int value)
     {
-        return new Characteristic { Id = id, Detailed = new DetailedCharacteristic { Number7 = value } };
+        return new Characteristic { Id = id, Detailed = new DetailedCharacteristic { Additional = value } };
     }
 
     private static Characteristic Value(int id, long total)
@@ -615,7 +615,7 @@ public sealed class FightPlayTests : IAsyncDisposable
     [Fact]
     public async Task ACharacterUnderFortyPercentOfItsLifeLeavesItsChallengesAndItsJournalSaysSo()
     {
-        // D633: Prudent, which the best turn keeps (above), is left once a blow took the character to 68 of its 198 life.
+        // D645: Prudent, which the best turn keeps (above), is left once a blow took the character to 68 of its 198 life.
         var (connection, bot) = await _play.EnterAsync(Far);
         var monster = Beside(Far, 8, 0);
         var near = Beside(monster, -3, 0);

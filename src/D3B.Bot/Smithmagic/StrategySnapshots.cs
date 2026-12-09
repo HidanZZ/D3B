@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>Reads the workshop into a <see cref="StrategySnapshot"/>, or pauses, fail-closed, on what it does not understand (D603).</summary>
+/// <summary>Reads the workshop into a <see cref="StrategySnapshot"/>, or pauses, fail-closed, on what it does not understand (D615).</summary>
 /// <remarks>Ported from the owner's earlier tool, <c>normalize_strategy_snapshot</c>.</remarks>
 public static class StrategySnapshots
 {

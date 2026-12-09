@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>An item of the workshop as the server sent it: the item, its own id, its quantity and its effects (D603).</summary>
+/// <summary>An item of the workshop as the server sent it: the item, its own id, its quantity and its effects (D615).</summary>
 public sealed record ForgeItem
 {
     /// <summary>Gets the item, by its identifier in the client's table.</summary>

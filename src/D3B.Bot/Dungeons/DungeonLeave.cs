@@ -5,12 +5,12 @@ using D3B.Protocol.Game;
 
 namespace D3B.Bot.Dungeons;
 
-/// <summary>A dungeon left from its boss's room, the boss not fought, by the game's leave button, by a character alone or each member of a group by itself (D621, D631).</summary>
+/// <summary>A dungeon left from its boss's room, the boss not fought, by the game's leave button, by a character alone or each member of a group by itself (D633, D643).</summary>
 /// <remarks>
 /// Measured on the owner's captures of client 3.7.14.18: the boss's room is the one whose group holds a boss of the
-/// dungeon's table, in all of the 139 times each room was shown (D621). The player's leave button of the map's bar sends
+/// dungeon's table, in all of the 139 times each room was shown (D633). The player's leave button of the map's bar sends
 /// <see cref="DungeonExitRequest"/>, no field set; three times out of three the server answered 64 to 74 ms later with the
-/// map of the dungeon's door, twice from the boss's room of dungeon 37 before its fight and once from its first room (D631).
+/// map of the dungeon's door, twice from the boss's room of dungeon 37 before its fight and once from its first room (D643).
 /// </remarks>
 internal static class DungeonLeave
 {

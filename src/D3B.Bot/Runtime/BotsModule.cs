@@ -70,7 +70,7 @@ public sealed class BotsModule : IModule
         });
         bot.Services.AddSingleton<IGameObserver>(services => services.GetRequiredService<Bots>());
 
-        // Every bot records its fights' loot there; the storage module keeps it, and a test's host without one gets it empty (D610).
+        // Every bot records its fights' loot there; the storage module keeps it, and a test's host without one gets it empty (D622).
         bot.Services.TryAddSingleton<LootHistory>();
         bot.Services.TryAddSingleton<ILootHistory>(services => services.GetRequiredService<LootHistory>());
 

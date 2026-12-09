@@ -1,6 +1,6 @@
 namespace D3B.App.ViewModels.Farming;
 
-/// <summary>The column the farming page's ranking is sorted by (D611).</summary>
+/// <summary>The column the farming page's ranking is sorted by (D623).</summary>
 internal enum FarmingSort
 {
     /// <summary>What the drops are worth over the fights.</summary>

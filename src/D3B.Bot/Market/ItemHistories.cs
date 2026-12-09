@@ -3,9 +3,9 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace D3B.Bot.Market;
 
-/// <summary>The items' sales histories the host's bots saw, each server's apart, the last of each item kept (D613).</summary>
+/// <summary>The items' sales histories the host's bots saw, each server's apart, the last of each item kept (D625).</summary>
 /// <remarks>
-/// A history is kept by server and item, as a price is (D605), and <see cref="IItemHistory"/> gives those of the server
+/// A history is kept by server and item, as a price is (D617), and <see cref="IItemHistory"/> gives those of the server
 /// <see cref="ItemPrices"/> gives. One per host, which <see cref="MarketObserver"/> teaches from every history a marketplace
 /// sends, the player's own clicks included, and D3B's database keeps from one run to the next. Safe across threads.
 /// </remarks>
@@ -34,7 +34,7 @@ public sealed class ItemHistories : IItemHistory
     public event Action<int, ItemHistory>? Recorded;
 
     /// <inheritdoc/>
-    [SuppressMessage("Naming", "CA1716:Identifiers should not match keywords", Justification = "The name the farming page reads, as ILootHistory's (D613); no Visual Basic implements it.")]
+    [SuppressMessage("Naming", "CA1716:Identifiers should not match keywords", Justification = "The name the farming page reads, as ILootHistory's (D625); no Visual Basic implements it.")]
     public ItemHistory? Of(int itemId)
     {
         return Find(_prices.ServerId, itemId);

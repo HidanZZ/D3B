@@ -100,7 +100,7 @@ public sealed class BehaviorActivityRestartTests : IAsyncDisposable
     public async Task AProfilesRunShowsTheActivityItPlaysAndKeepsItOnceStopped()
     {
         // The owner's « fm » profile of 4 December 2026: its smithmagic's panel said « 0 K », the app finding the behavior where it
-        // looked for the smithmagic, and would have lost the run's figures once it stopped (D626).
+        // looked for the smithmagic, and would have lost the run's figures once it stopped (D638).
         var run = await StartedAsync(SpeakingActivityId);
 
         await UntilAsync(() => run.Activity.Playing is SpeakingActivity);

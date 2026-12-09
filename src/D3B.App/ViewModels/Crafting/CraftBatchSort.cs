@@ -1,6 +1,6 @@
 namespace D3B.App.ViewModels.Crafting;
 
-/// <summary>The column the craft page's batch is sorted by (D615).</summary>
+/// <summary>The column the craft page's batch is sorted by (D627).</summary>
 internal enum CraftBatchSort
 {
     /// <summary>What one craft earns over its cost.</summary>

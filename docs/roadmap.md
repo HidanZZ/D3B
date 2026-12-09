@@ -9,7 +9,7 @@ done when its code, the tests it needs and its docs are in, and every check is g
 | 0 | Foundation: brief, decisions, architecture, roadmap | Done |
 | 1 | Scaffold and modules | Done |
 | 2 | Game data | Done |
-| 3 | Protocol and connection | Done; client 3.7.13.17 in 3i, Q10 and Q14 settled (D360 to D362), its release and the app's 0.5.1 published (D365, D368); client 3.7.14.18 in 3j, its release and the app's 0.9.2 (D427, D428) |
+| 3 | Protocol and connection | Done; client 3.7.13.17 in 3i, Q10 and Q14 settled (D360 to D362), its release and the app's 0.5.1 published (D365, D368); client 3.7.14.18 in 3j, its release and the app's 0.9.2 (D427, D428); client 3.8.2.5 in 3k, its tools and data (D606), its protocol (D607), its gameplay (D608) and its release client-3.8.2.5 (D609) done |
 | 4 | Bot run time and navigation | Done |
 | 5 | Desktop app, first version | Done |
 | 6 | Harvesting and banking: first milestone | Milestone reached in 6a; icons and learned graphics in 6b; what 6a left in 6c; the app redesigned in 6d; the owner's settings in 6e; the app published in 6f |
@@ -93,6 +93,7 @@ and gated before the game connection is taken, whose server address must be deco
 | 3h | Q9, measured on the captures then on a client in game through the host: every request of the first milestone carries the id -1, the client counting others alone; D3B sends only the requests that start an action, and the client follows the server's answers as after its own, confirming walks and asking for new maps' information, the player seeing each action; the relay sending the server D3B's frames between the client's, recorded in captures of format 2; the game connection read through the translation by a game session per connection, for the modules observing it; replays with injection, which complete Q7 (D60 to D63). | Done on 2026-10-28 |
 | 3i | Client 3.7.13.17, Ankama's update of 2026-11-03: the build measured against 3.7.12.12, its pack, schema and mapping; Q10 and Q14 settled; the captures read again, D60 measured again; then its release and the app's 0.5.1 on the owner's go. Done: release 0.5.0 recorded (D359); the build measured, a zaap off the world graph kept (D360); the schema the same bytes, the pins carried over, Q10 settled, the owner's choice (D361); the graphics not renumbered, those learned kept, Q14 settled, the owner's choice (D362); a walk awaited on the test's clock (D363); the owner's captures read again, the mapping anchored, D60 holding, the client ending the AI's turns by itself left to a session of its own (D364); the release `client-3.7.13.17` published (D365). | Done on 2026-11-03: the app's 0.5.1 published on the owner's go (D368) |
 | 3j | Client 3.7.14.18, Ankama's update of 2026-11-16: the build measured against 3.7.13.17, the world graph the one table changed, reaching La Source and zaap 81; the schema the same bytes, the pins carried over, the mapping from pins alone equal to 3.7.13.17's from its captures, the owner's choice; the release client-3.7.14.18 and the app's 0.9.2 on the owner's go (D427, D428). Left: captures of 3.7.14.18, D60 on this build. | Done on 2026-11-17 |
+| 3k | Client 3.8.2.5, Ankama's 3.8 of 2026-12-08, the migration in four sessions: (a) tools and data, (b) the protocol's pins and mapping with the owner's captures, (c) the hard-coded ids, the 20th class and the gameplay, (d) the release (`vendor/D3B-migration-3.8.md`, never committed). (a) done: `schema.cs` reads the build, a map's `bool` or `string` key or value taken without the codec Cpp2IL misses; `extract.cs` writes its pack, format 17, a zone's count of listed cells on two bytes for the new `Relative` shape, a variant of six spells left out; the tables compared with 3.7.14.18's in [client.md](client.md#client-3825) (D606). (b) in part: the readable `.proto` files carry 3.8.2.5's numbers, `Pins/3.8.2.5.json` pins 235 messages read in the client's code, the mapping holds without captures, nine pairs guessed ([client.md](client.md#client-3825s-protocol), D607); then the owner's captures on 3.8.2.5, bots idle: the mapping with their anchors has 0 conflicts and leaves 0 frames unread. (c) done: the `Relative` zone's geometry read in the client's code, its pairs of coordinates turned from its forced direction towards the cast's, aimed by the AI; the hard-coded ids checked, none moved; the Bellaphone's colour, its lineages in the pack (format 17 changed before any pack of it was published) and a lineage's spell at the grade the server lists; the Source's dungeons need no key, their keepers' replies not yet answered; the zaaps' costs not in the data ([client.md](client.md#the-gameplay-of-3825), D608). (d) done: `ClientVersion` is 3.8.2.5, so the app's next build embeds its files; `capture.cs` reads the envelope by the readable numbers; the release client-3.8.2.5 holds `data-17.pack`, `schema-1.binpb` and `mapping-29.binpb` (D609). Left, the owner's choice: the nine guessed pairs, the AP and MP sum, and the guild chest's move, following the leader and a party's kick, never seen in a frame, to correct when a bot meets them; the Source's keepers' replies (D608); the app's release on 3.8.2.5. | Done on 2026-12-08 |
 
 ## 4. Bot run time and navigation
 
@@ -372,44 +373,44 @@ follower) on the same map, the capture of every connection on; a capture's conte
 
 ## Outside the steps
 
-- **Smithmagic** (D603), the owner's ask of 2026-11-29: the DofusFM strategy of his earlier tool, its runs standard and exo, in the
+- **Smithmagic** (D615), the owner's ask of 2026-11-29: the DofusFM strategy of his earlier tool, its runs standard and exo, in the
   workshop the player opened; made in code and tests on the fake game. Left for later: the strict chooser, experience, prices, logs,
   crafting and the walk to a workshop.
-- **The marketplaces' prices** (D605), with smithmagic's workspace: every price a marketplace lists through D3B kept by server and
+- **The marketplaces' prices** (D617), with smithmagic's workspace: every price a marketplace lists through D3B kept by server and
   item, and the refresh of a list of items in a character's open marketplace; made in code and tests on the fake game, its
   messages measured on a capture. Left for later: the history kept, the sellers' side, prices of equipment by their effects.
-- **Smithmagic's restock** (D607): a run lacking a rune buys it and its other runes running low on the nearest runes'
+- **Smithmagic's restock** (D619): a run lacking a rune buys it and its other runes running low on the nearest runes'
   marketplace, off by default, at the price listed just before, within caps and a spending limit, then comes back to the same
   workshop; made in code and tests on the fake game, the purchase measured on a capture. Left for later: a run of it in game.
-- **Smithmagic's price trips** (D608): the runes' prices refreshed by a trip to the nearest runes' marketplace and back, from the
+- **Smithmagic's price trips** (D620): the runes' prices refreshed by a trip to the nearest runes' marketplace and back, from the
   button anywhere, before a run whose prices are too old, between two runes when asked, and at every restock; made in code and
   tests on the fake game. Left for later: a run of it in game.
-- **Smithmagic's restock by lots, and start from a saved setup** (D609): a restock only once a rune is out, one lot of its own
+- **Smithmagic's restock by lots, and start from a saved setup** (D621): a restock only once a rune is out, one lot of its own
   size (1, 10 or 100) of each rune of the setup that is out, bought in one trip with the prices; a saved setup started anywhere,
   the item taken to the nearest workshop for it; made in code and tests on the fake game, the forgemagus skills and workshops
   measured on the client and the captures. Left for later: a run of it in game.
-- **The craft and farming pages** (D611): a recipe's cost in exact lots, buy or craft down the tree, profit and the shopping
+- **The craft and farming pages** (D623): a recipe's cost in exact lots, buy or craft down the tree, profit and the shopping
   list; the monsters ranked by their drops' worth over N fights of one of them, the resources and the fights against the
   forecast; made in code and headless drawings. Left for later: the pages run on the client's data and in the running app.
-- **The marketplace's sales volume** (D613): every item's sales history kept by server, asked on price trips, and the farming
+- **The marketplace's sales volume** (D625): every item's sales history kept by server, asked on price trips, and the farming
   page's sales a day and days to sell, flagged past a week; made in code, tests on the fake game and headless drawings. Left
   for later: a trip asking histories in game.
-- **The price trips' three ways** (D614): « Fetch prices », « Fetch all (ignore the cache) » and « Fetch sales histories » on the
-  craft and farming pages, the most valuable first, every item on one trip since D617; made in code, tests on the fake game and headless
+- **The price trips' three ways** (D626): « Fetch prices », « Fetch all (ignore the cache) » and « Fetch sales histories » on the
+  craft and farming pages, the most valuable first, every item on one trip since D629; made in code, tests on the fake game and headless
   drawings. Left for later: a forced and a history-only trip in game.
-- **The craft page's batch** (D615): every craft the filters keep, its cost, sale price, profit, margin and sales,
+- **The craft page's batch** (D627): every craft the filters keep, its cost, sale price, profit, margin and sales,
   sortable by any column; made in code, tests on the test's fixture and headless drawings, timed on the client's catalog. Left
   for later: the tab in the running app on real prices and histories.
-- **The price trips' pace** (D617): no cap a press, a pace chosen in the settings (normal, fast, very fast, 120 ms the least)
+- **The price trips' pace** (D629): no cap a press, a pace chosen in the settings (normal, fast, very fast, 120 ms the least)
   and a stop that brings the character back; made in code, tests on the fake game and headless. Left for later: the faster
   paces in game.
-- **The exo profit** (D618): the equipment's listings read and kept, the « Exos » tab of the craft page and the workspace's
+- **The exo profit** (D630): the equipment's listings read and kept, the « Exos » tab of the craft page and the workspace's
   margin of an exo setup, the chance measured by the player's runs; made in code, tests on the fake game and headless drawings.
   Left for later: the tab in the running app on real listings, the exo chance and the tax measured.
-- **The fight's options in a party** (D620): a bot's fight locked to its in-game party rather than closed, and three settings
+- **The fight's options in a party** (D632): a bot's fight locked to its in-game party rather than closed, and three settings
   for every bot (close, spectators, the party); made in code, tests on the fake game and headless. Left for later: the friend
   joining in game.
-- **Main's 1.4.0 merged** (D622): main's D590 to D602 kept, the branch's decisions renumbered D603 to D621; one « Combats »
+- **Main's 1.4.0 merged** (D634): main's D590 to D602 kept, the branch's decisions renumbered D615 to D633; one « Combats »
   group of four settings (close, spectators, the party, the readiness); main's rooms attacked again given way to the crowded
   rooms' tries; mapping format 32 and pack format 17. Left for later: both published on `client-3.7.14.18`.
 - The project's Claude Code setup: `.claude/`, its hooks tested in `tests/D3B.Hooks.Tests`, and `CLAUDE.md`'s rewrite, done on
@@ -519,6 +520,11 @@ follower) on the same map, the capture of every connection on; a capture's conte
   stay out of the zone's next tours until a level, the subscription or the zaaps known change; since D581 through the activity's
   restarts too, and the map an aggression was lost on stays out until the character is within 20 levels of its highest monster, the owner's choice (D582). Left: seen in game; the automatic
   place weighing a sub-area by the maps the character reaches (status.md).
+- **The keepers who tell a story** (D603), the owner's report of 2026-12-01 (the bot failed to enter the Château Ensablé),
+  measured on their journal and `d3b.db`, made in code and tests: Captain Igloute's questions offer one reply no list names
+  before the door's or the exit's, so the bot left the dialog at the door and at the exit; such a single reply is now taken,
+  12 a talk at most, the owner's choice over the first reply. Left: seen in game; with a key carried his first question
+  offers two unknown replies and still shuts the door.
 - **A master played by hand still leads** (D601), a user's ask for main's last release, the owner's default, made in code and
   tests: the player's hand on a master no longer holds its followers, which copy its walks, change maps after it, join its
   fights and go to the door of the dungeon whose room it stands in; the app still offers its pause, which holds the group as
@@ -528,6 +534,14 @@ follower) on the same map, the capture of every connection on; a capture's conte
   or the keyring in words the pack did not list, so the bot chose no reply and shut the dungeon; the pack of 3.7.14.18,
   extracted again, goes out as format 16. Left: `data-16.pack` published on `client-3.7.14.18` before the app's next release;
   seen in game.
+- **Linux and macOS** (D605), issue #576 (an outside contributor's Linux port on top of v1.4.0), the owner's choice, macOS
+  added: the app and the host run on the three systems, Windows unchanged, ported in steps after the migration to 3.8: the core
+  and a CI job on Linux and macOS first, then the packaging by Velopack on the three systems (an AppImage, a macOS bundle), the release workflow on a runner of each. Left:
+  every step; nothing of the macOS client measured.
+- **The harvest attacks on its way** (D604), the owner's ask of 2026-12-03 for « Balanced jobs » (capture the archmonsters it
+  happens to pass, its path unchanged), made in code and tests: `HarvestSettings.AttackMonsters`, empty by default, a group holding
+  one attacked on the maps the harvest stands on anyway, the AI's odds as a cut, the soul stone worn if asked and kept from the bank;
+  the harvest goes on from that map with its tour as it was. Left: seen in game.
 - **The harvest's safe journeys** (D599), the owner's ask of 2026-11-30 (the harvest of "Balanced jobs" never attacked, on its
   place or on its way), measured on the pack of 3.7.14.18 and the world graph, made in code and tests: the client's aggression
   fields tell no aggressive group from another, so the harvest's journeys go round the sub-areas above the character's level and

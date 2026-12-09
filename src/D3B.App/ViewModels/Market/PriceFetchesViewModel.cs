@@ -6,16 +6,16 @@ using D3B.Bot.Market;
 
 namespace D3B.App.ViewModels.Market;
 
-/// <summary>The three ways the craft and farming pages fetch their items on a price trip: what lacks a price or a history or has an old one, every item again ignoring what is known, and every item's sales history alone (D614).</summary>
+/// <summary>The three ways the craft and farming pages fetch their items on a price trip: what lacks a price or a history or has an old one, every item again ignoring what is known, and every item's sales history alone (D626).</summary>
 /// <remarks>
 /// <para>
 /// A press fetches every item of its way's list on one trip, the items without a price first, then the most valuable; its
-/// tooltip says how many and about how long they take at the pace chosen in the settings (D617).
+/// tooltip says how many and about how long they take at the pace chosen in the settings (D629).
 /// </para>
 /// <para>
 /// One trip at a time: while one goes, the three wait and <see cref="Progress"/> says how many of its items were read so far,
-/// and <see cref="StopCommand"/> ends its reading, the character coming back with what it read (D617); once back, the page
-/// reads again, every price and history the trip read at once (D616).
+/// and <see cref="StopCommand"/> ends its reading, the character coming back with what it read (D629); once back, the page
+/// reads again, every price and history the trip read at once (D628).
 /// </para>
 /// </remarks>
 internal sealed partial class PriceFetchesViewModel : ObservableObject

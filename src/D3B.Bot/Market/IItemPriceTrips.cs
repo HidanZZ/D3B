@@ -2,7 +2,7 @@ using D3B.Bot.Characters;
 
 namespace D3B.Bot.Market;
 
-/// <summary>Sends a character to read the prices or sales histories of any items, through every kind of marketplace they need, in one trip and back (D610, D612, D614, D617).</summary>
+/// <summary>Sends a character to read the prices or sales histories of any items, through every kind of marketplace they need, in one trip and back (D622, D624, D626, D629).</summary>
 public interface IItemPriceTrips
 {
     /// <summary>Tells whether a character can go now.</summary>
@@ -11,12 +11,12 @@ public interface IItemPriceTrips
     /// <returns>Whether it may go.</returns>
     bool CanFetch(CharacterKey character, out string? whyNot);
 
-    /// <summary>Tells how long reading some items takes at the pace the bots have now, the journeys aside: each item's price and history, each answered as fast as the captures measured, then the pace's wait (D617).</summary>
+    /// <summary>Tells how long reading some items takes at the pace the bots have now, the journeys aside: each item's price and history, each answered as fast as the captures measured, then the pace's wait (D629).</summary>
     /// <param name="itemCount">How many items.</param>
     /// <returns>The time, about.</returns>
     TimeSpan DurationOf(int itemCount);
 
-    /// <summary>Goes to the nearest marketplace of each kind that sells the items, nearest first, reads what the mode asks of each item one request at a time at the pace the bots have as it leaves (D617), and comes back once; a marketplace that fails is skipped, the trip going on to the next.</summary>
+    /// <summary>Goes to the nearest marketplace of each kind that sells the items, nearest first, reads what the mode asks of each item one request at a time at the pace the bots have as it leaves (D629), and comes back once; a marketplace that fails is skipped, the trip going on to the next.</summary>
     /// <param name="character">The character.</param>
     /// <param name="itemIds">The items, every one read on the one trip.</param>
     /// <param name="mode">What is read of each item.</param>

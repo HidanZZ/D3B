@@ -1,6 +1,6 @@
 namespace D3B.Bot.Market;
 
-/// <summary>A trip to the runes' marketplace as it goes: where it stands, whether it buys, and the item and count of what it does there (D607, D608, D609).</summary>
+/// <summary>A trip to the runes' marketplace as it goes: where it stands, whether it buys, and the item and count of what it does there (D619, D620, D621).</summary>
 /// <param name="Phase">Where it stands.</param>
 /// <param name="Buys">Whether the trip buys runes, a restock's, rather than only reading their prices.</param>
 /// <param name="Item">The item bought or read now, if any.</param>

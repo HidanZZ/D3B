@@ -142,7 +142,7 @@ public sealed class FightChallengeOfTests
         Assert.Equal(played, FightPlay.Refreshed(played, Fight(), _catalog, Self));
     }
 
-    // The 23 criteria the AI keeps (D466, D497), which a dungeon profile's « Tenter les défis simples » plays for (D633).
+    // The 23 criteria the AI keeps (D466, D497), which a dungeon profile's « Tenter les défis simples » plays for (D645).
     public static TheoryData<string> Supported { get; } =
     [
         "TM=1,0", "Tm<1,0", "TM=m,0&TT=0,0", "SAt0", "TD<2,hc0,hc0", "TD>1,hc0,hc0", "TD>1,hc0,e1", "TD<2,hc0,e1", "TD<2,hc0,whb",
@@ -161,7 +161,7 @@ public sealed class FightChallengeOfTests
         Assert.Equal(500, FightPlay.ChallengeOf(healthy, catalog, ChallengePlay.Easy, false, _noneLeft, Self)?.Id);
         Assert.False(FightPlay.IsEndangered(healthy, Self));
 
-        // D633: the turn would still play for it, but the character's life under 40 % leaves it for the fight.
+        // D645: the turn would still play for it, but the character's life under 40 % leaves it for the fight.
         Assert.Equal(500, FightPlay.ChallengeOf(hurt, catalog, ChallengePlay.Easy, false, _noneLeft, Self)?.Id);
         Assert.True(FightPlay.IsEndangered(hurt, Self));
     }

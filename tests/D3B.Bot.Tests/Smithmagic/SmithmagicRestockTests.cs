@@ -12,7 +12,7 @@ using D3B.Protocol.Game;
 
 namespace D3B.Bot.Tests.Smithmagic;
 
-/// <summary>A run lacking a rune: its line left as it is, or, its setup restocking, out to the runes' marketplace once, one lot of each rune DofusFM may pick that is out bought, no other price read, and back (D607, D608, D609, D623, D626).</summary>
+/// <summary>A run lacking a rune: its line left as it is, or, its setup restocking, out to the runes' marketplace once, one lot of each rune DofusFM may pick that is out bought, no other price read, and back (D619, D620, D621, D635, D638).</summary>
 public sealed class SmithmagicRestockTests : IDisposable
 {
     private const int AmuletUid = TestRuneTrip.AmuletUid;
@@ -86,7 +86,7 @@ public sealed class SmithmagicRestockTests : IDisposable
         var run = bot.StartActivity(activity);
 
         // As on 2026-12-04, the last Rune Po passed: the run stops on the vitality's Pa Vi out, saying so in words the player
-        // acts on, in the run's status, its summary and the journal's line for its end (D625).
+        // acts on, in the run's status, its summary and the journal's line for its end (D637).
         Assert.Equal(ActivityOutcome.Failed, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
 
         var reason = Assert.IsType<ActivityException>(run.Failure).Reason!;
@@ -137,7 +137,7 @@ public sealed class SmithmagicRestockTests : IDisposable
         var (connection, bot) = await TestRuneTrip.InTheWorkshopAsync(play);
 
         // Known at 1,000 a rune: the automatic cap is 1,200. The Pa Vi by 100; the Ra Cha's lot of 1 is set, but a Ra Cha would
-        // always take chance past 20, and the movement's target is 0: neither is bought, though both are out (D623).
+        // always take chance past 20, and the movement's target is 0: neither is bought, though both are out (D635).
         var restock = new RestockSetup { Enabled = true, Lots = Lots((TestPlay.PaVitalityRuneId, 100), (TestPlay.RaChanceRuneId, 1)) };
         var activity = Activity(play, Setup(restock), Known(1_000));
         var run = bot.StartActivity(activity);
@@ -148,7 +148,7 @@ public sealed class SmithmagicRestockTests : IDisposable
         await trip.ToTheMarketplaceAsync();
         await trip.BuyAsync(Listed(1_100, 10_500, 50_000, 0), TestRuneTrip.Added(BoughtUid, TestPlay.PaVitalityRuneId, 100), Carried - 50_000, lot: 100);
 
-        // Then straight back: the runes the bags still hold are not listed (D626). Measured on the owner's capture of
+        // Then straight back: the runes the bags still hold are not listed (D638). Measured on the owner's capture of
         // 4 December 2026, the Padgref ring's restock bought one rune, then read the prices of 18 others.
         await trip.BackAsync(bought: 100);
         await PassFirstRuneAsync(trip, connection);
@@ -173,7 +173,7 @@ public sealed class SmithmagicRestockTests : IDisposable
         var (connection, bot) = await TestRuneTrip.InTheWorkshopAsync(play);
 
         // The bags hold 10 of each rune but the Pa Vi. The Vi bought by a hundred: 10 is under 25 of its lot, topped up. The Cha
-        // and the Pa Cha by 10: 10 is above 2.5, neither bought nor listed (D630).
+        // and the Pa Cha by 10: 10 is above 2.5, neither bought nor listed (D642).
         var restock = new RestockSetup { Enabled = true, Lots = Lots((TestPlay.PaVitalityRuneId, 100), (TestPlay.VitalityRuneId, 100)) };
         var activity = Activity(play, Setup(restock), Known(1_000));
         var run = bot.StartActivity(activity);
@@ -206,7 +206,7 @@ public sealed class SmithmagicRestockTests : IDisposable
         await trip.BuyAsync(Listed(1_100, 10_500, 0, 0), TestRuneTrip.Added(BoughtUid, TestPlay.PaVitalityRuneId, 10), Carried - 10_500);
 
         // Measured on the owner's captures of 3 and 4 December 2026: left in the millisecond the last item stopped being
-        // followed, the marketplace stayed on the client's screen, and the workshop opened over it (D626).
+        // followed, the marketplace stayed on the client's screen, and the workshop opened over it (D638).
         var unfollowed = play.Time.GetUtcNow();
 
         Assert.Equal(new DialogLeaveRequest(), await trip.NextAsync());

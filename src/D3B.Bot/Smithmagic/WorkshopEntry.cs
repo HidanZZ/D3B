@@ -6,7 +6,7 @@ using D3B.Protocol.Game;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>Opening a smithmagic workshop and putting an item in, as the player does: back from a trip to the marketplace, or at the end of the walk to one (D607, D609).</summary>
+/// <summary>Opening a smithmagic workshop and putting an item in, as the player does: back from a trip to the marketplace, or at the end of the walk to one (D619, D621).</summary>
 /// <remarks>
 /// Measured on the first smithmagic capture of 2026-11-29: the player uses the workshop's element with its skill
 /// (<see cref="InteractiveUseRequest"/>), the server opens it (<see cref="WorkshopStartedEvent"/>), then the player puts the
@@ -65,10 +65,10 @@ internal static class WorkshopEntry
             : WorkshopEnd.NotPut;
     }
 
-    /// <summary>Takes the workshop's item back to the bags, the workshop left open for the next (D629).</summary>
+    /// <summary>Takes the workshop's item back to the bags, the workshop left open for the next (D641).</summary>
     /// <remarks>
     /// Not measured: the bank takes an item back with a move of a negative quantity, which the workshop is asked the same way.
-    /// Without the server's answer in time, the caller leaves the workshop instead, which gives the item back as measured (D609).
+    /// Without the server's answer in time, the caller leaves the workshop instead, which gives the item back as measured (D621).
     /// </remarks>
     /// <param name="context">The behavior's context.</param>
     /// <param name="itemUid">The item's own id.</param>

@@ -32,7 +32,7 @@ namespace D3B.Bot.Fights;
 /// character's own turns, its blows or its kills (<see cref="TurnChallenge"/>, D497): the search keeps it while what it costs the turn stays within what
 /// its bonus pays, and once a turn leaves it, it is left for the fight, a turn's challenge being lost then. A fight judged too
 /// risky plays for none, and once the character's life falls under 40 % its challenges are left for the fight, which its
-/// journal notes (D633).
+/// journal notes (D645).
 /// </para>
 /// <para>
 /// A cast the server refuses with an error text is not weighed again this turn, on that cell, and the next turn weighs it anew:
@@ -55,7 +55,7 @@ public static class FightPlay
     // F2 (D510): the turns a spell goes unanswered before it is left out of the fight, the first maybe an answer lost.
     private const int UnansweredTurns = 2;
 
-    // D633: the share of its life, in percent, under which the character leaves the fight's challenges, the fight's safety first.
+    // D645: the share of its life, in percent, under which the character leaves the fight's challenges, the fight's safety first.
     private const int LeastLifeShare = 40;
 
     private static readonly FrozenSet<int> _soulSpells = new[] { SoulCapture.SpellId }.ToFrozenSet();
@@ -167,7 +167,7 @@ public static class FightPlay
                 var play = PlayOf(context);
                 var playedFor = play is ChallengePlay.None || risky || endangered || fight.Challenges.IsEmpty ? null : ChallengeOf(fight, tables.Challenges, play, risky, left, fight.PlayingId ?? self);
 
-                // D633: once the character's life falls under its share, no challenge is worth the risk: they are left for the
+                // D645: once the character's life falls under its share, no challenge is worth the risk: they are left for the
                 // fight, which the journal says once.
                 if (playedFor is { } dropped && IsEndangered(fight, self))
                 {
@@ -251,7 +251,7 @@ public static class FightPlay
             : played;
     }
 
-    /// <summary>Gets whether the character's life fell under the share at which its challenges are left for the fight (D633).</summary>
+    /// <summary>Gets whether the character's life fell under the share at which its challenges are left for the fight (D645).</summary>
     /// <param name="fight">The fight, as the bot knows it.</param>
     /// <param name="characterId">The character, whose life counts even on its summons' turns.</param>
     /// <returns>Whether it holds less than 40 % of its life; false while the server gave none.</returns>
@@ -272,7 +272,7 @@ public static class FightPlay
         return role is not FightRole.Follows && playing == character;
     }
 
-    /// <summary>Gets the options of its team the AI wants set as it places the character, in the order it toggles them (D216, D471, D590, D620, D622).</summary>
+    /// <summary>Gets the options of its team the AI wants set as it places the character, in the order it toggles them (D216, D471, D590, D632, D634).</summary>
     /// <param name="role">The character's role in its group's fight.</param>
     /// <param name="state">The character's state, its in-game party among it.</param>
     /// <param name="conduct">How the host's settings have the AI set up its fights.</param>
@@ -282,7 +282,7 @@ public static class FightPlay
         if (role is FightRole.Follows)
             return [];
 
-        // The owner's report of 2026-12-03 (D620): a player's character in the bot's in-game party, not run by D3B, could not
+        // The owner's report of 2026-12-03 (D632): a player's character in the bot's in-game party, not run by D3B, could not
         // join the fight the bot closed. Locked to the party instead, it keeps strangers out and lets the party in.
         var party = role is FightRole.Alone && conduct.OpensToParty && state.Party?.Members.Any(member => member != state.Key.CharacterId) == true;
         var options = new List<(FightOption Option, bool On)>(3);

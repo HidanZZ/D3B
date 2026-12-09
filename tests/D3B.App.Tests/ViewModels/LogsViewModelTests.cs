@@ -115,7 +115,7 @@ public sealed class LogsViewModelTests : IAsyncDisposable
         Assert.Equal(("Combat gagné", "77 XP · 7 kamas · 1 objet", Tone.Success), (page.Lines[^3].Text, page.Lines[^3].Detail, page.Lines[^3].Tone));
         Assert.Equal(("Combat perdu", "0 XP · 0 kamas · 0 objet", Tone.Danger), (page.Lines[^2].Text, page.Lines[^2].Detail, page.Lines[^2].Tone));
 
-        // D633: the fight's challenges, once the server decided some.
+        // D645: the fight's challenges, once the server decided some.
         Assert.Equal("77 XP · 7 kamas · 1 objet · défis réussis : 1 sur 2", page.Lines[^1].Detail);
     }
 

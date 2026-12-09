@@ -22,7 +22,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace D3B.App.ViewModels.Characters;
 
-/// <summary>The smithmagic workspace of a character's tab, in place of its map while it is in a workshop: the item's setup, the run as it goes, what it costs and buys, its summary once over, and the setups saved (D603, D604, D606, D607, D608).</summary>
+/// <summary>The smithmagic workspace of a character's tab, in place of its map while it is in a workshop: the item's setup, the run as it goes, what it costs and buys, its summary once over, and the setups saved (D615, D616, D618, D619, D620).</summary>
 /// <remarks>
 /// <para>
 /// Read with the character's tab every 250 ms. The setup is made again only when another item, or the language, came; one
@@ -87,7 +87,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasSetup), nameof(ShowsEmpty), nameof(ShowsAway))]
     public partial ItemSetupViewModel? Setup { get; private set; }
 
-    /// <summary>Gets whether the editor shows an item of the bags the queue asked for, not the workshop's (D629).</summary>
+    /// <summary>Gets whether the editor shows an item of the bags the queue asked for, not the workshop's (D641).</summary>
     [ObservableProperty]
     public partial bool IsEditingQueued { get; private set; }
 
@@ -133,24 +133,24 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     [ObservableProperty]
     public partial string RuneCount { get; private set; } = "";
 
-    /// <summary>Gets whether the run is an exo run, whose exo runes are counted (D623).</summary>
+    /// <summary>Gets whether the run is an exo run, whose exo runes are counted (D635).</summary>
     [ObservableProperty]
     public partial bool HasExoTries { get; private set; }
 
-    /// <summary>Gets how many exo runes the exo run passed, and the kamas its runes cost when they are known, said (D623).</summary>
+    /// <summary>Gets how many exo runes the exo run passed, and the kamas its runes cost when they are known, said (D635).</summary>
     [ObservableProperty]
     public partial string ExoTries { get; private set; } = "";
 
-    /// <summary>Gets whether the object in the workshop, or the run's last, has totals from its runs (D627).</summary>
+    /// <summary>Gets whether the object in the workshop, or the run's last, has totals from its runs (D639).</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ResetItemTotalsCommand))]
     public partial bool HasItemTotals { get; private set; }
 
-    /// <summary>Gets the object's totals over its runs, said under its title: its runes, their kamas and its exo tries (D627).</summary>
+    /// <summary>Gets the object's totals over its runs, said under its title: its runes, their kamas and its exo tries (D639).</summary>
     [ObservableProperty]
     public partial string ItemTotals { get; private set; } = "";
 
-    /// <summary>Gets when the object was first and last forged, the time spent and its outcomes, said (D627).</summary>
+    /// <summary>Gets when the object was first and last forged, the time spent and its outcomes, said (D639).</summary>
     [ObservableProperty]
     public partial string ItemTotalsTip { get; private set; } = "";
 
@@ -195,11 +195,11 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     [ObservableProperty]
     public partial string RefreshPricesTip { get; private set; } = "";
 
-    /// <summary>Gets the refresh's label: in the marketplace open, or by a trip to one (D608).</summary>
+    /// <summary>Gets the refresh's label: in the marketplace open, or by a trip to one (D620).</summary>
     [ObservableProperty]
     public partial string RefreshPricesLabel { get; private set; } = "";
 
-    /// <summary>Gets how old the oldest price of the setup's runes is, said, if one is known (D608).</summary>
+    /// <summary>Gets how old the oldest price of the setup's runes is, said, if one is known (D620).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasPriceAge))]
     public partial string PriceAge { get; private set; } = "";
@@ -212,7 +212,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     [ObservableProperty]
     public partial string AwayText { get; private set; } = "";
 
-    /// <summary>Gets the kamas the run's purchases cost, said, apart from the runes used (D607).</summary>
+    /// <summary>Gets the kamas the run's purchases cost, said, apart from the runes used (D619).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasBought))]
     public partial string Bought { get; private set; } = "";
@@ -289,8 +289,8 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
     /// <param name="localizer">The app's texts.</param>
     /// <param name="key">The character.</param>
     /// <param name="toasts">What the app says briefly, if it says.</param>
-    /// <param name="exoDefaults">The chance and roll an exo's profit is reckoned with, the craft page's (D618), or <see langword="null"/> for the defaults.</param>
-    /// <param name="dialogs">The window's dialogs, which a reset of an object's totals is confirmed in (D627), if the app shows them.</param>
+    /// <param name="exoDefaults">The chance and roll an exo's profit is reckoned with, the craft page's (D630), or <see langword="null"/> for the defaults.</param>
+    /// <param name="dialogs">The window's dialogs, which a reset of an object's totals is confirmed in (D639), if the app shows them.</param>
     public SmithmagicWorkspaceViewModel(Localizer localizer, CharacterKey key, Toasts? toasts, ExoDefaults? exoDefaults = null, Dialogs? dialogs = null)
     {
         _localizer = localizer;
@@ -339,7 +339,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         _smithmagic ??= new SmithmagicTables(_tables);
 
         var says = new GameTextFormatter(_localizer, _world, _texts, _tables);
-        // A profile's smithmagic is played by its behavior: the run's panel reads the activity it plays, or last played (D626).
+        // A profile's smithmagic is played by its behavior: the run's panel reads the activity it plays, or last played (D638).
         var run = bot.Bot.Activity is { Activity.Playing: SmithmagicActivity } smithmagic ? smithmagic : null;
 
         _bot = bot.Bot;
@@ -426,7 +426,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         return _tables is not null && _tables.Items.TryGetItem(itemId, out var item) ? item.TypeId : null;
     }
 
-    /// <summary>Shows the setup of an item of the bags in the editor, in place of the workshop's, as the queue asks: its chosen one, or one given, or a new one when it has none (D629).</summary>
+    /// <summary>Shows the setup of an item of the bags in the editor, in place of the workshop's, as the queue asks: its chosen one, or one given, or a new one when it has none (D641).</summary>
     /// <param name="itemId">The item, by its identifier in the client's table.</param>
     /// <param name="uid">The object, whose lines the rows show as it is now.</param>
     /// <param name="setupId">The setup to open, or <see langword="null"/> for its chosen one.</param>
@@ -541,7 +541,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         foreach (var row in setup.Rows)
             row.ShowStock([.. _smithmagic.Catalog.Where(rune => rune.CharacteristicId == row.Characteristic).Select(rune => StockOf(rune, held.GetValueOrDefault(rune.TemplateId), says))]);
 
-        // The runes a run of the setup may pass, as DofusFM picks them for its lines and targets, each its lot and its cap for a restock (D623).
+        // The runes a run of the setup may pass, as DofusFM picks them for its lines and targets, each its lot and its cap for a restock (D635).
         setup.ShowRunes([.. setup.Setup.RunesOf(SmithmagicTables.RangesOf(_tables!, setup.ItemId), _smithmagic.Catalog).Select(rune => (rune, _icons?.Item(rune), says.Item(rune), CapTipOf(rune, says)))]);
     }
 
@@ -625,7 +625,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         };
     }
 
-    // Whether a run of a saved setup may start: the character idle, connected, not fighting, not taken over, running nothing (D609).
+    // Whether a run of a saved setup may start: the character idle, connected, not fighting, not taken over, running nothing (D621).
     private void AllowStart(BotActor bot)
     {
         var block = !bot.IsConnected ? "SetupStartOffline"
@@ -638,7 +638,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
             saved.Allow(block is null, block is null ? _localizer.Format("SetupStartTip", $"{saved.Name} · {saved.SetupName}") : _localizer[block]);
     }
 
-    // Starts a run of a saved setup on the first of its item in the bags, or the one in the workshop, which the run takes to the nearest workshop for it (D609).
+    // Starts a run of a saved setup on the first of its item in the bags, or the one in the workshop, which the run takes to the nearest workshop for it (D621).
     private void StartSaved(SmithmagicSetup setup, string name)
     {
         if (_bot is not { } bot || _tables is null || _setups is null)
@@ -701,7 +701,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         HasRunes = session.Runes > 0;
         RuneCount = session.Runes.ToString("N0", culture);
 
-        // An exo run's exo runes so far, and the kamas its runes cost, beside the runes (D623).
+        // An exo run's exo runes so far, and the kamas its runes cost, beside the runes (D635).
         HasExoTries = session.ExoAttempts > 0 || (run is { IsOver: false } && Setup is { IsExo: true });
         ExoTries = !HasExoTries ? ""
             : session.ExoKamas > 0 ? _localizer.Format("RunExoTriesKamas", session.ExoAttempts.ToString("N0", culture), Kamas(session.ExoKamas))
@@ -759,7 +759,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         }
     }
 
-    // The totals of the object in the workshop, else of the run's last, over its runs, which a reset forgets (D627).
+    // The totals of the object in the workshop, else of the run's last, over its runs, which a reset forgets (D639).
     private void RefreshItemTotals(CharacterState state, SmithmagicSession? session)
     {
         _itemKey = state.Workshop?.Item is { } item ? new SmithmagicItemKey(item.InstanceId, item.TemplateId)
@@ -827,7 +827,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
             destructive: true));
     }
 
-    // The walk of a run started from a saved setup to a workshop for its item, step by step (D609).
+    // The walk of a run started from a saved setup to a workshop for its item, step by step (D621).
     private void RefreshWalk(WorkshopPhase phase)
     {
         var at = (int)phase;
@@ -1047,7 +1047,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         PriceAge = known.MinBy(price => price.SeenAt) is { } oldest ? _localizer.Format("PricesOldest", Ago.Of(_localizer, "PriceSeen", oldest.SeenAt, now)) : "";
     }
 
-    // The item's own craft at the marketplace's prices, small in the header, and with the runes the run spent (D611).
+    // The item's own craft at the marketplace's prices, small in the header, and with the runes the run spent (D623).
     private void RefreshCraftCost()
     {
         if (Setup is not { } setup)
@@ -1069,7 +1069,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         setup.CraftCostTip = _localizer["WorkshopCraftCostTip"];
     }
 
-    // The exo aimed at against the marketplace, beside the craft (D618): the cheapest object with it, what making it costs,
+    // The exo aimed at against the marketplace, beside the craft (D630): the cheapest object with it, what making it costs,
     // the margin, the base's roll and how old the listing is.
     private void RefreshExoProfit()
     {
@@ -1146,7 +1146,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         return _market?.CanRefresh(_key) is true && bot.State.Marketplace?.Sells(RuneMarketplaces.RuneType) is true;
     }
 
-    // The runes the setup shown and every setup saved may pass, each once: those a refresh asks (D623).
+    // The runes the setup shown and every setup saved may pass, each once: those a refresh asks (D635).
     private HashSet<int> RunesToPrice()
     {
         if (_smithmagic is null || _tables is null)
@@ -1163,7 +1163,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
 
         var runes = RunesToPrice();
 
-        // In the marketplace open, at once; in a run, between two runes; else by a trip to the nearest one and back (D608).
+        // In the marketplace open, at once; in a run, between two runes; else by a trip to the nearest one and back (D620).
         if (InPlace(bot) && _market is not null)
         {
             try

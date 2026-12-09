@@ -1,9 +1,9 @@
 namespace D3B.Bot.Market;
 
-/// <summary>What a price trip reads of each item it is given (D614).</summary>
+/// <summary>What a price trip reads of each item it is given (D626).</summary>
 public enum ItemFetchMode
 {
-    /// <summary>Its price, then its sales history unless one younger than 6 hours is known on the bot's server (D613).</summary>
+    /// <summary>Its price, then its sales history unless one younger than 6 hours is known on the bot's server (D625).</summary>
     Prices,
 
     /// <summary>Its price and its sales history, however recent either is.</summary>

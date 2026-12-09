@@ -1,6 +1,6 @@
 namespace D3B.Bot.Market;
 
-/// <summary>A marketplace a trip stops at: its kind, where it may be, and the items whose prices are read there (D610).</summary>
+/// <summary>A marketplace a trip stops at: its kind, where it may be, and the items whose prices are read there (D622).</summary>
 /// <param name="Kind">The kind of marketplace.</param>
 /// <param name="Maps">The maps that hold one, the nearest of which the trip goes to.</param>
 /// <param name="SoldType">An item type the marketplace must sell to be the one sought.</param>

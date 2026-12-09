@@ -1,6 +1,6 @@
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>What making an exo or an overmage of an item costs against what the marketplace sells it for (D618).</summary>
+/// <summary>What making an exo or an overmage of an item costs against what the marketplace sells it for (D630).</summary>
 /// <remarks>
 /// <para>
 /// The cost is a base, the cheapest object of no exo rolled as asked (<see cref="ExoListing.Base"/>), and as many exo runes as

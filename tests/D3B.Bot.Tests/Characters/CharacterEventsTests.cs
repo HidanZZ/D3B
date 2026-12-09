@@ -28,6 +28,26 @@ public sealed class CharacterEventsTests
         return (RelayDirection.FromClient, message);
     }
 
+    // The regeneration's end as client 3.8.2.5's server sends it, measured on report D3B-2VMS-TY's capture (D613): the
+    // points regenerated on field 1, the life on field 2, the most on field 4, nothing on field 3. Built from the numbers,
+    // not from the readable message, so that a wrong number in the .proto fails here.
+    private static LifeRegenEndEvent LifeRegenEndedOnTheWire(int life, int most)
+    {
+        using var stream = new MemoryStream();
+
+        using (var output = new CodedOutputStream(stream, leaveOpen: true))
+        {
+            output.WriteTag(1, WireFormat.WireType.Varint);
+            output.WriteInt32(12);
+            output.WriteTag(2, WireFormat.WireType.Varint);
+            output.WriteInt32(life);
+            output.WriteTag(4, WireFormat.WireType.Varint);
+            output.WriteInt32(most);
+        }
+
+        return LifeRegenEndEvent.Parser.ParseFrom(stream.ToArray());
+    }
+
     /// <summary>A group of monsters on the map, as the server describes it: its main monster, then the others.</summary>
     private static Actor GroupActor(long actorId, int cell, GroupMonster main, params GroupMonster[] others)
     {
@@ -69,7 +89,7 @@ public sealed class CharacterEventsTests
             Server(new ContextDestroyEvent()),
             Server(new ContextCreationEvent { Context = ContextCreationEvent.Types.GameContext.Roleplay }),
             Server(new MapCurrentEvent { MapId = TestPlay.MapId }),
-            Client(new MapInformationRequest { MapId = TestPlay.MapId }),
+            Client(new MapInformationRequest { MapId = (int)TestPlay.MapId }),
             Server(TestPlay.Information(300)),
         ];
     }
@@ -235,17 +255,26 @@ public sealed class CharacterEventsTests
     }
 
     [Fact]
+    public void TheRegenerationsEndAsClient3825sServerWordsItGivesTheLifeAndTheMost()
+    {
+        var state = Apply(_chosen, Server(LifeRegenEndedOnTheWire(life: 300, most: 3_000)));
+
+        Assert.Equal(300, state.Life);
+        Assert.Equal(3_000, state.MaxLife);
+    }
+
+    [Fact]
     public void TheCharacteristicsAreKeptWholeWhicheverWayTheServerGivesThem()
     {
         var stats = new CharacterStats
         {
             Characteristics =
             {
-                new Characteristic { Id = 0, Detailed = new DetailedCharacteristic { Number5 = 1_000, Number7 = 55 } },
-                new Characteristic { Id = 11, Detailed = new DetailedCharacteristic { Number1 = 200 } },
-                new Characteristic { Id = 97, Detailed = new DetailedCharacteristic { Number5 = -300 } },
-                new Characteristic { Id = 1, Usable = new UsableCharacteristic { Number4 = 6, Number2 = 1 } },
-                new Characteristic { Id = 10, Detailed = new DetailedCharacteristic { Number1 = 300, Number3 = 120 } },
+                new Characteristic { Id = 0, Detailed = new DetailedCharacteristic { Base = 1_000, Additional = 55 } },
+                new Characteristic { Id = 11, Detailed = new DetailedCharacteristic { Equipment = 200 } },
+                new Characteristic { Id = 97, Detailed = new DetailedCharacteristic { Base = -300 } },
+                new Characteristic { Id = 1, Usable = new UsableCharacteristic { Base = 6, Equipment = 1 } },
+                new Characteristic { Id = 10, Detailed = new DetailedCharacteristic { Equipment = 300, Context = 120 } },
                 new Characteristic { Id = 29, Value = new CharacteristicValue { Total = 4_000 } },
                 new Characteristic { Id = 40 },
             },

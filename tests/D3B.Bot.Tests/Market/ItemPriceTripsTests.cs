@@ -10,7 +10,7 @@ using Google.Protobuf;
 
 namespace D3B.Bot.Tests.Market;
 
-/// <summary>The prices of any items read on one trip through the nearest marketplace of each kind they need, and back once (D610).</summary>
+/// <summary>The prices of any items read on one trip through the nearest marketplace of each kind they need, and back once (D622).</summary>
 public sealed class ItemPriceTripsTests
 {
     private const int ResourceTypeId = 38;
@@ -121,7 +121,7 @@ public sealed class ItemPriceTripsTests
         // One way back.
         Assert.Equal(new MapChangeRequest { MapId = (int)TestPlay.MapId }, await NextAsync());
         connection.Server(new MapCurrentEvent { MapId = TestPlay.MapId });
-        connection.Client(new MapInformationRequest { MapId = TestPlay.MapId });
+        connection.Client(new MapInformationRequest { MapId = (int)TestPlay.MapId });
         connection.Server(TestPlay.Information(279));
 
         var fetched = await TestWalks.AdvanceUntilDoneAsync(play.Time, going);
@@ -620,7 +620,7 @@ public sealed class ItemPriceTripsTests
         private void Enter(long mapId)
         {
             Entered.Add(mapId);
-            _connection.Client(new MapInformationRequest { MapId = mapId });
+            _connection.Client(new MapInformationRequest { MapId = (int)mapId });
             _connection.Server(_information(mapId));
         }
     }

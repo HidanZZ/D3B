@@ -51,7 +51,7 @@ public sealed class DungeonViewsTests : IAsyncDisposable
 
         using var host = await TestHosts.WithStorageAsync(_play, _directory.Combine("d3b.db"), _game, definition);
 
-        // The owner's « dj noel » as stored before D633: the challenges' option reads off.
+        // The owner's « dj noel » as stored before D645: the challenges' option reads off.
         await host.Services.GetRequiredService<AssetLibrary>().SaveProfileAsync("dj noel", DungeonsModule.ActivityId, """{ "Dungeons": [36], "LifeShare": 55 }""", TestContext.Current.CancellationToken);
 
         var runner = await TestHosts.RunningAsync(host);

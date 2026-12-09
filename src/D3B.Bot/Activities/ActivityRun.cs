@@ -136,7 +136,7 @@ public sealed class ActivityRun
     // character as it finds it: a storage, a dialog or an exchange then left at once, no step of this run having opened it. The
     // same for a walk or a use a stopped run left going (D576): its Sacrieur's next run waited 23 s on a walk the client never
     // confirmed, the stopped harvest no longer there to settle it.
-    // An activity that plays in what the player opened, the smithmagic workshop, is begun in it (D603).
+    // An activity that plays in what the player opened, the smithmagic workshop, is begun in it (D615).
     private async Task<bool> BeginAsync(BotContext context, CancellationToken cancellationToken)
     {
         if (context.State is { IsWalking: true } or { IsUsing: true } or { IsWalkHeld: true } || (context.State.IsInDialog && !Activity.PlaysInOpenDialog))
@@ -273,7 +273,7 @@ public sealed class ActivityRun
                     case Next.Step:
                         // Measured through the app: steps sent one after another went faster than the client showed them. The
                         // client's display time at least, fixed and the owner's to raise, is let pass after each (D154), unless the
-                        // activity says its step needs another, as a smithmagic rune's pace does (D623).
+                        // activity says its step needs another, as a smithmagic rune's pace does (D635).
                         await Task.Delay(Activity.PauseAfterStep(_bot.Delays), _bot.Time, attempt).ConfigureAwait(false);
 
                         continue;

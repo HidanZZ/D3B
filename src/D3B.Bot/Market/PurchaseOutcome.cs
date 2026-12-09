@@ -1,6 +1,6 @@
 namespace D3B.Bot.Market;
 
-/// <summary>How a purchase on the marketplace ended (D607).</summary>
+/// <summary>How a purchase on the marketplace ended (D619).</summary>
 public enum PurchaseOutcome
 {
     /// <summary>The server sold the lot, and said so.</summary>

@@ -170,7 +170,7 @@ internal sealed class JournalLines
         var won = end.Outcome is FightOutcome.Won;
         var gains = string.Join(Separator, Format("JournalExperience", end.Experience), Format("KamasOf", end.Kamas), _localizer.Plural("Objects", end.Objects));
 
-        // D633: the fight's challenges, won of those the server decided.
+        // D645: the fight's challenges, won of those the server decided.
         if (end.ChallengesWon + end.ChallengesLost > 0)
             gains += Separator + Format("JournalChallenges", end.ChallengesWon, end.ChallengesWon + end.ChallengesLost);
 

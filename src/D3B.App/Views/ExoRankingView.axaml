@@ -10,7 +10,7 @@
     <UserControl.Styles>
         <StyleInclude Source="avares://D3B.App/Themes/Panels.axaml" />
     </UserControl.Styles>
-    <!--  Every exo and overmage of the equipment the filters keep, a row each, sorted by any column (D618).  -->
+    <!--  Every exo and overmage of the equipment the filters keep, a row each, sorted by any column (D630).  -->
     <Grid ColumnDefinitions="240,*" ColumnSpacing="12">
         <Border Classes="Tile" VerticalAlignment="Top">
             <StackPanel Spacing="10">
@@ -299,7 +299,7 @@
                             <TextBlock Text="{l:Tr ExoEmpty}" />
                         </StackPanel>
                         <ScrollViewer>
-                            <!--  Only the rows in sight are drawn, as the batch's (D616).  -->
+                            <!--  Only the rows in sight are drawn, as the batch's (D628).  -->
                             <ItemsControl ItemsSource="{Binding Rows}" Name="ExoRows">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>

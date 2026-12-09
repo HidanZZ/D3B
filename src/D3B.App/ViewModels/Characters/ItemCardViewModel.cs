@@ -2,7 +2,7 @@ using Avalonia.Media;
 
 namespace D3B.App.ViewModels.Characters;
 
-/// <summary>An object as the game's tooltip shows it: its picture, its name, its level and type, its set and its effects (D629).</summary>
+/// <summary>An object as the game's tooltip shows it: its picture, its name, its level and type, its set and its effects (D641).</summary>
 internal sealed class ItemCardViewModel
 {
     /// <summary>Gets the item's picture, if the pack holds it.</summary>

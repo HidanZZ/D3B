@@ -4,7 +4,7 @@ using D3B.Bot.Market;
 
 namespace D3B.App.ViewModels.Market;
 
-/// <summary>One way a page fetches its items: what the next press sends the character to read, whether it may go, and why not (D614).</summary>
+/// <summary>One way a page fetches its items: what the next press sends the character to read, whether it may go, and why not (D626).</summary>
 internal sealed partial class PriceFetchViewModel : ObservableObject
 {
     private readonly Func<PriceFetchViewModel, Task> _fetch;
@@ -21,7 +21,7 @@ internal sealed partial class PriceFetchViewModel : ObservableObject
     /// <summary>Gets what the trip reads of each item.</summary>
     public ItemFetchMode Mode { get; }
 
-    /// <summary>Gets the items the next press fetches, every one on one trip (D617).</summary>
+    /// <summary>Gets the items the next press fetches, every one on one trip (D629).</summary>
     public IReadOnlyList<int> Items { get; internal set; } = [];
 
     /// <summary>Gets whether the character may go now.</summary>

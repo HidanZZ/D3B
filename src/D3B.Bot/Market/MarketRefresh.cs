@@ -6,7 +6,7 @@ using D3B.Protocol.Game;
 
 namespace D3B.Bot.Market;
 
-/// <summary>Asks the marketplace a character has open for items' prices, one request at a time, as a player clicking them would (D605).</summary>
+/// <summary>Asks the marketplace a character has open for items' prices, one request at a time, as a player clicking them would (D617).</summary>
 /// <remarks>
 /// <para>
 /// The refresh is a behavior of the character's bot (<see cref="BotActor.RunAsync{T}"/>): as the client does, measured, it stops
@@ -39,14 +39,14 @@ internal sealed class MarketRefresh : IMarketRefresh
         return bot.IsConnected && bot.State.Marketplace is { IsBuying: true };
     }
 
-    /// <summary>Asks the open marketplace for each item's price, one request at a time with the bot's delays, within a behavior; and, if asked, each item's sales history right after its price (D613).</summary>
+    /// <summary>Asks the open marketplace for each item's price, one request at a time with the bot's delays, within a behavior; and, if asked, each item's sales history right after its price (D625).</summary>
     /// <param name="context">The behavior's context.</param>
     /// <param name="itemIds">The items, each once.</param>
     /// <param name="recorded">Counts the prices recorded, kept when the behavior is interrupted.</param>
     /// <param name="asking">Told the index of each item as it is asked, if given.</param>
     /// <param name="history">Tells whether an item's history is wanted, if given: it is asked once the item's price is answered, while the item is still followed, as the player's client asks it.</param>
     /// <param name="histories">Counts the histories answered, if given, kept when the behavior is interrupted.</param>
-    /// <param name="between">How long to let pass after each answer: a price trip's pace, read as it left (<see cref="BotDelays.BetweenMarketRequests"/>, D617), or <see langword="null"/> for the bot's <see cref="BotDelays.BetweenSteps"/> at each wait.</param>
+    /// <param name="between">How long to let pass after each answer: a price trip's pace, read as it left (<see cref="BotDelays.BetweenMarketRequests"/>, D629), or <see langword="null"/> for the bot's <see cref="BotDelays.BetweenSteps"/> at each wait.</param>
     /// <param name="stop">Stops the asking before the next item, the item shown no longer followed, the marketplace left open.</param>
     /// <param name="cancellationToken">The behavior's token.</param>
     /// <returns>How many prices were recorded: the asking stops as the marketplace closes.</returns>

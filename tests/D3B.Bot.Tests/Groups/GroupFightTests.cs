@@ -29,12 +29,12 @@ public sealed class GroupFightTests
 
     private static Characteristic Usable(int id, int left)
     {
-        return new Characteristic { Id = id, Usable = new UsableCharacteristic { Number4 = left } };
+        return new Characteristic { Id = id, Usable = new UsableCharacteristic { Base = left } };
     }
 
     private static Characteristic Detailed(int id, int value)
     {
-        return new Characteristic { Id = id, Detailed = new DetailedCharacteristic { Number7 = value } };
+        return new Characteristic { Id = id, Detailed = new DetailedCharacteristic { Additional = value } };
     }
 
     private static Characteristic Value(int id, long total)
@@ -140,13 +140,25 @@ public sealed class GroupFightTests
         return follower.StartActivity(new FollowActivity(new FollowSettings { Master = TestGroup.Master.ToId() }, play.Bots, play.Tables));
     }
 
+    // The party given before the follower follows: a first step that ran before the follower read it went towards a master
+    // on another map, a request before the party's options, which then came second and third.
+    private static Task InPartyAsync(TestConnection connection, BotActor follower)
+    {
+        connection.Server(TestGroup.Party(TestGroup.PartyId, TestGroup.MasterId, TestGroup.MasterId, TestGroup.FollowerId));
+
+        return TestGroup.StillUntilAsync(() => follower.State.Party?.Id == TestGroup.PartyId, "the follower in its master's party");
+    }
+
     // The follower in its master's party, its options turned off: it follows.
     private static async Task<(TestConnection Connection, BotActor Bot, ActivityRun Run)> FollowingAsync(TestPlay play, int cell)
     {
         var (connection, follower) = await TestGroup.FollowerAsync(play, cell);
+
+        await InPartyAsync(connection, follower);
+
         var run = Follow(play, follower);
 
-        connection.Server(TestGroup.Party(TestGroup.PartyId, TestGroup.MasterId, TestGroup.MasterId, TestGroup.FollowerId));
+        Assert.IsType<PartyAutoOptionOneOffRequest>(await TestGroup.SentAsync(play, connection, 1));
         Assert.IsType<PartyAutoOptionTwoOffRequest>(await TestGroup.SentAsync(play, connection, 2));
 
         return (connection, follower, run);
@@ -448,9 +460,11 @@ public sealed class GroupFightTests
     private static async Task<(TestConnection Master, BotActor MasterBot, TestConnection Follower, BotActor FollowerBot, ActivityRun Run)> FollowedByTheGameAsync(TestPlay play)
     {
         var (masterConnection, master, connection, follower) = await TestGroup.FollowedByTheGameAsync(play, Far, 301);
+
+        await InPartyAsync(connection, follower);
+
         var run = Follow(play, follower);
 
-        connection.Server(TestGroup.Party(TestGroup.PartyId, TestGroup.MasterId, TestGroup.MasterId, TestGroup.FollowerId));
         Assert.IsType<PartyFollowLeaderRequest>(await TestGroup.SentAsync(play, connection, 3));
         connection.Response(new PartyFollowLeaderResponse());
         await TestGroup.SettleAsync(follower);
@@ -778,7 +792,7 @@ public sealed class GroupFightTests
         return toggled;
     }
 
-    // In an in-game party with a player's character D3B does not run, as the owner plays with a friend (D620).
+    // In an in-game party with a player's character D3B does not run, as the owner plays with a friend (D632).
     private static async Task<(TestConnection Connection, BotActor Bot)> WithAFriendAsync(TestPlay play)
     {
         var (connection, bot) = await TestGroup.MasterAsync(play, Far);
@@ -801,7 +815,7 @@ public sealed class GroupFightTests
     [Fact]
     public async Task ACharacterInAPartyWithAPlayerD3BDoesNotRunLocksItsFightToThePartyRatherThanClosingIt()
     {
-        // The owner's report (D620): the friend's client joins the party's fights by itself, which a closed fight refuses.
+        // The owner's report (D632): the friend's client joins the party's fights by itself, which a closed fight refuses.
         await using var play = new TestPlay();
         var (connection, bot) = await WithAFriendAsync(play);
 

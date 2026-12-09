@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace D3B.Bot.Market;
 
-/// <summary>How a trip for items' prices went, back where it started: the prices and sales histories read, and what it left out (D610, D612, D614).</summary>
+/// <summary>How a trip for items' prices went, back where it started: the prices and sales histories read, and what it left out (D622, D624, D626).</summary>
 /// <param name="Recorded">How many items had their prices read.</param>
 /// <param name="Histories">How many items had their sales histories read.</param>
 /// <param name="Skipped">The marketplaces it skipped on the way, and why.</param>

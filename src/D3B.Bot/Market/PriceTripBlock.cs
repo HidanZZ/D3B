@@ -1,6 +1,6 @@
 namespace D3B.Bot.Market;
 
-/// <summary>Why a character cannot go and read the runes' prices now (D608).</summary>
+/// <summary>Why a character cannot go and read the runes' prices now (D620).</summary>
 public enum PriceTripBlock
 {
     /// <summary>No game connection plays the character.</summary>

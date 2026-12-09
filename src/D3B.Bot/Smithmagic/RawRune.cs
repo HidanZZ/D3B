@@ -1,6 +1,6 @@
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>A rune as the game's data describes it, before <see cref="RuneCatalog.BuildOrdinary"/> keeps it or not (D603).</summary>
+/// <summary>A rune as the game's data describes it, before <see cref="RuneCatalog.BuildOrdinary"/> keeps it or not (D615).</summary>
 /// <param name="Id">The rune's item.</param>
 /// <param name="TypeId">The item's type: 78 for an ordinary rune.</param>
 /// <param name="CharacteristicId">The characteristic its first effect raises, or 0.</param>

@@ -1,6 +1,6 @@
 namespace D3B.Data.Recipes;
 
-/// <summary>How an item is crafted, from the client's <c>RecipesDataRoot</c> (D610).</summary>
+/// <summary>How an item is crafted, from the client's <c>RecipesDataRoot</c> (D622).</summary>
 /// <param name="ResultId">The item crafted, one a craft.</param>
 /// <param name="JobId">The profession that crafts it.</param>
 /// <param name="Level">The profession's level the recipe asks for.</param>

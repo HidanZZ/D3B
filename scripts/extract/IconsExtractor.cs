@@ -50,7 +50,7 @@ namespace D3B.Scripts.Extract;
 /// <c>aa/StandaloneWindows64/uiassets_assets_2x</c> holds the characteristics' pictures, coloured, 64 pixels in DXT5, one
 /// sprite each on a texture of its own, named as the client's table of characteristics names each in its <c>asset</c>, such
 /// as <c>tx_vitality</c>: read apart (<see cref="ReadCharacteristics"/>), halved to 32 as the items', keyed by the
-/// characteristic, several characteristics sharing a picture (D606). A picture the bundle lacks is counted and left out:
+/// characteristic, several characteristics sharing a picture (D618). A picture the bundle lacks is counted and left out:
 /// nothing but the smithmagic's lines draws them.
 /// </para>
 /// </remarks>

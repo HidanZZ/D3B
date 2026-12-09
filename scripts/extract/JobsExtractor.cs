@@ -56,7 +56,7 @@ internal static class JobsExtractor
         }
     }
 
-    /// <summary>Reads which smithmagic skill works on each item type: the skills whose <c>isForgemagus</c> is set, by the types of their <c>modifiableItemTypeIds</c> (D609).</summary>
+    /// <summary>Reads which smithmagic skill works on each item type: the skills whose <c>isForgemagus</c> is set, by the types of their <c>modifiableItemTypeIds</c> (D621).</summary>
     /// <remarks>A run finds its workshop by the skill of its item's type: a type of two skills, or one the client lacks, fails the extraction.</remarks>
     public static ForgemagusCatalog ReadForgemagus(ClientInstall client, ItemCatalog items)
     {

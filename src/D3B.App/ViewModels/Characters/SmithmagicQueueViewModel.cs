@@ -18,7 +18,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace D3B.App.ViewModels.Characters;
 
-/// <summary>A character's smithmagic queue: the objects of its bags smithmagic works on, which it queues each with a setup of its item, and the queue the run cycles through, one attempt an object, until each is done (D629).</summary>
+/// <summary>A character's smithmagic queue: the objects of its bags smithmagic works on, which it queues each with a setup of its item, and the queue the run cycles through, one attempt an object, until each is done (D641).</summary>
 /// <remarks>
 /// The queue is saved per character as soon as changed, the run reads it before each attempt: an object added, moved, removed or
 /// given another setup while the run goes on counts from its next attempt. Paused, the queue keeps the object it was at and goes
@@ -100,7 +100,7 @@ internal sealed partial class SmithmagicQueueViewModel : ObservableObject
     [ObservableProperty]
     public partial string DoneCount { get; private set; } = "";
 
-    /// <summary>Gets the kamas their runes cost so far, said (D627).</summary>
+    /// <summary>Gets the kamas their runes cost so far, said (D639).</summary>
     [ObservableProperty]
     public partial string Kamas { get; private set; } = "";
 

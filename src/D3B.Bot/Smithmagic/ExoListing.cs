@@ -3,7 +3,7 @@ using D3B.Bot.Market;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>An equipment item's listing read against its natural lines: each object's roll, exos and overmages, the cheapest object with a stat and the cheapest base to add it to (D618).</summary>
+/// <summary>An equipment item's listing read against its natural lines: each object's roll, exos and overmages, the cheapest object with a stat and the cheapest base to add it to (D630).</summary>
 /// <remarks>
 /// <para>
 /// A line's value is the sum of the object's effects that change its characteristic, a malus's taken away. An exo is a

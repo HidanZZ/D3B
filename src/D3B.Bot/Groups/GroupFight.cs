@@ -13,7 +13,7 @@ namespace D3B.Bot.Groups;
 /// followers, or whose fight the server locked to its party, refuses spectators only and opens a fight the server kept
 /// closed from its last (D471), and a follower in its master's fight, whose team's options are its master's, sets none. Any
 /// other fight, a follower's own such as an aggression on its way, or one of a character out of a party nobody follows, is
-/// the bot's own, which it closes as one alone does, or locks to its in-game party when it is in one with another member (D620).
+/// the bot's own, which it closes as one alone does, or locks to its in-game party when it is in one with another member (D632).
 /// </para>
 /// <para>
 /// A master says it is ready once each follower that joins its fight is placed and ready (D434), or placed when its readiness is the game's (D477): a follower in the master's

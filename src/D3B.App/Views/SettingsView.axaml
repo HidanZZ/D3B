@@ -549,7 +549,7 @@
                                 </Border>
                             </StackPanel>
                         </StackPanel>
-                        <!--  How the AI sets up every bot's fights, from each bot's next fight: closed, spectators, the party, the readiness (D590, D596, D620, D622).  -->
+                        <!--  How the AI sets up every bot's fights, from each bot's next fight: closed, spectators, the party, the readiness (D590, D596, D632, D634).  -->
                         <StackPanel
                             Classes="Group"
                             IsVisible="{Binding IsFightsShown}"
@@ -684,7 +684,7 @@
                                 </Border>
                             </StackPanel>
                         </StackPanel>
-                        <!--  How fast the price trips ask the marketplaces, for the next trip (D617).  -->
+                        <!--  How fast the price trips ask the marketplaces, for the next trip (D629).  -->
                         <StackPanel Classes="Group" IsVisible="{Binding MarketPaceRow.IsShown}">
                             <Grid Classes="GroupTitle">
                                 <TextBlock Classes="GroupTitle" Text="{l:Tr GroupMarketTrips}" />

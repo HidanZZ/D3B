@@ -272,9 +272,9 @@ Tables the first milestone needs, with the fields of their records:
 
 `Job.RecipesDataRoot` holds 4,743 recipes of 15 jobs on client 3.7.14.18, each keyed by the item it crafts: `resultId`,
 `resultNameId`, `resultTypeId`, `resultLevel`, `ingredientIds` and `quantities` paired one to one (24,591 ingredients, none of an
-item the items lack), `jobId` and `skillId`. The pack keeps the item, the job, the level and the ingredients (D610).
+item the items lack), `jobId` and `skillId`. The pack keeps the item, the job, the level and the ingredients (D622).
 `AuctionHousesDataRoot` holds 7 rows, `id`, `typeId` and `allowedQuantities` (1, 10, 100, 1000): no table names the item types
-a marketplace sells, which the server lists as it opens (D610).
+a marketplace sells, which the server lists as it opens (D622).
 
 What the world tables hold, as the pack keeps them (D27, D29):
 
@@ -344,7 +344,7 @@ and 2, 40 and 63 once each; `useRangeInClient` is set on 29 skills, none of the 
 is not measured.
 `elementActionId` is 1 on every harvest. `craftableItemIds` is set on 99 skills, the crafts of step 11.
 
-**Smithmagic** (measured on 3.7.14.18 for D609): six skills have `isForgemagus` set, each listing the item types it works on in
+**Smithmagic** (measured on 3.7.14.18 for D621): six skills have `isForgemagus` set, each listing the item types it works on in
 `modifiableItemTypeIds`: 113 (daggers, swords, hammers, shovels, axes, scythes, lances: types 5, 6, 7, 8, 19, 22, 271), 118
 (bows, wands, staffs: 2, 3, 4), 164 (belts, boots: 10, 11), 166 (hats, cloaks: 16, 17), 168 (amulets, rings: 1, 9) and 351
 (shields: 82); no type has two. The pack keeps them as `jobs/forgemagus`. The hints draw the smithmagic workshops with picture
@@ -510,7 +510,7 @@ them from format 5 (D182).
 | `SpellLevelsDataRoot` | 34,320 | A level's grade, AP, ranges, critical chance, stacks, casts per turn and target, global ones, interval, initial and global cooldowns, the least level, a criterion on states, flags in 16 bits, effects and critical effects, preview zones | Every field, but the 69 levels of no spell |
 | `EffectsDataRoot` | 884 | An effect's characteristic and its operator, category, element, whether it boosts, is active and used in fights, its priority and power rate, its opposite | Those fields and its description |
 | `SpellStatesDataRoot` | 6,377 | A state's flags, effects and spell level | All but its icon |
-| `MonstersDataRoot` | 5,129 | A monster's flags, race, grades, spells and their grades, characteristic ratios, drops, sub-areas, aggression, souls | All but its looks, achievements and aggression's criterion; its `drops` and the sub-areas' monsters apart (D610) |
+| `MonstersDataRoot` | 5,129 | A monster's flags, race, grades, spells and their grades, characteristic ratios, drops, sub-areas, aggression, souls | All but its looks, achievements and aggression's criterion; its `drops` and the sub-areas' monsters apart (D622) |
 | `MonsterRacesDataRoot`, `MonsterSuperRacesDataRoot` | 265, 35 | Races and their super-races | Their names |
 | `BreedsDataRoot`, `BreedRolesDataRoot` | 19, 8 | A breed's points per characteristic, spells and roles; the roles | All but looks and descriptions |
 | `CharacteristicsDataRoot` | 123 | A characteristic's keyword, category and scaling formula | All but its asset |
@@ -520,7 +520,7 @@ them from format 5 (D182).
 | `LuaFormulasDataRoot` | 38 | Formulas in Lua: a monster's characteristics and experience by level, experience tables, a group's bonus, and others of guilds, alliances and seasons | The 4 characteristics name |
 | `SpellTypesDataRoot`, `SpellScriptsDataRoot` | 3,274, 14,934 | Spells' types, named by texts their records write as text; spells' animations | No |
 
-A monster's `drops`, measured on client 3.7.14.18 (D610): 13,567 drops of 2,348 monsters, 3,513 items, each `dropId`,
+A monster's `drops`, measured on client 3.7.14.18 (D622): 13,567 drops of 2,348 monsters, 3,513 items, each `dropId`,
 `monsterId`, `objectId`, `percentDropForGrade1` to `5` in percent, `count`, `criterions`, `hasCriterions` (8,645 set),
 `hiddenIfInvalidCriterions`, `specificDropCoefficient` (a coefficient by grade under a criterion, such as a 0.2 for `ST=2`) and
 `disableDropModificator`. No field gives a prospection threshold. `count` is 63 for 12,916 drops, 1 for 641, 2 and 100 for four
@@ -851,6 +851,152 @@ builds were compared hash by hash, the C# pack's other tables by their counts. N
   field, enum and value as 3.7.13.17's mapping, made with the owner's captures (D364), does: 224 messages and 31 enums,
   three of them paired by their fields or scores where the captures anchored them (`GameMessage`, `GameRequest`,
   `GameEvent`).
+
+## Client 3.8.2.5
+
+Measured on 2026-12-08 (D606), the first step of the 3.8 migration: tools and data. The final client, `Environment=release`,
+built on 2026-12-08 at 14:51 UTC, against 3.7.14.18's pack, `data-16.pack`, table by table with a measuring tool never
+committed that prints a pack's counts. Nothing was captured on this build; the protocol is the next step's,
+[below](#client-3825s-protocol).
+
+- **The installation.** Unity 6000.3.16f1, serialized format 22, Addressables 2.9.1 and IL2CPP metadata version 39, as
+  3.7: Cpp2IL and AssetsTools read it unchanged. 23,969 bundles, 20.7 GiB, against 20,671: `Data` 212 bundles, 104.5 MiB
+  decompressed; `Map/Data` 564 against 596. The texts: 346,485 numbered, identifiers 1 to 1,235,206, and 7,585 keyed,
+  354,070 distinct; 24.3 MiB in French.
+- **The schema**, 172,773 bytes against 170,287, SHA-256 `8b9c2f99…`: 37 connection messages (10 nested) and 8 enums,
+  against 37 and 9; 2,212 game messages (602 nested), 431 enums and 6,384 fields, against 2,175 (580), 423 and 6,302.
+  Cpp2IL lifts only the first 260 bytes of message `kxt`'s static constructor, though no method it knows starts there,
+  and so misses the codecs of its `map<bool, string>`; `schema.cs` takes a map's key or value of a type protobuf writes
+  one way only, `bool` or `string` here, without its codec, and only `kxt`'s map needs it.
+- **A new zone shape**, `Relative`, `c` (99), which the client's `SpellZoneShape` names and no shape behavior class
+  implements. Its zones list up to 494 entries, signed numbers from -24 to 12, no cell of the map. A zone's count of
+  listed cells takes two bytes from pack format 17; zones list 58,075 entries against 19,822. Its geometry is read below.
+- **A variant of six spells**, 743, of no breed (19), where every other variant pairs two spells: left out of the pack,
+  which holds pairs, and named in the extraction's summary. The breeds' variants are 22 each for breeds 1 to 18, 20 and
+  the new 21; 14 of no breed. Its six spells are the Bellaphone's lineages' (below).
+- **The pack**, format 17: 118,163,316 bytes, extracted in 42 s. The rest, table by table:
+
+| Table | 3.7.14.18 | 3.8.2.5 | Note |
+| --- | ---: | ---: | --- |
+| Maps | 17,623 | 15,688 | 1,965 gone, 30 new; none of the gone was a vertex of the graph, 3 had a position |
+| Interactive elements, graphics | 46,490, 3,512 | 45,463, 3,528 | |
+| World graph | 11,373 vertices, 31,001 edges, 31,422 transitions, 628 criteria | 11,498, 31,295, 31,741, 660 | 124 maps more on the graph, none gone |
+| Positions, sub-areas, areas, zaaps | 15,470, 569, 70, 63 | 15,688, 590, 70, 63 | 221 positions new, 3 gone; every map has one |
+| Items, types | 21,622, 236 | 21,877, 238 | |
+| Weapons, their effects | 769, 6,637 | 782, 6,758 | |
+| Effects | 884 | 898 | |
+| Jobs, skills, characteristics | 23, 373, 123 | the same | |
+| Interactives | 457 | 471 | |
+| Spells, levels, effects | 17,006, 34,249, 126,308 | 17,699, 35,502, 131,858 | |
+| Preview zones, spell variants | 468, 431 | 575, 453 | |
+| Spell states | 6,378 | 6,574 | |
+| Monsters, grades, races | 5,135, 26,851, 266 | 5,205, 27,096, 274 | |
+| Breeds, their spells, heads | 19, 418, 38 | 20, 440, 40 | the 20th class |
+| NPCs, replies, questions | 6,487, 64,170, 47,540 | 6,539, 64,906, 48,089 | |
+| Hints | 835 | 843 | |
+| Challenges | 842 | 864 | |
+| Dungeons, rooms, bosses | 187, 763, 141 | 207, 802, 161 | keepers' key and keyring replies the same, 182 and 126 |
+| Icons: items, spells, monsters | 11,764, 862, 1,099 | 11,901, 906, 1,129 | |
+| Worlds, zooms, tiles | 40, 161, 1,250 | 42, 169, 1,296 | |
+
+- **Not compared:** the cells and elements of the maps both builds hold, and the content of the tables beyond their
+  counts.
+
+### The gameplay of 3.8.2.5
+
+Read on 2026-12-08 (D608), the migration's third step, in the client's code (the Dofus repository's `ca`, read only) and
+in the pack of 3.8.2.5; nothing was captured or fought on this build.
+
+- **The `Relative` zone.** `SpellZoneDescr` of shape 99 builds class `dzl` (no hand name), not a shape behavior; the zone
+  then carries shape `;`, custom, so its damage decreases no step (`dzm` with no size). Its listed entries are pairs of
+  coordinates, (x, y) on the map's coordinates from the cell cast on; a last entry without its pair is not read, a cell
+  off the map is dropped. The zone's forced direction is not the cast's, as on other shapes, but the direction its pairs
+  are written for: when it has one (0 to 7) and the cast has one, the pairs turn by quarters, each (x, y) to (-y, x),
+  as many as `Convert.ToInt32(Vector2.SignedAngle(forced, cast) / 90)` modulo 4, rounding half to even; that is, by
+  how many eighths clockwise the cast lies from the forced direction, 0 to 7: 0, 0, 3, 2, 2, 2, 1, 0 quarters. The
+  cast's direction is `of.pdc` from the caster's cell to the cell cast on: along an axis or exactly along a diagonal,
+  east on the same cell, else none, and then the pairs do not turn. `og.pdh` and `og.pdq` are D3B's `MapGeometry`.
+  43 spells' effects use it, 136 distinct zones, none of a breed's spell: monsters' spells (Broyage, Fouettage, Ouragan,
+  Rupture, Dard d'Ivoire...); 7 zones, of three spells, force a direction (1, 2, 5 or 7). Not measured in a fight.
+- **The Bellaphone**, breed 21: 22 spells in 22 pairs, none with a relative zone; of their effects at their last grade,
+  12 ids the engine does not foresee (89, 403, 432, 433, 1075, 1092, 1100, 1106, 1159, 1406, 3793, 4073). Its colour in
+  the studio is new; its 40 heads are the pack's.
+- **The lineages**, `BreedLineages`, 6, ids 4 to 9, all of breed 21. Each gives six spells' levels by its own level, 1 to
+  6 (experience formula 118): at 1 a spell of one grade, its Bellaura (Émeraude, Pourpre, Turquoise, Ocre, Ivoire, Ébène,
+  spells 33262 to 33267, 0 AP, a state and an aura of 2 cells), kept at the levels above; at 2 to 6 the grades 1 to 5 of
+  one spell, the six of variant 743 (33202, 33220, 33214, 33208, 33227, 33233), 6 AP at grade 1 and 4 at grade 5. Every grade of
+  these spells asks the character's level 1 alone. Each lineage's `subEntityLook` (`15@0={9894|…}`) is the Bellaura that
+  follows the character: a look, no fighter. The pack holds the lineages from format 17 (D608).
+- **The Source's dungeons**, 208 to 225, new: Pinacle du Temple, Puits des Ombrâmes, Arène Vitrifiée, Cachette du Vent
+  Voyageur, Archives d'Écorce, Ordalie des Justes, Échos Hiératiques, each twice, at level 190 and in an adventure mode
+  at level 10 (« (Aventure) »), with its own rooms, 1 to 4, and five adventure variants of the Pinacle of one room each.
+  None requires an object or is on the keyring; no field of `DungeonData` names the mode. Their keepers offer no key's
+  reply but « Entrer dans le Puits. », « Entrer dans le Puits (mode aventure). », « Entrer sans tarder dans… » and
+  « Reprendre le Puits où vous l'avez quitté. », which the extraction recognises as no keeper's. The other dungeons'
+  keys are unchanged: 128 dungeons with a key.
+- **Zaaps and banks.** The cost of a teleport is the server's, listed with the destinations; the client's data holds
+  none, and its zaap list no longer sorts by cost (`SortCriteria`: spawn, area, sub-area, coordinates, level). That the
+  taxes are gone is not in the data: D3B's estimate of a teleport's cost (D167) is unchanged until a capture shows it.
+- **The ids D3B hard-codes**, checked one by one in the pack and the texts of 3.8.2.5, every one naming what it named:
+  the nets 32521 to 32530, the taming spells 32260 and 32270 to 32278, race 21, 155 and 183, profession 79 (Éleveur) and
+  state 7109 (`MountCapture`); the food types 12, 33, 37, 42, 49, 69, 79 and 339 (`Food`) and the resource bag's 100;
+  `NpcWays`' maps 153880835, 192416776, 68422145 and 173277701, NPCs 4398 (Portail vers Astrub) and 3464 (Capitaine
+  Nérée) and replies 36977, 36979, 36980, 36982 and 30858; summons 181 and 1011 (`CastRules`); the Forgelance's lance,
+  monster 7139, states 3360, 3361 and 3590, spell 24591; state 3579 (Vertige); effects 50, 51, 1181 and 1183; spell 413;
+  the keyring 10207; the guild chest's interactive 388 and skill 184; the information messages 225 and 1665 (of type 0),
+  266, 267, 268, 285, 356, 654, 655, 656 and 661 (of type 1), each with its 3.7 meaning. The guild chest's graphics
+  70671 was not checked.
+
+### Client 3.8.2.5's protocol
+
+Measured on 2026-12-08 (D607), the 3.8 migration's second step, on the build's schema and its code alone: no capture of
+this build exists yet.
+
+- **The numbers.** Every game message is renamed and its fields renumbered: 3.7's readable numbers fit none of 3.8.2.5's
+  messages. The readable `.proto` files now carry 3.8.2.5's numbers. The connection phase keeps its own; its
+  character's breed is an int32 rather than an enum of 19. The envelope is a oneof of response 1, request 2 and event 3,
+  each with a number and an `Any`, the event's `Any` alone.
+- **Decoys.** 200 fields the client never reads, which `ca proto` marks `decoy`. Several messages also gained a second
+  field of the same type as the one the client reads, which it never touches: the stats event's two characteristics
+  (3 is read), the character selection's two characters (2), an actor's two fighters (2, in the oneof), the buff
+  event's two effects (3).
+- **Pins.** `Pins/3.8.2.5.json` pins 235 readable messages. With them, `mapping.cs -- --without-captures` pairs 277
+  messages and 31 enums, audits 550 fields and 190 values with no failure, and writes `mapping-29.binpb`. Without pins,
+  the structure pairs 91 messages and leaves 185.
+- **Shapes that changed.** `MapInformationRequest`'s map id is an int32. `FightJoinEvent`'s placement time is an int32.
+  `ObjectObtainedEvent`'s origin is an int32. A buff's triggers are a message (`FightTrigger`: a string, a list of
+  strings, a threshold and a list of int32). `HavenBagEnterRequest` gains a `map<string, int32>`, `ObjectSetPositionRequest`
+  a repeated int32, and `ExchangeKamasRequest`'s enum keeps 6 of its 9 values. `ExchangeType` loses value 16.
+  `ContextCreationRequest`, `DialogLeaveRequest`, `MapMovementConfirmRequest`, `ExchangeTransferAllToInventoryRequest`,
+  `PartyStopFollowingRequest` and three of the four automatic options' requests are empty. The attack's options and
+  the fight join's string are gone.
+- **Read in the code.** The bank, the guild's chest and a trade move an object by `kew`: its uid, then a quantity,
+  negative to take it out. The guild chest's move to a tab is another request, `kdl`: tab, uid, quantity. Following
+  the leader's toggle is `iml`, a single bool; `iok` follows one member. The interactive's error is `ixf`, which the
+  client answers with a popup, and its end is `ixc`.
+- **The characteristics.** The client sums a usable or detailed characteristic's six parts without subtracting the
+  part it names `used`. In 3.7, one part already carried the spending as a negative number, so the sum was what was
+  left. 3.8.2.5's server still does (D613).
+- **Guessed, to check on captures:** which int32 of `DetailedCharacteristic` is which part (D3B only sums them),
+  and `PlayerSearch`'s other case; the others were measured (D611, D613, below). Settled by structure alone: the
+  fight's attacker and defender, the turn's duration and round, a challenge's bonus, and who an invitation is to.
+- **The owner's captures** (D609), every bot idle: the mapping with their anchors has 0 conflicts and leaves 0 frames
+  unread; it is `mapping-29.binpb` of the release `client-3.8.2.5`. An idle capture checks none of the guesses above,
+  nor the AP and MP sum; `kew` for the guild chest, `iml` and a party's kick were never seen in a frame. The owner
+  released without them: they are corrected when a bot meets them.
+- **The end of a use** (D611), the first guess a bot met: measured on 12 ends in the captures of two players' reports
+  and one of the owner's, `InteractiveUseEndedEvent` (`ixc`) carries the skill on field 1 and the element on field 3,
+  each equal to the start's every time; field 2 never comes. It still comes 3 s after the start of a harvest, with the
+  object, the weight and the experience. Mapping format 30 reads it so.
+- **A player's fights** (D613), 14 in report D3B-2VMS-TY's capture, measured the fight's guesses. `SequenceStartEvent`
+  (`jxb`) carries its author on field 4, the character's on 455 of 1,816 starts; field 2 never comes, so every author
+  read 0 and no cast counted in the history, which let the AI ask again a spell of one cast a turn. `SequenceEndEvent`'s
+  author is field 3, as read. `LifeRegenEndEvent` (`kwa`) gives the life on field 2 and the most on field 4, never below
+  it; field 3 never comes. `FightTackle`'s list is field 2. Confirmed: the placement's challengers are field 2's list,
+  the 10 cells D3B asked in it; `FightIsTurnReadyEvent`'s fighter is the turn's in 133 of 148; and the AP and MP sum, the
+  server still carrying what was spent as a negative `context`, the sum and `spent` making the character's 11 AP each
+  time, its `base` 7 and `equipment` 4. Mapping format 31 reads them so; replayed with it, D3B's rules foresee the 83
+  casts the server refused (56 casts a turn, 25 intervals, 2 casts on a target).
 
 ## Connection
 

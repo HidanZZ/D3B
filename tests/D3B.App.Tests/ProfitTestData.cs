@@ -23,11 +23,11 @@ using Microsoft.Extensions.Time.Testing;
 namespace D3B.App.Tests;
 
 /// <summary>
-/// The craft and farming pages' world (D611): a headgear of the tailor crafted of wool, leather, a horn and a thread itself
+/// The craft and farming pages' world (D623): a headgear of the tailor crafted of wool, leather, a horn and a thread itself
 /// crafted of wool and a feather, each priced by lots; five monsters in three sub-areas of two areas dropping them; a
 /// character's fights won against gobballs; the jeweller's rings and amulets of levels 150 to 200 and a tailor's belt, the
-/// craft page's batch (D615); their lines, the action, movement, vitality and strength runes and the objects listed of them,
-/// the craft page's exos (D618).
+/// craft page's batch (D627); their lines, the action, movement, vitality and strength runes and the objects listed of them,
+/// the craft page's exos (D630).
 /// </summary>
 internal sealed class ProfitTestData : IDisposable
 {
@@ -272,7 +272,7 @@ internal sealed class ProfitTestData : IDisposable
     }
 
     /// <summary>
-    /// The batch's sales read now (D613), as <see cref="SellTheResources"/> sells: a day's quantity each of the last 30 days and
+    /// The batch's sales read now (D625), as <see cref="SellTheResources"/> sells: a day's quantity each of the last 30 days and
     /// an hour's each of the last three hours; no history of the Sram amulet.
     /// </summary>
     public void SellTheBatch(DateTimeOffset now)
@@ -284,7 +284,7 @@ internal sealed class ProfitTestData : IDisposable
     }
 
     /// <summary>
-    /// The marketplace's sales read now (D613): 590 wools and one leather each of the last 30 days, today's sold by an hour
+    /// The marketplace's sales read now (D625): 590 wools and one leather each of the last 30 days, today's sold by an hour
     /// ago, and 200 wools in each of the last three hours; tofu beaks never sold; no history of the feather.
     /// </summary>
     public void SellTheResources(DateTimeOffset now)
@@ -304,7 +304,7 @@ internal sealed class ProfitTestData : IDisposable
     }
 
     /// <summary>
-    /// The objects listed of the rings and amulets now (D618): the royal ring's action and movement exos, an overmage of
+    /// The objects listed of the rings and amulets now (D630): the royal ring's action and movement exos, an overmage of
     /// vitality, a whole base and a poor one; the Glours ring's action exo and base; the Crackler amulet's action exo and base;
     /// the Tofu ring's base alone; the Gobball amulet's action exo and base; the Sram amulet and the belt never listed.
     /// </summary>
@@ -454,7 +454,7 @@ internal sealed class ProfitTestData : IDisposable
         // The trip goes until the test lets it come back, if it holds it.
         public Task? Back { get; set; }
 
-        // How long an item takes at the bots' pace: the normal pace's, two requests of 60 ms and 0.5 s each (D617).
+        // How long an item takes at the bots' pace: the normal pace's, two requests of 60 ms and 0.5 s each (D629).
         public TimeSpan PerItem { get; set; } = TimeSpan.FromSeconds(1.12);
 
         // The token of the last trip asked, which ends its reading.

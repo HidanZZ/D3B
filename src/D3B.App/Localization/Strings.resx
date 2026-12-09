@@ -4834,7 +4834,7 @@
 Chance of a drop = min(100 %, rate at the grade × prospecting / 100 × (1 + bonus / 100)), nothing under the drop's prospecting threshold.
 Expected over N fights = N × chance, at most N × the most a fight drops.
 Worth = expected × the price of one on the marketplace.
-The rate is the average of the drop's grades unless a grade is chosen (D611).</value>
+The rate is the average of the drop's grades unless a grade is chosen (D623).</value>
   </data>
   <data name="FarmingPerHourTip" xml:space="preserve">
     <value>The worth divided by the hours the fights take, at the character's average fight</value>
