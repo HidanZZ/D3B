@@ -128,7 +128,7 @@ internal sealed class TestRuneTrip
 
     public static MarketItemPricesEvent Listed(int itemId, params long[] prices)
     {
-        return new MarketItemPricesEvent { ItemId = itemId, ItemType = TestPlay.RuneType, Offers = { new MarketOffer { ItemId = itemId, Prices = { prices }, Uid = OfferUid } } };
+        return new MarketItemPricesEvent { Number1 = TestPlay.RuneType, Number3 = itemId, Offers = { new MarketOffer { ItemId = itemId, Prices = { prices }, Uid = OfferUid } } };
     }
 
     /// <summary>The next request past the walks, each walked and confirmed.</summary>
@@ -169,7 +169,7 @@ internal sealed class TestRuneTrip
     /// <summary>A lot listed again, then bought: the server's answers in the capture's order, the request naming the lot's size and its price.</summary>
     public async Task BuyAsync(MarketItemPricesEvent listed, IMessage stack, long kamas, int lot = 10)
     {
-        Assert.Equal(new MarketItemPricesRequest { ItemId = listed.ItemId, Follow = true }, await NextAsync());
+        Assert.Equal(new MarketItemPricesRequest { ItemId = listed.Number3, Follow = true }, await NextAsync());
         _connection.Server(listed);
 
         var buy = Assert.IsType<MarketBuyRequest>(await NextAsync());
@@ -177,8 +177,8 @@ internal sealed class TestRuneTrip
         Assert.Equal((lot, OfferUid, listed.Offers[0].Prices[Array.IndexOf(_lotSizes, lot)]), (buy.Quantity, buy.Uid, buy.Price));
         _connection.Server(new KamasUpdateEvent { Kamas = kamas });
         _connection.Server(stack);
-        _connection.Server(new MarketBuyResultEvent { Uid = OfferUid, Success = true });
-        Assert.Equal(new MarketItemPricesRequest { ItemId = listed.ItemId }, await NextAsync());
+        _connection.Server(new MarketBuyResultEvent { Number1 = OfferUid, Success = true });
+        Assert.Equal(new MarketItemPricesRequest { ItemId = listed.Number3 }, await NextAsync());
     }
 
     /// <summary>A new stack in the bags, as a purchase brings it.</summary>

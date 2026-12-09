@@ -1,5 +1,6 @@
 // Smithmagic: the workshop the player opens and puts an item in, a rune applied to the item and the forge's result (D615).
-// Measured on the owner's capture of 2026-11-29, client 3.7.14.18: a workshop opened twice, 38 runes on 6 items.
+// Measured on the owner's capture of 2026-11-29, client 3.7.14.18: a workshop opened twice, 38 runes on 6 items. The
+// numbers are 3.8.2.5's, read off its client's code against 3.7.14.18's: no capture of 3.8.2.5 measures them (D646).
 syntax = "proto3";
 
 package d3b.game;
@@ -13,8 +14,11 @@ option csharp_namespace = "D3B.Protocol.Game";
 // use names too. Measured on the owner's capture of 2026-11-29 (client 3.7.14.18, D615): it follows the inventory, which
 // the server sends whole (InventoryContentEvent) as the workshop opens and again each time the player ticks or unticks the
 // bank's resources, then holding them too.
+// 3.8.2.5 adds two fields the client never reads.
 message WorkshopStartedEvent {
-  optional int32 skill_id = 1;
+  option (d3b.readable.partial) = true;
+
+  optional int32 skill_id = 3;
 }
 
 // Applies objects of a stack of the workshop's inventory to the item in the smithmagic workshop: a rune, one at a time, as
@@ -28,11 +32,11 @@ message ExchangeObjectUseInWorkshopRequest {
   // True on every request captured; its meaning is not measured.
   bool flag_2 = 2;
 
-  // No capture sets it, nor the fifth.
+  // No capture sets it, nor the fourth.
   int32 number_3 = 3;
 
-  int32 quantity = 4;
-  bool flag_5 = 5;
+  int32 quantity = 5;
+  bool flag_4 = 4;
 }
 
 // The forge's result once a rune was applied: whether the rune's effect landed, and the item as it now is, whole, with the
@@ -40,7 +44,7 @@ message ExchangeObjectUseInWorkshopRequest {
 message SmithmagicResultEvent {
   option (d3b.readable.partial) = true;
 
-  SmithmagicResult result = 1;
+  SmithmagicResult result = 3;
 
   oneof outcome {
     SmithmagicDetails details = 2;
@@ -58,17 +62,17 @@ enum SmithmagicResult {
   SMITHMAGIC_RESULT_VALUE_4 = 4;
 }
 
-// The item once the rune was applied, whole, and its magic pool. The first field, an object too, no capture sets.
+// The item once the rune was applied, whole, and its magic pool. The third field, an object of no field, no capture sets.
 message SmithmagicDetails {
   option (d3b.readable.partial) = true;
 
   // The weight left to spend, as the client shows it, in whole hundredths in the capture.
-  float magic_pool = 2;
+  float magic_pool = 4;
 
   // How the rune changed the pool: kept, gained or lost.
-  optional MagicPoolChange change = 3;
+  optional MagicPoolChange change = 2;
 
-  ObjectItem item = 4;
+  ObjectItem item = 1;
 
   enum MagicPoolChange {
     MAGIC_POOL_CHANGE_UNCHANGED = 0;

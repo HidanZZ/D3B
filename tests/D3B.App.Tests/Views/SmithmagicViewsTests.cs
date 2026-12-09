@@ -794,7 +794,7 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         connection.Server(new InteractiveUsedEvent { ElementId = TestPlay.BushElementId, ActorId = TestPlay.CharacterId, SkillId = 355 });
         connection.Server(new MarketBuyerStartedEvent { Marketplace = new MarketDescriptor { LotSizes = { 1, 10, 100, 1000 }, ItemTypes = { TestPlay.RuneType } } });
 
-        var listed = new MarketItemPricesEvent { ItemId = TestPlay.PaVitalityRuneId, ItemType = TestPlay.RuneType, Offers = { new MarketOffer { ItemId = TestPlay.PaVitalityRuneId, Prices = { 1_100, 10_500, 45_000, 0 }, Uid = 5_269 } } };
+        var listed = new MarketItemPricesEvent { Number1 = TestPlay.RuneType, Number3 = TestPlay.PaVitalityRuneId, Offers = { new MarketOffer { ItemId = TestPlay.PaVitalityRuneId, Prices = { 1_100, 10_500, 45_000, 0 }, Uid = 5_269 } } };
 
         Assert.IsType<MarketItemPricesRequest>(await NextAsync());
         connection.Server(listed);
@@ -810,7 +810,7 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
 
         connection.Server(new KamasUpdateEvent { Kamas = 55_000 });
         connection.Server(new ObjectAddedEvent { Object = new InventoryObject { Item = new ObjectItem { Uid = 600, ItemId = TestPlay.PaVitalityRuneId, Quantity = 100 }, Position = InventoryItem.NotWorn } });
-        connection.Server(new MarketBuyResultEvent { Uid = 5_269, Success = true });
+        connection.Server(new MarketBuyResultEvent { Number1 = 5_269, Success = true });
         Assert.IsType<MarketItemPricesRequest>(await NextAsync());
         await Polling.UntilAsync(() => activity.Session.Purchases.Length > 0);
         Assert.Equal((100, 45_000L), (activity.Session.Purchases.Single().Quantity, activity.Session.KamasBought));

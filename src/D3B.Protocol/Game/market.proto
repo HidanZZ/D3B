@@ -1,6 +1,7 @@
 // The marketplaces (« hôtels de vente »): one opened to buy, an item's offers asked and listed by lot, its sales'
 // history (D617), and a lot bought (D619). Measured on the owner's capture of 2026-11-29, client 3.7.14.18: the runes'
-// marketplace and the resources', 30 items' offers asked, one history, three lots bought.
+// marketplace and the resources', 30 items' offers asked, one history, three lots bought. The numbers are 3.8.2.5's, read
+// off its client's code against 3.7.14.18's: no capture of 3.8.2.5 measures them (D646).
 syntax = "proto3";
 
 package d3b.game;
@@ -31,10 +32,10 @@ message MarketDescriptor {
 
   // The item types it sells, as the client's tables number them: 8 in the runes' marketplace, rune type 78 among them, 68
   // in the resources'.
-  repeated int32 item_types = 1;
+  repeated int32 item_types = 3;
 
   // The lots it sells by, in the order an item's prices list them: 1, 10, 100 and 1000 in both.
-  repeated int32 lot_sizes = 7;
+  repeated int32 lot_sizes = 9;
 }
 
 // Asks the open marketplace for an item's offers, as the player clicking it in the list does, following it; or stops
@@ -49,14 +50,12 @@ message MarketItemPricesRequest {
 
 // An item's offers in the open marketplace: the answer to its request, 60 ms later in the capture.
 message MarketItemPricesEvent {
-  option (d3b.readable.partial) = true;
+  repeated MarketOffer offers = 2;
 
-  repeated MarketOffer offers = 1;
-
-  // The item's type, as the client's tables number it.
-  int32 item_type = 2;
-
-  int32 item_id = 3;
+  // The item's id and its type, one each, as 3.7.14.18 set them: the client reads neither, so which is which is not
+  // measured on 3.8.2.5 (D646). An offer names its item and its type.
+  int32 number_1 = 1;
+  int32 number_3 = 3;
 }
 
 // An offer of the item: its price for each of the marketplace's lots, 0 for a lot nobody sells, its own id, which a
@@ -66,11 +65,11 @@ message MarketItemPricesEvent {
 message MarketOffer {
   option (d3b.readable.partial) = true;
 
-  int32 item_id = 1;
+  int32 item_id = 5;
   repeated int64 prices = 2;
-  int32 uid = 3;
-  int32 item_type = 4;
-  repeated ObjectEffect effects = 5;
+  int32 uid = 1;
+  int32 item_type = 3;
+  repeated ObjectEffect effects = 4;
 }
 
 // Buys a lot of an offer of the open marketplace, as the player clicking a lot's price does (D619). Measured on the owner's
@@ -80,30 +79,13 @@ message MarketOffer {
 // (ObjectQuantityEvent), the weight, a text, then the purchase's result (MarketBuyResultEvent).
 message MarketBuyRequest {
   // The lot's size, as the marketplace lists its lots: 1 and 10 in the player's capture, 100 in the bot's of 2026-11-30.
-  int32 quantity = 1;
-
-  // No capture sets it, nor the fourth and sixth fields.
-  Unmeasured message_2 = 2;
+  int32 quantity = 3;
 
   // The offer's id, as the item's listing gives it.
-  int32 uid = 3;
-
-  int32 number_4 = 4;
+  int32 uid = 1;
 
   // The lot's price, in kamas, as the listing gave it.
-  int64 price = 5;
-
-  optional int64 number_6 = 6;
-
-  message Unmeasured {
-    optional int32 number_1 = 1;
-    int32 number_2 = 2;
-    map<string, int64> map_3 = 3;
-    optional bool flag_4 = 4;
-    int64 number_5 = 5;
-    map<int64, string> map_6 = 6;
-    optional int64 number_7 = 7;
-  }
+  int64 price = 2;
 }
 
 // An offer of the item the client follows changed: after each purchase in the capture, and once with no purchase, the item
@@ -112,18 +94,20 @@ message MarketOfferUpdatedEvent {
   option (d3b.readable.partial) = true;
 
   repeated int64 prices = 1;
-  int32 item_id = 2;
-  int32 item_type = 3;
+  int32 item_id = 3;
+  int32 item_type = 5;
   int32 uid = 4;
 }
 
 // A purchase's result, the last of what answers it: the offer bought from and whether the lot was bought, true for the
-// three of the capture. Its first field, a value of six, no capture sets.
+// three of the capture.
 message MarketBuyResultEvent {
-  option (d3b.readable.partial) = true;
+  bool success = 2;
 
-  int32 uid = 2;
-  bool success = 3;
+  // The offer's id, as 3.7.14.18 set it, and a value of six no capture set, an int32 in 3.8.2.5: the client reads neither,
+  // so which is which is not measured on 3.8.2.5 (D646).
+  int32 number_1 = 1;
+  int32 number_3 = 3;
 }
 
 // Asks the open marketplace for an item's sales of the last day, by hour, and of the last month, by day (D625). Measured: the
@@ -133,24 +117,25 @@ message MarketItemHistoryRequest {
 }
 
 // An item's sales: 21 hours and 30 days in the capture, each with its average price of one. An hour without sales is left out;
-// the days are UTC's, the last today's so far, its quantity the sum of today's hours. Its second field no capture sets.
+// the days are UTC's, the last today's so far, its quantity the sum of today's hours. Its second field no capture sets in
+// 3.7.14.18; 3.8.2.5's client reads it as a third series, which no step reads.
 message MarketItemHistoryEvent {
   option (d3b.readable.partial) = true;
 
-  repeated MarketSales hours = 1;
-  repeated MarketSales days = 3;
+  repeated MarketSales hours = 3;
+  repeated MarketSales days = 2;
 }
 
 // The sales of an item over an hour or a day.
 message MarketSales {
   // The average price of one, in kamas.
-  int64 average_price = 1;
+  int64 average_price = 2;
 
-  int32 item_id = 2;
+  int32 item_id = 3;
 
   // When the period's last sale was, as an ISO 8601 time in UTC to the nanosecond: an hour's matched its day's last.
-  string time = 3;
+  string time = 4;
 
   // How many items were sold, not lots: 2 and 1,053 among the capture's hours.
-  int32 quantity = 4;
+  int32 quantity = 1;
 }

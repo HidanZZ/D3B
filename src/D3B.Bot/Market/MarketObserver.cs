@@ -66,7 +66,7 @@ internal sealed class MarketObserver : IGameObserver
                 _prices.Record(serverId, price, MarketPrices.Lots(listed, _lots.GetValueOrDefault(session) ?? []));
 
                 // The same answer lists an equipment item's objects with their lines: no request more (D630).
-                if (Marketplaces.KindOf(listed.ItemType) is MarketplaceKind.Equipment && MarketPrices.Listing(listed, _lots.GetValueOrDefault(session) ?? [], price.SeenAt) is { } listing)
+                if (Marketplaces.KindOf(listed.Offers[0].ItemType) is MarketplaceKind.Equipment && MarketPrices.Listing(listed, _lots.GetValueOrDefault(session) ?? [], price.SeenAt) is { } listing)
                     _listings.Record(serverId, listing);
 
                 break;

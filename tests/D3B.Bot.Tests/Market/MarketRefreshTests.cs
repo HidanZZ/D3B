@@ -21,7 +21,7 @@ public sealed class MarketRefreshTests
 
     private static MarketItemPricesEvent Listed(int itemId, params long[] prices)
     {
-        return new MarketItemPricesEvent { ItemId = itemId, Offers = { new MarketOffer { Prices = { prices } } } };
+        return new MarketItemPricesEvent { Number3 = itemId, Offers = { new MarketOffer { ItemId = itemId, Prices = { prices } } } };
     }
 
     private static async Task<TimeSpan> AdvanceUntilAsync(TestPlay play, Func<bool> condition)

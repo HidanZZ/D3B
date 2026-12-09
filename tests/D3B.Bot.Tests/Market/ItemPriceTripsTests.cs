@@ -53,7 +53,7 @@ public sealed class ItemPriceTripsTests
 
     private static MarketItemPricesEvent Listed(int itemId, int typeId, params long[] prices)
     {
-        return new MarketItemPricesEvent { ItemId = itemId, ItemType = typeId, Offers = { new MarketOffer { ItemId = itemId, Prices = { prices }, Uid = 1 } } };
+        return new MarketItemPricesEvent { Number1 = typeId, Number3 = itemId, Offers = { new MarketOffer { ItemId = itemId, Prices = { prices }, Uid = 1 } } };
     }
 
     [Fact]

@@ -164,11 +164,9 @@
     { "readable": "d3b.game.MarketItemHistoryEvent", "obfuscated": "ire" },
     { "readable": "d3b.game.MarketSales", "obfuscated": "ire.irc" },
     { "readable": "d3b.game.MarketBuyRequest", "obfuscated": "kbf" },
-    { "readable": "d3b.game.MarketBuyRequest.Unmeasured", "obfuscated": "kbf.kbd" },
     { "readable": "d3b.game.MarketOfferUpdatedEvent", "obfuscated": "kas" },
     { "readable": "d3b.game.MarketBuyResultEvent", "obfuscated": "jzx" },
-    { "readable": "d3b.game.DungeonExitRequest", "obfuscated": "kgy" },
-    { "readable": "d3b.game.DungeonExitRequest.Unmeasured", "obfuscated": "kgy.kgw" }
+    { "readable": "d3b.game.DungeonExitRequest", "obfuscated": "kgy" }
   ],
   "enums": [
     { "readable": "d3b.game.SmithmagicResult", "obfuscated": "kco.kcj" },

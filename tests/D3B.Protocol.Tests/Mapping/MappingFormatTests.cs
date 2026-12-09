@@ -55,7 +55,7 @@ public sealed class MappingFormatTests
         (33, "520defb45a6de3b8d8bec3ff7c4614bb1485e6f134580cb15e32bb0523b78f58"),
 
         // Main's 31, client 3.8.2.5's numbers (D607, D613), with the smithmagic branch's messages pinned for 3.8.2.5 (D646).
-        (34, "d365e3fa0ed14f5d57f4f355e6b71548e70da552c2dbdc72b2562a807f7eb233"),
+        (34, "96c7d6b4860c8e131e8532e7bb19e105b3611d6635e83b693ce1de288209c9c5"),
     ];
 
     private static string Contract()

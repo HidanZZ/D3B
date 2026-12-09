@@ -10,10 +10,10 @@ public sealed class MarketPricesTests
 
     private static MarketItemPricesEvent Listed(int itemId, params long[][] offers)
     {
-        var listed = new MarketItemPricesEvent { ItemId = itemId };
+        var listed = new MarketItemPricesEvent { Number3 = itemId };
 
         foreach (var prices in offers)
-            listed.Offers.Add(new MarketOffer { Prices = { prices } });
+            listed.Offers.Add(new MarketOffer { ItemId = itemId, Prices = { prices } });
 
         return listed;
     }
@@ -86,17 +86,17 @@ public sealed class MarketPricesTests
     {
         return Message(output =>
         {
-            output.WriteTag(10, WireFormat.WireType.Varint);
+            output.WriteTag(8, WireFormat.WireType.Varint);
             output.WriteInt32(actionId);
 
             if (integer is { } value)
             {
-                output.WriteTag(5, WireFormat.WireType.Varint);
+                output.WriteTag(2, WireFormat.WireType.Varint);
                 output.WriteInt32(value);
             }
             else
             {
-                output.WriteTag(8, WireFormat.WireType.LengthDelimited);
+                output.WriteTag(1, WireFormat.WireType.LengthDelimited);
                 output.WriteBytes(ByteString.CopyFrom(8, 3));
             }
         });
@@ -106,7 +106,7 @@ public sealed class MarketPricesTests
     {
         return Message(output =>
         {
-            output.WriteTag(1, WireFormat.WireType.Varint);
+            output.WriteTag(5, WireFormat.WireType.Varint);
             output.WriteInt32(8_253);
 
             foreach (var price in prices)
@@ -115,14 +115,14 @@ public sealed class MarketPricesTests
                 output.WriteInt64(price);
             }
 
-            output.WriteTag(3, WireFormat.WireType.Varint);
+            output.WriteTag(1, WireFormat.WireType.Varint);
             output.WriteInt32(uid);
-            output.WriteTag(4, WireFormat.WireType.Varint);
+            output.WriteTag(3, WireFormat.WireType.Varint);
             output.WriteInt32(1);
 
             foreach (var effect in effects)
             {
-                output.WriteTag(5, WireFormat.WireType.LengthDelimited);
+                output.WriteTag(4, WireFormat.WireType.LengthDelimited);
                 output.WriteBytes(ByteString.CopyFrom(effect));
             }
         });
@@ -134,11 +134,11 @@ public sealed class MarketPricesTests
         {
             foreach (var offer in offers)
             {
-                output.WriteTag(1, WireFormat.WireType.LengthDelimited);
+                output.WriteTag(2, WireFormat.WireType.LengthDelimited);
                 output.WriteBytes(ByteString.CopyFrom(offer));
             }
 
-            output.WriteTag(2, WireFormat.WireType.Varint);
+            output.WriteTag(1, WireFormat.WireType.Varint);
             output.WriteInt32(itemType);
             output.WriteTag(3, WireFormat.WireType.Varint);
             output.WriteInt32(itemId);
