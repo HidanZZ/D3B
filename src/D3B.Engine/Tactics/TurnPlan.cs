@@ -18,4 +18,7 @@ public sealed record TurnPlan(ImmutableArray<TacticAction> Actions, double Score
 
     /// <summary>Gets how many of the ends the search found it weighed against the enemies' reply, ending the turn now among them.</summary>
     public int Replied { get; init; }
+
+    /// <summary>Gets the chance the enemies kill the fighter the side playing protects outright where the plan ends its turn (D650); <see cref="FightJudge.LethalChance"/> or more only when no end the search found was safe.</summary>
+    public double KillChance { get; init; }
 }

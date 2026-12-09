@@ -402,7 +402,18 @@ public static class FightPlay
         await ChooseBonusAsync(context, cancellationToken).ConfigureAwait(false);
 
         var order = (context.State.Fight ?? fight).TurnOrder;
-        var cell = await searches.RunAsync(() => tactics.Place(imagined.Fight, fight.OwnCells, imagined.Knowledge, weights, order), cancellationToken).ConfigureAwait(false);
+        var (cell, killChance) = await searches.RunAsync(
+            () =>
+            {
+                var placed = tactics.Place(imagined.Fight, fight.OwnCells, imagined.Knowledge, weights, order);
+
+                return (placed, tactics.JudgeOf(imagined.Fight, imagined.Knowledge, weights).KillChance(imagined.Fight.With(imagined.Fight.Actor with { Cell = placed })));
+            },
+            cancellationToken).ConfigureAwait(false);
+
+        // No placement cell is out of a kill outright's reach (D650): the placement chose where one is least likely.
+        if (killChance >= FightJudge.LethalChance)
+            FightLog.DeadlyPlacement(context.Log, self, cell, killChance);
 
         if (!await PacedAsync(context, Placing, cancellationToken).ConfigureAwait(false))
             return;
@@ -529,11 +540,21 @@ public static class FightPlay
                 : await searches.RunAsync(() => tactics.Plan(asked.Fight, asked.Knowledge, weights, TurnSearchLimits.Default, refused, keeping), cancellationToken).ConfigureAwait(false);
 
             if (!tamed.Plan.Actions.IsEmpty)
+            {
                 FightLog.Taming(context.Log, self, tamed.Plan.Actions[^1].Cell);
+            }
             else if (!souled.Actions.IsEmpty)
+            {
                 FightLog.SoulCapture(context.Log, self);
+            }
             else
+            {
                 FightLog.Planned(context.Log, self, plan.Actions.Length, plan.Score, plan.Standing, plan.Weighed, (long)plan.Elapsed.TotalMilliseconds);
+
+                // No end the search found is out of a kill outright's reach (D650): the plan ends where one is least likely.
+                if (plan.KillChance >= FightJudge.LethalChance)
+                    FightLog.DeadlyEnd(context.Log, self, plan.KillChance);
+            }
 
             // A turn that breaks a challenge of the turns loses it: it is left for the fight. One the turn kept so far is kept
             // to its end, whatever is left of it to gain.

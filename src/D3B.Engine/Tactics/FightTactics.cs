@@ -60,6 +60,10 @@ public sealed class FightTactics
     // Summons the judge knows before the search brings them take ids no server and no search gives.
     private const long FirstJudgedSummon = -200_000;
 
+    // The summons the judge foresees the enemies bringing take others (D650).
+    private const long FirstForeseenSummon = -300_000;
+    private const double Percent = 100;
+
     private readonly SpellCatalog _spells;
     private readonly SpellStateCatalog _states;
     private readonly MonsterCatalog _monsters;
@@ -398,7 +402,7 @@ public sealed class FightTactics
         ArgumentNullException.ThrowIfNull(fight);
         ArgumentNullException.ThrowIfNull(knowledge);
 
-        return new FightJudge(fight, knowledge, weights, Blows, _actions, Rules, Moves, _states, SummonsOf(fight, knowledge), Bombs, Effects, Imagination);
+        return new FightJudge(fight, knowledge, weights, Blows, _actions, Rules, Moves, _states, SummonsOf(fight, knowledge), Bombs, Effects, Imagination, EnemySummonsOf(fight, knowledge));
     }
 
     /// <summary>Gets the levels a fighter casts: as the knowledge lists them, else, for a summon the search brought, its monster's at its grade.</summary>
@@ -438,6 +442,40 @@ public sealed class FightTactics
                     continue;
 
                 summons.Add((Summons.Of(actor, monster, grade, FirstJudgedSummon - summons.Count, Combatant.NoCell), MonsterSpells.Of(monster.Id, gradeOf)));
+            }
+        }
+
+        return summons;
+    }
+
+    private List<(Combatant Summon, ImmutableArray<SpellLevel> Levels, SpellLevel Spell, double Chance)> EnemySummonsOf(ImaginedFight fight, FightKnowledge knowledge)
+    {
+        // Each summon an enemy's levels may bring next turn, with the chance its effect draws it (D650): Invocation de Cadob'
+        // brings one of three, a third each.
+        var summons = new List<(Combatant, ImmutableArray<SpellLevel>, SpellLevel, double)>();
+        var team = fight.Actor.Team;
+
+        foreach (var enemy in fight.Fighters)
+        {
+            if (!enemy.IsAlive || enemy.Team == team || enemy.Cell is Combatant.NoCell)
+                continue;
+
+            foreach (var level in SpellsOf(fight, enemy, knowledge))
+            {
+                foreach (var effect in _spells.EffectsOf(level))
+                {
+                    if (_actions.Of(effect.EffectId).Kind is not EffectKind.Summon || !_monsters.TryGetMonster(effect.DiceNum, out var monster))
+                        continue;
+
+                    var gradeOf = Math.Clamp(effect.DiceSide, 1, Math.Max(1, (int)monster.GradeCount));
+
+                    if (!_monsters.TryGetGrade(monster.Id, gradeOf, out var grade))
+                        continue;
+
+                    var chance = effect.Random > 0 ? Math.Min(1, effect.Random / Percent) : 1;
+
+                    summons.Add((Summons.Of(enemy, monster, grade, FirstForeseenSummon - summons.Count, Combatant.NoCell), MonsterSpells.Of(monster.Id, gradeOf), level, chance));
+                }
             }
         }
 
@@ -635,7 +673,8 @@ public sealed class FightTactics
                 continue;
 
             var reply = Replies(finalist.End, knowledge, judge);
-            var score = judge.JudgeReplied(reply, NextTurn(reply, later, judge, limits).Gain);
+            // A deadly end is judged where the turn ends, before the enemies reply: the reply imagines no kill outright (D650).
+            var score = judge.JudgeReplied(reply, NextTurn(reply, later, judge, limits).Gain) - judge.DeadlyLoss(finalist.End);
 
             weighed++;
             replied++;
@@ -702,7 +741,7 @@ public sealed class FightTactics
             }
         }
 
-        return (new TurnPlan(chosen.Actions, chosenScore, standingScore, weighed, clock.Elapsed) { KeepsChallenge = challenge is not null && chosen.Keeps, Replied = replied }, chosen.End);
+        return (new TurnPlan(chosen.Actions, chosenScore, standingScore, weighed, clock.Elapsed) { KeepsChallenge = challenge is not null && chosen.Keeps, Replied = replied, KillChance = judge.KillChance(chosen.End) }, chosen.End);
     }
 
     /// <summary>Gets the fight once the fighter playing's summons, then the enemies, played their next turns after its, as greedily as the search imagines them.</summary>

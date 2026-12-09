@@ -1373,3 +1373,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The placement cells on client 3.8.2.5 (D649)
 
 - [D649](decisions/d649-placement-cells-3-8.md#d649-client-3825-sends-the-challengers-placement-cells-first-so-the-readable-protocol-swaps-the-two-lists-numbers) Client 3.8.2.5 sends the challengers' placement cells first, so the readable protocol swaps the two lists' numbers (2026-12-09)
+
+## The kills outright the AI flees (D650)
+
+- [D650](decisions/d650-kill-reach.md#d650-a-spell-that-kills-outright-is-deadly-wherever-it-reaches-next-turn-after-a-walk-a-pull-or-a-summon) A spell that kills outright is deadly wherever it reaches next turn, after a walk, a pull or a summon (2026-12-10)

@@ -33,6 +33,12 @@ internal static partial class FightLog
     [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: plans {Actions} actions, worth {Score:F0} against {Standing:F0} ending now, {Weighed} weighed in {Milliseconds} ms")]
     public static partial void Planned(ILogger logger, long character, int actions, double score, double standing, int weighed, long milliseconds);
 
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Bot {Character}: no placement cell is out of the enemies' kills outright, placed on cell {Cell} where one is least likely, {Chance:P0}")]
+    public static partial void DeadlyPlacement(ILogger logger, long character, int cell, double chance);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Bot {Character}: no end of the turn is out of the enemies' kills outright, the turn ends where one is least likely, {Chance:P0}")]
+    public static partial void DeadlyEnd(ILogger logger, long character, double chance);
+
     [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: tames the wild mount on cell {Cell} for its capture")]
     public static partial void Taming(ILogger logger, long character, int cell);
 

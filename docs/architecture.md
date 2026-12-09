@@ -1656,6 +1656,12 @@ Pure logic with no I/O, in `D3B.Engine`, which references `D3B.Data` for the cel
     its turn's damage, and the blow it strikes next, before the enemies (`FightJudge`, D270); an enemy that would hit it
     hits it half the time. In the reply the character's summons that play strike first, the latest first; of summons drawn
     at random the likeliest alone comes.
+  - `KillReach` (D650), owned by `FightJudge`: the chance the enemies kill a fighter of the side playing outright before
+    it plays again, from the pack's immediate effects of kind `Kill` cast from every cell an enemy walks to, after a pull
+    `Imagination` plays from there, or by a summon an enemy's level may bring on a free cell in its range, weighed by its
+    chance; a pull extends the damage threat too, and a foreseen summon's blows count at once (`FightJudge`). At
+    `FightJudge.LethalChance` or more on the protected fighter, an end costs more than any fight is worth, in the search,
+    after the reply and in the placement; `TurnPlan.KillChance` gives the chance where the plan ends.
   - `ForgelanceLance`: a rule the pack does not hold, measured on the captures, and the AI's only one naming a breed's
     states and monster: a throw takes the lance out of the Forgelance's hand (states 3360 and 3590 ended, 3361 given), so
     that no spell asking it follows that turn (D465); the lance stays on the map, out of its hand, until it dies or a cast

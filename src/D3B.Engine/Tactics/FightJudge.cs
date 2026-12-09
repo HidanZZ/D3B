@@ -57,8 +57,15 @@ namespace D3B.Engine.Tactics;
 /// </remarks>
 public sealed class FightJudge
 {
+    /// <summary>The chance of a kill outright at which a cell is deadly to stand on as a turn ends (D650): the owner's bar, a fifth.</summary>
+    public const double LethalChance = 0.2;
+
     private const double AliveShare = 0.5;
     private const double KillTurns = 1.5;
+
+    // A deadly end costs more than any fight is worth otherwise, so that the AI ends there only when no end is safe, then
+    // where the chance is lowest (D650).
+    private const double Deadly = 1e7;
 
     // Measured (9f3): every bomb's combo rose a level, 20, as its summoner's turn began, from Combo I to Combo XV at most.
     private const int NextCombo = 20;
@@ -94,6 +101,9 @@ public sealed class FightJudge
     private readonly int _actorTurnMovement;
     private readonly ImmutableArray<int> _actorTurnStates;
     private readonly int _rounds;
+    private readonly KillReach? _kills;
+    private readonly JudgeTables? _summonTables;
+    private readonly int _menacedLife;
 
     /// <summary>Initializes a new instance of the <see cref="FightJudge"/> class, from the fight as it stands when the search starts.</summary>
     /// <param name="start">The fight.</param>
@@ -107,8 +117,9 @@ public sealed class FightJudge
     /// <param name="summons">The summons the fighter playing's spells may bring, each with the levels it casts, which the search imagines as it casts them.</param>
     /// <param name="bombs">The Rogue's bombs, whose explosions a bomb alive is worth; none counted when null.</param>
     /// <param name="effects">What casts are foreseen to do, a bomb's explosion among them.</param>
-    /// <param name="imagination">What actions do, for the marks that strike a fighter as its turn begins; none counted when null.</param>
-    public FightJudge(ImaginedFight start, FightKnowledge knowledge, TacticWeights weights, WeaponBlows blows, EffectActions actions, CastRules rules, FightMoves moves, SpellStateCatalog states, IReadOnlyList<(Combatant Summon, ImmutableArray<SpellLevel> Levels)> summons, Bombs? bombs = null, SpellEffects? effects = null, Imagination? imagination = null)
+    /// <param name="imagination">What actions do, for the marks that strike a fighter as its turn begins and the pulls that bring it to an enemy; none counted when null.</param>
+    /// <param name="enemySummons">The summons the enemies' levels may bring next turn, each with the levels it casts, the level that brings it and the chance it does (D650); none foreseen when null.</param>
+    public FightJudge(ImaginedFight start, FightKnowledge knowledge, TacticWeights weights, WeaponBlows blows, EffectActions actions, CastRules rules, FightMoves moves, SpellStateCatalog states, IReadOnlyList<(Combatant Summon, ImmutableArray<SpellLevel> Levels)> summons, Bombs? bombs = null, SpellEffects? effects = null, Imagination? imagination = null, IReadOnlyList<(Combatant Summon, ImmutableArray<SpellLevel> Levels, SpellLevel Spell, double Chance)>? enemySummons = null)
     {
         ArgumentNullException.ThrowIfNull(start);
         ArgumentNullException.ThrowIfNull(knowledge);
@@ -129,6 +140,12 @@ public sealed class FightJudge
         _imagination = imagination;
         _tables = new JudgeTables(start, knowledge, blows, actions, rules, moves, states, summons);
         _odds = new JudgeOdds(_tables, _team);
+
+        var kills = new KillReach(start, knowledge, enemySummons ?? [], blows.Spells, actions, rules, moves, imagination);
+
+        _kills = kills.IsEmpty ? null : kills;
+        _menacedLife = start.Find(_protectedId)?.MaxLife ?? 0;
+        _summonTables = enemySummons is { Count: > 0 } ? new JudgeTables(start, knowledge, blows, actions, rules, moves, states, [.. enemySummons.Select(one => (one.Summon, one.Levels))]) : null;
 
         var turn = knowledge.TurnPoints.TryGetValue(_actorId, out var points) ? points : (start.Actor.ActionPoints, start.Actor.MovementPoints);
 
@@ -172,6 +189,31 @@ public sealed class FightJudge
             return 0;
 
         return _tables.DamageTable[one][other][Math.Clamp(actionPoints, 0, MostPoints)];
+    }
+
+    /// <summary>Gets the chance the enemies kill the fighter the side playing protects outright before it plays again (D650): a spell that kills whatever the life left, cast from where they walk, after a pull, or by a summon they bring.</summary>
+    /// <param name="fight">The fight, as the fighter playing's turn ends.</param>
+    /// <returns>The chance, from 0 to 1; <see cref="LethalChance"/> or more is a deadly end.</returns>
+    public double KillChance(ImaginedFight fight)
+    {
+        ArgumentNullException.ThrowIfNull(fight);
+
+        return KillChance(fight, null);
+    }
+
+    private double KillChance(ImaginedFight fight, IReadOnlySet<long>? threatening)
+    {
+        return _kills is not null && fight.Find(_protectedId) is { } guarded && guarded.Team == _team ? _kills.Chance(fight, guarded, threatening) : 0;
+    }
+
+    /// <summary>Gets what a deadly end costs, the chance of a kill outright at <see cref="LethalChance"/> or more (D650).</summary>
+    /// <param name="fight">The fight, as the fighter playing's turn ends.</param>
+    /// <returns>The cost, 0 for an end that is not deadly.</returns>
+    internal double DeadlyLoss(ImaginedFight fight)
+    {
+        var chance = KillChance(fight, null);
+
+        return chance >= LethalChance ? Deadly * chance : 0;
     }
 
     /// <summary>Judges a fight once the fighter playing's turn ends.</summary>
@@ -372,8 +414,16 @@ public sealed class FightJudge
             worth -= Cost(fighter, known, Effective(fighter));
 
             if (threatened && threatening?.Contains(fighter.Id) != false)
+            {
                 Threaten(fight, fighter, known, feared);
+
+                if (_summonTables is not null && _kills is not null)
+                    ThreatenBySummons(fight, fighter, feared);
+            }
         }
+
+        if (threatened && _kills is not null)
+            worth -= Killing(fight, threatening, feared);
 
         Span<double> sure = stackalloc double[fight.Fighters.Length];
 
@@ -426,7 +476,11 @@ public sealed class FightJudge
         var hardest = known < 0 ? 0 : _tables.Hardest[known];
         var share = _tables.HardestOfAll > 0 ? hardest / _tables.HardestOfAll : 1;
 
-        return ((0.6 + (0.4 * share)) * life) + (KillTurns * hardest) + (0.1 * enemy.MaxLife);
+        // A fighter that kills the protected one outright, or summons one that does, is struck first: each point of its life
+        // weighs more by the chance it kills, its being alive a turn and a half of the protected one's life (D650).
+        var menace = _kills?.MenaceOf(enemy.Id) ?? 0;
+
+        return ((0.6 + (0.4 * share) + (0.4 * menace)) * life) + (KillTurns * hardest) + (KillTurns * menace * _menacedLife) + (0.1 * enemy.MaxLife);
     }
 
     private double AllyWorth(Combatant ally, double life, double weight)
@@ -477,11 +531,22 @@ public sealed class FightJudge
                 continue;
 
             var landing = _tables.Lands(fight, enemy, known, ally, Math.Max(0, enemy.MovementPoints));
+            var damage = landing is 0 ? 0 : _tables.Turns(known, enemy, target, ally, landing)[Math.Clamp(enemy.ActionPoints, 0, MostPoints)];
 
-            if (landing is 0)
+            // A pull brings the fighter within reach of what the enemy has left to strike with (D650).
+            if (_kills is not null)
+            {
+                foreach (var pulled in _kills.Pulls(fight, enemy, ally))
+                {
+                    var after = _tables.Lands(pulled.Fight, pulled.Caster, known, pulled.Target, Math.Max(0, pulled.Caster.MovementPoints));
+
+                    if (after is not 0)
+                        damage = Math.Max(damage, _tables.Turns(known, pulled.Caster, target, pulled.Target, after)[Math.Clamp(pulled.Caster.ActionPoints, 0, MostPoints)]);
+                }
+            }
+
+            if (damage <= 0)
                 continue;
-
-            var damage = _tables.Turns(known, enemy, target, ally, landing)[Math.Clamp(enemy.ActionPoints, 0, MostPoints)];
 
             if (damage > best)
             {
@@ -505,6 +570,81 @@ public sealed class FightJudge
         {
             feared[hit] += best;
         }
+    }
+
+    private void ThreatenBySummons(ImaginedFight fight, Combatant summoner, Span<double> feared)
+    {
+        // Each summon the enemy may bring plays right after it, as it was summoned (D650): it strikes the fighter it hurts most
+        // from the worst free cell its summoner reaches, weighed by the chance it comes.
+        foreach (var foreseen in _kills!.SummonsOf(summoner.Id))
+        {
+            var known = _summonTables!.IndexOf(foreseen.Summon);
+
+            if (known < 0 || _summonTables.Levels[known].Length is 0)
+                continue;
+
+            var best = 0.0;
+            var hit = -1;
+
+            foreach (var cell in _kills.Placements(fight, summoner, foreseen.Spell))
+            {
+                var placed = foreseen.Summon with { Cell = cell };
+
+                for (var index = 0; index < fight.Fighters.Length; index++)
+                {
+                    var ally = fight.Fighters[index];
+                    var target = _summonTables.IndexOf(ally);
+
+                    if (!ally.IsAlive || ally.Team != _team || ally.Cell is Combatant.NoCell || target < 0 || _summonTables.DamageTable[known][target].Length is 0)
+                        continue;
+
+                    var landing = _summonTables.Lands(fight, placed, known, ally, Math.Max(0, placed.MovementPoints));
+
+                    if (landing is 0)
+                        continue;
+
+                    var damage = _summonTables.Turns(known, placed, target, ally, landing)[Math.Clamp(placed.ActionPoints, 0, MostPoints)];
+
+                    if (damage > best)
+                    {
+                        best = damage;
+                        hit = index;
+                    }
+                }
+            }
+
+            if (hit >= 0)
+                feared[hit] += foreseen.Chance * best;
+        }
+    }
+
+    private double Killing(ImaginedFight fight, IReadOnlySet<long>? threatening, Span<double> feared)
+    {
+        // A kill outright takes the fighter whatever its life (D650): the protected one's deadly end costs more than any fight
+        // is worth, another ally's is feared as its whole life, a lesser chance as that share of it.
+        var lost = 0.0;
+
+        for (var index = 0; index < fight.Fighters.Length; index++)
+        {
+            var ally = fight.Fighters[index];
+
+            if (!ally.IsAlive || ally.Team != _team || ally.Cell is Combatant.NoCell)
+                continue;
+
+            var chance = _kills!.Chance(fight, ally, threatening);
+
+            if (chance <= 0)
+                continue;
+
+            if (chance < LethalChance)
+                feared[index] += chance * Effective(ally);
+            else if (ally.Id == _protectedId)
+                lost += Deadly * chance;
+            else
+                feared[index] = Math.Max(feared[index], Effective(ally));
+        }
+
+        return lost;
     }
 
     private double Approach(ImaginedFight fight)

@@ -79,6 +79,12 @@ public sealed class EffectActions
         [406] = new(EffectKind.DispelSpell, EffectElement.None, 0),
         [132] = new(EffectKind.Dispel, EffectElement.None, 0),
         [141] = new(EffectKind.Kill, EffectElement.None, 0),
+
+        // The pack's texts (D650): « Tue la cible et remplace par l'invocation » and « Tue le joueur et le transforme en
+        // fantôme » kill whatever the life left, as 141 does.
+        [405] = new(EffectKind.Kill, EffectElement.None, 0),
+        [2796] = new(EffectKind.Kill, EffectElement.None, 0),
+        [4023] = new(EffectKind.Kill, EffectElement.None, 0),
         [1009] = new(EffectKind.Detonate, EffectElement.None, 0),
         [783] = new(EffectKind.PushToCell, EffectElement.None, 0),
         [50] = new(EffectKind.Carry, EffectElement.None, 0),
