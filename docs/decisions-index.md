@@ -1381,3 +1381,8 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The smithmagic overmage (D651)
 
 - [D651](decisions/d651-smithmagic-overmage.md#d651-a-setups-line-may-aim-past-its-items-maximum-as-far-as-the-games-101-of-weight-allows-and-the-run-then-tries-that-lines-normal-rune-as-an-exo-run-tries-its-own) A setup's line may aim past its item's maximum, as far as the game's 101 of weight allows, and the run then tries that line's normal rune as an exo run tries its own (2026-12-10)
+
+## Client 3.8.3.7 (D652, D653)
+
+- [D652](decisions/d652-client-3-8-3-7.md#d652-client-3837-measured-against-3825-and-its-stale-world-graph-given-the-maps-zones-and-doors) Client 3.8.3.7, measured against 3.8.2.5, and its stale world graph given the maps' zones and doors (2026-12-10)
+- [D653](decisions/d652-client-3-8-3-7.md#d653-3837-mapped-from-3825s-pins-without-its-own-captures-and-the-app-targets-it) 3.8.3.7 mapped from 3.8.2.5's pins without its own captures, and the app targets it (2026-12-10)

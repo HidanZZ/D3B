@@ -135,7 +135,7 @@ internal static class ExtractCommand
         // Everything is read and checked before the pack is opened, so that a client the extractor misreads leaves no file.
         var reading = Stopwatch.StartNew();
         var maps = MapsExtractor.Read(client);
-        var graph = WorldExtractor.ReadGraph(client);
+        var graph = WorldExtractor.Reconcile(WorldExtractor.ReadGraph(client), maps);
         var effects = EffectsExtractor.Read(client);
         var (items, weapons, itemEffects, itemSets) = ItemsExtractor.Read(client, effects);
         var jobs = JobsExtractor.Read(client, items);

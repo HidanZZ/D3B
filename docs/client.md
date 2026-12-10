@@ -24,7 +24,8 @@ summons for session 9f2 ([the game, summoned](client-game.md#the-game-summoned))
 9f3 ([the game, bombed](client-game.md#the-game-bombed), [the game, placed](client-game.md#the-game-placed)). Client 3.7.13.17, built on
 2026-11-03, was measured against it the same day, its pack, schema and mapping beside 3.7.12.12's
 ([Client 3.7.13.17](#client-371317)), and client 3.7.14.18, built on 2026-11-16, against 3.7.13.17 on 2026-11-17
-([Client 3.7.14.18](#client-371418)).
+([Client 3.7.14.18](#client-371418)); client 3.8.3.7, built on 2026-12-10, against 3.8.2.5 the same day
+([Client 3.8.3.7](#client-3837)).
 Dofus Remastered's `docs/client.md`, in `vendor/Dofus`,
 measures much more of the same client for drawing it: maps' graphics, effects, shaders, characters.
 
@@ -198,6 +199,8 @@ What an element is, the server says (above). Measured for session 6b on 31 captu
 15; 97.6% of maps have one. The extractor checks that every vertex's zone is a walkable cell's zone of its map. On the 864 maps of the
 pack of 3.7.13.17 that hold several, zones are almost always parts of the map one cannot walk between (10 pairs of zones joined by a path
 among those tried), and 3,673 (element, zone) pairs on 607 maps have walkable neighbours in another zone only (D424).
+Client 3.8.3.7 ships maps its graph was not made from again: the extractor first gives the graph the maps' zones and
+elements, then checks it ([Client 3.8.3.7](#client-3837), D652).
 
 **Transitions.** Four types occur, powers of two, one per transition. The client's code may know others, such as
 zaaps; none is in the graph, and the extractor fails on one.
@@ -1000,6 +1003,57 @@ this build exists yet.
   server still carrying what was spent as a negative `context`, the sum and `spent` making the character's 11 AP each
   time, its `base` 7 and `equipment` 4. Mapping format 31 reads them so; replayed with it, D3B's rules foresee the 83
   casts the server refused (56 casts a turn, 25 intervals, 2 casts on a target).
+
+## Client 3.8.3.7
+
+Measured on 2026-12-10 (D652, D653), against 3.8.2.5: `scripts/inspect.cs`, the extraction, the schema and mapping tools,
+Cytrus's manifests of both builds, 3.8.2.5's data tables and French texts fetched from Cytrus and dumped beside 3.8.3.7's,
+and 3.8.2.5's published `data-17.pack` beside a pack of 3.8.3.7 written by the same extractor (main's, at `ab3ffc0f`),
+compared table by table and record by record by throwaway readers that print counts and ids only. The final client,
+`Environment=release`, built on 2026-12-10 at 14:56 UTC. Nothing was captured on this build.
+
+- **The installation.** Unity 6000.3.16f1, serialized format 22, Addressables 2.9.1 and IL2CPP metadata version 39, as
+  3.8.2.5. Cytrus lists 23,972 bundles, 20.7 GiB, against 23,969: three more map effects' masks. The installation measured
+  holds 21,932, 9.4 GiB on disk, without the maps' textures of 2x and 4x: `Data` 212 bundles, 104.6 MiB decompressed;
+  `Map/Data` 564. 3,381 files differ from 3.8.2.5's, among them every data bundle, 126 of `Map/Data`, the texts,
+  `GameAssembly.dll` and the metadata. The texts: 346,490 numbered against 346,485, 18 new and 13 gone, none of
+  3.8.2.5's changed in French.
+- **The protocol** (D653): the schema is 3.8.2.5's byte for byte, 172,773 bytes, SHA-256 `8b9c2f99…`. With
+  `Pins/3.8.3.7.json`, 3.8.2.5's pins carried over, the mapping made from pins and structure alone pairs every message,
+  field, enum and value as 3.8.2.5's made with the owner's four game captures of that build: 296 messages, 597 fields, 33
+  enums and 198 values, no failure, the same JSON but its client version. `mapping-35.binpb`, 18,415 bytes.
+- **The data tables.** 19 of the client's 211 tables differ once their references' ids are set aside: items, recipes,
+  monsters, spells and their levels, spell pairs, dungeons, challenges, NPCs and their messages, sub-areas, the maps'
+  information and coordinates, quests, achievements' objectives, random drops, signs and the haven bag's furniture. The
+  effects, spell states, item types and sets, professions and skills, interactives, hints, breeds and their lineages,
+  information messages and the rest are the same.
+- **The pack**, format 18: 118,466,953 bytes, extracted in 55 s. Table by table, against 3.8.2.5's by the same extractor:
+
+| Table | 3.8.2.5 | 3.8.3.7 | Changed |
+| --- | ---: | ---: | --- |
+| Maps | 15,688 | 15,686 | 2 gone, none on the graph; 64 with other cells, 8 with other elements; 59 of the 68 in La Source (area 104) |
+| Interactive elements, graphics | 45,463, 3,528 | 45,465, 3,530 | 7 elements gone, 9 new, 1 moved; none of both builds drawn otherwise |
+| World graph, in the client | 11,498 vertices, 31,295 edges, 31,741 transitions, 660 criteria | the same | the same bytes, not made again for the maps |
+| World graph, in the pack | the same | 11,496, 31,288, 31,734, 660 | 1 vertex renumbered, 2 dropped, 5 doors dropped (below) |
+| Positions, sub-areas, areas, zaaps | 15,688, 590, 70, 63 | 15,686, 590, 70, 63 | the 2 gone maps' positions |
+| Items, types | 21,877, 238 | the same | 3 renamed; the possible effects of 18 items, 34719 to 34736, rolled otherwise; 12 prices |
+| Weapons, their effects | 782, 6,758 | the same | 19 effects rolled otherwise |
+| Recipes | 4,768 | the same | 18 with other quantities |
+| Spells, levels, effects | 17,699, 35,502, 131,858 | 17,701, 35,510, 131,882 | 55 changed, 2 new; of the breeds' 440, one Bellaphone spell |
+| Monsters, grades | 5,205, 27,096 | the same | 31 changed |
+| Dungeons, challenges, NPCs | 207, 864, 6,539 | the same | 11 dungeons' lobby flag; a challenge's description; a question's text |
+
+- **The world graph.** The client's graph is 3.8.2.5's, but 64 of its maps were exported again: cells no path reached
+  made unwalkable, the zone left numbered 1, and doors given new ids. Three vertices name a zone no walkable cell holds
+  any more: map 196086800's only vertex, zone 5, whose 24 cells are now its zone 1, and zone 2 of 241964552 and
+  244058377, whose 6 and 1 cells are gone. Five doors of La Source, all skill 184, name an element their map no longer
+  holds, a new one standing on it or near. The extraction failed on them; it now renumbers the first, drops the two
+  others with their edges and the five doors, 7 edges in all, and says so (D652).
+- **The ids D3B hard-codes**, checked by the tables that hold them: the effects (50, 51, 141, 405, 1181, 1183, 2796,
+  2892, 4023 and the runes' characteristics), spell states (3360, 3361, 3579, 3590, 7109), item types, professions and
+  skills (79, 168, 184, 355), interactives (318, 388), hints and information messages are the same tables. The spells
+  (413, 24591, 32260, 32270 to 32278, the lineages'), monsters (181, 1011, 7139), items (10207, 29469, the nets 32521 to
+  32530, the runes), `NpcWays`' maps, NPCs and replies, and dungeon 36 are none of those that changed.
 
 ## Connection
 

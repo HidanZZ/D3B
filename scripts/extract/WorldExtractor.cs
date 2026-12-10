@@ -221,6 +221,93 @@ internal static class WorldExtractor
         };
     }
 
+    /// <summary>Gives the graph the maps' zones and elements where the client ships maps its graph was not made from again.</summary>
+    /// <remarks>
+    /// Client 3.8.3.7 changed the cells or elements of maps without remaking its world graph (client.md, "Client 3.8.3.7"):
+    /// cells no path reaches made unwalkable, the zone left numbered 1, and doors given new ids. A vertex whose zone no
+    /// walkable cell holds any more takes the map's one zone left when it was the map's only vertex, else is dropped with
+    /// its edges; an interactive transition whose element the map no longer holds is dropped, since no bot can use it.
+    /// A map the maps lack is left to <see cref="Check"/>, which fails on it.
+    /// </remarks>
+    public static WorldGraph Reconcile(WorldGraph graph, IReadOnlyList<MapData> maps)
+    {
+        var byId = maps.ToDictionary(map => map.Id);
+        var vertices = graph.Vertices.Span;
+        var kept = new List<WorldVertex>(vertices.Length);
+        var indices = new int[vertices.Length];
+        var renumbered = 0;
+
+        for (var i = 0; i < vertices.Length; i++)
+        {
+            var vertex = vertices[i];
+
+            if (!byId.TryGetValue(vertex.MapId, out var map) || ZoneIsOn(map, vertex.Zone))
+            {
+                indices[i] = kept.Count;
+                kept.Add(vertex);
+                continue;
+            }
+
+            var alone = (i == 0 || vertices[i - 1].MapId != vertex.MapId) && (i == vertices.Length - 1 || vertices[i + 1].MapId != vertex.MapId);
+            var zones = WalkableZones(map);
+
+            if (alone && zones.Count == 1)
+            {
+                indices[i] = kept.Count;
+                kept.Add(new WorldVertex(vertex.MapId, zones.Single()));
+                renumbered++;
+            }
+            else
+            {
+                indices[i] = -1;
+            }
+        }
+
+        var edges = new List<WorldEdge>(graph.Edges.Length);
+        var transitions = new List<WorldTransition>(graph.Transitions.Length);
+        var doors = 0;
+
+        foreach (var edge in graph.Edges.Span)
+        {
+            var (from, to) = (indices[edge.From], indices[edge.To]);
+
+            if (from < 0 || to < 0)
+                continue;
+
+            var first = transitions.Count;
+
+            foreach (var transition in graph.TransitionsOf(edge))
+            {
+                if (transition.Type is WorldTransitionType.Interactive && byId.TryGetValue(vertices[edge.From].MapId, out var source) && !source.TryGetInteractive(transition.ElementId, out _))
+                    doors++;
+                else
+                    transitions.Add(transition);
+            }
+
+            if (transitions.Count > first)
+                edges.Add(new WorldEdge(from, to, first, transitions.Count - first));
+        }
+
+        Console.WriteLine($"World graph against the maps: {renumbered:N0} vertices given their map's one zone left, {vertices.Length - kept.Count:N0} dropped with a zone no walkable cell holds; {doors:N0} interactive transitions dropped with an element their map no longer holds, {graph.Edges.Length - edges.Count:N0} edges with them");
+
+        return renumbered == 0 && kept.Count == vertices.Length && doors == 0
+            ? graph
+            : new WorldGraph(kept.ToArray(), edges.ToArray(), transitions.ToArray(), graph.Criteria);
+    }
+
+    private static HashSet<int> WalkableZones(MapData map)
+    {
+        var zones = new HashSet<int>();
+
+        foreach (var cell in map.Cells.Span)
+        {
+            if (cell.Properties.HasFlag(MapCellProperties.Walkable))
+                zones.Add(cell.Zone);
+        }
+
+        return zones;
+    }
+
     /// <summary>Holds the graph and the atlas against the maps, failing on what contradicts what the extractor measured.</summary>
     public static void Check(WorldGraph graph, WorldAtlas atlas, IReadOnlyList<MapData> maps)
     {

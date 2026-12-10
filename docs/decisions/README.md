@@ -220,3 +220,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [The placement cells on client 3.8.2.5 (D649)](d649-placement-cells-3-8.md): 1 decision, 3 KB.
 - [The kills outright the AI flees (D650)](d650-kill-reach.md): 1 decision, 5 KB.
 - [The smithmagic overmage (D651)](d651-smithmagic-overmage.md): 1 decision, 5 KB.
+- [Client 3.8.3.7 (D652, D653)](d652-client-3-8-3-7.md): 2 decisions, 5 KB.
