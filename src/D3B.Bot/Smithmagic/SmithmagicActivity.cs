@@ -205,6 +205,12 @@ public sealed class SmithmagicActivity : BotActivity
         return Math.Clamp(milliseconds, (int)LeastAfterRune.TotalMilliseconds, (int)MostAfterRune.TotalMilliseconds);
     }
 
+    // The first line the setup takes past its maximum that has not reached its target, if any (D651).
+    private static LinePlan? OvermageOf(StrategySnapshot snapshot, IReadOnlyList<LinePlan> plans)
+    {
+        return plans.FirstOrDefault(plan => plan.Overmage is { } target && snapshot.ValueOf(plan.CharacteristicId) < target);
+    }
+
     private static ImmutableArray<ActivityLine> LinesOf(SmithmagicSetup setup, IReadOnlyList<NaturalRange> ranges, IReadOnlyDictionary<int, int> values)
     {
         var lines = setup.Lines.Select(line =>
@@ -349,12 +355,16 @@ public sealed class SmithmagicActivity : BotActivity
                 return true;
             case StrategyDone done:
                 {
+                    // Nothing left to do: an overmage run's lines are past their targets, as an exo run's has its exo (D651).
+                    var overmaged = exo is null ? plans.LastOrDefault(plan => plan.Overmage is not null)?.CharacteristicId : null;
                     var ended = exo is { } found
                         ? GameText.Of(SmithmagicTexts.Text("EndedExo"), GameTextValue.Characteristic(found), GameTextValue.Number(Runes))
-                        : GameText.Of(SmithmagicTexts.Text("EndedDone"), GameTextValue.Number(Runes));
+                        : overmaged is { } reached
+                            ? GameText.Of(SmithmagicTexts.Text("EndedOvermage"), GameTextValue.Characteristic(reached), GameTextValue.Number(Runes))
+                            : GameText.Of(SmithmagicTexts.Text("EndedDone"), GameTextValue.Number(Runes));
 
                     SmithmagicLog.Over(context.Log, state.Key.CharacterId, Runes, done.Reason);
-                    Ends(exo is null ? SmithmagicEnd.Done : SmithmagicEnd.ExoFound, exo);
+                    Ends(exo is not null ? SmithmagicEnd.ExoFound : overmaged is not null ? SmithmagicEnd.OvermageReached : SmithmagicEnd.Done, exo ?? overmaged);
                     Show(Shown(before, reading), ended, ended);
 
                     return false;
@@ -469,11 +479,36 @@ public sealed class SmithmagicActivity : BotActivity
         // The last ten runes, newest first, as the workspace lists them.
         _recent = [new ActivityRecent(change, GameText.Of(SmithmagicTexts.Text("Outcome" + outcome)), outcome is not ForgeOutcome.EC), .. _recent.Take(9)];
 
-        var exoAdded = exo is { } exoLine ? RecordExo(item, exoLine, action.IsExo, action.IsExo && after.Snapshot.ValueOf(exoLine) > 0, spentBefore, passedAt) : null;
+        // The exo's or the overmage's run counts each rune, its tries those of its own rune, kept apart by their line: an exo's
+        // is never a natural line of the item, an overmage's always is (D651).
+        var overmage = OvermageOf(action.Snapshot, plans);
+        var lucky = action.IsExo || action.IsOvermage;
+        var luckyFound = action.IsExo
+            ? after.Snapshot.ValueOf(exo!.Value) > 0
+            : action.IsOvermage && after.Snapshot.ValueOf(action.CharacteristicId) >= overmage!.Overmage;
+        var exoAdded = (exo ?? overmage?.CharacteristicId) is { } luckyLine ? RecordExo(item, luckyLine, lucky, luckyFound, spentBefore, passedAt) : null;
 
         _items?.Add(new SmithmagicItemKey(item.InstanceId, item.TemplateId), passed, sinceLast, exoAdded);
 
-        if (action.IsExo && exo is { } line && after.Snapshot.ValueOf(line) > 0)
+        // An overmage reached, the next one, if any, is tried for; the last one ends the run as an exo found does.
+        if (action.IsOvermage && luckyFound && OvermageOf(after.Snapshot, plans) is null)
+        {
+            var reached = GameText.Of(SmithmagicTexts.Text("EndedOvermage"), GameTextValue.Characteristic(action.CharacteristicId), GameTextValue.Number(Runes));
+
+            SmithmagicLog.OvermageReached(context.Log, now.Key.CharacterId, Runes, action.CharacteristicId);
+            Ends(SmithmagicEnd.OvermageReached, action.CharacteristicId);
+            Show(Shown(after, reading), applied, reached);
+
+            if (!IsQueued(item))
+                return false;
+
+            Finish(context, item.InstanceId);
+            _pause = PauseOf(setup, context.Delays);
+
+            return true;
+        }
+
+        if (action.IsExo && luckyFound && exo is { } line)
         {
             var found = GameText.Of(SmithmagicTexts.Text("EndedExo"), GameTextValue.Characteristic(line), GameTextValue.Number(Runes));
 
@@ -490,11 +525,12 @@ public sealed class SmithmagicActivity : BotActivity
             return true;
         }
 
-        // An exo rune that did not take ends the object's attempt: the cycle goes on with the next (D641).
-        if (action.IsExo && IsQueued(item))
+        // An exo or overmage rune that did not take ends the object's attempt: the cycle goes on with the next (D641, D651).
+        if (lucky && IsQueued(item))
             _attempted = true;
 
-        if (setup.Run is SmithmagicRun.Standard && setup.StopOnDrop is not DropStop.Never)
+        // An overmage's failures take from its lines by design: only its budgets stop it, as an exo run's (D651).
+        if (setup.Run is SmithmagicRun.Standard && setup.StopOnDrop is not DropStop.Never && !plans.Any(plan => plan.Overmage is not null))
         {
             var watched = (int)setup.StopOnDrop;
 
@@ -916,7 +952,14 @@ public sealed class SmithmagicActivity : BotActivity
         if (snapshot.Snapshot is not { } read)
             return snapshot.Pause!;
 
-        var decision = DofusFm.Choose(read, reading.Plans, _smithmagic!.Catalog);
+        // An overmaged line at its maximum or past it is the overmage's, not one DofusFM pays for; until every overmage is
+        // reached, the reliquat is kept, as it takes an overmage rune's failure before any line (D651).
+        var overmage = OvermageOf(read, reading.Plans);
+        var lines = reading.Plans.Where(plan => plan.Overmage is null || read.ValueOf(plan.CharacteristicId) < plan.NaturalMax).ToList();
+        var decision = DofusFm.Choose(read, lines, _smithmagic!.Catalog, keepPool: overmage is not null);
+
+        if (decision is StrategyDone && overmage is not null)
+            return DofusFm.ChooseOvermage(read, overmage, reading.Plans, _smithmagic.Catalog);
 
         // Once nothing is left to raise, an exo run applies its rune until the item has the line.
         return decision is StrategyDone && reading.Exo is { } exo ? DofusFm.ChooseExo(read, exo, _smithmagic.Catalog) : decision;

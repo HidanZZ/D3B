@@ -20,10 +20,12 @@ public sealed class SmithmagicQueueTests : IDisposable
     private const int Third = 903;
     private const int Plain = 904;
     private const int ActionRuneUid = 508;
+    private const int ChanceRuneUid = 504;
     private const long ActionRunePrice = 40_000;
 
     private static readonly Guid _exoId = Guid.NewGuid();
     private static readonly Guid _standardId = Guid.NewGuid();
+    private static readonly Guid _overmageId = Guid.NewGuid();
 
     private readonly TemporaryDirectory _directory = new();
     private readonly TestItemPrices _prices = new();
@@ -42,6 +44,9 @@ public sealed class SmithmagicQueueTests : IDisposable
         // Two setups of the amulet: its lines at their targets then an exo of the action point; its lines to their targets alone.
         _setups.Save(new SmithmagicSetup { Id = _exoId, Name = "Exo PA", ItemId = TestPlay.AmuletId, Lines = [new() { Characteristic = 11, Floor = 20 }, new() { Characteristic = 13, Floor = 20 }], Run = SmithmagicRun.Exo, Exo = ExoTarget.ActionPoints, RefreshPrices = false });
         _setups.Save(new SmithmagicSetup { Id = _standardId, Name = "Standard", ItemId = TestPlay.AmuletId, Lines = [new() { Characteristic = 11, Floor = 20 }, new() { Characteristic = 13, Floor = 20 }], RefreshPrices = false });
+
+        // The amulet's chance, 20 at most, taken to 22: an overmage, tried once its lines are done (D651).
+        _setups.Save(new SmithmagicSetup { Id = _overmageId, Name = "Overmage", ItemId = TestPlay.AmuletId, Lines = [new() { Characteristic = 11, Floor = 20 }, new() { Characteristic = 13, Floor = 22 }], RefreshPrices = false });
     }
 
     public void Dispose()
@@ -49,12 +54,12 @@ public sealed class SmithmagicQueueTests : IDisposable
         _directory.Dispose();
     }
 
-    private static ObjectItem Amulet(int uid, int vitality = 20, bool exo = false)
+    private static ObjectItem Amulet(int uid, int vitality = 20, bool exo = false, int chance = 20)
     {
         var item = new ObjectItem { Uid = uid, ItemId = TestPlay.AmuletId, Quantity = 1 };
 
         item.Effects.Add(new ObjectEffect { ActionId = TestPlay.VitalityEffect, Integer = vitality });
-        item.Effects.Add(new ObjectEffect { ActionId = TestPlay.ChanceEffect, Integer = exo ? 14 : 20 });
+        item.Effects.Add(new ObjectEffect { ActionId = TestPlay.ChanceEffect, Integer = exo ? 14 : chance });
 
         if (exo)
             item.Effects.Add(new ObjectEffect { ActionId = TestPlay.ActionEffect, Integer = 1 });
@@ -170,6 +175,51 @@ public sealed class SmithmagicQueueTests : IDisposable
         Assert.Equal(
             new[] { (2, 2 * ActionRunePrice), (3, 3 * ActionRunePrice), (2, 2 * ActionRunePrice) },
             new[] { First, Second, Third }.Select(uid => _items.Find(new SmithmagicItemKey(uid, TestPlay.AmuletId))!).Select(totals => (totals.ExoAttempts, totals.KamasSpent)));
+    }
+
+    // One chance rune on the object in the workshop, an overmage's try, which takes or not.
+    private async Task OvermageAsync(TestPlay play, TestConnection connection, int uid, int chance, bool takes)
+    {
+        Assert.Equal(new ExchangeObjectUseInWorkshopRequest { Uid = ChanceRuneUid, Flag2 = true, Quantity = 1 }, await NextAsync(play, connection));
+        connection.Server(Result(takes ? SmithmagicResult.Success : SmithmagicResult.Failure, Amulet(uid, chance: takes ? chance + 1 : chance)));
+    }
+
+    [Fact]
+    public async Task TwoOvermageObjectsAreTriedOnceEachInTurnUntilEachReachesItsTarget()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await BesideTheWorkshopAsync(play, Amulet(First), Amulet(Second));
+
+        Queue(bot, Entry(First, _overmageId), Entry(Second, _overmageId));
+
+        var activity = Activity(play);
+        var run = bot.StartActivity(activity);
+
+        // First round: the first's rune fails, the second's takes, 21 of 22.
+        await PutInAsync(play, connection, null, Amulet(First));
+        await OvermageAsync(play, connection, First, 20, takes: false);
+        await PutInAsync(play, connection, First, Amulet(Second));
+        await OvermageAsync(play, connection, Second, 20, takes: true);
+
+        // Second round: one try each again, the second reaching its target.
+        await PutInAsync(play, connection, Second, Amulet(First));
+        await OvermageAsync(play, connection, First, 20, takes: true);
+        await PutInAsync(play, connection, First, Amulet(Second, chance: 21));
+        await OvermageAsync(play, connection, Second, 21, takes: true);
+
+        // Third round: the first alone reaches its own.
+        await PutInAsync(play, connection, Second, Amulet(First, chance: 21));
+        await OvermageAsync(play, connection, First, 21, takes: true);
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+        Assert.Equal(_sent, connection.Sent.Count);
+        Assert.Equal(SmithmagicEnd.QueueDone, activity.Session.End);
+        Assert.All(_queues.Of(bot.State.Key).Entries, entry => Assert.Equal(SmithmagicQueueStatus.Done, entry.Status));
+
+        // Each object's tries, kept as the chance's runs of the amulet, apart from its exos.
+        Assert.Equal([3, 2], new[] { First, Second }.Select(uid => _items.Find(new SmithmagicItemKey(uid, TestPlay.AmuletId))!.ExoAttempts));
+        Assert.Equal(new ExoRate(2, 5, 2), _runs.RateOf(TestPlay.AmuletId, 13));
+        Assert.Null(_runs.RateOf(TestPlay.AmuletId, 1));
     }
 
     [Fact]

@@ -83,7 +83,8 @@ public sealed record SmithmagicSetup
         return new RuneLine { Characteristic = range.CharacteristicId, Floor = range.Minimum + ((maximum - range.Minimum) / 2) };
     }
 
-    /// <summary>Reads the setup against the item's lines now: a line a rune raises and no malus, in the item's order, its saved target kept within its range, else its default.</summary>
+    /// <summary>Reads the setup against the item's lines now: a line a rune raises and no malus, in the item's order, its saved target kept within its range or the overmage the game lets it reach, else its default.</summary>
+    /// <remarks>An exo run keeps each line within its maximum; an overmage asked past what the game allows is lowered to it, line by line (D651).</remarks>
     /// <param name="ranges">The item's natural lines.</param>
     /// <param name="catalog">The ordinary runes.</param>
     /// <returns>The setup, a line each.</returns>
@@ -94,16 +95,44 @@ public sealed record SmithmagicSetup
 
         var raised = catalog.Select(rune => rune.CharacteristicId).ToHashSet();
         var saved = Lines.GroupBy(line => line.Characteristic).ToDictionary(lines => lines.Key, lines => lines.First());
-        var lines = ranges.Where(range => raised.Contains(range.CharacteristicId) && range.Minimum >= 0).Select(range =>
+        var eligible = ranges.Where(range => raised.Contains(range.CharacteristicId) && range.Minimum >= 0).ToList();
+        var lines = eligible.Select(range =>
         {
-            var maximum = range.Maximum == 0 ? range.Minimum : range.Maximum;
+            var most = Run is SmithmagicRun.Exo ? MaximumOf(range) : Overmage.MostOf([], range.CharacteristicId, ranges, catalog);
 
             return saved.TryGetValue(range.CharacteristicId, out var line)
-                ? line with { Floor = Math.Clamp(line.Floor, 0, maximum) }
+                ? line with { Floor = Math.Clamp(line.Floor, 0, most) }
                 : DefaultOf(range);
-        });
+        }).ToArray();
+
+        // Each lowering leaves the lines before it more room: once every line is read, the setup is one the game allows.
+        for (var index = 0; index < lines.Length; index++)
+        {
+            if (lines[index].Floor > MaximumOf(eligible[index]))
+                lines[index] = lines[index] with { Floor = Math.Min(lines[index].Floor, Overmage.MostOf(lines, lines[index].Characteristic, ranges, catalog)) };
+        }
 
         return this with { Lines = [.. lines] };
+    }
+
+    /// <summary>Gets the most a line's target may be, the other lines' as they are: its maximum, or for a standard run the overmage the game lets it reach (D651).</summary>
+    /// <param name="characteristic">The line.</param>
+    /// <param name="ranges">The item's natural lines.</param>
+    /// <param name="catalog">The ordinary runes.</param>
+    /// <returns>The most its target may be.</returns>
+    /// <exception cref="ArgumentException">The item has no such line.</exception>
+    public int MostFloorOf(int characteristic, IReadOnlyList<NaturalRange> ranges, IReadOnlyList<RuneDefinition> catalog)
+    {
+        ArgumentNullException.ThrowIfNull(ranges);
+        ArgumentNullException.ThrowIfNull(catalog);
+
+        if (Run is not SmithmagicRun.Exo)
+            return Overmage.MostOf(Lines, characteristic, ranges, catalog);
+
+        if (!ranges.Any(range => range.CharacteristicId == characteristic))
+            throw new ArgumentException($"Item has no line of characteristic {characteristic}", nameof(characteristic));
+
+        return MaximumOf(ranges.First(range => range.CharacteristicId == characteristic));
     }
 
     /// <summary>Gets the setup made for another item, such as another of the same type: what it says of each line the other has, its run, exo, stops, pace and restock, the other's lines read as <see cref="Reconcile"/> reads them.</summary>
@@ -144,5 +173,10 @@ public sealed record SmithmagicSetup
         var exo = SmithmagicTexts.Resources.GetString("SetupExo" + Exo, culture) ?? Exo.ToString();
 
         return string.Format(culture, SmithmagicTexts.Resources.GetString("SetupExo", culture) ?? "Exo {0}", exo);
+    }
+
+    private static int MaximumOf(NaturalRange range)
+    {
+        return range.Maximum == 0 ? range.Minimum : range.Maximum;
     }
 }

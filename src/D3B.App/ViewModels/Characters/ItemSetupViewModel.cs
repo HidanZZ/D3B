@@ -164,8 +164,13 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
 
     /// <summary>Gets whether the run is an exo.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsStandard))]
+    [NotifyPropertyChangedFor(nameof(IsStandard), nameof(HasDropStop))]
     public partial bool IsExo { get; private set; }
+
+    /// <summary>Gets whether a line's target is past its natural maximum, an overmage the run tries for as an exo (D651).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasDropStop))]
+    public partial bool HasOvermage { get; private set; }
 
     /// <summary>Gets the pace chosen.</summary>
     [ObservableProperty]
@@ -237,6 +242,9 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
     /// <summary>Gets whether the run is a standard one.</summary>
     public bool IsStandard => !IsExo;
 
+    /// <summary>Gets whether a line's drop may stop the run: a standard run's, but for an overmage's, whose failures take from its lines by design (D651).</summary>
+    public bool HasDropStop => IsStandard && !HasOvermage;
+
     /// <summary>Gets whether a saved setup was changed and not saved again: the run still reads the one saved.</summary>
     public bool HasUnsavedChanges => IsSaved && IsDirty;
 
@@ -270,6 +278,7 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
         Fill(setup);
         IsSaved = saved is not null;
         _reading = false;
+        Limits();
         IsDirty = saved is null || !Same(saved, setup);
         ListSetups();
         Count();
@@ -494,8 +503,23 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
         if (_reading)
             return;
 
+        Limits();
         IsDirty = Saved is not { } saved || !Same(saved, Setup);
         Count();
+    }
+
+    // Each line's most, the others as they are: a target past it, such as once an exo run is chosen, is lowered (D651).
+    private void Limits()
+    {
+        var setup = Setup;
+
+        foreach (var row in Rows)
+        {
+            if (row.Limit(setup.MostFloorOf(row.Characteristic, _ranges, _catalog), IsExo))
+                setup = setup with { Lines = [.. Rows.Select(each => each.Line)] };
+        }
+
+        HasOvermage = Rows.Any(row => row.IsOvermageTarget);
     }
 
     private void Count()
@@ -661,6 +685,7 @@ internal sealed partial class ItemSetupViewModel : ObservableObject
         Fill(read);
         IsSaved = saved;
         _reading = false;
+        Limits();
         IsDirty = !saved || !Same(setup, read);
 
         if (saved)

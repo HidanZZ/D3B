@@ -21,6 +21,9 @@ internal static partial class SmithmagicLog
     [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: smithmagic over after {Runes} runes, the exo of characteristic {Characteristic} found")]
     public static partial void ExoFound(ILogger logger, long character, int runes, int characteristic);
 
+    [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: smithmagic over after {Runes} runes, the overmage of characteristic {Characteristic} reached")]
+    public static partial void OvermageReached(ILogger logger, long character, int runes, int characteristic);
+
     [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: smithmagic stopped after {Runes} runes, characteristic {Characteristic} having dropped")]
     public static partial void Dropped(ILogger logger, long character, int runes, int characteristic);
 

@@ -559,7 +559,18 @@
                                             Classes="LineRow"
                                             Classes.Ignored="{Binding Ignored}"
                                             ColumnDefinitions="20,2*,52,3*,82,28"
-                                            ColumnSpacing="8">
+                                            ColumnSpacing="8"
+                                            RowDefinitions="Auto,Auto">
+                                            <TextBlock
+                                                FontSize="11"
+                                                Foreground="{DynamicResource WarningTextColor}"
+                                                Grid.Column="1"
+                                                Grid.ColumnSpan="4"
+                                                Grid.Row="1"
+                                                IsVisible="{Binding IsRefused}"
+                                                Margin="0,0,0,4"
+                                                Text="{Binding Refusal}"
+                                                TextWrapping="Wrap" />
                                             <Image
                                                 Classes="LineIcon"
                                                 Height="18"
@@ -582,6 +593,14 @@
                                                         Tone="Warning"
                                                         ToolTip.Tip="{l:Tr RuneLinesNoRune}"
                                                         VerticalAlignment="Center" />
+                                                    <Border
+                                                        Classes="Badge Warn"
+                                                        Height="16"
+                                                        IsVisible="{Binding IsOvermageTarget}"
+                                                        Padding="5,0"
+                                                        ToolTip.Tip="{l:Tr RuneLinesOvermageTip}">
+                                                        <TextBlock FontSize="10" Text="{l:Tr RuneLinesOvermage}" />
+                                                    </Border>
                                                 </StackPanel>
                                                 <TextBlock FontSize="11">
                                                     <Run
@@ -601,7 +620,6 @@
                                                 HorizontalAlignment="Stretch"
                                                 Increment="1"
                                                 IsEnabled="{Binding !Ignored}"
-                                                Maximum="{Binding Maximum}"
                                                 Minimum="0"
                                                 TextAlignment="Center"
                                                 ToolTip.Tip="{l:Tr RuneLinesFloorTip}"
@@ -753,7 +771,7 @@
                             </StackPanel>
                         </WrapPanel>
                         <StackPanel
-                            IsVisible="{Binding IsStandard}"
+                            IsVisible="{Binding HasDropStop}"
                             Orientation="Horizontal"
                             Spacing="10">
                             <TextBlock Classes="Muted" Text="{l:Tr ItemSetupStop}" VerticalAlignment="Center" />

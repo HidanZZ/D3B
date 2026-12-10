@@ -3816,7 +3816,7 @@
     <value>Target</value>
   </data>
   <data name="RuneLinesFloorTip" xml:space="preserve">
-    <value>The value the run raises the line to, at most its natural maximum; the arrow keys and the wheel change it.</value>
+    <value>The value the run raises the line to: up to its natural maximum, or past it, an overmage, as far as the game allows; the arrow keys and the wheel change it.</value>
   </data>
   <data name="ColumnSavedSetups" xml:space="preserve">
     <value>Saved setups</value>
@@ -4120,6 +4120,36 @@
   </data>
   <data name="RuneLinesNoRune" xml:space="preserve">
     <value>No rune of this line at hand: the run will pause on it</value>
+  </data>
+  <data name="RuneLinesOvermage" xml:space="preserve">
+    <value>Overmage</value>
+  </data>
+  <data name="RuneLinesOvermageTip" xml:space="preserve">
+    <value>Past the line's natural maximum: it only comes from a lucky rune, as an exo does. The run brings the other lines to their targets, then tries the line's normal rune, the reliquat kept to absorb failures, until the line reaches its target.</value>
+  </data>
+  <data name="RuneLinesRefusedOvermage" xml:space="preserve">
+    <value>{0} refused: at most {1}, the game's overmage limit (101 of weight on the line, the other lines' overmages included)</value>
+  </data>
+  <data name="RuneLinesRefusedNoOvermage" xml:space="preserve">
+    <value>{0} refused: at most {1}, the game allows no overmage on this line (its maximum already reaches 101 of weight, the other lines' overmages included)</value>
+  </data>
+  <data name="RuneLinesRefusedExo" xml:space="preserve">
+    <value>{0} refused: at most {1}, an exo setup keeps every line within its maximum</value>
+  </data>
+  <data name="RunOvermageTries" xml:space="preserve">
+    <value>Overmage attempts: {0}</value>
+  </data>
+  <data name="RunOvermageTriesKamas" xml:space="preserve">
+    <value>Overmage attempts: {0} · {1} spent</value>
+  </data>
+  <data name="SummaryOvermageTries" xml:space="preserve">
+    <value>Overmage attempts: {0} · {1} spent on runes</value>
+  </data>
+  <data name="SummaryOvermage" xml:space="preserve">
+    <value>Overmage {0} reached</value>
+  </data>
+  <data name="ToastSmithmagicOvermageReached" xml:space="preserve">
+    <value>{0}: overmage reached!</value>
   </data>
   <data name="PresetsLabel" xml:space="preserve">
     <value>Targets</value>

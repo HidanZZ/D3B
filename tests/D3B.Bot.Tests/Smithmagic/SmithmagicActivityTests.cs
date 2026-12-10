@@ -388,6 +388,31 @@ public sealed class SmithmagicActivityTests : IDisposable
     }
 
     [Fact]
+    public async Task AnOvermageRunTriesItsLinesNormalRuneUntilTheLineReachesItsTargetAndIsRecordedApartFromExos()
+    {
+        await using var play = new TestPlay();
+        var (connection, bot) = await InTheWorkshopAsync(play, Amulet(20, 20));
+        var runs = new ExoRuns();
+        var overmage = Setup() with { Lines = [new() { Characteristic = VitalityLine, Floor = 20 }, new() { Characteristic = ChanceLine, Floor = 22 }] };
+        var activity = new SmithmagicActivity(play.Tables, Setups(overmage), exoRuns: runs);
+        var run = bot.StartActivity(activity);
+
+        // The chance, 20 at most, past it: a try fails, one takes, 21 of 22, then a failure and the last one that takes.
+        foreach (var (step, result, chance) in new[] { (1, SmithmagicResult.Failure, 20), (2, SmithmagicResult.Success, 21), (3, SmithmagicResult.Failure, 21), (4, SmithmagicResult.Success, 22) })
+        {
+            Assert.Equal(Use(504), await TestWalks.SentAsync(play, connection, step));
+            connection.Server(Result(result, Amulet(20, chance), pool: 2));
+        }
+
+        Assert.Equal(ActivityOutcome.Done, await TestWalks.AdvanceUntilDoneAsync(play.Time, run.Completion));
+        Assert.Equal(4, connection.Sent.Count);
+        Assert.Equal((SmithmagicEnd.OvermageReached, (int?)ChanceLine), (activity.Session.End, activity.Session.EndCharacteristic));
+        Assert.Equal("Overmage {0} reached after {1} runes", activity.Report!.Ended!.Format.In(CultureInfo.InvariantCulture));
+        Assert.Equal(4, activity.Session.ExoAttempts);
+        Assert.Equal(new ExoRate(1, 4, 1), runs.RateOf(TestPlay.AmuletId, ChanceLine));
+    }
+
+    [Fact]
     public async Task AnExoOfALineTheItemHasNaturallyIsRefused()
     {
         await using var play = new TestPlay();

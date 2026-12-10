@@ -63,12 +63,13 @@ public sealed class SmithmagicSetupsTests : IDisposable
     [Fact]
     public void ASetupIsReadAgainstTheItemsLinesNowDroppingTheGoneAndDefaultingTheNew()
     {
-        var saved = new SmithmagicSetup { ItemId = 8_253, Lines = [new() { Characteristic = 13, Floor = 50, Ignored = true }, new() { Characteristic = 99, Floor = 3 }] };
+        var saved = new SmithmagicSetup { ItemId = 8_253, Lines = [new() { Characteristic = 13, Floor = 150, Ignored = true }, new() { Characteristic = 99, Floor = 3 }] };
 
         var read = saved.Reconcile(_ranges, _catalog);
 
-        // In the item's order: vitality new, at its default; chance kept, its floor brought within its range; 99 gone.
-        Assert.Equal([new RuneLine { Characteristic = 11, Floor = 18 }, new RuneLine { Characteristic = 13, Floor = 20, Ignored = true }], read.Lines);
+        // In the item's order: vitality new, at its default; chance kept, its floor brought within the 101 of weight the game
+        // lets it reach past its maximum (D651); 99 gone.
+        Assert.Equal([new RuneLine { Characteristic = 11, Floor = 18 }, new RuneLine { Characteristic = 13, Floor = 101, Ignored = true }], read.Lines);
     }
 
     [Fact]
@@ -121,6 +122,23 @@ public sealed class SmithmagicSetupsTests : IDisposable
         Assert.Equal(((int?)null, (long?)null, SmithmagicPace.X3, SmithmagicSetup.DefaultCustomPause), (read.MaxRunes, read.MaxKamas, read.Pace, read.CustomPause));
         Assert.Equal((true, 12), (read.RefreshPrices, read.PricesMaxHours));
         Assert.Equal(((decimal?)null, (int?)null), (read.ExoChance, read.ExoMinimumRoll));
+    }
+
+    // A setup saved before overmages, its targets at their maxima, reads and runs as it did: no line of it is an overmage (D651).
+    [Fact]
+    public void ASetupSavedBeforeOvermagesIsReadAsItWas()
+    {
+        var folder = _directory.Combine("smithmagic");
+
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, "8253.json"), "{ \"ItemId\": 8253, \"Lines\": [ { \"Characteristic\": 11, \"Floor\": 20 }, { \"Characteristic\": 13, \"Floor\": 20, \"Ignored\": true } ], \"Run\": \"Standard\", \"StopOnDrop\": \"ActionPoints\" }");
+
+        var saved = new SmithmagicSetups(folder).Find(8_253)!;
+        var read = saved.Reconcile(_ranges, _catalog);
+
+        Assert.Equal<RuneLine>(saved.Lines, read.Lines);
+        Assert.Equal(DropStop.ActionPoints, read.StopOnDrop);
+        Assert.All(LinePlans.Build(_ranges, read.Lines, _catalog), plan => Assert.Null(plan.Overmage));
     }
 
     // A setup saved before the custom pause keeps its preset, and the bot's default pause should the player choose Custom (D636).

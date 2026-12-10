@@ -12,7 +12,7 @@ namespace D3B.Bot.Smithmagic;
 public static class DofusFm
 {
     // The most a rune's projected weight may reach past a line's maximum: 101 of weight.
-    private const int OverweightUnits = 101 * RuneCatalog.WeightScale;
+    private const int OverweightUnits = Overmage.MostWeight * RuneCatalog.WeightScale;
 
     // The Wisdom's effect, which DofusFM uses to pay for an overmage of the same effect as another line's.
     private const int WisdomEffect = 124;
@@ -38,8 +38,9 @@ public static class DofusFm
     /// <param name="snapshot">The workshop now.</param>
     /// <param name="linePlans">The lines worked on.</param>
     /// <param name="catalog">The ordinary runes.</param>
+    /// <param name="keepPool">Whether the pool left is kept rather than spent toward the lines' maxima: an overmage's failure takes from it before any line (D651).</param>
     /// <returns>The rune, done once nothing is left to do, or a pause when the rune it wants is not at hand.</returns>
-    public static StrategyDecision Choose(StrategySnapshot snapshot, IReadOnlyList<LinePlan> linePlans, IReadOnlyList<RuneDefinition> catalog)
+    public static StrategyDecision Choose(StrategySnapshot snapshot, IReadOnlyList<LinePlan> linePlans, IReadOnlyList<RuneDefinition> catalog, bool keepPool = false)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
         ArgumentNullException.ThrowIfNull(linePlans);
@@ -174,6 +175,9 @@ public static class DofusFm
         }
 
         // Then the pool left, spent restoring the lines' maxima.
+        if (keepPool)
+            return new StrategyDone("DofusFM reconstruction reached its goals; the reliquat is kept for an overmage.");
+
         if (snapshot.ReliquatUnits == 0)
             return new StrategyDone("DofusFM reconstruction exhausted its goals and reliquat.");
 
@@ -321,6 +325,56 @@ public static class DofusFm
             Phase = StrategyPhase.Exo,
             Reason = "DofusFM exo: normal selection exhausted; apply fixed tier-zero rune.",
             IsExo = true,
+        };
+    }
+
+    /// <summary>Chooses the next rune of an overmage: the normal rune of its line, until the line reaches its target (D651).</summary>
+    /// <remarks>
+    /// The smallest step and the lightest rune, as an exo's: it never goes past the target, and a failure costs the least of the
+    /// pool. The game refusing a rune that would take the line past 101 of weight, the others' overmages counted, the run pauses
+    /// rather than send it.
+    /// </remarks>
+    /// <param name="snapshot">The workshop now.</param>
+    /// <param name="plan">The line, its <see cref="LinePlan.Overmage"/> the target.</param>
+    /// <param name="linePlans">The lines worked on, whose values past their maximum count toward the weight.</param>
+    /// <param name="catalog">The ordinary runes, of which the line's normal one is applied.</param>
+    /// <returns>The rune, done once the line reaches its target, or a pause when its rune is not at hand or the game would refuse it.</returns>
+    public static StrategyDecision ChooseOvermage(StrategySnapshot snapshot, LinePlan plan, IReadOnlyList<LinePlan> linePlans, IReadOnlyList<RuneDefinition> catalog)
+    {
+        ArgumentNullException.ThrowIfNull(snapshot);
+        ArgumentNullException.ThrowIfNull(plan);
+        ArgumentNullException.ThrowIfNull(linePlans);
+        ArgumentNullException.ThrowIfNull(catalog);
+
+        var current = snapshot.ValueOf(plan.CharacteristicId);
+
+        if (plan.Overmage is not { } target || current >= target)
+            return new StrategyDone($"DofusFM overmage of characteristic {plan.CharacteristicId} is reached.");
+
+        if (catalog.FirstOrDefault(rune => rune.CharacteristicId == plan.CharacteristicId && rune.Tier is RuneTier.Normal) is not { } normal)
+            return new StrategyPause($"DofusFM overmage characteristic {plan.CharacteristicId} has no tier-zero rune.");
+
+        if (!Overmage.Allows(snapshot, plan, current + normal.Bonus, linePlans, catalog))
+            return new StrategyPause($"DofusFM overmage of characteristic {plan.CharacteristicId} to {current + normal.Bonus} would pass {Overmage.MostWeight} of weight, which the game refuses.");
+
+        if (Availability(snapshot, normal) is { } availability)
+            return new StrategyPause($"DofusFM overmage rune for characteristic {plan.CharacteristicId} is {availability}.") { MissingRune = MissingOf(normal, availability) };
+
+        return new StrategyAction
+        {
+            Snapshot = snapshot,
+            CharacteristicId = plan.CharacteristicId,
+            RuneTemplateId = normal.TemplateId,
+            RuneTier = RuneTier.Normal,
+            CurrentValue = current,
+            ProjectedValue = current + normal.Bonus,
+            Floor = target,
+            NaturalMax = plan.NaturalMax,
+            RuneBonus = normal.Bonus,
+            RuneWeightUnits = normal.WeightUnits,
+            Phase = StrategyPhase.Overmage,
+            Reason = "DofusFM overmage: lines done, reliquat kept; apply the line's tier-zero rune.",
+            IsOvermage = true,
         };
     }
 

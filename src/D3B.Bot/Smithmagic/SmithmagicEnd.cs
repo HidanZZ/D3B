@@ -36,4 +36,7 @@ public enum SmithmagicEnd
 
     /// <summary>Every object of the character's queue is done, or was not found (D641).</summary>
     QueueDone,
+
+    /// <summary>Every line the setup takes past its maximum reached its target, an overmage: <see cref="SmithmagicSession.EndCharacteristic"/> is the last (D651).</summary>
+    OvermageReached,
 }

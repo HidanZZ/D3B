@@ -444,6 +444,56 @@ public sealed class SmithmagicViewsTests : IAsyncDisposable
         }
     }
 
+    // A line of 3 to 5 critical hits, as the Bottes Cycloïdes roll them: 7 is an overmage the editor keeps, 11 more than the
+    // 101 of weight the game lets a line reach, lowered to 10 with why (D651).
+    [Fact]
+    public async Task ALineOfFiveCriticalHitsAtMostTakesSevenAsAnOvermageAndRefusesMoreThanTheGameAllows()
+    {
+        using var host = await HostAsync();
+        var runner = await TestHosts.RunningAsync(host);
+        var (connection, bot) = await _play.EnterAsync(301);
+
+        await RingInTheWorkshopAsync(connection, bot);
+
+        var accepted = (Floor: (decimal?)null, Badge: false, Overmage: false, DropStop: true);
+        var refused = (Floor: (decimal?)null, Field: (decimal?)null, Refusal: "");
+        var french = new List<string>();
+
+        await DrawAsync(runner, bot, "smithmagic-overmage", (tab, window, _) =>
+        {
+            var main = (MainViewModel)window.DataContext!;
+
+            Localizer.Instance.Use(Localizer.French);
+            main.Refresh();
+            Dispatcher.UIThread.RunJobs();
+            main.Refresh();
+
+            var setup = tab.Workshop.Setup!;
+            var critical = setup.Rows.Single(row => row.Characteristic == 18);
+
+            critical.Floor = 7;
+            accepted = (critical.Floor, critical.IsOvermageTarget, setup.HasOvermage, setup.HasDropStop);
+            Dispatcher.UIThread.RunJobs();
+
+            // Typed in the target's field, as the player does.
+            var field = window.GetVisualDescendants().OfType<NumericUpDown>().Single(field => field.Classes.Contains("Target") && ReferenceEquals(field.DataContext, critical));
+
+            field.Value = 11;
+            Dispatcher.UIThread.RunJobs();
+            main.Refresh();
+            Slides.Finish();
+            refused = (critical.Floor, field.Value, critical.Refusal);
+            Drawings.Draw(window, "smithmagic-overmage-edited-fr");
+            french = Texts(window);
+        });
+
+        Assert.Equal(((decimal?)7, true, true, false), accepted);
+        Assert.Equal(((decimal?)10, (decimal?)10, "11 refusé : 10 au plus, la limite d'overmage du jeu (101 de poids sur la ligne, overmages des autres lignes compris)"), refused);
+        Assert.Contains("Overmage", french);
+        Assert.Contains(refused.Refusal, french);
+        Assert.Empty(connection.Sent);
+    }
+
     [Fact]
     public async Task ASetupIsCopiedToAnotherRingExportedImportedAndKeptAsADraftWhileItsItemIsOut()
     {

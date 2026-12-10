@@ -41,4 +41,7 @@ public sealed record StrategyAction : StrategyDecision
 
     /// <summary>Gets whether the rune tries an exo.</summary>
     public bool IsExo { get; init; }
+
+    /// <summary>Gets whether the rune tries an overmage: its line past its maximum, toward its target (D651).</summary>
+    public bool IsOvermage { get; init; }
 }

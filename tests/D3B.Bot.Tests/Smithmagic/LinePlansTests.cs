@@ -67,9 +67,11 @@ public sealed class LinePlansTests
     }
 
     [Fact]
-    public void AFloorAboveTheMaximumIsRefused()
+    public void AFloorPastTheMostTheGameLetsTheLineWeighIsRefused()
     {
-        Assert.Throws<ArgumentException>(() => LinePlans.Build([new(11, 15, 40)], [Line(11, 50)], _vitality));
+        // A vitality rune of 5 weighs 1: 505 weigh 101, an overmage the game allows; 506 it refuses (D651).
+        Assert.Equal(505, LinePlans.Build([new(11, 15, 40)], [Line(11, 505)], _vitality)[0].Overmage);
+        Assert.Throws<ArgumentException>(() => LinePlans.Build([new(11, 15, 40)], [Line(11, 506)], _vitality));
     }
 
     [Fact]

@@ -557,10 +557,11 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         var effect = _smithmagic!.Catalog.FirstOrDefault(rune => rune.CharacteristicId == line.Characteristic && rune.EffectId is not null)?.EffectId;
         var maximum = range.Maximum == 0 ? range.Minimum : range.Maximum;
 
-        // DofusFM's threshold, under which it raises the line before its final pass, as its choice reads it for the floor set.
+        // DofusFM's threshold, under which it raises the line before its final pass, as its choice reads it for the floor set:
+        // a target past the maximum is its goal up to the maximum, the overmage tried after (D651).
         int? ThresholdOf(int floor)
         {
-            return effect is null ? null : DofusFm.MaxForOver(new LinePlan(line.Characteristic, 0, range.Minimum, maximum, floor), effect);
+            return effect is null ? null : DofusFm.MaxForOver(new LinePlan(line.Characteristic, 0, range.Minimum, maximum, Math.Min(floor, maximum)), effect);
         }
 
         return new RuneLineRowViewModel(line, says.Characteristic(line.Characteristic), _icons?.Characteristic(line.Characteristic), range, ThresholdOf, changed, _localizer);
@@ -701,11 +702,13 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         HasRunes = session.Runes > 0;
         RuneCount = session.Runes.ToString("N0", culture);
 
-        // An exo run's exo runes so far, and the kamas its runes cost, beside the runes (D635).
-        HasExoTries = session.ExoAttempts > 0 || (run is { IsOver: false } && Setup is { IsExo: true });
+        // An exo or overmage run's tries so far, and the kamas its runes cost, beside the runes (D635, D651).
+        var tries = Setup is { HasOvermage: true } ? "RunOvermageTries" : "RunExoTries";
+
+        HasExoTries = session.ExoAttempts > 0 || (run is { IsOver: false } && Setup is { IsExo: true } or { HasOvermage: true });
         ExoTries = !HasExoTries ? ""
-            : session.ExoKamas > 0 ? _localizer.Format("RunExoTriesKamas", session.ExoAttempts.ToString("N0", culture), Kamas(session.ExoKamas))
-            : _localizer.Format("RunExoTries", session.ExoAttempts.ToString("N0", culture));
+            : session.ExoKamas > 0 ? _localizer.Format(tries + "Kamas", session.ExoAttempts.ToString("N0", culture), Kamas(session.ExoKamas))
+            : _localizer.Format(tries, session.ExoAttempts.ToString("N0", culture));
 
         var minutes = session.FirstAt is { } first ? ((run is { IsOver: false } ? now : session.LastAt ?? now) - first).TotalMinutes : 0;
 
@@ -936,6 +939,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
         {
             SmithmagicEnd.Done => (_localizer["SummaryDone"], Tone.Success),
             SmithmagicEnd.ExoFound => (_localizer.Format("SummaryExo", line), Tone.Success),
+            SmithmagicEnd.OvermageReached => (_localizer.Format("SummaryOvermage", line), Tone.Success),
             SmithmagicEnd.Dropped => (_localizer.Format("SummaryDropped", line), Tone.Warning),
             SmithmagicEnd.RunesBudget => (_localizer["SummaryRunesBudget"], Tone.Warning),
             SmithmagicEnd.KamasBudget => (_localizer["SummaryKamasBudget"], Tone.Warning),
@@ -971,7 +975,7 @@ internal sealed partial class SmithmagicWorkspaceViewModel : ObservableObject
                     _prices?.Find(used.Key) is { } price ? Kamas(price.UnitPrice * used.Value) : "")),
             ],
             Kamas = kamas,
-            Exo = session.ExoAttempts > 0 ? _localizer.Format("SummaryExoTries", session.ExoAttempts.ToString("N0", culture), Kamas(session.ExoKamas)) : "",
+            Exo = session.ExoAttempts > 0 ? _localizer.Format(session.End is SmithmagicEnd.OvermageReached || Setup is { HasOvermage: true } ? "SummaryOvermageTries" : "SummaryExoTries", session.ExoAttempts.ToString("N0", culture), Kamas(session.ExoKamas)) : "",
             ItemTotals = session is { ItemUid: { } uid, ItemId: { } itemId } && _items?.Find(new SmithmagicItemKey(uid, itemId)) is { } totals ? _localizer.Format("ItemTotals", FiguresOf(totals)) : "",
             Purchases =
             [

@@ -3816,7 +3816,7 @@
     <value>Objetivo</value>
   </data>
   <data name="RuneLinesFloorTip" xml:space="preserve">
-    <value>El valor hasta el que la ejecución sube la línea, como mucho su máximo natural; las flechas y la rueda lo cambian.</value>
+    <value>El valor hasta el que la ejecución sube la línea: hasta su máximo natural, o por encima, un overmage, tanto como el juego lo permite; las flechas y la rueda lo cambian.</value>
   </data>
   <data name="ColumnSavedSetups" xml:space="preserve">
     <value>Ajustes guardados</value>
@@ -4120,6 +4120,36 @@
   </data>
   <data name="RuneLinesNoRune" xml:space="preserve">
     <value>Ninguna runa de esta línea disponible: la ejecución se pausará en ella</value>
+  </data>
+  <data name="RuneLinesOvermage" xml:space="preserve">
+    <value>Overmage</value>
+  </data>
+  <data name="RuneLinesOvermageTip" xml:space="preserve">
+    <value>Por encima del máximo natural de la línea: solo entra con una runa afortunada, como un exo. La ejecución sube las demás líneas a su objetivo y luego pasa la runa normal de la línea, guardando el pozo para amortiguar los fallos, hasta que la línea alcanza su objetivo.</value>
+  </data>
+  <data name="RuneLinesRefusedOvermage" xml:space="preserve">
+    <value>{0} rechazado: {1} como máximo, el límite de overmage del juego (101 de peso en la línea, incluidos los overmages de las demás líneas)</value>
+  </data>
+  <data name="RuneLinesRefusedNoOvermage" xml:space="preserve">
+    <value>{0} rechazado: {1} como máximo, el juego no permite overmage en esta línea (su máximo ya alcanza 101 de peso, incluidos los overmages de las demás líneas)</value>
+  </data>
+  <data name="RuneLinesRefusedExo" xml:space="preserve">
+    <value>{0} rechazado: {1} como máximo, un ajuste exo mantiene cada línea en su máximo</value>
+  </data>
+  <data name="RunOvermageTries" xml:space="preserve">
+    <value>Intentos de overmage: {0}</value>
+  </data>
+  <data name="RunOvermageTriesKamas" xml:space="preserve">
+    <value>Intentos de overmage: {0} · {1} gastados</value>
+  </data>
+  <data name="SummaryOvermageTries" xml:space="preserve">
+    <value>Intentos de overmage: {0} · {1} gastados en runas</value>
+  </data>
+  <data name="SummaryOvermage" xml:space="preserve">
+    <value>Overmage {0} conseguido</value>
+  </data>
+  <data name="ToastSmithmagicOvermageReached" xml:space="preserve">
+    <value>{0}: ¡overmage conseguido!</value>
   </data>
   <data name="PresetsLabel" xml:space="preserve">
     <value>Objetivos</value>

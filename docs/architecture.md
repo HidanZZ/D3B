@@ -650,7 +650,12 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   standard one, the workshop's object taken back to the bags (`WorkshopEntry.TakeOutAsync`) and the next put in, cycling
   until each is done, an object not found passed with a note, each object with its own session (D641). A restock's trip also buys a lot
   of each usable rune under the setup's share of its lot (`RestockSetup.TopUpBelow`, 25 % by default), the queue's other
-  objects' runes by their own setups (`RestockTrip.RunesOf`, `Buying`, D642).
+  objects' runes by their own setups (`RestockTrip.RunesOf`, `Buying`, D642). A line's target past its maximum is an overmage
+  (D651): `Overmage` holds the game's 101 of weight across lines (`MostOf`, `Fits`, `Allows`), `LinePlans` gives the line
+  its maximum as floor and the target as `LinePlan.Overmage`, DofusFM raises the lines keeping the reliquat
+  (`Choose(keepPool: true)`), then `DofusFm.ChooseOvermage` passes the line's normal rune (`StrategyPhase.Overmage`) until
+  the target, the run ending with `SmithmagicEnd.OvermageReached`; its tries are recorded as an exo's, in `ExoRuns` by item
+  and line.
 - **The marketplaces' prices** (D617), in `D3B.Bot.Market`, registered by `MarketModule`: `MarketObserver`, a game observer,
   records every item's offers a marketplace lists through D3B, the player's browsing included, as its cheapest price of one and
   the lot it comes from (`MarketPrices.Cheapest`), into `ItemPrices`, by game server (`GameAccount.ServerId`, from the connection
@@ -1309,7 +1314,9 @@ bottom panel and the Details hidden until needed.
   `SmithmagicItems`, its status, the one forged now lit), moved by drag or arrows, removed, or emptied after a question; the
   header sums them and starts, pauses and stops the run. A setup made or edited from the queue opens in the workspace's
   editor, a bar leading back. The workspace's editor picks the item's setup, makes one (empty or a copy), renames and
-  deletes it; its saved setups are grouped by item.
+  deletes it; its saved setups are grouped by item. A line's target goes past its maximum up to the game's limit
+  (`SmithmagicSetup.MostFloorOf`), an « Overmage » badge on its row; a higher one is brought down with the row's reason
+  under it (`RuneLineRowViewModel.Limit`, `Refusal`), and the stop on a lost line is hidden for such a setup (D651).
 - **The craft and farming pages** (D623, `D3B.App.ViewModels.Crafting`, `D3B.App.ViewModels.Farming`, `CraftView`, `FarmingView`):
   two tabs of the editor, opened by the Library's header (a hammer, crossed swords), the View menu and the palette, read while
   they show, made again only when an input, a price, the loot or the language changed. They read the host through

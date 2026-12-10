@@ -10,7 +10,7 @@ public static class LinePlans
     /// <param name="targets">What the player asks of each such line, one each.</param>
     /// <param name="catalog">The ordinary runes.</param>
     /// <returns>The plans.</returns>
-    /// <exception cref="ArgumentException">A target is repeated or names no such line, such a line has none, a range contradicts itself, or a floor is outside 0 and the line's maximum.</exception>
+    /// <exception cref="ArgumentException">A target is repeated or names no such line, such a line has none, a range contradicts itself, or a floor is outside 0 and the most the game lets the line reach (D651).</exception>
     public static ImmutableArray<LinePlan> Build(IReadOnlyList<NaturalRange> ranges, IReadOnlyList<RuneLine> targets, IReadOnlyList<RuneDefinition> catalog)
     {
         ArgumentNullException.ThrowIfNull(ranges);
@@ -47,10 +47,13 @@ public static class LinePlans
             if (range.Minimum < 0 || maximum < range.Minimum)
                 throw new ArgumentException($"Negative or contradictory natural range [{range.Minimum}, {maximum}] for characteristic {range.CharacteristicId}", nameof(ranges));
 
-            if (target.Floor < 0 || target.Floor > maximum)
-                throw new ArgumentException($"Floor {target.Floor} outside allowed range [0, {maximum}] for characteristic {range.CharacteristicId}", nameof(targets));
+            var most = Overmage.MostOf([], range.CharacteristicId, ranges, catalog);
 
-            plans.Add(new LinePlan(range.CharacteristicId, plans.Count, range.Minimum, maximum, target.Floor, target.Ignored));
+            if (target.Floor < 0 || target.Floor > most)
+                throw new ArgumentException($"Floor {target.Floor} outside allowed range [0, {most}] for characteristic {range.CharacteristicId}", nameof(targets));
+
+            // A target past the maximum is DofusFM's goal up to the maximum, then the overmage the run tries for (D651).
+            plans.Add(new LinePlan(range.CharacteristicId, plans.Count, range.Minimum, maximum, Math.Min(target.Floor, maximum), target.Ignored, !target.Ignored && target.Floor > maximum ? target.Floor : null));
         }
 
         return [.. plans];

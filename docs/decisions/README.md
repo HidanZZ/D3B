@@ -219,3 +219,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [Where a dungeon profile leaves (D648)](d648-dungeon-exit-point.md): 1 decision, 3 KB.
 - [The placement cells on client 3.8.2.5 (D649)](d649-placement-cells-3-8.md): 1 decision, 3 KB.
 - [The kills outright the AI flees (D650)](d650-kill-reach.md): 1 decision, 5 KB.
+- [The smithmagic overmage (D651)](d651-smithmagic-overmage.md): 1 decision, 5 KB.

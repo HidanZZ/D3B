@@ -1377,3 +1377,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The kills outright the AI flees (D650)
 
 - [D650](decisions/d650-kill-reach.md#d650-a-spell-that-kills-outright-is-deadly-wherever-it-reaches-next-turn-after-a-walk-a-pull-or-a-summon) A spell that kills outright is deadly wherever it reaches next turn, after a walk, a pull or a summon (2026-12-10)
+
+## The smithmagic overmage (D651)
+
+- [D651](decisions/d651-smithmagic-overmage.md#d651-a-setups-line-may-aim-past-its-items-maximum-as-far-as-the-games-101-of-weight-allows-and-the-run-then-tries-that-lines-normal-rune-as-an-exo-run-tries-its-own) A setup's line may aim past its item's maximum, as far as the game's 101 of weight allows, and the run then tries that line's normal rune as an exo run tries its own (2026-12-10)

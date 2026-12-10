@@ -13,6 +13,7 @@ internal sealed partial class RuneLineRowViewModel : ObservableObject
     private readonly Func<int, int?> _thresholdOf;
     private readonly Localizer _localizer;
     private bool _quiet;
+    private bool _exo;
 
     /// <summary>Gets the characteristic the line gives.</summary>
     public int Characteristic { get; }
@@ -32,8 +33,11 @@ internal sealed partial class RuneLineRowViewModel : ObservableObject
     /// <summary>Gets the least the line rolls, where its slider starts.</summary>
     public double NaturalMinimum { get; }
 
-    /// <summary>Gets the most the floor may be: the line's natural maximum.</summary>
+    /// <summary>Gets the line's natural maximum, which a target past is an overmage (D651).</summary>
     public decimal Maximum { get; }
+
+    /// <summary>Gets the most the target may be, as its setup allows it: the natural maximum, or the overmage the game lets the line reach (D651).</summary>
+    public int Most { get; private set; } = int.MaxValue;
 
     /// <summary>Gets the line's natural maximum, where its slider ends.</summary>
     public double NaturalMaximum => (double)Maximum;
@@ -80,6 +84,18 @@ internal sealed partial class RuneLineRowViewModel : ObservableObject
     /// <summary>Gets whether the line still wants raising and no rune of it is at hand.</summary>
     [ObservableProperty]
     public partial bool LacksRunes { get; private set; }
+
+    /// <summary>Gets whether the target is past the natural maximum, an overmage the run tries for as an exo (D651).</summary>
+    [ObservableProperty]
+    public partial bool IsOvermageTarget { get; private set; }
+
+    /// <summary>Gets why the target typed was refused and lowered, empty when it was not.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsRefused))]
+    public partial string Refusal { get; private set; } = "";
+
+    /// <summary>Gets whether the target typed was refused.</summary>
+    public bool IsRefused => Refusal.Length > 0;
 
     /// <summary>Gets or sets the value the run raises the line to.</summary>
     [ObservableProperty]
@@ -158,6 +174,25 @@ internal sealed partial class RuneLineRowViewModel : ObservableObject
         Floor = floor;
         Ignored = ignored;
         _quiet = false;
+        Refusal = "";
+    }
+
+    /// <summary>Sets the most the target may be, the setup's other lines as they are; a target past it is lowered to it, and says why (D651).</summary>
+    /// <param name="most">The most.</param>
+    /// <param name="exo">Whether the setup is an exo run, which keeps every line within its maximum.</param>
+    /// <returns>Whether the target was lowered.</returns>
+    public bool Limit(int most, bool exo)
+    {
+        Most = most;
+        _exo = exo;
+
+        if (Floor is not { } floor || floor <= most)
+            return false;
+
+        Set(most, Ignored);
+        Refusal = RefusalOf((int)floor);
+
+        return true;
     }
 
     /// <summary>Gets the floor a preset gives the line.</summary>
@@ -177,6 +212,14 @@ internal sealed partial class RuneLineRowViewModel : ObservableObject
         };
     }
 
+    // Why a target past the most was refused: an exo run's lines stay within their maximum, else the game's 101 of weight.
+    private string RefusalOf(int asked)
+    {
+        var key = _exo ? "RuneLinesRefusedExo" : Most > Maximum ? "RuneLinesRefusedOvermage" : "RuneLinesRefusedNoOvermage";
+
+        return _localizer.Format(key, asked, Most);
+    }
+
     private void Gauge()
     {
         var maximum = (double)Math.Max(Maximum, 1);
@@ -184,6 +227,7 @@ internal sealed partial class RuneLineRowViewModel : ObservableObject
         Fill = Math.Clamp(100.0 * Value / maximum, 0, 100);
         Mark = Ignored || Floor is not { } floor ? null : Math.Clamp(100.0 * (double)floor / maximum, 0, 100);
         IsReached = Ignored || Value >= (int)(Floor ?? 0);
+        IsOvermageTarget = !Ignored && Floor > Maximum;
         Threshold = Ignored || Floor is not { } target ? null : _thresholdOf((int)target) is { } threshold && threshold > NaturalMinimum && threshold < (double)target ? threshold : null;
         LacksRunes = !IsReached && Stock.Count > 0 && Stock.All(rune => rune.Count == 0);
         SliderTip = Threshold is { } shown
@@ -193,6 +237,18 @@ internal sealed partial class RuneLineRowViewModel : ObservableObject
 
     partial void OnFloorChanged(decimal? value)
     {
+        // A target typed past what the game allows is lowered to it, the line saying why.
+        if (!_quiet && value is { } asked && asked > Most)
+        {
+            Floor = Most;
+            Refusal = RefusalOf((int)asked);
+
+            return;
+        }
+
+        if (!_quiet)
+            Refusal = "";
+
         Gauge();
 
         if (!_quiet && value is not null)

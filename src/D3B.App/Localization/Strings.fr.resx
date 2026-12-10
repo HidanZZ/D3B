@@ -3816,7 +3816,7 @@
     <value>Objectif</value>
   </data>
   <data name="RuneLinesFloorTip" xml:space="preserve">
-    <value>La valeur jusqu'à laquelle l'exécution monte la ligne, au plus son maximum naturel ; les flèches et la molette la changent.</value>
+    <value>La valeur jusqu'à laquelle l'exécution monte la ligne : jusqu'à son maximum naturel, ou au-delà, un overmage, aussi loin que le jeu le permet ; les flèches et la molette la changent.</value>
   </data>
   <data name="ColumnSavedSetups" xml:space="preserve">
     <value>Réglages enregistrés</value>
@@ -4120,6 +4120,36 @@
   </data>
   <data name="RuneLinesNoRune" xml:space="preserve">
     <value>Aucune rune de cette ligne disponible : l'exécution s'y mettra en pause</value>
+  </data>
+  <data name="RuneLinesOvermage" xml:space="preserve">
+    <value>Overmage</value>
+  </data>
+  <data name="RuneLinesOvermageTip" xml:space="preserve">
+    <value>Au-delà du maximum naturel de la ligne : elle ne passe que sur une rune chanceuse, comme un exo. L'exécution monte les autres lignes à leur objectif, puis passe la rune normale de la ligne, le reliquat gardé pour amortir les échecs, jusqu'à ce que la ligne atteigne son objectif.</value>
+  </data>
+  <data name="RuneLinesRefusedOvermage" xml:space="preserve">
+    <value>{0} refusé : {1} au plus, la limite d'overmage du jeu (101 de poids sur la ligne, overmages des autres lignes compris)</value>
+  </data>
+  <data name="RuneLinesRefusedNoOvermage" xml:space="preserve">
+    <value>{0} refusé : {1} au plus, le jeu ne permet pas d'overmage sur cette ligne (son maximum atteint déjà 101 de poids, overmages des autres lignes compris)</value>
+  </data>
+  <data name="RuneLinesRefusedExo" xml:space="preserve">
+    <value>{0} refusé : {1} au plus, un réglage exo garde chaque ligne à son maximum</value>
+  </data>
+  <data name="RunOvermageTries" xml:space="preserve">
+    <value>Essais d'overmage : {0}</value>
+  </data>
+  <data name="RunOvermageTriesKamas" xml:space="preserve">
+    <value>Essais d'overmage : {0} · {1} dépensés</value>
+  </data>
+  <data name="SummaryOvermageTries" xml:space="preserve">
+    <value>Essais d'overmage : {0} · {1} dépensés en runes</value>
+  </data>
+  <data name="SummaryOvermage" xml:space="preserve">
+    <value>Overmage {0} obtenu</value>
+  </data>
+  <data name="ToastSmithmagicOvermageReached" xml:space="preserve">
+    <value>{0} : overmage obtenu !</value>
   </data>
   <data name="PresetsLabel" xml:space="preserve">
     <value>Objectifs</value>

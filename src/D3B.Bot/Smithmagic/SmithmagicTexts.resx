@@ -83,6 +83,9 @@
   <data name="EndedExo" xml:space="preserve">
     <value>Exo {0} found after {1} runes</value>
   </data>
+  <data name="EndedOvermage" xml:space="preserve">
+    <value>Overmage {0} reached after {1} runes</value>
+  </data>
   <data name="EndedDrop" xml:space="preserve">
     <value>Stopped after {1} runes: {0} dropped</value>
   </data>

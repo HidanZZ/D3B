@@ -289,9 +289,10 @@ internal sealed class RuneLineSlider : Control
             _ => null,
         };
 
+        // A target past the maximum, an overmage typed in its field, is never lowered by a key that raises it (D651).
         if (next is { } value)
         {
-            Target = (decimal)Math.Clamp(value, Minimum, Maximum);
+            Target = (decimal)Math.Clamp(value, Minimum, Math.Max(Maximum, now));
             e.Handled = true;
         }
     }

@@ -828,7 +828,7 @@ internal sealed partial class BotViewModel : ObservableObject
             {
                 var outcome = run.Completion.GetAwaiter().GetResult();
                 var (key, tone) = run.IsStillFull ? ("ToastStillFull", Tone.Warning)
-                    : run.Activity.Playing is SmithmagicActivity { Session.End: { } end } && end is not (SmithmagicEnd.Paused or SmithmagicEnd.RuneOut) ? ("ToastSmithmagic" + end, end is SmithmagicEnd.Done or SmithmagicEnd.ExoFound or SmithmagicEnd.QueueDone ? Tone.Success : Tone.Warning)
+                    : run.Activity.Playing is SmithmagicActivity { Session.End: { } end } && end is not (SmithmagicEnd.Paused or SmithmagicEnd.RuneOut) ? ("ToastSmithmagic" + end, end is SmithmagicEnd.Done or SmithmagicEnd.ExoFound or SmithmagicEnd.OvermageReached or SmithmagicEnd.QueueDone ? Tone.Success : Tone.Warning)
                     : outcome is ActivityOutcome.Failed ? ("ToastFailed", Tone.Danger)
                     : outcome is ActivityOutcome.Done ? ("ToastDone", Tone.Success)
                     : (null, Tone.Neutral);

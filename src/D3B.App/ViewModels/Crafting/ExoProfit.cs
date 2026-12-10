@@ -23,8 +23,8 @@ internal static class ExoProfit
         var chance = (double)(setup?.ExoChance ?? defaults.Chance) / 100;
         var roll = (setup?.ExoMinimumRoll ?? defaults.MinimumRoll) / 100d;
 
-        // An overmage's runs are never recorded: a smithmagic run adds an exo, not an overmage.
-        var rate = stat.IsExo ? runs?.RateOf(itemId, stat.Characteristic) : null;
+        // An exo's runs and an overmage's are kept apart by their line: an exo's is never one of the item's, an overmage's is (D651).
+        var rate = runs?.RateOf(itemId, stat.Characteristic);
 
         return ExoQuote.Of(listing, stat, ranges, catalog, priceOf, chance > 0 ? chance : ExoRate.DefaultChance, Math.Clamp(roll, 0, 1), rate);
     }
