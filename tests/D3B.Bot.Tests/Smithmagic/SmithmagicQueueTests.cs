@@ -12,7 +12,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace D3B.Bot.Tests.Smithmagic;
 
-/// <summary>A character's queue of objects, each forged one attempt at a time in turn, until each is done (D641).</summary>
+/// <summary>A character's queue of objects, each forged one attempt at a time in turn, until each is done (D643).</summary>
 public sealed class SmithmagicQueueTests : IDisposable
 {
     private const int First = 901;
@@ -45,7 +45,7 @@ public sealed class SmithmagicQueueTests : IDisposable
         _setups.Save(new SmithmagicSetup { Id = _exoId, Name = "Exo PA", ItemId = TestPlay.AmuletId, Lines = [new() { Characteristic = 11, Floor = 20 }, new() { Characteristic = 13, Floor = 20 }], Run = SmithmagicRun.Exo, Exo = ExoTarget.ActionPoints, RefreshPrices = false });
         _setups.Save(new SmithmagicSetup { Id = _standardId, Name = "Standard", ItemId = TestPlay.AmuletId, Lines = [new() { Characteristic = 11, Floor = 20 }, new() { Characteristic = 13, Floor = 20 }], RefreshPrices = false });
 
-        // The amulet's chance, 20 at most, taken to 22: an overmage, tried once its lines are done (D651).
+        // The amulet's chance, 20 at most, taken to 22: an overmage, tried once its lines are done (D653).
         _setups.Save(new SmithmagicSetup { Id = _overmageId, Name = "Overmage", ItemId = TestPlay.AmuletId, Lines = [new() { Characteristic = 11, Floor = 20 }, new() { Characteristic = 13, Floor = 22 }], RefreshPrices = false });
     }
 

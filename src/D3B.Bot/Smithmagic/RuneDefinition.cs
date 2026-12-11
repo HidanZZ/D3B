@@ -1,6 +1,6 @@
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>An ordinary rune: the item it is, the characteristic it raises, its tier, its bonus and its weight (D615).</summary>
+/// <summary>An ordinary rune: the item it is, the characteristic it raises, its tier, its bonus and its weight (D617).</summary>
 /// <param name="TemplateId">The rune's item, by its identifier in the client's table.</param>
 /// <param name="CharacteristicId">The characteristic it raises.</param>
 /// <param name="Tier">Its tier in its family.</param>

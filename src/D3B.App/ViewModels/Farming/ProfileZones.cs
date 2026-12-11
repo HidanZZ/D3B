@@ -6,7 +6,7 @@ using D3B.Studio.Assets;
 
 namespace D3B.App.ViewModels.Farming;
 
-/// <summary>The sub-areas a character's fighting profile hunts in, when its settings name them (D623).</summary>
+/// <summary>The sub-areas a character's fighting profile hunts in, when its settings name them (D625).</summary>
 /// <remarks>
 /// A profile of the fighting activity whose place is chosen names its sub-areas, or an area whose sub-areas are all
 /// hunted; one whose place is a zone of the project names the zone's sub-areas and its maps'. The automatic place is

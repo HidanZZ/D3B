@@ -9,7 +9,7 @@ using D3B.Protocol.Game;
 
 namespace D3B.Bot.Tests.Smithmagic;
 
-/// <summary>Each object's totals over its runs, by its uid, which a run started again on it goes on with (D639).</summary>
+/// <summary>Each object's totals over its runs, by its uid, which a run started again on it goes on with (D641).</summary>
 public sealed class SmithmagicItemTotalsTests : IDisposable
 {
     private const int AmuletUid = 900;

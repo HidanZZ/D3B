@@ -2,7 +2,7 @@ using MemoryPack;
 
 namespace D3B.Data.Jobs;
 
-/// <summary>Which smithmagic skill works on each item type (D621).</summary>
+/// <summary>Which smithmagic skill works on each item type (D623).</summary>
 /// <remarks>
 /// An entry of its own beside <see cref="JobCatalog"/>, so that a pack written before it still reads: it then has none, and
 /// only what needs it says so. Sorted by item type and found by binary search; measured on client 3.7.14.18, no item type

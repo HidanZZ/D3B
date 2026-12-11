@@ -1,6 +1,6 @@
 namespace D3B.Bot.Market;
 
-/// <summary>Why a trip of several stops skipped one of its marketplaces, then went on to the next (D624).</summary>
+/// <summary>Why a trip of several stops skipped one of its marketplaces, then went on to the next (D626).</summary>
 public enum MarketStopEnd
 {
     /// <summary>No element of the kind sought offered to open, on the hint's map or one door away, once the bot's answer delay passed.</summary>

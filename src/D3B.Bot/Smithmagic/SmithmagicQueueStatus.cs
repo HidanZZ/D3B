@@ -1,6 +1,6 @@
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>Where an object of a smithmagic queue stands (D641).</summary>
+/// <summary>Where an object of a smithmagic queue stands (D643).</summary>
 /// <remarks>The object the run works on is one of <see cref="Waiting"/>, which the queue's <see cref="SmithmagicQueueState.Current"/> names.</remarks>
 public enum SmithmagicQueueStatus
 {

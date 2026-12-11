@@ -39,14 +39,14 @@ message ObjectItem {
   // The stack's own id, which the requests moving it name.
   int32 uid = 4;
 
-  // What the object gives: an item's lines, a rune's bonus (D615).
+  // What the object gives: an item's lines, a rune's bonus (D617).
   repeated ObjectEffect effects = 2;
 }
 
 // One of an object's effects: the effect's id in the client's table, and its value when it is a number, as an item's line
-// is. Measured on the owner's capture of 2026-11-29 (D615): 302 effects of items and runes, each an effect of the pack, its
+// is. Measured on the owner's capture of 2026-11-29 (D617): 302 effects of items and runes, each an effect of the pack, its
 // value in the oneof's field that 3.7.14.18 numbered 5; an effect of another kind, such as a weapon's damage roll, sets
-// another of its fields. Numbered as 3.8.2.5's client reads it (D646): its integer builds the same effect class.
+// another of its fields. Numbered as 3.8.2.5's client reads it (D648): its integer builds the same effect class.
 message ObjectEffect {
   option (d3b.readable.partial) = true;
 

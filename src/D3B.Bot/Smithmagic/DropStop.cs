@@ -1,6 +1,6 @@
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>Which line going down stops a standard run, each value its characteristic's id in the client's table, as <see cref="ExoTarget"/>'s (D615).</summary>
+/// <summary>Which line going down stops a standard run, each value its characteristic's id in the client's table, as <see cref="ExoTarget"/>'s (D617).</summary>
 public enum DropStop
 {
     /// <summary>No line stops it.</summary>

@@ -56,10 +56,10 @@ namespace D3B.Bot.Tests.Runtime;
 /// of 10 to 12 on an enemy for 3 AP at a range of 1 to 4, spell 0's punch, a sword, <see cref="SwordItemId"/>, striking
 /// earth 20 to 25 for 3 AP once a turn, the universal capture net's taming spell, <see cref="TamingSpellId"/>, 1 AP at a range
 /// of 1 to 7 once a fight, and the two effects of the tactics' tests; no breed or state. The pack's hints place a runes'
-/// marketplace on <see cref="EastMapId"/>, whose bush a test may list as it (D619), a resources' marketplace there too, whose
-/// stall a test may list as it (D622), and a smithmagic workshop there, whose bush a test may list as offering the amulets'
-/// smithmagic skill (D621); a consumables' marketplace on <see cref="MapId"/>, in front of the door to the insides, and an
-/// equipment's and a cosmetics' on <see cref="NorthMapId"/>, which a test may list on the map or one door away (D624).
+/// marketplace on <see cref="EastMapId"/>, whose bush a test may list as it (D621), a resources' marketplace there too, whose
+/// stall a test may list as it (D624), and a smithmagic workshop there, whose bush a test may list as offering the amulets'
+/// smithmagic skill (D623); a consumables' marketplace on <see cref="MapId"/>, in front of the door to the insides, and an
+/// equipment's and a cosmetics' on <see cref="NorthMapId"/>, which a test may list on the map or one door away (D626).
 /// </remarks>
 internal sealed class TestPlay : IAsyncDisposable
 {
@@ -109,7 +109,7 @@ internal sealed class TestPlay : IAsyncDisposable
     public const int QuestType = 148;
     public const int Amulet = 2_478;
 
-    // A cosmetic shield, of a type no marketplace D3B saw open lists (D624).
+    // A cosmetic shield, of a type no marketplace D3B saw open lists (D626).
     public const int CosmeticShield = 31_100;
     public const int CosmeticType = 248;
     public const int AshIconId = 38_017;
@@ -174,11 +174,11 @@ internal sealed class TestPlay : IAsyncDisposable
     public const int ConfirmReplyId = 20_904;
     public const int DungeonExitReplyId = 15_920;
 
-    // The Nowel gifts' distribution, whose use grants alteration 423 for an hour, as client 3.7.14.18 and the owner's captures have it (D644).
+    // The Nowel gifts' distribution, whose use grants alteration 423 for an hour, as client 3.7.14.18 and the owner's captures have it (D646).
     public const int NowelBoostId = 29_469;
     public const int NowelAlteration = 423;
 
-    // Smithmagic's item and runes, as client 3.7.14.18 numbers them (D615): an amulet rolling 16 to 20 vitality and chance and
+    // Smithmagic's item and runes, as client 3.7.14.18 numbers them (D617): an amulet rolling 16 to 20 vitality and chance and
     // 0 to 1 MP, then the vitality's, chance's and MP's runes, and the AP's, which no line of the amulet's raises.
     public const int AmuletId = 8_253;
     public const int AmuletType = 1;
@@ -196,21 +196,21 @@ internal sealed class TestPlay : IAsyncDisposable
     public const int MovementEffect = 128;
     public const int ActionEffect = 111;
 
-    // A ring of ten lines, as the Anneau du Meulou rolls them in client 3.7.14.18, each line's normal rune with it (D615).
+    // A ring of ten lines, as the Anneau du Meulou rolls them in client 3.7.14.18, each line's normal rune with it (D617).
     public const int RingId = 9_000;
     public const int RingType = 9;
 
-    // The smithmagic skill of amulets and rings, as client 3.7.14.18 has it (D621).
+    // The smithmagic skill of amulets and rings, as client 3.7.14.18 has it (D623).
     public const int JewelmagusSkillId = 168;
 
     // Another ring, of the same lines, which a ring's setup is copied to.
     public const int RingTwinId = 9_001;
 
-    // The other ring's set, and its name's text, which the app's texts give (D641).
+    // The other ring's set, and its name's text, which the app's texts give (D643).
     public const int RingSetId = 1;
     public const int RingSetNameId = 1_201;
 
-    // An effect's description is the text of this plus its id: « #1{{~1~2 à }}#2 Vitalité », which the app's texts give (D641).
+    // An effect's description is the text of this plus its id: « #1{{~1~2 à }}#2 Vitalité », which the app's texts give (D643).
     public const int EffectDescriptions = 2_000;
 
     public static readonly (int Effect, int Characteristic, float PowerRate, int Least, int Most, int Rune, int Bonus)[] RingLines =
@@ -361,14 +361,14 @@ internal sealed class TestPlay : IAsyncDisposable
         return new TestPlay([], [], [], null, true, null, true);
     }
 
-    /// <summary>A play whose <see cref="InsideMapId"/> is left by a map action from <see cref="OtherActionCell"/> to <see cref="MapId"/>, as a marketplace's inside is (D624).</summary>
+    /// <summary>A play whose <see cref="InsideMapId"/> is left by a map action from <see cref="OtherActionCell"/> to <see cref="MapId"/>, as a marketplace's inside is (D626).</summary>
     /// <param name="observers">The observers that see the game connections too, after the bots.</param>
     public static TestPlay WithAnInsideLeft(IReadOnlyList<IGameObserver> observers)
     {
         return new TestPlay(observers, [], [], null, true, null, false, true);
     }
 
-    /// <summary>A play whose <see cref="DungeonId"/> has three rooms, <see cref="OtherInsideMapId"/>, <see cref="NorthMapId"/> and <see cref="EastMapId"/>, the other dungeons none (D648).</summary>
+    /// <summary>A play whose <see cref="DungeonId"/> has three rooms, <see cref="OtherInsideMapId"/>, <see cref="NorthMapId"/> and <see cref="EastMapId"/>, the other dungeons none (D650).</summary>
     public static TestPlay WithALongDungeon()
     {
         return new TestPlay([], [], [], null, true, null, false, false, true);
@@ -514,7 +514,7 @@ internal sealed class TestPlay : IAsyncDisposable
             activations);
     }
 
-    // A long dungeon makes DungeonId's rooms three, EastMapId its third, and leaves the other dungeons none (D648).
+    // A long dungeon makes DungeonId's rooms three, EastMapId its third, and leaves the other dungeons none (D650).
     private static DungeonCatalog Dungeons(bool longDungeon)
     {
         var rooms = longDungeon ? 3 : 2;
@@ -618,7 +618,7 @@ internal sealed class TestPlay : IAsyncDisposable
     }
 
     // The amulet's lines and the runes' bonuses, as client 3.7.14.18 gives them: Rune Vi 5, Pa Vi 15, Ra Vi 50, Rune Cha 1,
-    // Pa Cha 3, Ra Cha 10, Rune Ga Pme and Rune Ga Pa 1 (D615).
+    // Pa Cha 3, Ra Cha 10, Rune Ga Pme and Rune Ga Pa 1 (D617).
     private static ItemEffectCatalog ItemEffects()
     {
         (int Item, (int Effect, int Least, int Most)[] Effects)[] items =

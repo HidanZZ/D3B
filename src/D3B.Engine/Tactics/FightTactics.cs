@@ -60,7 +60,7 @@ public sealed class FightTactics
     // Summons the judge knows before the search brings them take ids no server and no search gives.
     private const long FirstJudgedSummon = -200_000;
 
-    // The summons the judge foresees the enemies bringing take others (D650).
+    // The summons the judge foresees the enemies bringing take others (D652).
     private const long FirstForeseenSummon = -300_000;
     private const double Percent = 100;
 
@@ -450,7 +450,7 @@ public sealed class FightTactics
 
     private List<(Combatant Summon, ImmutableArray<SpellLevel> Levels, SpellLevel Spell, double Chance)> EnemySummonsOf(ImaginedFight fight, FightKnowledge knowledge)
     {
-        // Each summon an enemy's levels may bring next turn, with the chance its effect draws it (D650): Invocation de Cadob'
+        // Each summon an enemy's levels may bring next turn, with the chance its effect draws it (D652): Invocation de Cadob'
         // brings one of three, a third each.
         var summons = new List<(Combatant, ImmutableArray<SpellLevel>, SpellLevel, double)>();
         var team = fight.Actor.Team;
@@ -673,7 +673,7 @@ public sealed class FightTactics
                 continue;
 
             var reply = Replies(finalist.End, knowledge, judge);
-            // A deadly end is judged where the turn ends, before the enemies reply: the reply imagines no kill outright (D650).
+            // A deadly end is judged where the turn ends, before the enemies reply: the reply imagines no kill outright (D652).
             var score = judge.JudgeReplied(reply, NextTurn(reply, later, judge, limits).Gain) - judge.DeadlyLoss(finalist.End);
 
             weighed++;

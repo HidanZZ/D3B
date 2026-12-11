@@ -4,7 +4,7 @@ using D3B.Data.Tests;
 
 namespace D3B.Bot.Tests.Smithmagic;
 
-/// <summary>A setup's restock: off unless turned on, its caps, and the lot each rune is bought by (D619, D621).</summary>
+/// <summary>A setup's restock: off unless turned on, its caps, and the lot each rune is bought by (D621, D623).</summary>
 public sealed class RestockSetupTests : IDisposable
 {
     private readonly TemporaryDirectory _directory = new();
@@ -55,7 +55,7 @@ public sealed class RestockSetupTests : IDisposable
         Assert.Empty(read.Restock.Lots);
         Assert.Equal((10, 10), (read.Restock.LotOf(1_548), read.Restock.LotOf(1_550)));
 
-        // Saved before D642, the restock tops up under a quarter of a lot.
+        // Saved before D644, the restock tops up under a quarter of a lot.
         Assert.Equal(25, read.Restock.TopUpBelow);
         Assert.Equal((SmithmagicRun.Exo, 50_000L, SmithmagicPace.X2, false, 6), (read.Run, read.MaxKamas!.Value, read.Pace, read.RefreshPrices, read.PricesMaxHours));
         Assert.Equal(new RuneLine { Characteristic = 11, Floor = 19 }, Assert.Single(read.Lines));

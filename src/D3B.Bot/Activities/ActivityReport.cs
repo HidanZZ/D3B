@@ -25,13 +25,13 @@ public sealed record ActivityReport
     /// <summary>Gets what the activity looks at, for the map, if it says.</summary>
     public ActivityFocus? Focus { get; init; }
 
-    /// <summary>Gets the values the activity works on, each against its goal, such as an item's lines in smithmagic, in the order to show them (D615).</summary>
+    /// <summary>Gets the values the activity works on, each against its goal, such as an item's lines in smithmagic, in the order to show them (D617).</summary>
     /// <remarks>The app keeps showing them once the activity is over: they are what it left.</remarks>
     public ImmutableArray<ActivityLine> Lines { get; init; } = [];
 
-    /// <summary>Gets what the activity did lately, newest first, such as the runes smithmagic applied (D615).</summary>
+    /// <summary>Gets what the activity did lately, newest first, such as the runes smithmagic applied (D617).</summary>
     public ImmutableArray<ActivityRecent> Recent { get; init; } = [];
 
-    /// <summary>Gets what the activity said of its end, such as why it stopped, which the app shows once it is over (D615).</summary>
+    /// <summary>Gets what the activity said of its end, such as why it stopped, which the app shows once it is over (D617).</summary>
     public GameText? Ended { get; init; }
 }

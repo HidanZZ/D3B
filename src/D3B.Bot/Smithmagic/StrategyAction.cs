@@ -1,6 +1,6 @@
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>A rune to apply, and why (D615).</summary>
+/// <summary>A rune to apply, and why (D617).</summary>
 public sealed record StrategyAction : StrategyDecision
 {
     /// <summary>Gets the snapshot the rune was chosen from.</summary>
@@ -42,6 +42,6 @@ public sealed record StrategyAction : StrategyDecision
     /// <summary>Gets whether the rune tries an exo.</summary>
     public bool IsExo { get; init; }
 
-    /// <summary>Gets whether the rune tries an overmage: its line past its maximum, toward its target (D651).</summary>
+    /// <summary>Gets whether the rune tries an overmage: its line past its maximum, toward its target (D653).</summary>
     public bool IsOvermage { get; init; }
 }

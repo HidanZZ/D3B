@@ -20,7 +20,7 @@ namespace D3B.Scripts.Extract;
 /// </para>
 /// <para>
 /// Every item's possible effects are kept apart, their effect and dice alone: equipment's lines and runes' bonuses, which
-/// smithmagic reads (D615). The other fields of an item's effect are left out.
+/// smithmagic reads (D617). The other fields of an item's effect are left out.
 /// </para>
 /// </remarks>
 internal static class ItemsExtractor
@@ -103,7 +103,7 @@ internal static class ItemsExtractor
         }
     }
 
-    // An item names its set by itemSetId, -1 or 0 for none in client 3.7.14.18; a set keeps its id and name (D641). A set an
+    // An item names its set by itemSetId, -1 or 0 for none in client 3.7.14.18; a set keeps its id and name (D643). A set an
     // item names and the client lacks fails the extraction, rather than name a set of another.
     private static ItemSetCatalog Sets(ClientInstall client, IReadOnlyList<UnityFields> items)
     {

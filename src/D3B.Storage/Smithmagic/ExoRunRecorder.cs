@@ -6,9 +6,9 @@ using Microsoft.Extensions.Logging;
 
 namespace D3B.Storage.Smithmagic;
 
-/// <summary>Keeps the smithmagic activity's exo runs, so that the chance an exo rune takes is measured over every run (D630).</summary>
+/// <summary>Keeps the smithmagic activity's exo runs, so that the chance an exo rune takes is measured over every run (D632).</summary>
 /// <remarks>
-/// As the histories are kept (D625): read back before the host starts, a run recorded on a bot's loop queued and written by
+/// As the histories are kept (D627): read back before the host starts, a run recorded on a bot's loop queued and written by
 /// the recorder's own loop as the host knows it then, replacing what was written of it. A write that fails is logged, and the
 /// host goes on knowing it until it stops.
 /// </remarks>

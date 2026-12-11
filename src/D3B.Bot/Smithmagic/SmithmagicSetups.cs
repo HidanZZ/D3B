@@ -6,7 +6,7 @@ using System.Text.Json.Serialization;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>The items' smithmagic setups, several by item, each named, kept as a JSON file by item in a folder of the project (D615, D641).</summary>
+/// <summary>The items' smithmagic setups, several by item, each named, kept as a JSON file by item in a folder of the project (D617, D643).</summary>
 /// <remarks>
 /// <para>
 /// The studio keeps the player's own work, profiles, routes and behaviors, a JSON file each in the project's folder (D296); an
@@ -16,7 +16,7 @@ namespace D3B.Bot.Smithmagic;
 /// own threads.
 /// </para>
 /// <para>
-/// A file written before D641 holds one setup alone: it is read as the item's first setup, given an id and named from its run,
+/// A file written before D643 holds one setup alone: it is read as the item's first setup, given an id and named from its run,
 /// « Exo PM » or « Standard », and written again at once in the new shape, so that the id a queue names it by holds.
 /// </para>
 /// </remarks>
@@ -49,7 +49,7 @@ public sealed class SmithmagicSetups
 
                 _items[itemId] = read.Setups;
 
-                // A setup written before D641 is given its id and name for good, so that a queue keeps naming it.
+                // A setup written before D643 is given its id and name for good, so that a queue keeps naming it.
                 if (read.Migrated)
                     Write(itemId, read.Setups);
             }
@@ -66,7 +66,7 @@ public sealed class SmithmagicSetups
     /// <summary>Gets every setup saved, by item, each item's in the order they were made.</summary>
     public IReadOnlyList<SmithmagicSetup> All => [.. _items.OrderBy(item => item.Key).SelectMany(item => item.Value.Setups)];
 
-    /// <summary>Writes a setup to a file of the player's, to share it or keep it aside (D618).</summary>
+    /// <summary>Writes a setup to a file of the player's, to share it or keep it aside (D620).</summary>
     /// <param name="setup">The setup.</param>
     /// <param name="path">The file.</param>
     public static void Export(SmithmagicSetup setup, string path)
@@ -77,7 +77,7 @@ public sealed class SmithmagicSetups
         File.WriteAllText(path, JsonSerializer.Serialize(setup, _json));
     }
 
-    /// <summary>Reads a setup from a file written by <see cref="Export"/>, before D641 too, as a new setup of its item: an id of its own, and its name, or one made from its run.</summary>
+    /// <summary>Reads a setup from a file written by <see cref="Export"/>, before D643 too, as a new setup of its item: an id of its own, and its name, or one made from its run.</summary>
     /// <param name="path">The file.</param>
     /// <returns>The setup, for the item it names.</returns>
     /// <exception cref="InvalidDataException">The file holds no setup.</exception>
@@ -107,7 +107,7 @@ public sealed class SmithmagicSetups
     {
         using var document = JsonDocument.Parse(json);
 
-        // Before D641, a file held one setup, its lines at its root.
+        // Before D643, a file held one setup, its lines at its root.
         if (!document.RootElement.TryGetProperty(nameof(ItemSetupsFile.Setups), out _))
         {
             return document.RootElement.Deserialize<SmithmagicSetup>(_json) is { } alone && alone.ItemId == itemId
@@ -287,7 +287,7 @@ public sealed class SmithmagicSetups
         public SmithmagicSetup? ChosenSetup => Setups.FirstOrDefault(setup => setup.Id == Chosen) ?? (Setups.IsEmpty ? null : Setups[0]);
     }
 
-    // An item's file, as D641 writes it.
+    // An item's file, as D643 writes it.
     private sealed record ItemSetupsFile
     {
         public int ItemId { get; init; }

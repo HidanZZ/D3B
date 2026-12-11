@@ -2,7 +2,7 @@ using MemoryPack;
 
 namespace D3B.Data.Items;
 
-/// <summary>The items' sets and the items each holds, which an item's card names under its level (D641).</summary>
+/// <summary>The items' sets and the items each holds, which an item's card names under its level (D643).</summary>
 /// <remarks>
 /// Its own entry, apart from <see cref="ItemCatalog"/>, so that a pack written before it still reads: the host then names no
 /// set. Each table is sorted by its key and found by binary search.

@@ -109,7 +109,7 @@ public static class MapFight
             if (!context.State.MonsterGroups.TryGetValue(group.ActorId, out var now) || now.Cell is not { } cell)
                 return false;
 
-            // Measured on the owner's dungeon of 3 December (D631): another player attacking the same group as the character walks
+            // Measured on the owner's dungeon of 3 December (D633): another player attacking the same group as the character walks
             // to it, the client left the walk unconfirmed, and the server answered no attack until a step aside let it go (D89).
             // A walk held, or refused, is walked again from where the server has the character.
             if (context.State.Cell != cell || context.State.IsWalkHeld)

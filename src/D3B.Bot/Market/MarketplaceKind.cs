@@ -1,6 +1,6 @@
 namespace D3B.Bot.Market;
 
-/// <summary>A kind of marketplace (« hôtel de vente »): each sells its own item types, and the client's hints draw each with its own picture (D622).</summary>
+/// <summary>A kind of marketplace (« hôtel de vente »): each sells its own item types, and the client's hints draw each with its own picture (D624).</summary>
 public enum MarketplaceKind
 {
     /// <summary>The resources' marketplace.</summary>

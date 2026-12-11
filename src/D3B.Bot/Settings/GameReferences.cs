@@ -55,7 +55,7 @@ public sealed class GameReferences
     /// <summary>Gets the monsters' super races, whose monsters a monster setting offers (D236).</summary>
     public IReadOnlyList<GameReference> SuperRaces => _superRaces.Value;
 
-    /// <summary>Gets the consumables whose use grants an alteration, such as a candy's buff, which a boost setting offers (D644).</summary>
+    /// <summary>Gets the consumables whose use grants an alteration, such as a candy's buff, which a boost setting offers (D646).</summary>
     public IReadOnlyList<GameReference> Boosts => _boosts.Value;
 
     /// <summary>Initializes a new instance of the <see cref="GameReferences"/> class.</summary>
@@ -163,7 +163,7 @@ public sealed class GameReferences
     }
 
     // Only what the inventory's consumables tab holds: of the 290 items granting an alteration on 3.7.14.18, the quests' idols
-    // and the special soul stones are not used from the bag (D644). In the order of the items' ids, as the catalog's lists are.
+    // and the special soul stones are not used from the bag (D646). In the order of the items' ids, as the catalog's lists are.
     private static List<GameReference> BoostsOf(ItemCatalog items, ItemEffectCatalog? itemEffects)
     {
         if (itemEffects is null)
@@ -335,7 +335,7 @@ public sealed class GameReferences
         return _itemTypes.Value.TryGetValue(item, out var type) && types.Contains(type);
     }
 
-    /// <summary>Tells whether an item is a consumable whose use grants an alteration (D644).</summary>
+    /// <summary>Tells whether an item is a consumable whose use grants an alteration (D646).</summary>
     /// <param name="item">The item.</param>
     /// <returns>Whether it is.</returns>
     public bool IsBoost(int item)
@@ -343,7 +343,7 @@ public sealed class GameReferences
         return _boosts.Value.Any(boost => boost.Id == item);
     }
 
-    /// <summary>Gets how many rooms a dungeon's table lists, each a fight (D648).</summary>
+    /// <summary>Gets how many rooms a dungeon's table lists, each a fight (D650).</summary>
     /// <param name="dungeon">The dungeon, by its id in the client's table.</param>
     /// <returns>Its rooms; <see langword="null"/> for a dungeon the table lacks, or a host without the dungeons.</returns>
     public int? RoomCountOf(int dungeon)

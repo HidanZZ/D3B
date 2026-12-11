@@ -2,7 +2,7 @@ using Avalonia.Media;
 
 namespace D3B.App.ViewModels.Farming;
 
-/// <summary>A drop of a monster ranked by the farming page: its rate, how many the fights bring, its price and their worth (D623).</summary>
+/// <summary>A drop of a monster ranked by the farming page: its rate, how many the fights bring, its price and their worth (D625).</summary>
 internal sealed record FarmingDropViewModel
 {
     /// <summary>Gets the item.</summary>
@@ -32,7 +32,7 @@ internal sealed record FarmingDropViewModel
     /// <summary>Gets the formula with its values, for its tooltip.</summary>
     public required string Tip { get; init; }
 
-    /// <summary>Gets how much of it the marketplace sells (D625).</summary>
+    /// <summary>Gets how much of it the marketplace sells (D627).</summary>
     public required FarmingVolumeViewModel Volume { get; init; }
 
     /// <summary>Gets whether the prospecting assumed is under the drop's threshold.</summary>

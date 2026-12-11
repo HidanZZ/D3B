@@ -206,7 +206,7 @@ public sealed class BotJournalTests
     [Fact]
     public async Task AFightsEndCountsTheChallengesTheServerSaidWonAndLost()
     {
-        // Measured (D461, D645): a dungeon's fight now holds two challenges, each result said before the fight's end.
+        // Measured (D461, D647): a dungeon's fight now holds two challenges, each result said before the fight's end.
         await using var play = new TestPlay();
         var (connection, bot) = await play.EnterAsync(300);
 

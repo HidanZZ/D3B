@@ -152,7 +152,7 @@ public sealed class DungeonActivityTests : IAsyncDisposable
         return new DungeonActivity(new DungeonSettings { Dungeons = [TestPlay.DungeonId], Exit = exit, ExitAfterRoom = afterRoom, RestartAfterFailure = false }, _play.Tables);
     }
 
-    // The room before the boss's won, the server moves the character to the boss's room, as at Sapik's (D633).
+    // The room before the boss's won, the server moves the character to the boss's room, as at Sapik's (D635).
     private async Task<ActivityRun> InTheBosssRoomAsync(TestConnection connection, BotActor bot, DungeonActivity activity)
     {
         var run = bot.StartActivity(activity);
@@ -644,7 +644,7 @@ public sealed class DungeonActivityTests : IAsyncDisposable
 
         var run = bot.StartActivity(Runs(1, TestPlay.OtherDungeonId));
 
-        // Tried again every 5 s, 12 times, the room never won (D631).
+        // Tried again every 5 s, 12 times, the room never won (D633).
         Assert.Equal(ActivityOutcome.Failed, await TestWalks.AdvanceUntilDoneAsync(_play.Time, run.Completion));
         Assert.Equal("The room's group could not be attacked, 12 times in a row.", Said(run));
         Assert.Equal(13, connection.Sent.Count(sent => sent is AttackMonsterRequest));
@@ -678,7 +678,7 @@ public sealed class DungeonActivityTests : IAsyncDisposable
         var run = await InTheBosssRoomAsync(connection, bot, Exiting(DungeonExit.BeforeBoss));
 
         // The boss not attacked: the leave request, no field set as the game's button sends it, and the server's answer is the
-        // dungeon's door, as measured (D643).
+        // dungeon's door, as measured (D645).
         Assert.Equal(new DungeonExitRequest(), await TestWalks.SentAsync(_play, connection, 3));
         TestWalks.Arrive(connection, TestPlay.InsideMapId, 300);
 
@@ -708,7 +708,7 @@ public sealed class DungeonActivityTests : IAsyncDisposable
     [Fact]
     public async Task LeavingAfterTheDungeonsLastRoomItIsFoughtWholeItsBossIncluded()
     {
-        // D648: two rooms, the profile's leaving after the second; no room comes after it, so the boss is fought.
+        // D650: two rooms, the profile's leaving after the second; no room comes after it, so the boss is fought.
         var (connection, bot) = await InARoomAsync(TestPlay.OtherInsideMapId, true, Stack(12, TestPlay.DungeonKeyId, 1));
         var run = await InTheBosssRoomAsync(connection, bot, Exiting(DungeonExit.AfterRoom, 2));
 
@@ -722,7 +722,7 @@ public sealed class DungeonActivityTests : IAsyncDisposable
     [Fact]
     public async Task LeavingAfterRoomTwoTheThirdRoomIsLeftByTheLeaveRequestBeforeAnyAttackTheRunCountedAndTheNextStartsAtTheDoor()
     {
-        // D648: three rooms; the server moves the winner on, room after room, and the third's group is no boss.
+        // D650: three rooms; the server moves the winner on, room after room, and the third's group is no boss.
         await using var play = TestPlay.WithALongDungeon();
         var (connection, bot) = await play.EnterAsync(300, TestPlay.OtherInsideMapId);
         var inventory = new InventoryContentEvent();
@@ -745,7 +745,7 @@ public sealed class DungeonActivityTests : IAsyncDisposable
         TestWalks.Arrive(connection, TestPlay.EastMapId, 300);
         connection.Server(new MapActorShownEvent { Actors = { GroupActor(-5, 300, TestPlay.LarvaId) } });
 
-        // Room 2 won: in room 3, the leave request before any attack, and the door's map the server's answer (D643).
+        // Room 2 won: in room 3, the leave request before any attack, and the door's map the server's answer (D645).
         Assert.Equal(new DungeonExitRequest(), await TestWalks.SentAsync(play, connection, 4));
         TestWalks.Arrive(connection, TestPlay.InsideMapId, 300);
 
@@ -926,7 +926,7 @@ public sealed class DungeonActivityTests : IAsyncDisposable
     [Fact]
     public void AProfileThatTriesTheChallengesPlaysForTheEasyOnesAndCountsTheirResults()
     {
-        // D645: off, as a profile stored before reads it, the AI plays for none and the summary counts none.
+        // D647: off, as a profile stored before reads it, the AI plays for none and the summary counts none.
         var off = Activity(TestPlay.DungeonId);
         var on = new DungeonActivity(new DungeonSettings { Dungeons = [TestPlay.DungeonId], Challenges = true, RestartAfterFailure = false }, _play.Tables);
         var ended = new FightEnd(FightOutcome.Won, 0, 0, ImmutableSortedDictionary<int, int>.Empty) { ChallengesWon = 1, ChallengesLost = 1 };
@@ -1028,7 +1028,7 @@ public sealed class DungeonActivityTests : IAsyncDisposable
 
         Assert.True(CellPathfinder.TryFind(_play.Maps.Get(request.MapId).Cells.Span, request.KeyMovements[0] & 0xFFF, request.KeyMovements[^1] & 0xFFF, out var path));
 
-        // Measured on 3 December (D631): the server shows the walk, another player's attack shows the group, removes it and
+        // Measured on 3 December (D633): the server shows the walk, another player's attack shows the group, removes it and
         // shows it again in one millisecond, then removes the player; the client never confirms the walk.
         connection.Server(new MapMovementEvent { ActorId = TestPlay.CharacterId, Cells = { path.Cells.ToArray() } });
         connection.Server(new MapActorShownEvent { Actors = { GroupActor(GroupId, GroupCell, TestPlay.LarvaId) } });
@@ -1054,7 +1054,7 @@ public sealed class DungeonActivityTests : IAsyncDisposable
         Assert.Equal(GroupCell, await TestWalks.WalkedAsync(_play, connection, 1));
         Assert.IsType<AttackMonsterRequest>(await connection.SentAsync(2));
 
-        // Measured on 3 December (D631): the attack is never answered, the group still shown. The room is not won, so its
+        // Measured on 3 December (D633): the attack is never answered, the group still shown. The room is not won, so its
         // exit is not sought: the journal says why the character waits, and the group is attacked again.
         Assert.Equal(new AttackMonsterRequest { MonsterGroupId = GroupId }, await TestWalks.SentAsync(_play, connection, 3));
         Assert.Contains(bot.Journal.All(), entry => entry is NoteEntry note && note.Text.EndsWith("(1/12)", StringComparison.Ordinal));

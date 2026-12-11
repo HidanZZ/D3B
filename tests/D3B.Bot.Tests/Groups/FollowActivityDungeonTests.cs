@@ -257,7 +257,7 @@ public sealed class FollowActivityDungeonTests
     [Fact]
     public async Task AFollowerInTheBosssRoomItsMasterLeftSendsTheLeaveRequestThenFollowsItOut()
     {
-        // No NPC stands in a room (D633): the follower sends the game's leave request itself, as its master did (D643).
+        // No NPC stands in a room (D635): the follower sends the game's leave request itself, as its master did (D645).
         await using var play = new TestPlay();
         var (masterConnection, master) = await TestGroup.MasterAsync(play, 300, TestPlay.NorthMapId);
         var (connection, follower) = await TestGroup.FollowerAsync(play, 301, TestPlay.NorthMapId);

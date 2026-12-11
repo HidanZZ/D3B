@@ -59,7 +59,7 @@ internal sealed partial class MainViewModel : ObservableObject
     private readonly Action _close;
     private readonly Dictionary<CharacterKey, CharacterTabViewModel> _characterTabs = [];
 
-    // The craft page's exos tab sets them, each character's smithmagic workspace reckons with them (D630).
+    // The craft page's exos tab sets them, each character's smithmagic workspace reckons with them (D632).
     private readonly ExoDefaults _exoDefaults = new();
     private readonly CharacterAccounts _characterAccounts;
     private bool _pagesRead;
@@ -135,10 +135,10 @@ internal sealed partial class MainViewModel : ObservableObject
     /// <summary>Gets the statistics, a tab of the editor that the activity bar opens (D146, D516).</summary>
     public StatisticsViewModel Statistics { get; }
 
-    /// <summary>Gets the craft page, a tab of the editor the Library opens: a recipe's cost and profit at the marketplace's prices (D623).</summary>
+    /// <summary>Gets the craft page, a tab of the editor the Library opens: a recipe's cost and profit at the marketplace's prices (D625).</summary>
     public CraftViewModel Craft { get; }
 
-    /// <summary>Gets the farming page, a tab of the editor the Library opens: the monsters ranked by what their drops are worth (D623).</summary>
+    /// <summary>Gets the farming page, a tab of the editor the Library opens: the monsters ranked by what their drops are worth (D625).</summary>
     public FarmingViewModel Farming { get; }
 
     /// <summary>Gets the settings, a tab of the editor (D329).</summary>
@@ -478,7 +478,7 @@ internal sealed partial class MainViewModel : ObservableObject
         Statistics.Refresh(_host.Services);
     }
 
-    /// <summary>Shows the craft page's tab: the Library's Craft (D623).</summary>
+    /// <summary>Shows the craft page's tab: the Library's Craft (D625).</summary>
     [RelayCommand]
     public void ShowCraft()
     {
@@ -486,7 +486,7 @@ internal sealed partial class MainViewModel : ObservableObject
         Craft.Refresh(_host.Services);
     }
 
-    /// <summary>Shows the farming page's tab: the Library's Farming (D623).</summary>
+    /// <summary>Shows the farming page's tab: the Library's Farming (D625).</summary>
     [RelayCommand]
     public void ShowFarming()
     {

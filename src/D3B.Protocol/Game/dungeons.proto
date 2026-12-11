@@ -5,10 +5,10 @@ package d3b.game;
 
 option csharp_namespace = "D3B.Protocol.Game";
 
-// Leaves the dungeon the character is in, as the player's leave button of the map's bar does (D643): the client's original
+// Leaves the dungeon the character is in, as the player's leave button of the map's bar does (D645): the client's original
 // name is DungeonExitRequest. Measured on the owner's captures of client 3.7.14.18: three sent, each with no field set, two
 // from the boss's room of dungeon 37 its boss not fought and one from its first room. The server answered each 64 to 74 ms
 // later with the map of the dungeon's door (MapCurrentEvent), no other request sent between. Its two fields are gone in
-// 3.8.2.5, whose client sends it empty (D646).
+// 3.8.2.5, whose client sends it empty (D648).
 message DungeonExitRequest {
 }

@@ -1,6 +1,6 @@
 namespace D3B.App.ViewModels.Farming;
 
-/// <summary>How much of an item the marketplace sells, and how long it takes to sell what the fights bring, as the farming page shows them (D625).</summary>
+/// <summary>How much of an item the marketplace sells, and how long it takes to sell what the fights bring, as the farming page shows them (D627).</summary>
 internal sealed record FarmingVolumeViewModel
 {
     /// <summary>Gets how many sell a day over the month, said, or a dash without a history.</summary>

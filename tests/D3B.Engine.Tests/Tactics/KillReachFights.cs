@@ -11,7 +11,7 @@ using static D3B.Engine.Tests.Fights.TestFights;
 namespace D3B.Engine.Tests.Tactics;
 
 /// <summary>
-/// The spells and monsters of the four deaths at full life (D650), as the 3.8.2.5 pack gives them at the grades fought, and the
+/// The spells and monsters of the four deaths at full life (D652), as the 3.8.2.5 pack gives them at the grades fought, and the
 /// Forgelance that died to them: the spells that kill outright, the pull that brings a target to one, the summon that brings
 /// one, and the Forgelance's Fer Rouge and Vajra, which teleported it there.
 /// </summary>

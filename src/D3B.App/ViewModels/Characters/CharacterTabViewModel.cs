@@ -58,7 +58,7 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
     /// <summary>Gets the character's map.</summary>
     public MapViewModel Map { get; }
 
-    /// <summary>Gets the smithmagic workspace, which takes the map's place while the character is in a workshop (D615, D618).</summary>
+    /// <summary>Gets the smithmagic workspace, which takes the map's place while the character is in a workshop (D617, D620).</summary>
     public SmithmagicWorkspaceViewModel Workshop { get; }
 
     /// <summary>Gets the character's profile, its start on connection and who it is, which the header shows and sets as the Details do (D514).</summary>
@@ -191,7 +191,7 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
     /// <summary>Gets whether the rail lists something: nothing plays while it is empty.</summary>
     public bool HasRail => Rail.Count > 0;
 
-    /// <summary>Gets whether the character smithmagics, or is in a workshop: the tab then offers the smithmagic workspace in place of the map (D615).</summary>
+    /// <summary>Gets whether the character smithmagics, or is in a workshop: the tab then offers the smithmagic workspace in place of the map (D617).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowsWorkshop), nameof(ShowsMap), nameof(ShowsSmithmagic), nameof(OffersWorkshop))]
     public partial bool InWorkshop { get; private set; }
@@ -201,7 +201,7 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(ShowsWorkshop), nameof(ShowsMap), nameof(ShowsSmithmagic))]
     public partial bool PrefersMap { get; private set; }
 
-    /// <summary>Gets whether the person opened the smithmagic queue, which stays open, in a workshop or not, until they leave it (D641).</summary>
+    /// <summary>Gets whether the person opened the smithmagic queue, which stays open, in a workshop or not, until they leave it (D643).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ShowsWorkshop), nameof(ShowsMap), nameof(ShowsSmithmagic))]
     public partial bool PrefersQueue { get; private set; }
@@ -218,7 +218,7 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
     /// <summary>Gets whether the switch offers the workspace: the character is in a workshop, or a setup the queue asked for is edited.</summary>
     public bool OffersWorkshop => InWorkshop || Workshop.IsEditingQueued;
 
-    /// <summary>Gets the character's smithmagic queue (D641).</summary>
+    /// <summary>Gets the character's smithmagic queue (D643).</summary>
     public SmithmagicQueueViewModel Queue { get; }
 
     /// <summary>Gets whether the session counted a resource.</summary>
@@ -263,8 +263,8 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
     /// <param name="openProfile">Opens a profile, by its id.</param>
     /// <param name="showTrace">Shows a character's trace in the bottom panel (D327).</param>
     /// <param name="toasts">What the app says briefly, which the workspace says its imports and copies with.</param>
-    /// <param name="exoDefaults">The chance and roll the workspace reckons an exo's profit with, the craft page's (D630), or <see langword="null"/> for its own.</param>
-    /// <param name="dialogs">The window's dialogs, which the workspace asks in before it forgets an object's totals (D639).</param>
+    /// <param name="exoDefaults">The chance and roll the workspace reckons an exo's profit with, the craft page's (D632), or <see langword="null"/> for its own.</param>
+    /// <param name="dialogs">The window's dialogs, which the workspace asks in before it forgets an object's totals (D641).</param>
     public CharacterTabViewModel(Localizer localizer, CharacterKey key, BotsViewModel bots, Action<string> openProfile, Action<CharacterKey> showTrace, Toasts? toasts = null, ExoDefaults? exoDefaults = null, Dialogs? dialogs = null)
     {
         _localizer = localizer;
@@ -449,7 +449,7 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
 
     private void RefreshWorkshop(IServiceProvider? services, BotViewModel bot)
     {
-        // A price trip the workspace started takes the item out of the workshop: the workspace follows it to its end (D620).
+        // A price trip the workspace started takes the item out of the workshop: the workspace follows it to its end (D622).
         InWorkshop = bot.Bot.Activity is { IsOver: false, Activity.Playing: SmithmagicActivity } || bot.ActivityId() == SmithmagicModule.ActivityId || bot.Bot.State.Workshop is not null
             || Workshop.IsRestocking;
 

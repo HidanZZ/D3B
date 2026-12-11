@@ -13,7 +13,7 @@ namespace D3B.Bot.Tests.Smithmagic;
 
 /// <summary>
 /// A workshop whose client view went stale, as the capture of 2026-12-03 shows it twice: a rune the server answers as
-/// impossible, or one it keeps in the rune slot. The run opens the workshop again, notes it, and tries once more (D635).
+/// impossible, or one it keeps in the rune slot. The run opens the workshop again, notes it, and tries once more (D637).
 /// </summary>
 public sealed class SmithmagicRecoveryTests : IDisposable
 {

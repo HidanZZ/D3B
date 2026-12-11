@@ -4,7 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace D3B.App.ViewModels.Characters;
 
-/// <summary>A saved smithmagic setup, as the workspace lists them under their item: its item's picture, name and level above its item's first, its own name, what it does, and what may be done of it: started from anywhere, copied, deleted (D615, D618, D621, D641).</summary>
+/// <summary>A saved smithmagic setup, as the workspace lists them under their item: its item's picture, name and level above its item's first, its own name, what it does, and what may be done of it: started from anywhere, copied, deleted (D617, D620, D623, D643).</summary>
 internal sealed partial class SavedSetupViewModel : ObservableObject
 {
     private readonly Action _delete;

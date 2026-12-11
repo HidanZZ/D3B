@@ -52,7 +52,7 @@ public sealed class DungeonViewsTests : IAsyncDisposable
 
         using var host = await TestHosts.WithStorageAsync(_play, _directory.Combine("d3b.db"), _game, definition);
 
-        // The owner's « dj noel » as stored before D645: the challenges' option reads off.
+        // The owner's « dj noel » as stored before D647: the challenges' option reads off.
         await host.Services.GetRequiredService<AssetLibrary>().SaveProfileAsync("dj noel", DungeonsModule.ActivityId, """{ "Dungeons": [36], "LifeShare": 55 }""", TestContext.Current.CancellationToken);
 
         var runner = await TestHosts.RunningAsync(host);
@@ -100,7 +100,7 @@ public sealed class DungeonViewsTests : IAsyncDisposable
         using var game = new TestGameData { References = new GameReferences(_play.World.Atlas, _play.Tables.Jobs, _play.Tables.Items, dungeons: _play.Tables.Dungeons) };
         using var host = await TestHosts.WithStorageAsync(_play, _directory.Combine("d3b.db"), game, definition);
 
-        // D648: leaving after room 1 of the test's dungeon, whose table lists 2 fight rooms.
+        // D650: leaving after room 1 of the test's dungeon, whose table lists 2 fight rooms.
         await host.Services.GetRequiredService<AssetLibrary>().SaveProfileAsync("dj noel", DungeonsModule.ActivityId, """{ "Dungeons": [1], "Exit": "AfterRoom", "ExitAfterRoom": 1 }""", TestContext.Current.CancellationToken);
 
         var runner = await TestHosts.RunningAsync(host);

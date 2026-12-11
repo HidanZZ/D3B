@@ -16,7 +16,7 @@ public sealed class DungeonsModule : IModule
     /// <summary>The activity's id in the host's catalogue, which profiles name.</summary>
     public const string ActivityId = "dungeon";
 
-    // The most rooms a dungeon of the table has, 15 measured on 3.8.2.5: one is left after the 14th at most (D648).
+    // The most rooms a dungeon of the table has, 15 measured on 3.8.2.5: one is left after the 14th at most (D650).
     private const int MostRoomsWon = 14;
 
     /// <summary>Registers what the module brings, for a host that builds its services apart, such as a test's.</summary>
@@ -55,7 +55,7 @@ public sealed class DungeonsModule : IModule
         settings.ReadsEarlier(ReadEarlier);
     }
 
-    // Before D648 the profile skipped the boss or did not: on, it leaves before the boss; off, never.
+    // Before D650 the profile skipped the boss or did not: on, it leaves before the boss; off, never.
     private static void ReadEarlier(DungeonSettings settings, JsonObject stored)
     {
         if (!stored.ContainsKey(nameof(DungeonSettings.Exit))
@@ -68,7 +68,7 @@ public sealed class DungeonsModule : IModule
         }
     }
 
-    // The fight rooms of the profile's dungeons, from their table (D648): one dungeon's count, or each's in the profile's order.
+    // The fight rooms of the profile's dungeons, from their table (D650): one dungeon's count, or each's in the profile's order.
     private static GameText? RoomsNote(DungeonSettings settings, GameReferences game)
     {
         var counts = settings.Dungeons.Select(game.RoomCountOf).OfType<int>().ToArray();
@@ -81,7 +81,7 @@ public sealed class DungeonsModule : IModule
         };
     }
 
-    // A room too far for a dungeon of the profile, which is then fought whole, its boss included (D648).
+    // A room too far for a dungeon of the profile, which is then fought whole, its boss included (D650).
     private static GameText? WholeNote(DungeonSettings settings, GameReferences game)
     {
         var fewest = settings.Dungeons.Select(game.RoomCountOf).OfType<int>().DefaultIfEmpty(int.MaxValue).Min();

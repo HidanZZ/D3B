@@ -1,6 +1,6 @@
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>What a rune did, as the players name it (D615).</summary>
+/// <summary>What a rune did, as the players name it (D617).</summary>
 public enum ForgeOutcome
 {
     /// <summary>Critical success: the rune landed and nothing else moved.</summary>

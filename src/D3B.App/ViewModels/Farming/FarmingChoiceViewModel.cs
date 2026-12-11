@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace D3B.App.ViewModels.Farming;
 
-/// <summary>A value of one of the farming page's menus: an area, a sub-area or a grade, or none for every one (D623).</summary>
+/// <summary>A value of one of the farming page's menus: an area, a sub-area or a grade, or none for every one (D625).</summary>
 internal sealed partial class FarmingChoiceViewModel : ObservableObject
 {
     private readonly Action<FarmingChoiceViewModel> _select;

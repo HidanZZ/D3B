@@ -471,7 +471,7 @@
                     </StackPanel>
                 </Border>
             </Panel>
-            <!--  The map shown in place of the workspace: the way back floats over the map alone, the queue's with it (D641).  -->
+            <!--  The map shown in place of the workspace: the way back floats over the map alone, the queue's with it (D643).  -->
             <Border
                 Classes="Glass"
                 Grid.Column="1"

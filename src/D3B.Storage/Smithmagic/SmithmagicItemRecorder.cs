@@ -8,9 +8,9 @@ using Microsoft.Extensions.Logging;
 
 namespace D3B.Storage.Smithmagic;
 
-/// <summary>Keeps what the smithmagic runs did to each object, so that a run started again on it goes on with its totals (D639).</summary>
+/// <summary>Keeps what the smithmagic runs did to each object, so that a run started again on it goes on with its totals (D641).</summary>
 /// <remarks>
-/// As the exo runs are kept (D630): read back before the host starts, an object changed on a bot's loop queued and written by
+/// As the exo runs are kept (D632): read back before the host starts, an object changed on a bot's loop queued and written by
 /// the recorder's own loop as the host knows it then, after each rune; an object set back to zero is deleted. A write that
 /// fails is logged, and the host goes on knowing it until it stops.
 /// </remarks>

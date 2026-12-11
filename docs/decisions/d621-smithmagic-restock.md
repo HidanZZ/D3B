@@ -1,11 +1,11 @@
-# Smithmagic's restock (D619)
+# Smithmagic's restock (D621)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md).
 
-## D619: A smithmagic run lacking a rune may buy it on the nearest runes' marketplace, off by default, a lot at a time at the price just listed and within caps and a spending limit, then comes back to the same workshop, or ends saying why
+## D621: A smithmagic run lacking a rune may buy it on the nearest runes' marketplace, off by default, a lot at a time at the price just listed and within caps and a spending limit, then comes back to the same workshop, or ends saying why
 
-*2026-11-29, outside the roadmap's steps, the owner's ask after D618: the run restocks its runes by itself, safety first. Builds
-D79, D83, D615, D616, D617, D618; leans on D2, D154.*
+*2026-11-29, outside the roadmap's steps, the owner's ask after D620: the run restocks its runes by itself, safety first. Builds
+D79, D83, D617, D618, D619, D620; leans on D2, D154.*
 
 - **Measured** on the owner's capture of 2026-11-29 21:25 local, client 3.7.14.18, with a decoder never committed that printed ids
   and numbers only: three purchases, a lot of 1 then twice a lot of 10. The client buys by `MarketBuyRequest` (`kbf`): the lot's size
@@ -26,7 +26,7 @@ D79, D83, D615, D616, D617, D618; leans on D2, D154.*
 - **The setup** (`RestockSetup`, saved in the item's JSON file, off unless turned on, a setup saved before reading as off): the
   quantity each rune is brought to (100 by default), the cap of one rune's price, automatic (the price known before the trip plus a
   margin, 20 % by default, a rune of no known price not bought) or set by hand for each rune (a rune with none not bought), and a
-  spending limit for the run's purchases (100,000 kamas by default). The kamas budget of D618 counts the purchases too, beside the
+  spending limit for the run's purchases (100,000 kamas by default). The kamas budget of D620 counts the purchases too, beside the
   runes used at their prices: a rune bought then used counts twice, so that the budget is never passed. The session keeps the
   purchases and their kamas apart from the runes used.
 - **The trip** (`RestockTrip`): when DofusFM chooses a rune no stack holds (`StrategyPause.MissingRune`) and the setup restocks, the

@@ -6,7 +6,7 @@ using D3B.Bot.Crafting;
 
 namespace D3B.App.ViewModels.Crafting;
 
-/// <summary>An ingredient of the craft's tree, a row indented by its depth: its quantity, price, the way chosen and its cost (D623).</summary>
+/// <summary>An ingredient of the craft's tree, a row indented by its depth: its quantity, price, the way chosen and its cost (D625).</summary>
 internal sealed partial class CraftRowViewModel : ObservableObject
 {
     private readonly Action<CraftRowViewModel> _toggle;

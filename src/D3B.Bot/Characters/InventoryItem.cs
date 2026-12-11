@@ -19,7 +19,7 @@ public sealed record InventoryItem(int Uid, int ItemId, int Quantity, int Positi
     /// <summary>The position of the fight consumable, where a capture net or a soul stone is worn, one stack at a time, as measured on the client 3.7.14.18 (D565).</summary>
     public const int FightConsumable = 31;
 
-    /// <summary>Gets the object's effects as the server sent them, which an item's card lists (D641); none for a stack of none, such as a resource.</summary>
+    /// <summary>Gets the object's effects as the server sent them, which an item's card lists (D643); none for a stack of none, such as a resource.</summary>
     public ImmutableArray<ForgeEffect> Effects { get; init; } = [];
 
     /// <summary>Gets whether the stack is worn: the inventory lists the worn objects first, one of each, at other positions.</summary>

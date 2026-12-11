@@ -2,7 +2,7 @@ using Avalonia.Media;
 
 namespace D3B.App.ViewModels.Market;
 
-/// <summary>An item a page needs a price of: none known, or one too old (D623).</summary>
+/// <summary>An item a page needs a price of: none known, or one too old (D625).</summary>
 /// <param name="ItemId">The item.</param>
 /// <param name="Icon">Its icon.</param>
 /// <param name="Name">Its name.</param>

@@ -158,6 +158,10 @@
       "obfuscated": "knk"
     },
     {
+      "readable": "d3b.game.DungeonExitRequest",
+      "obfuscated": "kkv"
+    },
+    {
       "readable": "d3b.game.EntitiesDispositionEvent",
       "obfuscated": "kpp"
     },
@@ -176,6 +180,14 @@
     {
       "readable": "d3b.game.ExchangeObjectMoveRequest",
       "obfuscated": "kew"
+    },
+    {
+      "readable": "d3b.game.ExchangeObjectRemovedEvent",
+      "obfuscated": "kgh"
+    },
+    {
+      "readable": "d3b.game.ExchangeObjectUseInWorkshopRequest",
+      "obfuscated": "kim"
     },
     {
       "readable": "d3b.game.ExchangeObjectsAddedEvent",
@@ -642,6 +654,54 @@
       "obfuscated": "jsr"
     },
     {
+      "readable": "d3b.game.MarketBuyRequest",
+      "obfuscated": "keu"
+    },
+    {
+      "readable": "d3b.game.MarketBuyResultEvent",
+      "obfuscated": "kfd"
+    },
+    {
+      "readable": "d3b.game.MarketBuyerStartedEvent",
+      "obfuscated": "kfj"
+    },
+    {
+      "readable": "d3b.game.MarketDescriptor",
+      "obfuscated": "kez"
+    },
+    {
+      "readable": "d3b.game.MarketItemHistoryEvent",
+      "obfuscated": "ivo"
+    },
+    {
+      "readable": "d3b.game.MarketItemHistoryRequest",
+      "obfuscated": "iul"
+    },
+    {
+      "readable": "d3b.game.MarketItemPricesEvent",
+      "obfuscated": "kjo"
+    },
+    {
+      "readable": "d3b.game.MarketItemPricesRequest",
+      "obfuscated": "kin"
+    },
+    {
+      "readable": "d3b.game.MarketOffer",
+      "obfuscated": "kjo.kjm"
+    },
+    {
+      "readable": "d3b.game.MarketOfferUpdatedEvent",
+      "obfuscated": "kfh"
+    },
+    {
+      "readable": "d3b.game.MarketSales",
+      "obfuscated": "ivo.ivm"
+    },
+    {
+      "readable": "d3b.game.MarketSellerStartedEvent",
+      "obfuscated": "kgc"
+    },
+    {
       "readable": "d3b.game.MonsterFighter",
       "obfuscated": "llc.lla.lky.lkv.lkq"
     },
@@ -696,6 +756,10 @@
     {
       "readable": "d3b.game.ObjectDeletedEvent",
       "obfuscated": "iuh"
+    },
+    {
+      "readable": "d3b.game.ObjectEffect",
+      "obfuscated": "lpq"
     },
     {
       "readable": "d3b.game.ObjectItem",
@@ -862,6 +926,14 @@
       "obfuscated": "jxb"
     },
     {
+      "readable": "d3b.game.SmithmagicDetails",
+      "obfuscated": "kgr.kgp"
+    },
+    {
+      "readable": "d3b.game.SmithmagicResultEvent",
+      "obfuscated": "kgr"
+    },
+    {
       "readable": "d3b.game.SpellItem",
       "obfuscated": "hnp"
     },
@@ -938,8 +1010,22 @@
       "obfuscated": "lpu"
     },
     {
+      "readable": "d3b.game.WorkshopStartedEvent",
+      "obfuscated": "kha"
+    },
+    {
       "readable": "d3b.game.ZaapKnownListEvent",
       "obfuscated": "hjv"
+    }
+  ],
+  "enums": [
+    {
+      "readable": "d3b.game.SmithmagicDetails.MagicPoolChange",
+      "obfuscated": "kgr.kgp.kgm"
+    },
+    {
+      "readable": "d3b.game.SmithmagicResult",
+      "obfuscated": "kgr.kgl"
     }
   ]
 }

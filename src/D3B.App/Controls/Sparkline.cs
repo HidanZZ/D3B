@@ -4,7 +4,7 @@ using Avalonia.Media;
 
 namespace D3B.App.Controls;
 
-/// <summary>A small line of values over time, the latest on the right, its area shaded under it: the magic pool after each rune (D618).</summary>
+/// <summary>A small line of values over time, the latest on the right, its area shaded under it: the magic pool after each rune (D620).</summary>
 internal sealed class Sparkline : Control
 {
     /// <summary>Defines the <see cref="Values"/> property.</summary>

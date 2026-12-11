@@ -5,7 +5,7 @@ using static D3B.Engine.Tests.Tactics.KillReachFights;
 
 namespace D3B.Engine.Tests.Tactics;
 
-/// <summary>The kills outright the judge fears where a turn ends (D650): cast from where the enemy walks, after a pull, by a summon it brings.</summary>
+/// <summary>The kills outright the judge fears where a turn ends (D652): cast from where the enemy walks, after a pull, by a summon it brings.</summary>
 public sealed class KillReachTacticsTests
 {
     private static ImaginedFight Fight(params Combatant[] fighters)

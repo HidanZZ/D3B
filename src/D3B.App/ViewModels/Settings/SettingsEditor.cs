@@ -302,7 +302,7 @@ internal sealed partial class SettingsEditor : ObservableObject
         };
     }
 
-    /// <summary>Says what the activity reckons of a setting from the settings and the game's values, in the app's language (D648).</summary>
+    /// <summary>Says what the activity reckons of a setting from the settings and the game's values, in the app's language (D650).</summary>
     /// <param name="setting">The setting.</param>
     /// <returns>The text, or <see langword="null"/> when the activity says nothing of it, or the game's values are not known.</returns>
     public string? NoteOf(SettingDefinition setting)
@@ -387,7 +387,7 @@ internal sealed partial class SettingsEditor : ObservableObject
         if (Game is null)
             return [];
 
-        // An item setting may offer some types alone, such as food's (D148), or the consumables granting a buff (D644).
+        // An item setting may offer some types alone, such as food's (D148), or the consumables granting a buff (D646).
         var references = setting.Kind is not SettingKind.Item ? Game.Options(setting.Kind, within)
             : setting.IsBoosts ? Game.Boosts
             : setting.ItemTypes is { } types ? Game.ItemsOf(types)

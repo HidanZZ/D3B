@@ -1,9 +1,9 @@
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>An object of a smithmagic queue: the object, by its uid, and the setup of its item it is forged with (D641).</summary>
+/// <summary>An object of a smithmagic queue: the object, by its uid, and the setup of its item it is forged with (D643).</summary>
 public sealed record SmithmagicQueueEntry
 {
-    /// <summary>Gets the object's own id in the bags, which stays the same in and out of the workshop (D639).</summary>
+    /// <summary>Gets the object's own id in the bags, which stays the same in and out of the workshop (D641).</summary>
     public required int ItemUid { get; init; }
 
     /// <summary>Gets the item, by its identifier in the client's table.</summary>

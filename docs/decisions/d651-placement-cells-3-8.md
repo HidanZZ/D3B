@@ -1,10 +1,10 @@
-# The placement cells on client 3.8.2.5 (D649)
+# The placement cells on client 3.8.2.5 (D651)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md). The placement cells
 are [D125](d110-d125-step-5.md) and [D180](d176-d208-step-9.md), the readable protocol's 3.8.2.5 numbers
 [D607](d606-migration-3-8-data.md) and [D613](d613-fight-guessed-fields.md), the mapping's formats [D45](d034-d063-step-3.md).
 
-## D649: Client 3.8.2.5 sends the challengers' placement cells first, so the readable protocol swaps the two lists' numbers
+## D651: Client 3.8.2.5 sends the challengers' placement cells first, so the readable protocol swaps the two lists' numbers
 
 *2026-12-09, after the owner's capture of 2026-12-09 on 3.8.2.5, where D3B asked for a cell the server refused. Refines
 D607 and D180.*

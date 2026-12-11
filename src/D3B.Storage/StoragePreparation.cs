@@ -14,7 +14,7 @@ using Microsoft.Extensions.Logging;
 
 namespace D3B.Storage;
 
-/// <summary>Opens the database before the host starts: creates it, applies its migrations, and reads the accounts, the graphics learned, the resources' growing back, the fights' placement cells, the NPCs learned, the marketplaces' prices, the equipment listings, the exo runs, the fights' loot, the runs and the characters' variables (D100, D138, D145, D146, D275, D298, D383, D617, D622, D630).</summary>
+/// <summary>Opens the database before the host starts: creates it, applies its migrations, and reads the accounts, the graphics learned, the resources' growing back, the fights' placement cells, the NPCs learned, the marketplaces' prices, the equipment listings, the exo runs, the fights' loot, the runs and the characters' variables (D100, D138, D145, D146, D275, D298, D383, D619, D624, D632).</summary>
 /// <remarks>
 /// The migration that drops the profiles, presets and runs (D304) is preceded once by a copy of the database beside it,
 /// <c>d3b.before-studio.db</c>, the owner's choice: nothing it drops is lost for good.

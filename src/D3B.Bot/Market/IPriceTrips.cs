@@ -2,7 +2,7 @@ using D3B.Bot.Characters;
 
 namespace D3B.Bot.Market;
 
-/// <summary>Sends a character to the nearest runes' marketplace to read a list of prices, then back where it started (D620).</summary>
+/// <summary>Sends a character to the nearest runes' marketplace to read a list of prices, then back where it started (D622).</summary>
 public interface IPriceTrips
 {
     /// <summary>Tells why a character cannot go now, if it cannot.</summary>

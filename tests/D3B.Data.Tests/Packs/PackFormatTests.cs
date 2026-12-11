@@ -65,8 +65,8 @@ public sealed class PackFormatTests
         // lineages, before any pack of the format was published (D608).
         (17, "2bfd6f216a861176797b3b09f2680d9e8b39e0de357f8fdcd59abed422cf1b21"),
 
-        // 17 with the smithmagic branch's entries, items/effects and those after it (D615, D622): the branch's own 17, never
-        // published, held them on main's 16 (D634), and the merged pack takes the next format (D646).
+        // 17 with the smithmagic branch's entries, items/effects and those after it (D617, D624): the branch's own 17, never
+        // published, held them on main's 16 (D636), and the merged pack takes the next format (D648).
         (18, "40791e97248560fef809219aeb6173e54fd57b906bff2c162640947781ee635c"),
     ];
 

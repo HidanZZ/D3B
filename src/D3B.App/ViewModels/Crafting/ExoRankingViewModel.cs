@@ -9,7 +9,7 @@ using D3B.Bot.Smithmagic;
 
 namespace D3B.App.ViewModels.Crafting;
 
-/// <summary>The craft page's exos tab: every exo and overmage of the equipment the filters keep, the cheapest object with it, what making it costs and the margin, sorted by any column (D630).</summary>
+/// <summary>The craft page's exos tab: every exo and overmage of the equipment the filters keep, the cheapest object with it, what making it costs and the margin, sorted by any column (D632).</summary>
 /// <remarks>
 /// <para>
 /// A row is an item and a stat: each exo the item can take, and each overmage an object listed of it has. Its figures are
@@ -114,7 +114,7 @@ internal sealed partial class ExoRankingViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsEmpty { get; private set; }
 
-    /// <summary>Gets the price trips of the tab: the items kept and the runes their rows need, every one again, the items' histories (D626).</summary>
+    /// <summary>Gets the price trips of the tab: the items kept and the runes their rows need, every one again, the items' histories (D628).</summary>
     public PriceFetchesViewModel Fetches { get; }
 
     /// <summary>Gets the filters, the reckoning and the sort as they stand.</summary>
@@ -487,7 +487,7 @@ internal sealed partial class ExoRankingViewModel : ObservableObject
         };
     }
 
-    // The trips' lists (D626): the items kept, those never listed or listed long ago first, and the runes their rows need.
+    // The trips' lists (D628): the items kept, those never listed or listed long ago first, and the runes their rows need.
     private void RefreshFetchLists(List<Entry> kept, List<int> unlisted, HashSet<int> runes)
     {
         var sources = _sources!;
@@ -505,7 +505,7 @@ internal sealed partial class ExoRankingViewModel : ObservableObject
         var oldRunes = runes.Where(prices.IsStale).ToList();
         var unknownSales = sources.History is not null ? items.Where(item => !unlisted.Contains(item) && sources.History.Of(item) is null).ToList() : [];
 
-        // A trip reads each item's history right after its price (D625): an item lacking only its history is fetched too.
+        // A trip reads each item's history right after its price (D627): an item lacking only its history is fetched too.
         _needed = PriceFetchesViewModel.Ranked(unlisted.Concat(oldListings).Concat(unknownSales).Concat(missingRunes).Concat(oldRunes).Distinct().Select(item => (item, ValueOf(item))));
         _all = PriceFetchesViewModel.Ranked(items.Concat(runes).Distinct().Select(item => (item, ValueOf(item))));
         _items = PriceFetchesViewModel.Ranked(items.Select(item => (item, ValueOf(item))));

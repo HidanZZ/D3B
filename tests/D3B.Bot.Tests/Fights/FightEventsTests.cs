@@ -389,7 +389,7 @@ public sealed class FightEventsTests
     [Fact]
     public void TheAttackingCharactersPlacementCellsAreTheFirstListClient3825sServerSends()
     {
-        // Fight 3230 of the owner's capture of 2026-12-09 (D649): the character, a challenger, stood on 233 of the first
+        // Fight 3230 of the owner's capture of 2026-12-09 (D651): the character, a challenger, stood on 233 of the first
         // list, the four monsters on the second, where D3B asked for 482 and the server left it on 233.
         int[] first = [233, 317, 232, 261, 345, 218, 246, 247, 330, 331];
         int[] second = [396, 454, 395, 424, 482, 381, 409, 410, 467, 468];

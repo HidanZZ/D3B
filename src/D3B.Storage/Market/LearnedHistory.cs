@@ -1,6 +1,6 @@
 namespace D3B.Storage.Market;
 
-/// <summary>An item's last sales history on a server's marketplaces, as a bot read it (D625).</summary>
+/// <summary>An item's last sales history on a server's marketplaces, as a bot read it (D627).</summary>
 public sealed class LearnedHistory
 {
     /// <summary>Gets the game server, as the connection phase numbers it, 0 when its selection was not seen.</summary>

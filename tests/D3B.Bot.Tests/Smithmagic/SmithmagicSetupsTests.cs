@@ -68,7 +68,7 @@ public sealed class SmithmagicSetupsTests : IDisposable
         var read = saved.Reconcile(_ranges, _catalog);
 
         // In the item's order: vitality new, at its default; chance kept, its floor brought within the 101 of weight the game
-        // lets it reach past its maximum (D651); 99 gone.
+        // lets it reach past its maximum (D653); 99 gone.
         Assert.Equal([new RuneLine { Characteristic = 11, Floor = 18 }, new RuneLine { Characteristic = 13, Floor = 101, Ignored = true }], read.Lines);
     }
 
@@ -124,7 +124,7 @@ public sealed class SmithmagicSetupsTests : IDisposable
         Assert.Equal(((decimal?)null, (int?)null), (read.ExoChance, read.ExoMinimumRoll));
     }
 
-    // A setup saved before overmages, its targets at their maxima, reads and runs as it did: no line of it is an overmage (D651).
+    // A setup saved before overmages, its targets at their maxima, reads and runs as it did: no line of it is an overmage (D653).
     [Fact]
     public void ASetupSavedBeforeOvermagesIsReadAsItWas()
     {
@@ -141,7 +141,7 @@ public sealed class SmithmagicSetupsTests : IDisposable
         Assert.All(LinePlans.Build(_ranges, read.Lines, _catalog), plan => Assert.Null(plan.Overmage));
     }
 
-    // A setup saved before the custom pause keeps its preset, and the bot's default pause should the player choose Custom (D636).
+    // A setup saved before the custom pause keeps its preset, and the bot's default pause should the player choose Custom (D638).
     [Fact]
     public void ASetupSavedBeforeTheCustomPauseKeepsItsPresetAndWaitsAsBefore()
     {
@@ -172,7 +172,7 @@ public sealed class SmithmagicSetupsTests : IDisposable
         Assert.Equal((SmithmagicRun.Exo, ExoTarget.Range, (int?)50, SmithmagicPace.X2), (copy.Run, copy.Exo, copy.MaxRunes, copy.Pace));
     }
 
-    // Before D641 an item's file held its one setup: it is read as the item's first, named from its run, then written in the new shape.
+    // Before D643 an item's file held its one setup: it is read as the item's first, named from its run, then written in the new shape.
     [Fact]
     public void AnItemsSetupSavedBeforeSeveralIsReadAsItsFirstNamedFromItsRunAndKeepsItsIdOnceWrittenAgain()
     {

@@ -62,7 +62,7 @@ public sealed class DungeonsModuleTests
     [Fact]
     public void ADungeonsProfileChoosesWhereItLeavesWithNoItemToPickAnOldProfileReadByItsSkippedBoss()
     {
-        // D648: a choice, never by default, and the room after which it leaves while that choice is made; D643: no leave item.
+        // D650: a choice, never by default, and the room after which it leaves while that choice is made; D645: no leave item.
         var settings = Dungeons().Settings;
         var exit = Assert.Single(settings.All, setting => setting.Key == nameof(DungeonSettings.Exit));
         var room = Assert.Single(settings.All, setting => setting.Key == nameof(DungeonSettings.ExitAfterRoom));
@@ -89,7 +89,7 @@ public sealed class DungeonsModuleTests
     [Fact]
     public async Task TheExitSaysTheDungeonsRoomsFromItsTable()
     {
-        // D648: the rooms the table lists, each a fight; a room past a dungeon's last leaves it fought whole.
+        // D650: the rooms the table lists, each a fight; a room past a dungeon's last leaves it fought whole.
         await using var play = new TestPlay();
         var game = new GameReferences(play.World.Atlas, play.Tables.Jobs, play.Tables.Items, dungeons: play.Tables.Dungeons);
         var settings = Dungeons().Settings;
@@ -112,7 +112,7 @@ public sealed class DungeonsModuleTests
     [Fact]
     public void ADungeonsProfileMayTryTheSimpleChallengesOffForAProfileStoredBefore()
     {
-        // D645: a flag, off by default; the owner's « dj noel » profile as stored before the option reads it off.
+        // D647: a flag, off by default; the owner's « dj noel » profile as stored before the option reads it off.
         var settings = Dungeons().Settings;
 
         Assert.Equal(SettingKind.Flag, Assert.Single(settings.All, setting => setting.Key == nameof(DungeonSettings.Challenges)).Kind);
@@ -124,7 +124,7 @@ public sealed class DungeonsModuleTests
     [Fact]
     public void ADungeonsProfileMayKeepUpALootConsumableOffForAProfileStoredBefore()
     {
-        // D644: the consumables granting a buff alone are offered; a profile stored before the option reads none, the option off.
+        // D646: the consumables granting a buff alone are offered; a profile stored before the option reads none, the option off.
         var settings = Dungeons().Settings;
         var consumables = Assert.Single(settings.All, setting => setting.Key == nameof(DungeonSettings.Consumables));
 

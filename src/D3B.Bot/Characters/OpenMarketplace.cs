@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace D3B.Bot.Characters;
 
-/// <summary>The marketplace (« hôtel de vente ») the character has open, from the server's opening it to the exchange's end (D617).</summary>
+/// <summary>The marketplace (« hôtel de vente ») the character has open, from the server's opening it to the exchange's end (D619).</summary>
 /// <param name="IsBuying">Whether it opened to buy, its prices asked item by item; else to sell the character's own.</param>
 /// <param name="LotSizes">The lots it sells by, smallest first, as its prices list them: 1, 10, 100 and 1000 in every marketplace.</param>
 /// <param name="ItemTypes">The item types it sells, as the client's tables number them: the runes' marketplace sells runes, the resources' resources.</param>

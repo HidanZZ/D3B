@@ -1,6 +1,6 @@
 namespace D3B.Bot.Market;
 
-/// <summary>How a trip to the runes' marketplace ended (D620).</summary>
+/// <summary>How a trip to the runes' marketplace ended (D622).</summary>
 /// <param name="End">Why it ended before it was back where it started, or <see langword="null"/> once back.</param>
 /// <param name="Away">Whether it ended away from where it started; from a workshop, the item in the bags.</param>
 /// <param name="Recorded">How many prices it recorded, the purchases' listings aside.</param>

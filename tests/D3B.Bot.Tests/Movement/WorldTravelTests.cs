@@ -197,7 +197,7 @@ public sealed class WorldTravelTests
     }
 
     // The server shows D3B's n-th request, a walk, and the client never follows it, as when another player goes through the
-    // door the walk ends at (D640).
+    // door the walk ends at (D642).
     private static async Task ShownNotFollowedAsync(TestPlay play, TestConnection connection, int count)
     {
         var request = Assert.IsType<MapMovementRequest>(await TestWalks.SentAsync(play, connection, count));
@@ -209,7 +209,7 @@ public sealed class WorldTravelTests
     [Fact]
     public async Task ADoorWhoseWalkTheClientDidNotFollowIsTriedAgainWithANoteAndTheJourneyGoesOn()
     {
-        // Measured on the owner's smithmagic trips of 2026-12-04 (D640): the client did not follow the walk to a door another
+        // Measured on the owner's smithmagic trips of 2026-12-04 (D642): the client did not follow the walk to a door another
         // player went through at that moment; the door was the only way back, and the trip ended.
         await using var play = new TestPlay();
         var (connection, bot) = await play.EnterAsync(433);

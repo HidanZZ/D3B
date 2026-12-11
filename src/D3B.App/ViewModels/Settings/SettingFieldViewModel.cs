@@ -31,7 +31,7 @@ internal abstract partial class SettingFieldViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasProblem))]
     public partial string? Problem { get; private set; }
 
-    /// <summary>Gets what the activity reckons of the setting from the settings and the game's values, such as a dungeon's rooms, if anything (D648).</summary>
+    /// <summary>Gets what the activity reckons of the setting from the settings and the game's values, such as a dungeon's rooms, if anything (D650).</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasNote))]
     public partial string? Note { get; private set; }

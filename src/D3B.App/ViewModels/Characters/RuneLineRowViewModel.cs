@@ -6,7 +6,7 @@ using D3B.Bot.Smithmagic;
 
 namespace D3B.App.ViewModels.Characters;
 
-/// <summary>A line of the item in its smithmagic setup: its picture, natural range, value now, target and whether the run ignores it, its slider's marks and the runes at hand for it (D615, D618).</summary>
+/// <summary>A line of the item in its smithmagic setup: its picture, natural range, value now, target and whether the run ignores it, its slider's marks and the runes at hand for it (D617, D620).</summary>
 internal sealed partial class RuneLineRowViewModel : ObservableObject
 {
     private readonly Action _changed;
@@ -33,10 +33,10 @@ internal sealed partial class RuneLineRowViewModel : ObservableObject
     /// <summary>Gets the least the line rolls, where its slider starts.</summary>
     public double NaturalMinimum { get; }
 
-    /// <summary>Gets the line's natural maximum, which a target past is an overmage (D651).</summary>
+    /// <summary>Gets the line's natural maximum, which a target past is an overmage (D653).</summary>
     public decimal Maximum { get; }
 
-    /// <summary>Gets the most the target may be, as its setup allows it: the natural maximum, or the overmage the game lets the line reach (D651).</summary>
+    /// <summary>Gets the most the target may be, as its setup allows it: the natural maximum, or the overmage the game lets the line reach (D653).</summary>
     public int Most { get; private set; } = int.MaxValue;
 
     /// <summary>Gets the line's natural maximum, where its slider ends.</summary>
@@ -85,7 +85,7 @@ internal sealed partial class RuneLineRowViewModel : ObservableObject
     [ObservableProperty]
     public partial bool LacksRunes { get; private set; }
 
-    /// <summary>Gets whether the target is past the natural maximum, an overmage the run tries for as an exo (D651).</summary>
+    /// <summary>Gets whether the target is past the natural maximum, an overmage the run tries for as an exo (D653).</summary>
     [ObservableProperty]
     public partial bool IsOvermageTarget { get; private set; }
 
@@ -177,7 +177,7 @@ internal sealed partial class RuneLineRowViewModel : ObservableObject
         Refusal = "";
     }
 
-    /// <summary>Sets the most the target may be, the setup's other lines as they are; a target past it is lowered to it, and says why (D651).</summary>
+    /// <summary>Sets the most the target may be, the setup's other lines as they are; a target past it is lowered to it, and says why (D653).</summary>
     /// <param name="most">The most.</param>
     /// <param name="exo">Whether the setup is an exo run, which keeps every line within its maximum.</param>
     /// <returns>Whether the target was lowered.</returns>

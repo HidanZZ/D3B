@@ -1,6 +1,6 @@
 namespace D3B.App.ViewModels.Crafting;
 
-/// <summary>What an exo's profit is reckoned with when an item's setup does not say: the chance an exo rune takes and the least roll of a base (D630).</summary>
+/// <summary>What an exo's profit is reckoned with when an item's setup does not say: the chance an exo rune takes and the least roll of a base (D632).</summary>
 /// <remarks>The craft page's exos tab sets them, the app remembers them with its filters, and the smithmagic workspace reads them.</remarks>
 internal sealed class ExoDefaults
 {

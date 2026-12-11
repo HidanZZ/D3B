@@ -8,9 +8,9 @@ using Microsoft.Extensions.Logging;
 
 namespace D3B.Storage.Market;
 
-/// <summary>Keeps the equipment items' objects the host's bots saw listed, by server and item, so that the next run knows them from its start (D630).</summary>
+/// <summary>Keeps the equipment items' objects the host's bots saw listed, by server and item, so that the next run knows them from its start (D632).</summary>
 /// <remarks>
-/// As the histories are kept (D625): read back before the host starts, a listing recorded on a relay's read loop queued and
+/// As the histories are kept (D627): read back before the host starts, a listing recorded on a relay's read loop queued and
 /// written by the recorder's own loop with what the host knows of it then, replacing the item's. A write that fails is
 /// logged, and the bots go on knowing it until the host stops.
 /// </remarks>

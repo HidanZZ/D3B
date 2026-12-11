@@ -159,7 +159,7 @@ public sealed class SettingBuilder<TSettings>
         return this;
     }
 
-    /// <summary>Says something of the setting the activity reckons from the settings and the game's values, below it in the app, such as a dungeon's rooms (D648).</summary>
+    /// <summary>Says something of the setting the activity reckons from the settings and the game's values, below it in the app, such as a dungeon's rooms (D650).</summary>
     /// <param name="note">Reckons it, or nothing while the settings say too little; it must be quick.</param>
     /// <returns>This builder.</returns>
     public SettingBuilder<TSettings> Note(Func<TSettings, GameReferences, GameText?> note)
@@ -194,7 +194,7 @@ public sealed class SettingBuilder<TSettings>
         return this;
     }
 
-    /// <summary>Restricts an item setting to the consumables whose use grants an alteration, such as a candy's buff (D644).</summary>
+    /// <summary>Restricts an item setting to the consumables whose use grants an alteration, such as a candy's buff (D646).</summary>
     /// <returns>This builder.</returns>
     /// <exception cref="InvalidOperationException">The setting holds no item.</exception>
     public SettingBuilder<TSettings> OfBoosts()

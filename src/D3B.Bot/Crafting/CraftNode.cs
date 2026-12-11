@@ -3,7 +3,7 @@ using D3B.Data.Recipes;
 
 namespace D3B.Bot.Crafting;
 
-/// <summary>An item of a craft's tree: its quantity, what buying it and crafting it cost, and the way chosen (D623).</summary>
+/// <summary>An item of a craft's tree: its quantity, what buying it and crafting it cost, and the way chosen (D625).</summary>
 public sealed record CraftNode
 {
     /// <summary>Gets the item.</summary>

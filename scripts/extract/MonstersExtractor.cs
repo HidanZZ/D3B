@@ -15,7 +15,7 @@ namespace D3B.Scripts.Extract;
 /// </para>
 /// <para>
 /// Looks, animations, achievements, idols, the aggression's immunity criteria and the drops of events (<c>globalDrops</c>,
-/// <c>temporisDrops</c>) are left out. A monster's <c>drops</c> are kept apart (D622), as its <c>subareas</c> are: the atlas keeps
+/// <c>temporisDrops</c>) are left out. A monster's <c>drops</c> are kept apart (D624), as its <c>subareas</c> are: the atlas keeps
 /// the sub-areas' own lists, which the extraction holds against them (<see cref="WorldExtractor"/>), and
 /// <see cref="SubAreaMonsters"/> both, by sub-area and by monster.
 /// </para>

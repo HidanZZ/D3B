@@ -1,8 +1,8 @@
-# A dungeon's loot consumable (D644)
+# A dungeon's loot consumable (D646)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md).
 
-## D644: A dungeon profile keeps up a loot consumable's buff, used before a room's fight when the server shows it missing
+## D646: A dungeon profile keeps up a loot consumable's buff, used before a room's fight when the server shows it missing
 
 *2026-12-07, outside the roadmap's steps, asked by the owner for the « dj noel » profile (dungeon 36). Builds on D501's
 elixir, D525's rooms and D592's kept items.*

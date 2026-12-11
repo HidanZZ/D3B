@@ -225,7 +225,7 @@ public sealed class DofusFmTests
         Assert.Equal((RuneTier.Pa, 2), (action.RuneTier, action.RuneTemplateId));
     }
 
-    // A resistance of 10 at most, simple or in percent: each normal rune fits it, a Pa or Ra one would only go past it (D635).
+    // A resistance of 10 at most, simple or in percent: each normal rune fits it, a Pa or Ra one would only go past it (D637).
     [Theory]
     [InlineData(240, 200)]
     [InlineData(210, 600)]

@@ -1,8 +1,8 @@
-# Crowded dungeon rooms (D631)
+# Crowded dungeon rooms (D633)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md).
 
-## D631: A room's group still shown that could not be attacked keeps the room unwon and is tried again a bounded number of times
+## D633: A room's group still shown that could not be attacked keeps the room unwon and is tried again a bounded number of times
 
 *2026-12-03, outside the roadmap's steps, asked by the owner: the « dj noel » profile stopped in dungeon 36, the Christmas
 dungeon, crowded with other players. Amends D525 and D522; builds on D89, D384, D518.*

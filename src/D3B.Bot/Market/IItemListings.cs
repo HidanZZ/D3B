@@ -1,6 +1,6 @@
 namespace D3B.Bot.Market;
 
-/// <summary>The equipment items' objects the marketplaces last listed, of the server <see cref="IItemPrices"/> gives, kept across runs (D630).</summary>
+/// <summary>The equipment items' objects the marketplaces last listed, of the server <see cref="IItemPrices"/> gives, kept across runs (D632).</summary>
 public interface IItemListings
 {
     /// <summary>Raised with the item's id when a listing of it is recorded, on the thread that recorded it.</summary>

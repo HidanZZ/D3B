@@ -2,7 +2,7 @@ using System.Collections.Frozen;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>The DofusFM strategy: a greedy choice of the next rune, and its exo (D615).</summary>
+/// <summary>The DofusFM strategy: a greedy choice of the next rune, and its exo (D617).</summary>
 /// <remarks>
 /// Ported from the owner's earlier tool, <c>choose_dofusfm_action</c> and <c>choose_dofusfm_exo_action</c>, which rebuilt
 /// DofusFM's choice from its code: an overmage is paid for first, then the goals are raised in the order of their completion,
@@ -38,7 +38,7 @@ public static class DofusFm
     /// <param name="snapshot">The workshop now.</param>
     /// <param name="linePlans">The lines worked on.</param>
     /// <param name="catalog">The ordinary runes.</param>
-    /// <param name="keepPool">Whether the pool left is kept rather than spent toward the lines' maxima: an overmage's failure takes from it before any line (D651).</param>
+    /// <param name="keepPool">Whether the pool left is kept rather than spent toward the lines' maxima: an overmage's failure takes from it before any line (D653).</param>
     /// <returns>The rune, done once nothing is left to do, or a pause when the rune it wants is not at hand.</returns>
     public static StrategyDecision Choose(StrategySnapshot snapshot, IReadOnlyList<LinePlan> linePlans, IReadOnlyList<RuneDefinition> catalog, bool keepPool = false)
     {
@@ -208,7 +208,7 @@ public static class DofusFm
         return new StrategyDone("DofusFM reconstruction found no remaining legal rune.");
     }
 
-    /// <summary>Gets the runes <see cref="Choose"/> and <see cref="ChooseExo"/> may pick for the lines, whatever the item's values (D635).</summary>
+    /// <summary>Gets the runes <see cref="Choose"/> and <see cref="ChooseExo"/> may pick for the lines, whatever the item's values (D637).</summary>
     /// <remarks>
     /// Each goal is walked from nothing to its maximum: under the value DofusFM raises it to before its final pass, the tier
     /// its goal takes there, when it fits; from there, and wherever that tier does not fit, the tiers the pool left may restore
@@ -328,7 +328,7 @@ public static class DofusFm
         };
     }
 
-    /// <summary>Chooses the next rune of an overmage: the normal rune of its line, until the line reaches its target (D651).</summary>
+    /// <summary>Chooses the next rune of an overmage: the normal rune of its line, until the line reaches its target (D653).</summary>
     /// <remarks>
     /// The smallest step and the lightest rune, as an exo's: it never goes past the target, and a failure costs the least of the
     /// pool. The game refusing a rune that would take the line past 101 of weight, the others' overmages counted, the run pauses

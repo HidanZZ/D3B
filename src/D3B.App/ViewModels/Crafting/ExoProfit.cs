@@ -4,7 +4,7 @@ using D3B.Bot.Smithmagic;
 
 namespace D3B.App.ViewModels.Crafting;
 
-/// <summary>Prices an exo or an overmage of an item as the craft page's exos tab and the smithmagic workspace show it, and says its figures (D630).</summary>
+/// <summary>Prices an exo or an overmage of an item as the craft page's exos tab and the smithmagic workspace show it, and says its figures (D632).</summary>
 internal static class ExoProfit
 {
     /// <summary>Prices an exo or an overmage of an item.</summary>
@@ -23,7 +23,7 @@ internal static class ExoProfit
         var chance = (double)(setup?.ExoChance ?? defaults.Chance) / 100;
         var roll = (setup?.ExoMinimumRoll ?? defaults.MinimumRoll) / 100d;
 
-        // An exo's runs and an overmage's are kept apart by their line: an exo's is never one of the item's, an overmage's is (D651).
+        // An exo's runs and an overmage's are kept apart by their line: an exo's is never one of the item's, an overmage's is (D653).
         var rate = runs?.RateOf(itemId, stat.Characteristic);
 
         return ExoQuote.Of(listing, stat, ranges, catalog, priceOf, chance > 0 ? chance : ExoRate.DefaultChance, Math.Clamp(roll, 0, 1), rate);

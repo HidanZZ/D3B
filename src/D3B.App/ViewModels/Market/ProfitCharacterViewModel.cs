@@ -4,7 +4,7 @@ using D3B.Bot.Characters;
 
 namespace D3B.App.ViewModels.Market;
 
-/// <summary>A character the craft and farming pages may read: its bags, level, prospecting and fights (D623).</summary>
+/// <summary>A character the craft and farming pages may read: its bags, level, prospecting and fights (D625).</summary>
 internal sealed partial class ProfitCharacterViewModel : ObservableObject
 {
     private readonly Action<ProfitCharacterViewModel> _select;

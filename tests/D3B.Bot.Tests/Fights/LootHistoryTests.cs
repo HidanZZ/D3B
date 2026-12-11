@@ -4,7 +4,7 @@ using D3B.Protocol.Game;
 
 namespace D3B.Bot.Tests.Fights;
 
-/// <summary>Every fight's end recorded with what it brought, the enemy monsters and how long it lasted (D622).</summary>
+/// <summary>Every fight's end recorded with what it brought, the enemy monsters and how long it lasted (D624).</summary>
 public sealed class LootHistoryTests
 {
     private static readonly DateTimeOffset _at = new(2026, 11, 30, 12, 0, 0, TimeSpan.Zero);

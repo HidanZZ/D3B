@@ -1,6 +1,6 @@
 namespace D3B.App.ViewModels.Characters;
 
-/// <summary>A target a smithmagic setup's preset gives every line at once (D618).</summary>
+/// <summary>A target a smithmagic setup's preset gives every line at once (D620).</summary>
 internal enum LinePreset
 {
     /// <summary>The line's natural maximum.</summary>

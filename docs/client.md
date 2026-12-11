@@ -200,7 +200,8 @@ What an element is, the server says (above). Measured for session 6b on 31 captu
 pack of 3.7.13.17 that hold several, zones are almost always parts of the map one cannot walk between (10 pairs of zones joined by a path
 among those tried), and 3,673 (element, zone) pairs on 607 maps have walkable neighbours in another zone only (D424).
 Client 3.8.3.7 ships maps its graph was not made from again: the extractor first gives the graph the maps' zones and
-elements, then checks it ([Client 3.8.3.7](#client-3837), D652).
+elements, then checks it ([Client 3.8.3.7](#client-3837), D654). Client 3.8.4.8 remade its graph, which the extractor
+keeps as it is ([Client 3.8.4.8](#client-3848), D656).
 
 **Transitions.** Four types occur, powers of two, one per transition. The client's code may know others, such as
 zaaps; none is in the graph, and the extractor fails on one.
@@ -275,9 +276,9 @@ Tables the first milestone needs, with the fields of their records:
 
 `Job.RecipesDataRoot` holds 4,743 recipes of 15 jobs on client 3.7.14.18, each keyed by the item it crafts: `resultId`,
 `resultNameId`, `resultTypeId`, `resultLevel`, `ingredientIds` and `quantities` paired one to one (24,591 ingredients, none of an
-item the items lack), `jobId` and `skillId`. The pack keeps the item, the job, the level and the ingredients (D622).
+item the items lack), `jobId` and `skillId`. The pack keeps the item, the job, the level and the ingredients (D624).
 `AuctionHousesDataRoot` holds 7 rows, `id`, `typeId` and `allowedQuantities` (1, 10, 100, 1000): no table names the item types
-a marketplace sells, which the server lists as it opens (D622).
+a marketplace sells, which the server lists as it opens (D624).
 
 What the world tables hold, as the pack keeps them (D27, D29):
 
@@ -347,7 +348,7 @@ and 2, 40 and 63 once each; `useRangeInClient` is set on 29 skills, none of the 
 is not measured.
 `elementActionId` is 1 on every harvest. `craftableItemIds` is set on 99 skills, the crafts of step 11.
 
-**Smithmagic** (measured on 3.7.14.18 for D621): six skills have `isForgemagus` set, each listing the item types it works on in
+**Smithmagic** (measured on 3.7.14.18 for D623): six skills have `isForgemagus` set, each listing the item types it works on in
 `modifiableItemTypeIds`: 113 (daggers, swords, hammers, shovels, axes, scythes, lances: types 5, 6, 7, 8, 19, 22, 271), 118
 (bows, wands, staffs: 2, 3, 4), 164 (belts, boots: 10, 11), 166 (hats, cloaks: 16, 17), 168 (amulets, rings: 1, 9) and 351
 (shields: 82); no type has two. The pack keeps them as `jobs/forgemagus`. The hints draw the smithmagic workshops with picture
@@ -513,7 +514,7 @@ them from format 5 (D182).
 | `SpellLevelsDataRoot` | 34,320 | A level's grade, AP, ranges, critical chance, stacks, casts per turn and target, global ones, interval, initial and global cooldowns, the least level, a criterion on states, flags in 16 bits, effects and critical effects, preview zones | Every field, but the 69 levels of no spell |
 | `EffectsDataRoot` | 884 | An effect's characteristic and its operator, category, element, whether it boosts, is active and used in fights, its priority and power rate, its opposite | Those fields and its description |
 | `SpellStatesDataRoot` | 6,377 | A state's flags, effects and spell level | All but its icon |
-| `MonstersDataRoot` | 5,129 | A monster's flags, race, grades, spells and their grades, characteristic ratios, drops, sub-areas, aggression, souls | All but its looks, achievements and aggression's criterion; its `drops` and the sub-areas' monsters apart (D622) |
+| `MonstersDataRoot` | 5,129 | A monster's flags, race, grades, spells and their grades, characteristic ratios, drops, sub-areas, aggression, souls | All but its looks, achievements and aggression's criterion; its `drops` and the sub-areas' monsters apart (D624) |
 | `MonsterRacesDataRoot`, `MonsterSuperRacesDataRoot` | 265, 35 | Races and their super-races | Their names |
 | `BreedsDataRoot`, `BreedRolesDataRoot` | 19, 8 | A breed's points per characteristic, spells and roles; the roles | All but looks and descriptions |
 | `CharacteristicsDataRoot` | 123 | A characteristic's keyword, category and scaling formula | All but its asset |
@@ -523,13 +524,13 @@ them from format 5 (D182).
 | `LuaFormulasDataRoot` | 38 | Formulas in Lua: a monster's characteristics and experience by level, experience tables, a group's bonus, and others of guilds, alliances and seasons | The 4 characteristics name |
 | `SpellTypesDataRoot`, `SpellScriptsDataRoot` | 3,274, 14,934 | Spells' types, named by texts their records write as text; spells' animations | No |
 
-A monster's `drops`, measured on client 3.7.14.18 (D622): 13,567 drops of 2,348 monsters, 3,513 items, each `dropId`,
+A monster's `drops`, measured on client 3.7.14.18 (D624): 13,567 drops of 2,348 monsters, 3,513 items, each `dropId`,
 `monsterId`, `objectId`, `percentDropForGrade1` to `5` in percent, `count`, `criterions`, `hasCriterions` (8,645 set),
 `hiddenIfInvalidCriterions`, `specificDropCoefficient` (a coefficient by grade under a criterion, such as a 0.2 for `ST=2`) and
 `disableDropModificator`. No field gives a prospection threshold. `count` is 63 for 12,916 drops, 1 for 641, 2 and 100 for four
 each, its meaning not measured. A monster of more than five grades, such as monster 64 of eight, has still five chances.
 Client 3.8.2.5 gives the chances as one list, `percentDropsForGrades`, of doubles, and adds `minDropPercentage`,
-`maxDropPercentage`, `minDropPercentageGrade` and `maxDropPercentageGrade` (D646): 13,899 drops of 2,379 monsters,
+`maxDropPercentage`, `minDropPercentageGrade` and `maxDropPercentageGrade` (D648): 13,899 drops of 2,379 monsters,
 3,571 items, 8,815 with a criterion; `count` 63 for 13,200, 1 for 689, 2 and 100 for four each.
 `globalDrops` (an item, a criterion on the receiver, a least and a most chance) and `temporisDrops` are events' and not kept.
 
@@ -1006,7 +1007,7 @@ this build exists yet.
 
 ## Client 3.8.3.7
 
-Measured on 2026-12-10 (D652, D653), against 3.8.2.5: `scripts/inspect.cs`, the extraction, the schema and mapping tools,
+Measured on 2026-12-10 (D654, D655), against 3.8.2.5: `scripts/inspect.cs`, the extraction, the schema and mapping tools,
 Cytrus's manifests of both builds, 3.8.2.5's data tables and French texts fetched from Cytrus and dumped beside 3.8.3.7's,
 and 3.8.2.5's published `data-17.pack` beside a pack of 3.8.3.7 written by the same extractor (main's, at `ab3ffc0f`),
 compared table by table and record by record by throwaway readers that print counts and ids only. The final client,
@@ -1018,7 +1019,7 @@ compared table by table and record by record by throwaway readers that print cou
   `Map/Data` 564. 3,381 files differ from 3.8.2.5's, among them every data bundle, 126 of `Map/Data`, the texts,
   `GameAssembly.dll` and the metadata. The texts: 346,490 numbered against 346,485, 18 new and 13 gone, none of
   3.8.2.5's changed in French.
-- **The protocol** (D653): the schema is 3.8.2.5's byte for byte, 172,773 bytes, SHA-256 `8b9c2f99…`. With
+- **The protocol** (D655): the schema is 3.8.2.5's byte for byte, 172,773 bytes, SHA-256 `8b9c2f99…`. With
   `Pins/3.8.3.7.json`, 3.8.2.5's pins carried over, the mapping made from pins and structure alone pairs every message,
   field, enum and value as 3.8.2.5's made with the owner's four game captures of that build: 296 messages, 597 fields, 33
   enums and 198 values, no failure, the same JSON but its client version. `mapping-35.binpb`, 18,415 bytes.
@@ -1048,7 +1049,7 @@ compared table by table and record by record by throwaway readers that print cou
   any more: map 196086800's only vertex, zone 5, whose 24 cells are now its zone 1, and zone 2 of 241964552 and
   244058377, whose 6 and 1 cells are gone. Five doors of La Source, all skill 184, name an element their map no longer
   holds, a new one standing on it or near. The extraction failed on them; it now renumbers the first, drops the two
-  others with their edges and the five doors, 7 edges in all, and says so (D652).
+  others with their edges and the five doors, 7 edges in all, and says so (D654).
 - **The ids D3B hard-codes**, checked by the tables that hold them: the effects (50, 51, 141, 405, 1181, 1183, 2796,
   2892, 4023 and the runes' characteristics), spell states (3360, 3361, 3579, 3590, 7109), item types, professions and
   skills (79, 168, 184, 355), interactives (318, 388), hints and information messages are the same tables. The spells
@@ -1057,15 +1058,25 @@ compared table by table and record by record by throwaway readers that print cou
 
 ## Client 3.8.4.8
 
-Measured on 2026-12-10 (D615), against 3.8.2.5. Built on 2026-12-10 at 17:42 UTC; Unity, serialized format, Addressables
-and IL2CPP metadata as 3.8.2.5. 23,972 bundles against 23,969. Nothing was captured on this build.
+Measured on 2026-12-10 (D615), against 3.8.2.5, by main's tools; on 2026-12-11 (D656), against 3.8.3.7, by the branch's.
+Built on 2026-12-10 at 17:42 UTC; Unity, serialized format, Addressables and IL2CPP metadata as 3.8.2.5. 23,972 bundles
+against 23,969. Nothing was captured on this build.
 
-- **The protocol.** `schema.cs` writes a schema identical to 3.8.2.5's, byte for byte, SHA-256 `8b9c2f99…`: the same
-  obfuscated names, numbers and shapes. 3.8.2.5's pins pair the same 277 messages and 31 enums, and the mapping is 3.8.2.5's.
-- **The pack**, format 17, 118,160,923 bytes. Against 3.8.2.5's, by the extraction's counts: maps and positions 15,686
-  (2 fewer), interactive elements 45,465 and graphics 3,530 (2 more each), the world graph 11,496 vertices, 31,292 edges,
-  31,739 transitions and 659 criteria (2, 3, 2 and 1 fewer), spells 17,701, levels 35,510 and effects 131,882 (2, 8 and 24
-  more). Every other count is 3.8.2.5's. The content beyond the counts is not compared.
+- **The protocol.** `schema.cs` writes a schema identical to 3.8.2.5's and 3.8.3.7's, byte for byte, 172,773 bytes,
+  SHA-256 `8b9c2f99…`: the same obfuscated names, numbers and shapes. Main's pins, 3.8.2.5's, pair the same 277 messages
+  and 31 enums, and its mapping is 3.8.2.5's format 31. The branch's, `Pins/3.8.4.8.json`, are 3.8.3.7's, its version
+  changed: without captures, 296 messages, 597 fields, 33 enums and 198 values, no failure, `mapping-35.binpb`, 18,415
+  bytes, as 3.8.3.7's.
+- **The pack.** Main's, format 17, 118,160,923 bytes. Against 3.8.2.5's, by the extraction's counts: maps and positions
+  15,686 (2 fewer), interactive elements 45,465 and graphics 3,530 (2 more each), the world graph 11,496 vertices, 31,292
+  edges, 31,739 transitions and 659 criteria (2, 3, 2 and 1 fewer), spells 17,701, levels 35,510 and effects 131,882 (2, 8
+  and 24 more). Every other count is 3.8.2.5's. The branch's, format 18, 118,466,900 bytes, extracted in 51 s: each count
+  the table above gives for 3.8.3.7, the texts' too (346,490 numbered), but the world graph's.
+- **The world graph.** Made again: 11,496 vertices, 31,292 edges, 31,739 transitions and 659 criteria, against the
+  client's graph of 3.8.3.7, 2, 3, 2 and 1 fewer, and the pack of 3.8.3.7, which the extractor reconciled, the same
+  vertices, 4 edges and 5 transitions more and 1 criterion fewer. Every vertex's zone is a walkable cell's of its map and
+  every door's element is on its map: the reconcile gives no vertex a zone, drops none and drops no door. The content
+  beyond the counts is not compared.
 
 ## Connection
 

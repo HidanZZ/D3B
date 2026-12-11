@@ -1,14 +1,14 @@
-# The smithmagic overmage (D651)
+# The smithmagic overmage (D653)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md). The setup is
-[D615](d615-smithmagic.md) and its workspace [D618](d618-smithmagic-workspace.md), the exo runs and their records
-[D630](d630-exo-profit.md), [D635](d635-smithmagic-fixes.md) and [D639](d635-smithmagic-fixes.md), the queue
-[D641](d641-smithmagic-queue.md).
+[D617](d617-smithmagic.md) and its workspace [D620](d620-smithmagic-workspace.md), the exo runs and their records
+[D632](d632-exo-profit.md), [D637](d637-smithmagic-fixes.md) and [D641](d637-smithmagic-fixes.md), the queue
+[D643](d643-smithmagic-queue.md).
 
-## D651: A setup's line may aim past its item's maximum, as far as the game's 101 of weight allows, and the run then tries that line's normal rune as an exo run tries its own
+## D653: A setup's line may aim past its item's maximum, as far as the game's 101 of weight allows, and the run then tries that line's normal rune as an exo run tries its own
 
-*2026-12-10, asked by the owner: Bottes Cycloïdes roll 3 to 5 % critical hits, and he wants 7. Builds on D615, D630, D635,
-D639 and D641; refines D630's « an overmage keeps the default ».*
+*2026-12-10, asked by the owner: Bottes Cycloïdes roll 3 to 5 % critical hits, and he wants 7. Builds on D617, D632, D637,
+D641 and D643; refines D632's « an overmage keeps the default ».*
 
 - **Found.** In game, 6 critical hits on these boots take often, 7 only on a critical success of the rune, about 1 % of
   the time, as an exo does. The owner's captures of 2026-12-09 on 3.8.2.5 (item 14093) agree: from 5 to 6, about 4 runes
@@ -40,7 +40,7 @@ D639 and D641; refines D630's « an overmage keeps the default ».*
 - **Records.** Each try is counted as the exo's are, in the session's exo tries and kamas and in `ExoRuns` by item and
   characteristic, with no change to the file: an exo's characteristic is one the item has no line of, an overmage's one it
   has, so the two never mix. A run's success is the target reached. The exo profit now reads an overmage's rate from
-  these records too, where D630 kept the default.
+  these records too, where D632 kept the default.
 - **Rejected.**
   - Trying the overmage with a Pa or Ra rune: a larger step weighs more, passes the target, and loses more reliquat.
   - Letting a setup hold an exo and an overmage at once: the two share the 101, and the measured exo rate would be

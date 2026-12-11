@@ -6,7 +6,7 @@ using Avalonia.Media;
 
 namespace D3B.App.Controls;
 
-/// <summary>A smithmagic line's slider over its natural range: its value now filled and marked, DofusFM's overmage threshold marked, and the target a thumb to drag, click, double-click to the maximum or move with the keys (D618).</summary>
+/// <summary>A smithmagic line's slider over its natural range: its value now filled and marked, DofusFM's overmage threshold marked, and the target a thumb to drag, click, double-click to the maximum or move with the keys (D620).</summary>
 /// <remarks>
 /// The target is a whole number, as the setup holds it, set two-way: the field beside it shows the same. A line already past
 /// its maximum, an overmage, fills its track whole in the overmage's tint.
@@ -289,7 +289,7 @@ internal sealed class RuneLineSlider : Control
             _ => null,
         };
 
-        // A target past the maximum, an overmage typed in its field, is never lowered by a key that raises it (D651).
+        // A target past the maximum, an overmage typed in its field, is never lowered by a key that raises it (D653).
         if (next is { } value)
         {
             Target = (decimal)Math.Clamp(value, Minimum, Math.Max(Maximum, now));

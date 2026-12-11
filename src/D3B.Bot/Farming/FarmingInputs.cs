@@ -1,6 +1,6 @@
 namespace D3B.Bot.Farming;
 
-/// <summary>What a farming forecast assumes: how many fights, the character's prospecting, its bonus to drops and the monsters' grade (D623).</summary>
+/// <summary>What a farming forecast assumes: how many fights, the character's prospecting, its bonus to drops and the monsters' grade (D625).</summary>
 public sealed record FarmingInputs
 {
     /// <summary>The fights counted when none is said.</summary>

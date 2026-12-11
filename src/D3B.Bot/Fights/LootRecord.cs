@@ -1,6 +1,6 @@
 namespace D3B.Bot.Fights;
 
-/// <summary>What a character's fight brought, recorded as it ended (D622).</summary>
+/// <summary>What a character's fight brought, recorded as it ended (D624).</summary>
 /// <param name="At">When the fight ended.</param>
 /// <param name="MapId">The map it was fought on.</param>
 /// <param name="MonsterIds">The monsters of the enemy team, one entry a monster, as the fight began.</param>

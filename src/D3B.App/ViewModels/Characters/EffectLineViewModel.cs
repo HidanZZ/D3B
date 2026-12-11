@@ -2,7 +2,7 @@ using Avalonia.Media;
 
 namespace D3B.App.ViewModels.Characters;
 
-/// <summary>An effect of an item as the game's tooltip shows it: its characteristic's picture and its line, such as « 246 Vitalité » (D641).</summary>
+/// <summary>An effect of an item as the game's tooltip shows it: its characteristic's picture and its line, such as « 246 Vitalité » (D643).</summary>
 internal sealed class EffectLineViewModel
 {
     /// <summary>Initializes a new instance of the <see cref="EffectLineViewModel"/> class.</summary>

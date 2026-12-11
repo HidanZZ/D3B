@@ -9,7 +9,7 @@ using D3B.Engine.Maps;
 namespace D3B.Engine.Tactics;
 
 /// <summary>
-/// The chance the enemies kill a fighter of the side playing outright before it plays again (D650): with a spell that kills
+/// The chance the enemies kill a fighter of the side playing outright before it plays again (D652): with a spell that kills
 /// whatever the life left, cast from a cell they walk to, after a pull that brings the fighter to them, or by a summon they
 /// bring beside it, which plays right after its summoner.
 /// </summary>
@@ -350,7 +350,7 @@ internal sealed class KillReach
         if (!pulls || arsenal.Kills.Length is 0)
             return best;
 
-        // Pulled, the fighter is struck from where the enemy stands, with what it has left (D650).
+        // Pulled, the fighter is struck from where the enemy stands, with what it has left (D652).
         foreach (var pulled in Pulls(fight, enemy, ally))
         {
             best = Math.Max(best, Reach(pulled.Fight, pulled.Caster, pulled.Target, arsenal, pulls: false));

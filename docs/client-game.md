@@ -1578,7 +1578,7 @@ the session and never written down. The build's messages sit beside the bonus's,
 the challenge's description and target, and its state's enum. Format 22, 264 messages paired, no failure; without the
 captures, the pins and the structure pair the same.
 
-**Dungeons, December** (D645): the owner's 28 game connections of 3.7.14.18 recorded from 2 to 7 December, read through
+**Dungeons, December** (D647): the owner's 28 game connections of 3.7.14.18 recorded from 2 to 7 December, read through
 mapping 33 with a throwaway reader printing names, challenge ids, counts and times only, never committed. 3,679 fights, 3,658
 of them in a dungeon's room (dungeon 36: 3,611; dungeon 37: 47).
 
@@ -1659,7 +1659,7 @@ writes, counting messages only.
   still list it at 0. None of the owner's connections holds a grant.
 - **An alteration ended.** Its end came with `TextInformationEvent` of the information kind, text 1665, whose field 4, the
   text's parameters, holds the alteration's id first.
-- **A timed alteration** (D644). On the owner's game connections of 3 to 5 December, read with `scripts/capture.cs
+- **A timed alteration** (D646). On the owner's game connections of 3 to 5 December, read with `scripts/capture.cs
   --messages --frames` through mapping 33 and a scratch reader printing ids and times only, never committed: each hand use of
   item 29469 was answered 61 to 66 ms later by `AlterationAddedEvent` with alteration 423, before the stack's change and the
   weight. Its field 1 is 2 (1 for the character's lasting alterations, which have no field 3), field 3 its end in
@@ -1723,7 +1723,7 @@ every request the player's client's.
 - **Not measured.** A character alone at another dungeon than the Château Ensablé, a lost fight inside, the dungeon's
   save ("Reprendre …", "Retourner dans cette salle."), a refusal for the level or the party's size, and the keyring's weekly
   charge.
-- **Leaving before the boss** (D633), measured on all the owner's captures to 3 December 2026 (client 3.7.14.18): the rooms of
+- **Leaving before the boss** (D635), measured on all the owner's captures to 3 December 2026 (client 3.7.14.18): the rooms of
   dungeon 36, the Sapik's (66585088, 66586112, 66587136, 66588160, 66589184), and of dungeon 37 show no NPC and no interactive
   element, so no reply nor element leaves a room; dungeon 36's exit NPC 795 stands on 66590208, after the boss. Each room's
   fight is on the map of its id plus 4 (66589188 for 66589184), and its win moves the character to the next room. Room
@@ -1731,7 +1731,7 @@ every request the player's client's.
   room 66850816, though its first room visited is 66846720, which the table lists last. No teleport potion (type 43: Potion de
   Rappel 548, bound 27482; Brâkmar 6964 and 27480, Bonta 6965 and 27481) was ever used in a capture: what the server answers to
   one, and in a dungeon room, is not measured.
-- **The leave button** (D643), measured on the owner's captures of 3 and 7 December 2026 (client 3.7.14.18) through mapping
+- **The leave button** (D645), measured on the owner's captures of 3 and 7 December 2026 (client 3.7.14.18) through mapping
   32: in a dungeon the map's bar shows a leave button (`btn_leaveDungeon`), whose click sends `kgy`, the client's
   `DungeonExitRequest`, 0 bytes: a bool and a nested message of a bool and an optional int32, none set. Three clicks, all in
   dungeon 37, two from its boss's room 66850816 before the boss's fight and one from its first room 66846720: each time the
@@ -1800,7 +1800,7 @@ field; the first is never set), the stack taken in part as it now is (`StorageOb
 
 ## The game, at the marketplace
 
-Measured on 2026-11-29 for the marketplaces' prices (D617): the owner's capture of 21:25 local, client 3.7.14.18, read with
+Measured on 2026-11-29 for the marketplaces' prices (D619): the owner's capture of 21:25 local, client 3.7.14.18, read with
 `scripts/capture.cs --messages` and `--frames` through schema 1, and a decoder never committed that printed only ids, numbers and the
 history's times. The runes' marketplace, then the resources'; 25 items asked, one history, three purchases.
 
@@ -1810,26 +1810,26 @@ history's times. The runes' marketplace, then the resources'; 25 items asked, on
 | Picks a type in the list | A request of the type and a flag (`kcp`, not read) | The type's items, by id (`kbj`, not read) |
 | Clicks an item | `MarketItemPricesRequest`: the item shown no longer followed, then the item clicked followed, in the same millisecond | 60 ms later, `MarketItemPricesEvent` for each: the stop with no offer, the item with one offer listing the cheapest price of each lot, 0 for a lot nobody sells |
 | Opens an item's history | `MarketItemHistoryRequest` | `MarketItemHistoryEvent`: 21 hours and 30 days, each an average price of one, the item, its time in ISO 8601 and the quantity sold |
-| Buys a lot | `MarketBuyRequest` (D619): the lot's size (1, then 10 twice), the offer's id its listing gave (`MarketOffer.uid`), the lot's price it listed | 60 to 77 ms later, in one millisecond: `MarketOfferUpdatedEvent` (the offer as it now is), `KamasUpdateEvent` (less by the lot's price exactly), the stack added to (`ObjectQuantityEvent`), the weight, text 252, then `MarketBuyResultEvent` (the offer, true) |
+| Buys a lot | `MarketBuyRequest` (D621): the lot's size (1, then 10 twice), the offer's id its listing gave (`MarketOffer.uid`), the lot's price it listed | 60 to 77 ms later, in one millisecond: `MarketOfferUpdatedEvent` (the offer as it now is), `KamasUpdateEvent` (less by the lot's price exactly), the stack added to (`ObjectQuantityEvent`), the weight, text 252, then `MarketBuyResultEvent` (the offer, true) |
 | Closes it | `DialogLeaveRequest` | `ExchangeLeaveEvent`, then the inventory, whole |
 
-The purchases were read again for D619 with a decoder never committed, printing ids and numbers only. The runes' marketplace
+The purchases were read again for D621 with a decoder never committed, printing ids and numbers only. The runes' marketplace
 opened was on map 212601859, listed by the map's information as interactive 318 offering skill 355, its use answered by an
 `InteractiveUsedEvent` of no duration and `MarketBuyerStartedEvent` in the same millisecond; the client's hints place a runes'
 marketplace (category 2, picture 220) on that map and four others. `MarketOfferUpdatedEvent` also came once with no purchase, for the
 item followed then. The client sends `itq` after the marketplace opens, as after a workshop opens, which D3B does not send.
 
-An equipment's listing gives each object apart (D630), read again from the owner's 15 captures of 3.7.14.18 with a decoder
+An equipment's listing gives each object apart (D632), read again from the owner's 15 captures of 3.7.14.18 with a decoder
 never committed printing counts and ids only: 3,502 equipment offers of 161 items, 1,459 with an exo. Each `MarketOffer` gives
 its item type (field 4) and its effects (field 5), the inventory's `ObjectEffect`; most are a number, some another field of
 the oneof (a date, a weapon's damage), which D3B leaves out.
 
-The item types each marketplace opens with were read again for D622 from the owner's captures of 2026-11-29 and 2026-11-30, with a
+The item types each marketplace opens with were read again for D624 from the owner's captures of 2026-11-29 and 2026-11-30, with a
 decoder never committed printing ids only: the runes' 8 (26, 78, 189, 211, 233, 258, 335, 336), the resources' 68 and the
 equipment's 31, the same at every opening of each. The client's hints draw seven kinds of marketplace, each its own picture, and
 its interactives name each its own element; the consumables', creatures', souls' and cosmetics' were never opened.
 
-The history was read again for D625 with a decoder never committed, printing item ids, times, prices and quantities only, on
+The history was read again for D627 with a decoder never committed, printing item ids, times, prices and quantities only, on
 the same capture of 2026-11-29 (the only one of the captures of 2026-11-29 and 2026-11-30 that opens a history; their name's time
 is UTC). The player clicked a rune (`MarketItemPricesRequest`, followed), bought two lots of it, then opened its history 1.8 s
 after the second purchase, the rune still followed; the client stopped following it 4.4 s after the answer. Whether the server answers a history

@@ -2,7 +2,7 @@ using D3B.Bot.Market;
 
 namespace D3B.Bot.Crafting;
 
-/// <summary>Buys exactly a quantity of an item in the whole lots the marketplace sells, the largest first (D623).</summary>
+/// <summary>Buys exactly a quantity of an item in the whole lots the marketplace sells, the largest first (D625).</summary>
 /// <remarks>
 /// The player's rule: never more than needed. The quantity is split by the lots on sale, largest to smallest: 71 is 7 lots of
 /// 10 and 1 of 1, never a lot of 100. A size nobody sells passes its share to the next smaller one; what no lot of 1 is left

@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace D3B.Bot.Market;
 
-/// <summary>An item's sales on a server's marketplaces, as its history last gave them: by hour over the last day, by day over the last month (D625).</summary>
+/// <summary>An item's sales on a server's marketplaces, as its history last gave them: by hour over the last day, by day over the last month (D627).</summary>
 /// <remarks>
 /// Measured on the owner's capture of 2026-11-29: a period without sales is left out, so that the day held 21 hours; each
 /// period is an hour or a calendar day of UTC, its time that of its last sale, and the month's 30 days end with today's,

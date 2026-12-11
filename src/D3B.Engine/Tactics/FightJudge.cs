@@ -57,14 +57,14 @@ namespace D3B.Engine.Tactics;
 /// </remarks>
 public sealed class FightJudge
 {
-    /// <summary>The chance of a kill outright at which a cell is deadly to stand on as a turn ends (D650): the owner's bar, a fifth.</summary>
+    /// <summary>The chance of a kill outright at which a cell is deadly to stand on as a turn ends (D652): the owner's bar, a fifth.</summary>
     public const double LethalChance = 0.2;
 
     private const double AliveShare = 0.5;
     private const double KillTurns = 1.5;
 
     // A deadly end costs more than any fight is worth otherwise, so that the AI ends there only when no end is safe, then
-    // where the chance is lowest (D650).
+    // where the chance is lowest (D652).
     private const double Deadly = 1e7;
 
     // Measured (9f3): every bomb's combo rose a level, 20, as its summoner's turn began, from Combo I to Combo XV at most.
@@ -118,7 +118,7 @@ public sealed class FightJudge
     /// <param name="bombs">The Rogue's bombs, whose explosions a bomb alive is worth; none counted when null.</param>
     /// <param name="effects">What casts are foreseen to do, a bomb's explosion among them.</param>
     /// <param name="imagination">What actions do, for the marks that strike a fighter as its turn begins and the pulls that bring it to an enemy; none counted when null.</param>
-    /// <param name="enemySummons">The summons the enemies' levels may bring next turn, each with the levels it casts, the level that brings it and the chance it does (D650); none foreseen when null.</param>
+    /// <param name="enemySummons">The summons the enemies' levels may bring next turn, each with the levels it casts, the level that brings it and the chance it does (D652); none foreseen when null.</param>
     public FightJudge(ImaginedFight start, FightKnowledge knowledge, TacticWeights weights, WeaponBlows blows, EffectActions actions, CastRules rules, FightMoves moves, SpellStateCatalog states, IReadOnlyList<(Combatant Summon, ImmutableArray<SpellLevel> Levels)> summons, Bombs? bombs = null, SpellEffects? effects = null, Imagination? imagination = null, IReadOnlyList<(Combatant Summon, ImmutableArray<SpellLevel> Levels, SpellLevel Spell, double Chance)>? enemySummons = null)
     {
         ArgumentNullException.ThrowIfNull(start);
@@ -191,7 +191,7 @@ public sealed class FightJudge
         return _tables.DamageTable[one][other][Math.Clamp(actionPoints, 0, MostPoints)];
     }
 
-    /// <summary>Gets the chance the enemies kill the fighter the side playing protects outright before it plays again (D650): a spell that kills whatever the life left, cast from where they walk, after a pull, or by a summon they bring.</summary>
+    /// <summary>Gets the chance the enemies kill the fighter the side playing protects outright before it plays again (D652): a spell that kills whatever the life left, cast from where they walk, after a pull, or by a summon they bring.</summary>
     /// <param name="fight">The fight, as the fighter playing's turn ends.</param>
     /// <returns>The chance, from 0 to 1; <see cref="LethalChance"/> or more is a deadly end.</returns>
     public double KillChance(ImaginedFight fight)
@@ -206,7 +206,7 @@ public sealed class FightJudge
         return _kills is not null && fight.Find(_protectedId) is { } guarded && guarded.Team == _team ? _kills.Chance(fight, guarded, threatening) : 0;
     }
 
-    /// <summary>Gets what a deadly end costs, the chance of a kill outright at <see cref="LethalChance"/> or more (D650).</summary>
+    /// <summary>Gets what a deadly end costs, the chance of a kill outright at <see cref="LethalChance"/> or more (D652).</summary>
     /// <param name="fight">The fight, as the fighter playing's turn ends.</param>
     /// <returns>The cost, 0 for an end that is not deadly.</returns>
     internal double DeadlyLoss(ImaginedFight fight)
@@ -477,7 +477,7 @@ public sealed class FightJudge
         var share = _tables.HardestOfAll > 0 ? hardest / _tables.HardestOfAll : 1;
 
         // A fighter that kills the protected one outright, or summons one that does, is struck first: each point of its life
-        // weighs more by the chance it kills, its being alive a turn and a half of the protected one's life (D650).
+        // weighs more by the chance it kills, its being alive a turn and a half of the protected one's life (D652).
         var menace = _kills?.MenaceOf(enemy.Id) ?? 0;
 
         return ((0.6 + (0.4 * share) + (0.4 * menace)) * life) + (KillTurns * hardest) + (KillTurns * menace * _menacedLife) + (0.1 * enemy.MaxLife);
@@ -533,7 +533,7 @@ public sealed class FightJudge
             var landing = _tables.Lands(fight, enemy, known, ally, Math.Max(0, enemy.MovementPoints));
             var damage = landing is 0 ? 0 : _tables.Turns(known, enemy, target, ally, landing)[Math.Clamp(enemy.ActionPoints, 0, MostPoints)];
 
-            // A pull brings the fighter within reach of what the enemy has left to strike with (D650).
+            // A pull brings the fighter within reach of what the enemy has left to strike with (D652).
             if (_kills is not null)
             {
                 foreach (var pulled in _kills.Pulls(fight, enemy, ally))
@@ -574,7 +574,7 @@ public sealed class FightJudge
 
     private void ThreatenBySummons(ImaginedFight fight, Combatant summoner, Span<double> feared)
     {
-        // Each summon the enemy may bring plays right after it, as it was summoned (D650): it strikes the fighter it hurts most
+        // Each summon the enemy may bring plays right after it, as it was summoned (D652): it strikes the fighter it hurts most
         // from the worst free cell its summoner reaches, weighed by the chance it comes.
         foreach (var foreseen in _kills!.SummonsOf(summoner.Id))
         {
@@ -620,7 +620,7 @@ public sealed class FightJudge
 
     private double Killing(ImaginedFight fight, IReadOnlySet<long>? threatening, Span<double> feared)
     {
-        // A kill outright takes the fighter whatever its life (D650): the protected one's deadly end costs more than any fight
+        // A kill outright takes the fighter whatever its life (D652): the protected one's deadly end costs more than any fight
         // is worth, another ally's is feared as its whole life, a lesser chance as that share of it.
         var lost = 0.0;
 

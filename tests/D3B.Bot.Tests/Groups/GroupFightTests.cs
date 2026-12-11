@@ -792,7 +792,7 @@ public sealed class GroupFightTests
         return toggled;
     }
 
-    // In an in-game party with a player's character D3B does not run, as the owner plays with a friend (D632).
+    // In an in-game party with a player's character D3B does not run, as the owner plays with a friend (D634).
     private static async Task<(TestConnection Connection, BotActor Bot)> WithAFriendAsync(TestPlay play)
     {
         var (connection, bot) = await TestGroup.MasterAsync(play, Far);
@@ -815,7 +815,7 @@ public sealed class GroupFightTests
     [Fact]
     public async Task ACharacterInAPartyWithAPlayerD3BDoesNotRunLocksItsFightToThePartyRatherThanClosingIt()
     {
-        // The owner's report (D632): the friend's client joins the party's fights by itself, which a closed fight refuses.
+        // The owner's report (D634): the friend's client joins the party's fights by itself, which a closed fight refuses.
         await using var play = new TestPlay();
         var (connection, bot) = await WithAFriendAsync(play);
 

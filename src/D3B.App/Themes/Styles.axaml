@@ -895,7 +895,7 @@
         <Setter Property="BorderBrush" Value="{DynamicResource PausedEdgeColor}" />
     </Style>
 
-    <!--  The craft and farming pages' tables (D623): a heading pressed to sort by its column, rows lit on hover, figures aligned.  -->
+    <!--  The craft and farming pages' tables (D625): a heading pressed to sort by its column, rows lit on hover, figures aligned.  -->
     <Style Selector="Button.ColumnHead">
         <Setter Property="Theme" Value="{DynamicResource StudioButton}" />
         <Setter Property="Background" Value="{DynamicResource ClearColor}" />
@@ -983,7 +983,7 @@
     <Style Selector="TextBlock.Stale">
         <Setter Property="Foreground" Value="{DynamicResource WarningTextColor}" />
     </Style>
-    <!--  An object as the game's tooltip shows it: its set in yellow, its effects in green, a malus in red, an exo in the accent (D641).  -->
+    <!--  An object as the game's tooltip shows it: its set in yellow, its effects in green, a malus in red, an exo in the accent (D643).  -->
     <Style Selector="Border.ItemTip">
         <Setter Property="Background" Value="{DynamicResource RecessColor}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}" />
@@ -997,7 +997,7 @@
     <Style Selector="TextBlock.Exo">
         <Setter Property="Foreground" Value="{DynamicResource AccentTextColor}" />
     </Style>
-    <!--  The smithmagic queue's cards and rows, lit on hover; the card open and the object forged now in the accent (D641).  -->
+    <!--  The smithmagic queue's cards and rows, lit on hover; the card open and the object forged now in the accent (D643).  -->
     <Style Selector="Border.QueueCard">
         <Setter Property="Background" Value="{DynamicResource ClearColor}" />
         <Setter Property="BorderBrush" Value="{DynamicResource BorderColor}" />
@@ -1018,7 +1018,7 @@
     <Style Selector="Border.QueueCard.Done">
         <Setter Property="Opacity" Value="0.7" />
     </Style>
-    <!--  A split button: its action, then the arrow opening its other actions, joined on one border (D626).  -->
+    <!--  A split button: its action, then the arrow opening its other actions, joined on one border (D628).  -->
     <Style Selector="Button.SplitStart">
         <Setter Property="CornerRadius" Value="6,0,0,6" />
     </Style>

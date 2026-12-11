@@ -8,8 +8,8 @@
     xmlns:m="clr-namespace:D3B.App.ViewModels.Market"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
     <!--  The craft and farming pages' price trips: the sales histories alone, then the prices missing or old, its arrow offering
-         every item again (D626), and while a trip goes how many of its items were read (D628) and a button ending its reading,
-         the character coming back with what it read (D629). A disabled button shows no tooltip of its own: its frame says why.  -->
+         every item again (D628), and while a trip goes how many of its items were read (D630) and a button ending its reading,
+         the character coming back with what it read (D631). A disabled button shows no tooltip of its own: its frame says why.  -->
     <StackPanel Orientation="Horizontal" Spacing="6">
         <TextBlock
             Classes="Caption Muted"

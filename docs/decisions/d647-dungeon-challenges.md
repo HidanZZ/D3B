@@ -1,10 +1,10 @@
-# A dungeon profile's challenges (D645)
+# A dungeon profile's challenges (D647)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md). The challenges read
 are in [D461](d461-fights-challenges-read.md), the easy ones in [D466](d466-fights-challenges-easy.md) and
 [D497](d497-fights-challenges-more.md).
 
-## D645: A dungeon profile may try the simple challenges, the hunts' easy ones, left once the character's life falls under 40 %
+## D647: A dungeon profile may try the simple challenges, the hunts' easy ones, left once the character's life falls under 40 %
 
 *2026-12-07, outside the roadmap's steps, asked by the owner for the dungeon profile « dj noel » (dungeon 36): « Tenter les
 défis simples », off by default. Builds D461, D466, D497, D520.*

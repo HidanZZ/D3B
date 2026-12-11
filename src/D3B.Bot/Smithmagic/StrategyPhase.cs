@@ -1,6 +1,6 @@
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>Why a rune is chosen: to bring a line back, to raise it toward its floor, to spend the pool, for an exo (D615) or an overmage (D651).</summary>
+/// <summary>Why a rune is chosen: to bring a line back, to raise it toward its floor, to spend the pool, for an exo (D617) or an overmage (D653).</summary>
 public enum StrategyPhase
 {
     /// <summary>A line is brought back, an overmage paid for.</summary>
@@ -15,6 +15,6 @@ public enum StrategyPhase
     /// <summary>An exo is tried.</summary>
     Exo,
 
-    /// <summary>An overmage is tried: a line past its maximum, toward its target (D651).</summary>
+    /// <summary>An overmage is tried: a line past its maximum, toward its target (D653).</summary>
     Overmage,
 }

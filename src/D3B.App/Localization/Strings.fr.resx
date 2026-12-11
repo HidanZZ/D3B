@@ -4864,7 +4864,7 @@
 Chance d'un butin = min(100 %, taux au grade × prospection / 100 × (1 + bonus / 100)), rien sous le seuil de prospection du butin.
 Attendu sur N combats = N × chance, au plus N × le maximum par combat.
 Valeur = attendu × le prix d'un exemplaire à l'HDV.
-Le taux est la moyenne des grades du butin, sauf si un grade est choisi (D623).</value>
+Le taux est la moyenne des grades du butin, sauf si un grade est choisi (D625).</value>
   </data>
   <data name="FarmingPerHourTip" xml:space="preserve">
     <value>La valeur divisée par les heures que prennent les combats, au combat moyen du personnage</value>

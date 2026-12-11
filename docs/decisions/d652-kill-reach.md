@@ -1,11 +1,11 @@
-# The kills outright the AI flees (D650)
+# The kills outright the AI flees (D652)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md). The judge's threat
 is [D201](d176-d208-step-9.md) and [D208](d176-d208-step-9.md), the reply [D211](d209-d252-step-9.md), the summons
 [D269](d253-d292-step-9.md) and [D270](d253-d292-step-9.md), the placement by the turn order
 [D478](d478-placement-turn-order.md).
 
-## D650: A spell that kills outright is deadly wherever it reaches next turn, after a walk, a pull or a summon
+## D652: A spell that kills outright is deadly wherever it reaches next turn, after a walk, a pull or a summon
 
 *2026-12-10, after the owner's report of 4 deaths at full life on the captures of 2026-12-03 to 2026-12-09. Builds on
 D201, D208 and D270; refines D478.*

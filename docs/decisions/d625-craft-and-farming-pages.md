@@ -1,15 +1,15 @@
-# The craft and farming pages (D623)
+# The craft and farming pages (D625)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md).
 
-## D623: The Library opens a craft page that costs a recipe at the marketplace's prices, each ingredient bought in exact lots or crafted the cheaper way, and a farming page that ranks the monsters by what their drops are worth over N fights of one of them
+## D625: The Library opens a craft page that costs a recipe at the marketplace's prices, each ingredient bought in exact lots or crafted the cheaper way, and a farming page that ranks the monsters by what their drops are worth over N fights of one of them
 
-*2026-11-30, outside the roadmap's steps, the owner's ask; the farming model and the lot rule are the owner's. Builds D617,
-D618, D620, D622; leans on D146, D333, D513, D547.*
+*2026-11-30, outside the roadmap's steps, the owner's ask; the farming model and the lot rule are the owner's. Builds D619,
+D620, D622, D624; leans on D146, D333, D513, D547.*
 
 - **Where they are.** Two tabs of the editor (`CraftViewModel`, `FarmingViewModel`, `CraftView`, `FarmingView`), opened by two
   buttons of the Library's header (a hammer, crossed swords), the View menu and the command palette, remembered with the other
-  tabs. They read the host through `ProfitSources`: the recipes, the drops and the sub-areas' monsters of D622, the prices
+  tabs. They read the host through `ProfitSources`: the recipes, the drops and the sub-areas' monsters of D624, the prices
   (`PriceBook` over `IItemLotPrices`, else the cheapest lot `IItemPrices` knows, flagged as an estimate), the trips that fetch
   them (`IItemPriceTrips`), the characters and their loot (`ILootHistory`). A pack without the new entries says to update
   the game data. The pure reckoning is in `D3B.Bot.Crafting` and `D3B.Bot.Farming`, tested apart.
@@ -34,7 +34,7 @@ D618, D620, D622; leans on D146, D333, D513, D547.*
   their id (`FarmingForecasts`); a drop without a price counts as nothing and is said. Drops with the client's criteria are
   flagged and not judged. The formula is the tooltip of the « ? » and of the worth's column.
 - **The page's filters and views.** The character gives its prospecting (characteristic 48) and level, which the player may
-  change; the levels, an area and a sub-area (D622's sub-areas' monsters), a search of a monster or a resource, and « only my
+  change; the levels, an area and a sub-area (D624's sub-areas' monsters), a search of a monster or a resource, and « only my
   fighting profile's sub-areas » when its profile names them (`ProfileZones`: the place chosen's sub-areas or area, a zone's
   sub-areas and maps; the automatic place and other behaviors are not known ahead). Columns sort on a press, again to turn
   the order; the first 150 rows show. A row unfolds into its drops. « Resources » gives each resource the monster that drops it

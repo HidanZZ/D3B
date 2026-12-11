@@ -1,6 +1,6 @@
 namespace D3B.Bot.Farming;
 
-/// <summary>The monster that drops a resource the most, for the resources' view (D623).</summary>
+/// <summary>The monster that drops a resource the most, for the resources' view (D625).</summary>
 /// <param name="ItemId">The resource.</param>
 /// <param name="MonsterId">The monster.</param>
 /// <param name="Drop">Its drop of the resource.</param>

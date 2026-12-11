@@ -1,10 +1,10 @@
-# The fight's options in a party, and their settings (D632)
+# The fight's options in a party, and their settings (D634)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md). The fight's lock
 kept from one fight to the next is [D471](d471-groups-party-kept-and-lock.md), the options' numbers
 [D216](d209-d252-step-9.md#d216-9e2-measured-on-the-fights-the-ai-played-and-what-the-owner-saw).
 
-## D632: A bot in an in-game party with another member, any player's, locks its fight to the party rather than closing it, and the settings choose whether the bots close their fights, refuse spectators and leave them to their party
+## D634: A bot in an in-game party with another member, any player's, locks its fight to the party rather than closing it, and the settings choose whether the bots close their fights, refuse spectators and leave them to their party
 
 *2026-12-03, outside the roadmap's steps, asked by the owner: he plays with a friend whose character D3B does not run, in
 one in-game party; the friend's client joins the leader's fights by itself, and the bot's fight, closed, refused it.

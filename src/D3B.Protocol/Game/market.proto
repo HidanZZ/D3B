@@ -1,7 +1,7 @@
 // The marketplaces (« hôtels de vente »): one opened to buy, an item's offers asked and listed by lot, its sales'
-// history (D617), and a lot bought (D619). Measured on the owner's capture of 2026-11-29, client 3.7.14.18: the runes'
+// history (D619), and a lot bought (D621). Measured on the owner's capture of 2026-11-29, client 3.7.14.18: the runes'
 // marketplace and the resources', 30 items' offers asked, one history, three lots bought. The numbers are 3.8.2.5's, read
-// off its client's code (D646) and measured on the owner's capture of 2026-12-09 (D647).
+// off its client's code (D648) and measured on the owner's capture of 2026-12-09 (D649).
 syntax = "proto3";
 
 package d3b.game;
@@ -59,7 +59,7 @@ message MarketItemPricesEvent {
 }
 
 // An offer of the item: its price for each of the marketplace's lots, 0 for a lot nobody sells, its own id, which a
-// purchase names, the item's type and the object's effects (D630). Measured on the owner's capture of 2026-12-02, client
+// purchase names, the item's type and the object's effects (D632). Measured on the owner's capture of 2026-12-02, client
 // 3.7.14.18: 3,502 offers of 161 equipment items, each one object at the lot of 1, its lines as an inventory lists them;
 // a rune's or a resource's one offer lists the cheapest of each lot, of no effect.
 message MarketOffer {
@@ -72,7 +72,7 @@ message MarketOffer {
   repeated ObjectEffect effects = 4;
 }
 
-// Buys a lot of an offer of the open marketplace, as the player clicking a lot's price does (D619). Measured on the owner's
+// Buys a lot of an offer of the open marketplace, as the player clicking a lot's price does (D621). Measured on the owner's
 // capture of 2026-11-29, client 3.7.14.18: three purchases, of a lot of 1 then twice a lot of 10, each naming the offer the
 // item's listing gave and the lot's price it listed. The server answered 60 to 77 ms later, in one millisecond: the
 // offer as it now is (MarketOfferUpdatedEvent), the kamas left (KamasUpdateEvent), the stack bought added to
@@ -100,7 +100,7 @@ message MarketOfferUpdatedEvent {
 }
 
 // A purchase's result, the last of what answers it: the offer bought from and whether the lot was bought, true for the
-// three of the capture. Its third field, an int32 in 3.8.2.5, no capture sets (D647).
+// three of the capture. Its third field, an int32 in 3.8.2.5, no capture sets (D649).
 message MarketBuyResultEvent {
   option (d3b.readable.partial) = true;
 
@@ -108,7 +108,7 @@ message MarketBuyResultEvent {
   bool success = 2;
 }
 
-// Asks the open marketplace for an item's sales of the last day, by hour, and of the last month, by day (D625). Measured: the
+// Asks the open marketplace for an item's sales of the last day, by hour, and of the last month, by day (D627). Measured: the
 // player's client sent it while it followed the item, its offers shown, and the server answered 60 ms later.
 message MarketItemHistoryRequest {
   int32 item_id = 1;

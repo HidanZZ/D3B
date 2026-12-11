@@ -8,7 +8,7 @@ using Microsoft.Extensions.Time.Testing;
 
 namespace D3B.App.Tests.ViewModels.Market;
 
-/// <summary>The three price trips of the craft and farming pages, every item of a list on one trip, the most valuable first, which a press can stop (D626, D629).</summary>
+/// <summary>The three price trips of the craft and farming pages, every item of a list on one trip, the most valuable first, which a press can stop (D628, D631).</summary>
 public sealed class PriceFetchesViewModelTests
 {
     private readonly Localizer _localizer = new(Localizer.English);
@@ -119,7 +119,7 @@ public sealed class PriceFetchesViewModelTests
         prices.Set(2, 20, time.GetUtcNow());
         fetches.Update(_trips, _character, items, items, "Nothing", items, book);
 
-        // The pages wait a few seconds before drawing again what a trip reads (D628).
+        // The pages wait a few seconds before drawing again what a trip reads (D630).
         Assert.Equal(("2 / 3 read", true, false, 1), (fetches.Progress, fetches.IsFetching, fetches.Forced.CanFetch, book.Version));
 
         back.SetResult();

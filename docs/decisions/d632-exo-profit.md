@@ -1,11 +1,11 @@
-# The exo profit (D630)
+# The exo profit (D632)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md).
 
-## D630: The marketplace's equipment listings are read object by object, and the craft page's « Exos » tab and the smithmagic workspace say for each item and exo or overmage the cheapest object with it, what making it costs and the margin, the chance an exo rune takes 1 % until the player's runs measure it
+## D632: The marketplace's equipment listings are read object by object, and the craft page's « Exos » tab and the smithmagic workspace say for each item and exo or overmage the cheapest object with it, what making it costs and the margin, the chance an exo rune takes 1 % until the player's runs measure it
 
 *2026-12-02, outside the roadmap's steps, asked by the owner: which exos and overmages are worth making against what the
-marketplace sells them for. Builds on D615, D619, D620, D622, D623, D625, D626, D627, D628, D629.*
+marketplace sells them for. Builds on D617, D621, D622, D624, D625, D627, D628, D629, D630, D631.*
 
 - **Read.** An equipment's `MarketItemPricesEvent` gives each object its effects: `MarketOffer.item_type = 4` and
   `repeated ObjectEffect effects = 5`, the inventory's `ObjectEffect`, measured on the owner's 15 captures of 3.7.14.18
@@ -38,8 +38,8 @@ marketplace sells them for. Builds on D615, D619, D620, D622, D623, D625, D626, 
 - **The « Exos » tab.** The craft page's third tab ranks every item a smith forges (`ForgemagusCatalog`) of lines: a row an
   item and an exo it can take and each overmage its listing shows, with its level, type, cheapest with it, base, cost, margin,
   margin % and sales over 30 days, sortable by any column, the rows lacking a figure last; filtered by type, level, stat (each
-  exo, « Overmage »), the base's least roll and the chance, the 150 first drawn, the rows in sight only (D628). An item never
-  listed has no row: it is counted and its trips fetch it first (D626, D629). The filters are kept in `app.json`
+  exo, « Overmage »), the base's least roll and the chance, the 150 first drawn, the rows in sight only (D630). An item never
+  listed has no row: it is counted and its trips fetch it first (D628, D631). The filters are kept in `app.json`
   (`AppPreferences.ExoRanking`).
 - **Rejected.** Keeping only each listing's reading: a new least roll would need the marketplace read again. An overmage's
   rate measured: the activity never aims at one. A chance of 0 after failures only: one unlucky run would make an exo free.

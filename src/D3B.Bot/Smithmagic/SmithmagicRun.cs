@@ -1,6 +1,6 @@
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>What a smithmagic run does (D615).</summary>
+/// <summary>What a smithmagic run does (D617).</summary>
 public enum SmithmagicRun
 {
     /// <summary>Raises the item's lines to their floors.</summary>

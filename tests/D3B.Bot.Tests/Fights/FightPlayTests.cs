@@ -615,7 +615,7 @@ public sealed class FightPlayTests : IAsyncDisposable
     [Fact]
     public async Task ACharacterUnderFortyPercentOfItsLifeLeavesItsChallengesAndItsJournalSaysSo()
     {
-        // D645: Prudent, which the best turn keeps (above), is left once a blow took the character to 68 of its 198 life.
+        // D647: Prudent, which the best turn keeps (above), is left once a blow took the character to 68 of its 198 life.
         var (connection, bot) = await _play.EnterAsync(Far);
         var monster = Beside(Far, 8, 0);
         var near = Beside(monster, -3, 0);

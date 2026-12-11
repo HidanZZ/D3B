@@ -34,7 +34,7 @@ namespace D3B.Bot.Dungeons;
 /// room's win the server names the next room in the fight end's millisecond, unasked (client-game.md): the next step is that
 /// room's. A room whose groups are beaten and that the server did not leave is left on foot, through the world graph, for the
 /// nearest room of the dungeon not yet won (D525). A group that still stands but could not be attacked, as when other players
-/// attack it at once, keeps the room unwon: it is tried again every few seconds, a bounded number of times (D631). A fight lost
+/// attack it at once, keeps the room unwon: it is tried again every few seconds, a bounded number of times (D633). A fight lost
 /// leaves the dungeon for the run, the others of the profile still entered.
 /// </para>
 /// <para>
@@ -52,10 +52,10 @@ namespace D3B.Bot.Dungeons;
 /// entry needs (<see cref="DungeonKeys"/>, D569): a dungeon is left out only when its spare keys do not cover the followers.
 /// </para>
 /// <para>
-/// A profile that leaves before the end (D633, D648) leaves each dungeon from the boss's room, the room whose group holds a
+/// A profile that leaves before the end (D635, D650) leaves each dungeon from the boss's room, the room whose group holds a
 /// boss its table names, which the server moves the character to at the win of the room before; or from the room after the
 /// profile's last, once that many of the run's rooms are won. That room's fight not begun, the character sends the game's
-/// leave request, as the player's button of the map's bar does (D643), and the run is counted once it is on another map, the
+/// leave request, as the player's button of the map's bar does (D645), and the run is counted once it is on another map, the
 /// dungeon's door, the next starting there. Its followers each leave by the same request behind it
 /// (<see cref="BotActivity.LeavesDungeonEarly"/>).
 /// </para>
@@ -69,10 +69,10 @@ public sealed class DungeonActivity : BotActivity
     private const int LeastMonsters = 1;
     private const int MostMonsters = 8;
 
-    // The tries at a room's group that stands but could not be attacked, before the run fails for the restart (D631).
+    // The tries at a room's group that stands but could not be attacked, before the run fails for the restart (D633).
     private const int MostUnfought = 12;
 
-    // Uses of a profile's consumable in a row that brought no buff, before the activity stops using it (D644), as the elixir's (D501).
+    // Uses of a profile's consumable in a row that brought no buff, before the activity stops using it (D646), as the elixir's (D501).
     private const int MostFailedBoosts = 3;
 
     // Tenths of a second a life point takes, when the server did not say: as measured in every capture (D153).
@@ -84,7 +84,7 @@ public sealed class DungeonActivity : BotActivity
     // A room's groups come with its map's information; a room left with none is walked on from after this.
     private static readonly TimeSpan _groupDelay = TimeSpan.FromSeconds(5);
 
-    // Measured (D631): in a crowded dungeon other players attacked a room's group every few seconds, the group shown again at once.
+    // Measured (D633): in a crowded dungeon other players attacked a room's group every few seconds, the group shown again at once.
     private static readonly TimeSpan _unfoughtDelay = TimeSpan.FromSeconds(5);
 
     private readonly DungeonSettings _settings;
@@ -163,7 +163,7 @@ public sealed class DungeonActivity : BotActivity
     public override bool FightsAsMule => _settings.Mule;
 
     /// <inheritdoc/>
-    /// <remarks>The profile's option (D645): the hunts' easy challenges, or none as before.</remarks>
+    /// <remarks>The profile's option (D647): the hunts' easy challenges, or none as before.</remarks>
     public override ChallengePlay Challenges => _settings.Challenges ? ChallengePlay.Easy : ChallengePlay.None;
 
     private int? Inside
@@ -181,7 +181,7 @@ public sealed class DungeonActivity : BotActivity
     /// <param name="tables">The installed build's tables: the dungeons, and the bankers no keeper is.</param>
     /// <param name="banking">The general banking settings (D405); the defaults when none is given.</param>
     /// <param name="bots">The host's bots, whose followers of the character must each be able to enter a dungeon too (D528); none for a character alone.</param>
-    /// <param name="texts">The game's texts, which name a consumable the bag lacks in the journal (D644); its id without them.</param>
+    /// <param name="texts">The game's texts, which name a consumable the bag lacks in the journal (D646); its id without them.</param>
     public DungeonActivity(DungeonSettings settings, GameTables tables, BankingPreferences? banking = null, Bots? bots = null, GameTexts? texts = null)
     {
         ArgumentNullException.ThrowIfNull(settings);
@@ -419,7 +419,7 @@ public sealed class DungeonActivity : BotActivity
     /// <inheritdoc/>
     /// <remarks>
     /// A dungeon's key and the keyring, which each member of a group enters by itself with (D528, D529); the equipment it does
-    /// not wear, when the profile keeps it (D592); the consumables whose buff it keeps up (D644).
+    /// not wear, when the profile keeps it (D592); the consumables whose buff it keeps up (D646).
     /// </remarks>
     public override bool Keeps(InventoryItem stack)
     {
@@ -642,7 +642,7 @@ public sealed class DungeonActivity : BotActivity
     }
 
     // Whether the profile leaves a dungeon before its end by the game's button: before the boss its table names, its room told by
-    // the boss in its group, measured (D633); or after a room that is not its last (D648).
+    // the boss in its group, measured (D635); or after a room that is not its last (D650).
     private bool LeavesEarly(Dungeon dungeon)
     {
         return _settings.Exit switch
@@ -653,9 +653,9 @@ public sealed class DungeonActivity : BotActivity
         };
     }
 
-    // The room the character leaves from before its fight, by its place in the run, 0 for the boss's (D633); none for a room it fights.
-    // The server moves a winner on unasked, in an order the table does not give (D633): the run's rooms are its rooms won, so
-    // the room after the profile's last is the one whose fight was not won yet once that many are (D648).
+    // The room the character leaves from before its fight, by its place in the run, 0 for the boss's (D635); none for a room it fights.
+    // The server moves a winner on unasked, in an order the table does not give (D635): the run's rooms are its rooms won, so
+    // the room after the profile's last is the one whose fight was not won yet once that many are (D650).
     private int? ExitRoom(BotContext context, Dungeon dungeon, long mapId)
     {
         if (!LeavesEarly(dungeon))
@@ -669,8 +669,8 @@ public sealed class DungeonActivity : BotActivity
         return won >= _settings.ExitAfterRoom ? won + 1 : null;
     }
 
-    // A room the profile leaves from, its fight not begun: the boss's (D633), or the one after the profile's last (D648). The character
-    // leaves by the game's button (D643), and the run is counted as by the exit.
+    // A room the profile leaves from, its fight not begun: the boss's (D635), or the one after the profile's last (D650). The character
+    // leaves by the game's button (D645), and the run is counted as by the exit.
     private async Task<bool> LeaveAsync(BotContext context, Dungeon dungeon, int room, CancellationToken cancellationToken)
     {
         Publish("DoingLeave");
@@ -748,7 +748,7 @@ public sealed class DungeonActivity : BotActivity
 
         if (context.State.MonsterGroups.Count > 0)
         {
-            // The boss's room, which the room before's win led to, or the room after the profile's last: left before its fight (D633, D648).
+            // The boss's room, which the room before's win led to, or the room after the profile's last: left before its fight (D635, D650).
             if (ExitRoom(context, dungeon, mapId) is { } exit)
                 return await LeaveAsync(context, dungeon, exit, cancellationToken).ConfigureAwait(false);
 
@@ -778,7 +778,7 @@ public sealed class DungeonActivity : BotActivity
         }
 
         // The room is won and the server did not move the character: the next room is walked to (D525). A group still standing
-        // never got here (D598, D631): the room is won once no group a fight lets through is left.
+        // never got here (D598, D633): the room is won once no group a fight lets through is left.
         Won(mapId);
 
         // Every room won and no map the boss's win led to: the exit is in the last room, as Forgerons' (client-game.md).
@@ -803,7 +803,7 @@ public sealed class DungeonActivity : BotActivity
         return true;
     }
 
-    // Whether a room's group still stands, no fight begun: measured in the owner's crowded dungeon of 3 December (D631), each
+    // Whether a room's group still stands, no fight begun: measured in the owner's crowded dungeon of 3 December (D633), each
     // room's group is shown again at once after another player attacks it, while the client left the character's walk to it
     // unconfirmed and the server answered no attack. The room is not won, so not left: the group is tried again after a while,
     // a few times, then the run fails for the restart. A room that shows no group left is won and left as before (D525).
@@ -842,7 +842,7 @@ public sealed class DungeonActivity : BotActivity
             _rooms++;
     }
 
-    // Before each room's fight, the buff of each consumable of the profile is kept up from the server's word (D644): measured on
+    // Before each room's fight, the buff of each consumable of the profile is kept up from the server's word (D646): measured on
     // the owner's captures of 3 to 5 December, a use grants its alteration in the use's answer, its end time as what is left;
     // the server says the end with information 1665 at that time, and the next snapshot no longer lists it, while the snapshot
     // on entering the game lists it still running. One of a consumable is used when none of the alterations it grants is
@@ -997,7 +997,7 @@ public sealed class DungeonActivity : BotActivity
         });
     }
 
-    // D645: the challenges' results, counted only for a profile that tries them.
+    // D647: the challenges' results, counted only for a profile that tries them.
     private ActivityCount[] ChallengeCounts()
     {
         return _settings.Challenges

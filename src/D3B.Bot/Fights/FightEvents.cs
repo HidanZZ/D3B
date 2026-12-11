@@ -477,7 +477,7 @@ public static class FightEvents
         // the one the fight's experience reached, a level gained included.
         var level = result.Fighter.Character is { Level: > 0 } character ? character.Level : (int?)null;
 
-        // Measured (D461, D645): the server says each challenge's result before the fight's end.
+        // Measured (D461, D647): the server says each challenge's result before the fight's end.
         return new FightEnd(result.Outcome, experience, result.Loot?.Kamas ?? 0, items)
         {
             FromMapId = fight.FromMapId,

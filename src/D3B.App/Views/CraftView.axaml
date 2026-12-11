@@ -13,7 +13,7 @@
         <StyleInclude Source="avares://D3B.App/Themes/Panels.axaml" />
     </UserControl.Styles>
     <DockPanel>
-        <!--  The character whose bags and trips the page uses, how many to craft, and the prices fetched (D623).  -->
+        <!--  The character whose bags and trips the page uses, how many to craft, and the prices fetched (D625).  -->
         <Border Classes="Toolbar" DockPanel.Dock="Top">
             <Grid ColumnDefinitions="*,Auto">
                 <StackPanel IsEnabled="{Binding IsAvailable}">
@@ -548,7 +548,7 @@
                         </ScrollViewer>
                     </Panel>
                 </Grid>
-                <!--  Every craft the filters keep, a row each, sorted by any column (D627).  -->
+                <!--  Every craft the filters keep, a row each, sorted by any column (D629).  -->
                 <Grid
                     ColumnDefinitions="240,*"
                     ColumnSpacing="12"
@@ -886,7 +886,7 @@
                                         <TextBlock Text="{l:Tr CraftBatchEmpty}" />
                                     </StackPanel>
                                     <ScrollViewer>
-                                        <!--  Only the rows in sight are drawn: a hundred drawn again at each price a trip read kept the app busy (D628).  -->
+                                        <!--  Only the rows in sight are drawn: a hundred drawn again at each price a trip read kept the app busy (D630).  -->
                                         <ItemsControl ItemsSource="{Binding Rows}" Name="BatchRows">
                                             <ItemsControl.ItemsPanel>
                                                 <ItemsPanelTemplate>

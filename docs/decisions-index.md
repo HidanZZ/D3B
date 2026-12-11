@@ -1257,137 +1257,141 @@ or refines another says so in its own entry. Add a line here with every new deci
 - [D615](decisions/d615-client-3-8-4-8.md#d615-client-3848-keeps-3825s-protocol-byte-for-byte-so-its-pins-are-3825s-and-its-mapping-holds-without-captures) Client 3.8.4.8 keeps 3.8.2.5's protocol byte for byte, so its pins are 3.8.2.5's and its mapping holds without captures (2026-12-10)
 - [D616](decisions/d615-client-3-8-4-8.md#d616-the-apps-release-after-152-is-153-playing-client-3848-its-files-published-first) The app's release after 1.5.2 is 1.5.3, playing client 3.8.4.8, its files published first (2026-12-10)
 
-## Smithmagic (D615)
+## Smithmagic (D617)
 
-- [D615](decisions/d615-smithmagic.md#d615-smithmagic-forges-the-item-the-player-put-in-the-workshop-one-rune-at-a-time-as-the-dofusfm-strategy-of-the-owners-earlier-tool-chooses-them-fail-closed) Smithmagic forges the item the player put in the workshop, one rune at a time, as the DofusFM strategy of the owner's earlier tool chooses them, fail-closed (2026-11-29)
+- [D617](decisions/d617-smithmagic.md#d617-smithmagic-forges-the-item-the-player-put-in-the-workshop-one-rune-at-a-time-as-the-dofusfm-strategy-of-the-owners-earlier-tool-chooses-them-fail-closed) Smithmagic forges the item the player put in the workshop, one rune at a time, as the DofusFM strategy of the owner's earlier tool chooses them, fail-closed (2026-11-29)
 
-## Smithmagic's item setups (D616)
+## Smithmagic's item setups (D618)
 
-- [D616](decisions/d616-smithmagic-item-setups.md#d616-a-smithmagic-profile-names-no-item-each-items-setup-is-saved-once-for-every-item-of-its-kind-in-the-projects-folder-the-run-waiting-with-no-rune-spent-until-the-item-in-the-workshop-has-one) A smithmagic profile names no item: each item's setup is saved once for every item of its kind in the project's folder, the run waiting, with no rune spent, until the item in the workshop has one (2026-11-29)
+- [D618](decisions/d618-smithmagic-item-setups.md#d618-a-smithmagic-profile-names-no-item-each-items-setup-is-saved-once-for-every-item-of-its-kind-in-the-projects-folder-the-run-waiting-with-no-rune-spent-until-the-item-in-the-workshop-has-one) A smithmagic profile names no item: each item's setup is saved once for every item of its kind in the project's folder, the run waiting, with no rune spent, until the item in the workshop has one (2026-11-29)
 
-## The marketplaces' prices (D617)
+## The marketplaces' prices (D619)
 
-- [D617](decisions/d617-marketplace-prices.md#d617-every-price-a-marketplace-lists-through-d3b-is-kept-by-game-server-and-item-the-freshest-in-d3bs-database-and-a-characters-open-marketplace-can-be-asked-for-a-list-of-items-one-at-a-time-as-the-client-asks-them) Every price a marketplace lists through D3B is kept by game server and item, the freshest, in D3B's database, and a character's open marketplace can be asked for a list of items one at a time, as the client asks them (2026-11-29)
+- [D619](decisions/d619-marketplace-prices.md#d619-every-price-a-marketplace-lists-through-d3b-is-kept-by-game-server-and-item-the-freshest-in-d3bs-database-and-a-characters-open-marketplace-can-be-asked-for-a-list-of-items-one-at-a-time-as-the-client-asks-them) Every price a marketplace lists through D3B is kept by game server and item, the freshest, in D3B's database, and a character's open marketplace can be asked for a list of items one at a time, as the client asks them (2026-11-29)
 
-## Smithmagic's workspace (D618)
+## Smithmagic's workspace (D620)
 
-- [D618](decisions/d618-smithmagic-workspace.md#d618-the-smithmagic-workspace-sets-each-line-on-a-slider-beside-the-runes-at-hand-counts-the-runs-kamas-at-the-marketplaces-prices-bounds-a-run-by-runes-and-kamas-paces-it-x1-to-x3-never-below-d3bs-pause-and-sums-it-up-once-over) The smithmagic workspace sets each line on a slider beside the runes at hand, counts the run's kamas at the marketplace's prices, bounds a run by runes and kamas, paces it x1 to x3 never below D3B's pause, and sums it up once over (2026-11-29)
+- [D620](decisions/d620-smithmagic-workspace.md#d620-the-smithmagic-workspace-sets-each-line-on-a-slider-beside-the-runes-at-hand-counts-the-runs-kamas-at-the-marketplaces-prices-bounds-a-run-by-runes-and-kamas-paces-it-x1-to-x3-never-below-d3bs-pause-and-sums-it-up-once-over) The smithmagic workspace sets each line on a slider beside the runes at hand, counts the run's kamas at the marketplace's prices, bounds a run by runes and kamas, paces it x1 to x3 never below D3B's pause, and sums it up once over (2026-11-29)
 
-## Smithmagic's restock (D619)
+## Smithmagic's restock (D621)
 
-- [D619](decisions/d619-smithmagic-restock.md#d619-a-smithmagic-run-lacking-a-rune-may-buy-it-on-the-nearest-runes-marketplace-off-by-default-a-lot-at-a-time-at-the-price-just-listed-and-within-caps-and-a-spending-limit-then-comes-back-to-the-same-workshop-or-ends-saying-why) A smithmagic run lacking a rune may buy it on the nearest runes' marketplace, off by default, a lot at a time at the price just listed and within caps and a spending limit, then comes back to the same workshop, or ends saying why (2026-11-29)
+- [D621](decisions/d621-smithmagic-restock.md#d621-a-smithmagic-run-lacking-a-rune-may-buy-it-on-the-nearest-runes-marketplace-off-by-default-a-lot-at-a-time-at-the-price-just-listed-and-within-caps-and-a-spending-limit-then-comes-back-to-the-same-workshop-or-ends-saying-why) A smithmagic run lacking a rune may buy it on the nearest runes' marketplace, off by default, a lot at a time at the price just listed and within caps and a spending limit, then comes back to the same workshop, or ends saying why (2026-11-29)
 
-## Smithmagic's price trips (D620)
+## Smithmagic's price trips (D622)
 
-- [D620](decisions/d620-smithmagic-price-trips.md#d620-the-runes-prices-are-refreshed-by-a-trip-to-the-nearest-runes-marketplace-and-back-from-the-button-anywhere-before-a-run-whose-setups-prices-are-missing-or-too-old-between-two-runes-when-asked-and-at-every-restock) The runes' prices are refreshed by a trip to the nearest runes' marketplace and back, from the button anywhere, before a run whose setup's prices are missing or too old, between two runes when asked, and at every restock (2026-11-30)
+- [D622](decisions/d622-smithmagic-price-trips.md#d622-the-runes-prices-are-refreshed-by-a-trip-to-the-nearest-runes-marketplace-and-back-from-the-button-anywhere-before-a-run-whose-setups-prices-are-missing-or-too-old-between-two-runes-when-asked-and-at-every-restock) The runes' prices are refreshed by a trip to the nearest runes' marketplace and back, from the button anywhere, before a run whose setup's prices are missing or too old, between two runes when asked, and at every restock (2026-11-30)
 
-## Smithmagic's restock by lots, and runs started from a saved setup (D621)
+## Smithmagic's restock by lots, and runs started from a saved setup (D623)
 
-- [D621](decisions/d621-smithmagic-restock-lots-and-start.md#d621-a-restock-goes-once-a-rune-is-out-buys-one-lot-of-its-own-size-of-each-rune-of-the-setup-that-is-out-in-one-trip-with-the-prices-and-a-saved-setup-starts-a-run-anywhere-the-item-taken-to-the-nearest-workshop-for-it) A restock goes once a rune is out, buys one lot of its own size of each rune of the setup that is out in one trip with the prices, and a saved setup starts a run anywhere, the item taken to the nearest workshop for it (2026-11-30)
+- [D623](decisions/d623-smithmagic-restock-lots-and-start.md#d623-a-restock-goes-once-a-rune-is-out-buys-one-lot-of-its-own-size-of-each-rune-of-the-setup-that-is-out-in-one-trip-with-the-prices-and-a-saved-setup-starts-a-run-anywhere-the-item-taken-to-the-nearest-workshop-for-it) A restock goes once a rune is out, buys one lot of its own size of each rune of the setup that is out in one trip with the prices, and a saved setup starts a run anywhere, the item taken to the nearest workshop for it (2026-11-30)
 
-## The data and prices of crafting and farming (D622)
+## The data and prices of crafting and farming (D624)
 
-- [D622](decisions/d622-craft-and-farming-data.md#d622-the-pack-adds-the-recipes-the-monsters-drops-and-the-sub-areas-monsters-a-price-trip-goes-through-the-nearest-marketplace-of-each-kind-a-list-of-items-needs-and-comes-back-once-each-lots-price-is-kept-and-every-fights-loot-is-recorded) The pack adds the recipes, the monsters' drops and the sub-areas' monsters, a price trip goes through the nearest marketplace of each kind a list of items needs and comes back once, each lot's price is kept, and every fight's loot is recorded (2026-11-30)
+- [D624](decisions/d624-craft-and-farming-data.md#d624-the-pack-adds-the-recipes-the-monsters-drops-and-the-sub-areas-monsters-a-price-trip-goes-through-the-nearest-marketplace-of-each-kind-a-list-of-items-needs-and-comes-back-once-each-lots-price-is-kept-and-every-fights-loot-is-recorded) The pack adds the recipes, the monsters' drops and the sub-areas' monsters, a price trip goes through the nearest marketplace of each kind a list of items needs and comes back once, each lot's price is kept, and every fight's loot is recorded (2026-11-30)
 
-## The craft and farming pages (D623)
+## The craft and farming pages (D625)
 
-- [D623](decisions/d623-craft-and-farming-pages.md#d623-the-library-opens-a-craft-page-that-costs-a-recipe-at-the-marketplaces-prices-each-ingredient-bought-in-exact-lots-or-crafted-the-cheaper-way-and-a-farming-page-that-ranks-the-monsters-by-what-their-drops-are-worth-over-n-fights-of-one-of-them) The Library opens a craft page that costs a recipe at the marketplace's prices, each ingredient bought in exact lots or crafted the cheaper way, and a farming page that ranks the monsters by what their drops are worth over N fights of one of them (2026-11-30)
+- [D625](decisions/d625-craft-and-farming-pages.md#d625-the-library-opens-a-craft-page-that-costs-a-recipe-at-the-marketplaces-prices-each-ingredient-bought-in-exact-lots-or-crafted-the-cheaper-way-and-a-farming-page-that-ranks-the-monsters-by-what-their-drops-are-worth-over-n-fights-of-one-of-them) The Library opens a craft page that costs a recipe at the marketplace's prices, each ingredient bought in exact lots or crafted the cheaper way, and a farming page that ranks the monsters by what their drops are worth over N fights of one of them (2026-11-30)
 
-## The price trip's stops (D624)
+## The price trip's stops (D626)
 
-- [D624](decisions/d624-price-trip-stops.md#d624-a-price-trip-routes-an-item-only-to-a-marketplace-kind-whose-opening-listed-its-type-seeks-each-marketplace-on-its-hints-map-then-one-door-away-and-skips-one-that-is-not-found-does-not-open-or-closes-saying-why-then-goes-on-and-comes-back-once) A price trip routes an item only to a marketplace kind whose opening listed its type, seeks each marketplace on its hint's map then one door away, and skips one that is not found, does not open or closes, saying why, then goes on and comes back once (2026-11-30)
+- [D626](decisions/d626-price-trip-stops.md#d626-a-price-trip-routes-an-item-only-to-a-marketplace-kind-whose-opening-listed-its-type-seeks-each-marketplace-on-its-hints-map-then-one-door-away-and-skips-one-that-is-not-found-does-not-open-or-closes-saying-why-then-goes-on-and-comes-back-once) A price trip routes an item only to a marketplace kind whose opening listed its type, seeks each marketplace on its hint's map then one door away, and skips one that is not found, does not open or closes, saying why, then goes on and comes back once (2026-11-30)
 
-## The marketplace's sales volume (D625)
+## The marketplace's sales volume (D627)
 
-- [D625](decisions/d625-market-sales-volume.md#d625-every-items-sales-history-the-marketplaces-give-is-kept-by-server-replaced-by-the-latest-a-price-trip-asks-it-right-after-each-price-unless-one-younger-than-6-hours-is-known-and-the-farming-page-says-what-the-marketplace-sells-a-day-and-the-days-selling-the-fights-drops-takes-flagged-past-7-days) Every item's sales history the marketplaces give is kept by server, replaced by the latest, a price trip asks it right after each price unless one younger than 6 hours is known, and the farming page says what the marketplace sells a day and the days selling the fights' drops takes, flagged past 7 days (2026-11-30)
+- [D627](decisions/d627-market-sales-volume.md#d627-every-items-sales-history-the-marketplaces-give-is-kept-by-server-replaced-by-the-latest-a-price-trip-asks-it-right-after-each-price-unless-one-younger-than-6-hours-is-known-and-the-farming-page-says-what-the-marketplace-sells-a-day-and-the-days-selling-the-fights-drops-takes-flagged-past-7-days) Every item's sales history the marketplaces give is kept by server, replaced by the latest, a price trip asks it right after each price unless one younger than 6 hours is known, and the farming page says what the marketplace sells a day and the days selling the fights' drops takes, flagged past 7 days (2026-11-30)
 
-## The price trips' three ways (D626)
+## The price trips' three ways (D628)
 
-- [D626](decisions/d626-price-fetch-modes.md#d626-the-craft-and-farming-pages-fetch-in-three-ways-a-hundred-items-a-press-the-items-without-a-price-first-then-the-most-valuable-the-prices-or-histories-missing-or-old-every-item-again-ignoring-what-is-known-and-every-items-sales-history-alone-still-following-each-item) The craft and farming pages fetch in three ways, a hundred items a press, the items without a price first then the most valuable: the prices or histories missing or old, every item again ignoring what is known, and every item's sales history alone, still following each item (2026-11-30)
+- [D628](decisions/d628-price-fetch-modes.md#d628-the-craft-and-farming-pages-fetch-in-three-ways-a-hundred-items-a-press-the-items-without-a-price-first-then-the-most-valuable-the-prices-or-histories-missing-or-old-every-item-again-ignoring-what-is-known-and-every-items-sales-history-alone-still-following-each-item) The craft and farming pages fetch in three ways, a hundred items a press, the items without a price first then the most valuable: the prices or histories missing or old, every item again ignoring what is known, and every item's sales history alone, still following each item (2026-11-30)
 
-## The craft page's batch (D627 to D628)
+## The craft page's batch (D629 to D630)
 
-- [D627](decisions/d627-craft-batch.md#d627-the-craft-pages--batch--tab-lists-every-craft-its-filters-keep-costed-as-one-items-tab-costs-it-with-its-sale-price-profit-margin-sales-and-profit-a-day-sortable-by-any-column-the-rows-lacking-a-cost-or-a-price-last) The craft page's « Batch » tab lists every craft its filters keep, costed as one item's tab costs it, with its sale price, profit, margin, sales and profit a day, sortable by any column, the rows lacking a cost or a price last (2026-12-02)
-- [D628](decisions/d627-craft-batch.md#d628-the-craft-and-farming-pages-show-what-a-price-trip-reads-at-most-once-every-3-seconds-and-all-of-it-once-the-trip-is-over-their-long-lists-draw-only-the-rows-in-sight-and-the-batch-loses-its-profit-a-day) The craft and farming pages show what a price trip reads at most once every 3 seconds and all of it once the trip is over, their long lists draw only the rows in sight, and the batch loses its profit a day (2026-12-02)
+- [D629](decisions/d629-craft-batch.md#d629-the-craft-pages--batch--tab-lists-every-craft-its-filters-keep-costed-as-one-items-tab-costs-it-with-its-sale-price-profit-margin-sales-and-profit-a-day-sortable-by-any-column-the-rows-lacking-a-cost-or-a-price-last) The craft page's « Batch » tab lists every craft its filters keep, costed as one item's tab costs it, with its sale price, profit, margin, sales and profit a day, sortable by any column, the rows lacking a cost or a price last (2026-12-02)
+- [D630](decisions/d629-craft-batch.md#d630-the-craft-and-farming-pages-show-what-a-price-trip-reads-at-most-once-every-3-seconds-and-all-of-it-once-the-trip-is-over-their-long-lists-draw-only-the-rows-in-sight-and-the-batch-loses-its-profit-a-day) The craft and farming pages show what a price trip reads at most once every 3 seconds and all of it once the trip is over, their long lists draw only the rows in sight, and the batch loses its profit a day (2026-12-02)
 
-## The price trips' pace (D629)
+## The price trips' pace (D631)
 
-- [D629](decisions/d629-price-trip-pace.md#d629-a-price-trip-reads-every-item-of-its-press-in-one-trip-at-a-pace-the-settings-choose-normal-fast-or-very-fast-never-under-120-ms-between-two-requests-and-a-press-stops-it-the-character-coming-back-with-what-it-read) A price trip reads every item of its press in one trip, at a pace the settings choose, normal, fast or very fast, never under 120 ms between two requests, and a press stops it, the character coming back with what it read (2026-12-02)
+- [D631](decisions/d631-price-trip-pace.md#d631-a-price-trip-reads-every-item-of-its-press-in-one-trip-at-a-pace-the-settings-choose-normal-fast-or-very-fast-never-under-120-ms-between-two-requests-and-a-press-stops-it-the-character-coming-back-with-what-it-read) A price trip reads every item of its press in one trip, at a pace the settings choose, normal, fast or very fast, never under 120 ms between two requests, and a press stops it, the character coming back with what it read (2026-12-02)
 
-## The exo profit (D630)
+## The exo profit (D632)
 
-- [D630](decisions/d630-exo-profit.md#d630-the-marketplaces-equipment-listings-are-read-object-by-object-and-the-craft-pages--exos--tab-and-the-smithmagic-workspace-say-for-each-item-and-exo-or-overmage-the-cheapest-object-with-it-what-making-it-costs-and-the-margin-the-chance-an-exo-rune-takes-1--until-the-players-runs-measure-it) The marketplace's equipment listings are read object by object, and the craft page's « Exos » tab and the smithmagic workspace say for each item and exo or overmage the cheapest object with it, what making it costs and the margin, the chance an exo rune takes 1 % until the player's runs measure it (2026-12-02)
+- [D632](decisions/d632-exo-profit.md#d632-the-marketplaces-equipment-listings-are-read-object-by-object-and-the-craft-pages--exos--tab-and-the-smithmagic-workspace-say-for-each-item-and-exo-or-overmage-the-cheapest-object-with-it-what-making-it-costs-and-the-margin-the-chance-an-exo-rune-takes-1--until-the-players-runs-measure-it) The marketplace's equipment listings are read object by object, and the craft page's « Exos » tab and the smithmagic workspace say for each item and exo or overmage the cheapest object with it, what making it costs and the margin, the chance an exo rune takes 1 % until the player's runs measure it (2026-12-02)
 
-## Crowded dungeon rooms (D631)
+## Crowded dungeon rooms (D633)
 
-- [D631](decisions/d631-crowded-dungeon-rooms.md#d631-a-rooms-group-still-shown-that-could-not-be-attacked-keeps-the-room-unwon-and-is-tried-again-a-bounded-number-of-times) A room's group still shown that could not be attacked keeps the room unwon and is tried again a bounded number of times (2026-12-03)
+- [D633](decisions/d633-crowded-dungeon-rooms.md#d633-a-rooms-group-still-shown-that-could-not-be-attacked-keeps-the-room-unwon-and-is-tried-again-a-bounded-number-of-times) A room's group still shown that could not be attacked keeps the room unwon and is tried again a bounded number of times (2026-12-03)
 
-## The fight's options in a party (D632)
+## The fight's options in a party (D634)
 
-- [D632](decisions/d632-fight-options-party.md#d632-a-bot-in-an-in-game-party-with-another-member-any-players-locks-its-fight-to-the-party-rather-than-closing-it-and-the-settings-choose-whether-the-bots-close-their-fights-refuse-spectators-and-leave-them-to-their-party) A bot in an in-game party with another member, any player's, locks its fight to the party rather than closing it, and the settings choose whether the bots close their fights, refuse spectators and leave them to their party (2026-12-03)
+- [D634](decisions/d634-fight-options-party.md#d634-a-bot-in-an-in-game-party-with-another-member-any-players-locks-its-fight-to-the-party-rather-than-closing-it-and-the-settings-choose-whether-the-bots-close-their-fights-refuse-spectators-and-leave-them-to-their-party) A bot in an in-game party with another member, any player's, locks its fight to the party rather than closing it, and the settings choose whether the bots close their fights, refuse spectators and leave them to their party (2026-12-03)
 
-## A dungeon left before its boss (D633)
+## A dungeon left before its boss (D635)
 
-- [D633](decisions/d633-dungeon-boss-skip.md#d633-a-dungeon-profile-may-leave-each-dungeon-from-its-bosss-room-with-a-teleport-potion-the-boss-not-fought-and-count-the-run) A dungeon profile may leave each dungeon from its boss's room with a teleport potion, the boss not fought, and count the run (2026-12-03)
+- [D635](decisions/d635-dungeon-boss-skip.md#d635-a-dungeon-profile-may-leave-each-dungeon-from-its-bosss-room-with-a-teleport-potion-the-boss-not-fought-and-count-the-run) A dungeon profile may leave each dungeon from its boss's room with a teleport potion, the boss not fought, and count the run (2026-12-03)
 
-## Main's 1.4.0 merged (D634)
+## Main's 1.4.0 merged (D636)
 
-- [D634](decisions/d634-merge-main-1-4-0.md#d634-mains-140-merged-the-branchs-decisions-after-mains-as-d615-to-d633-one-group-of-four-fight-settings-mapping-format-32-and-pack-format-17) Main's 1.4.0 merged, the branch's decisions after main's as D615 to D633, one group of four fight settings, mapping format 32 and pack format 17 (2026-12-03)
+- [D636](decisions/d636-merge-main-1-4-0.md#d636-mains-140-merged-the-branchs-decisions-after-mains-as-d617-to-d635-one-group-of-four-fight-settings-mapping-format-32-and-pack-format-17) Main's 1.4.0 merged, the branch's decisions after main's as D617 to D635, one group of four fight settings, mapping format 32 and pack format 17 (2026-12-03)
 
-## Smithmagic's fixes after the owner's runs (D635 to D640)
+## Smithmagic's fixes after the owner's runs (D637 to D642)
 
-- [D635](decisions/d635-smithmagic-fixes.md#d635-a-smithmagic-run-x3-waits-two-fifths-of-d3bs-pause-after-a-rune-counts-its-exo-tries-opens-the-workshop-again-after-an-impossible-answer-or-a-rune-the-slot-kept-leaves-a-line-whose-rune-is-out-and-prices-restocks-and-lists-only-the-runes-dofusfm-may-pick) A smithmagic run x3 waits two fifths of D3B's pause after a rune, counts its exo tries, opens the workshop again after an impossible answer or a rune the slot kept, leaves a line whose rune is out, and prices, restocks and lists only the runes DofusFM may pick (2026-12-04)
-- [D636](decisions/d635-smithmagic-fixes.md#d636-a-smithmagic-pace-says-its-pause-in-ms-and-a-custom-pace-waits-the-players-own-from-150-to-10000-ms) A smithmagic pace says its pause in ms and a custom pace waits the player's own, from 150 to 10,000 ms (2026-12-04)
-- [D637](decisions/d635-smithmagic-fixes.md#d637-a-smithmagic-run-whose-rune-is-out-the-setup-not-restocking-stops-again-saying-which-rune-and-which-line-to-restock-by-hand) A smithmagic run whose rune is out, the setup not restocking, stops again, saying which rune and which line to restock by hand (2026-12-04)
-- [D638](decisions/d635-smithmagic-fixes.md#d638-a-marketplace-is-left-once-the-client-had-its-display-time-a-profiles-smithmagic-shows-its-costs-and-a-restock-lists-only-the-runes-it-buys) A marketplace is left once the client had its display time, a profile's smithmagic shows its costs, and a restock lists only the runes it buys (2026-12-04)
-- [D639](decisions/d635-smithmagic-fixes.md#d639-each-objects-smithmagic-totals-are-kept-by-its-uid-and-a-run-started-again-on-it-goes-on-with-them) Each object's smithmagic totals are kept by its uid, and a run started again on it goes on with them (2026-12-04)
-- [D640](decisions/d635-smithmagic-fixes.md#d640-a-journey-tries-a-change-again-up-to-3-times-when-the-client-did-not-follow-its-walk-as-when-another-player-goes-through-the-same-door) A journey tries a change again, up to 3 times, when the client did not follow its walk, as when another player goes through the same door (2026-12-04)
+- [D637](decisions/d637-smithmagic-fixes.md#d637-a-smithmagic-run-x3-waits-two-fifths-of-d3bs-pause-after-a-rune-counts-its-exo-tries-opens-the-workshop-again-after-an-impossible-answer-or-a-rune-the-slot-kept-leaves-a-line-whose-rune-is-out-and-prices-restocks-and-lists-only-the-runes-dofusfm-may-pick) A smithmagic run x3 waits two fifths of D3B's pause after a rune, counts its exo tries, opens the workshop again after an impossible answer or a rune the slot kept, leaves a line whose rune is out, and prices, restocks and lists only the runes DofusFM may pick (2026-12-04)
+- [D638](decisions/d637-smithmagic-fixes.md#d638-a-smithmagic-pace-says-its-pause-in-ms-and-a-custom-pace-waits-the-players-own-from-150-to-10000-ms) A smithmagic pace says its pause in ms and a custom pace waits the player's own, from 150 to 10,000 ms (2026-12-04)
+- [D639](decisions/d637-smithmagic-fixes.md#d639-a-smithmagic-run-whose-rune-is-out-the-setup-not-restocking-stops-again-saying-which-rune-and-which-line-to-restock-by-hand) A smithmagic run whose rune is out, the setup not restocking, stops again, saying which rune and which line to restock by hand (2026-12-04)
+- [D640](decisions/d637-smithmagic-fixes.md#d640-a-marketplace-is-left-once-the-client-had-its-display-time-a-profiles-smithmagic-shows-its-costs-and-a-restock-lists-only-the-runes-it-buys) A marketplace is left once the client had its display time, a profile's smithmagic shows its costs, and a restock lists only the runes it buys (2026-12-04)
+- [D641](decisions/d637-smithmagic-fixes.md#d641-each-objects-smithmagic-totals-are-kept-by-its-uid-and-a-run-started-again-on-it-goes-on-with-them) Each object's smithmagic totals are kept by its uid, and a run started again on it goes on with them (2026-12-04)
+- [D642](decisions/d637-smithmagic-fixes.md#d642-a-journey-tries-a-change-again-up-to-3-times-when-the-client-did-not-follow-its-walk-as-when-another-player-goes-through-the-same-door) A journey tries a change again, up to 3 times, when the client did not follow its walk, as when another player goes through the same door (2026-12-04)
 
-## The smithmagic queue (D641)
+## The smithmagic queue (D643)
 
-- [D641](decisions/d641-smithmagic-queue.md#d641-a-characters-smithmagic-queue-cycles-through-objects-of-its-bags-one-attempt-each-until-each-is-done-and-an-item-keeps-several-named-setups) A character's smithmagic queue cycles through objects of its bags, one attempt each, until each is done, and an item keeps several named setups (2026-12-05)
+- [D643](decisions/d643-smithmagic-queue.md#d643-a-characters-smithmagic-queue-cycles-through-objects-of-its-bags-one-attempt-each-until-each-is-done-and-an-item-keeps-several-named-setups) A character's smithmagic queue cycles through objects of its bags, one attempt each, until each is done, and an item keeps several named setups (2026-12-05)
 
-## The smithmagic restock's top-up (D642)
+## The smithmagic restock's top-up (D644)
 
-- [D642](decisions/d642-smithmagic-restock-top-up.md#d642-a-smithmagic-restocks-trip-also-tops-up-each-usable-rune-under-a-share-of-its-lot-25--unless-the-setup-says-otherwise-the-queues-other-objects-runes-too) A smithmagic restock's trip also tops up each usable rune under a share of its lot, 25 % unless the setup says otherwise, the queue's other objects' runes too (2026-12-05)
+- [D644](decisions/d644-smithmagic-restock-top-up.md#d644-a-smithmagic-restocks-trip-also-tops-up-each-usable-rune-under-a-share-of-its-lot-25--unless-the-setup-says-otherwise-the-queues-other-objects-runes-too) A smithmagic restock's trip also tops up each usable rune under a share of its lot, 25 % unless the setup says otherwise, the queue's other objects' runes too (2026-12-05)
 
-## A dungeon left by the game's button (D643)
+## A dungeon left by the game's button (D645)
 
-- [D643](decisions/d643-dungeon-leave-button.md#d643-a-dungeon-profile-that-skips-the-boss-leaves-the-bosss-room-by-the-games-leave-dungeon-request-no-item-carried) A dungeon profile that skips the boss leaves the boss's room by the game's leave-dungeon request, no item carried (2026-12-07)
+- [D645](decisions/d645-dungeon-leave-button.md#d645-a-dungeon-profile-that-skips-the-boss-leaves-the-bosss-room-by-the-games-leave-dungeon-request-no-item-carried) A dungeon profile that skips the boss leaves the boss's room by the game's leave-dungeon request, no item carried (2026-12-07)
 
-## A dungeon's loot consumable (D644)
+## A dungeon's loot consumable (D646)
 
-- [D644](decisions/d644-dungeon-loot-consumable.md#d644-a-dungeon-profile-keeps-up-a-loot-consumables-buff-used-before-a-rooms-fight-when-the-server-shows-it-missing) A dungeon profile keeps up a loot consumable's buff, used before a room's fight when the server shows it missing (2026-12-07)
+- [D646](decisions/d646-dungeon-loot-consumable.md#d646-a-dungeon-profile-keeps-up-a-loot-consumables-buff-used-before-a-rooms-fight-when-the-server-shows-it-missing) A dungeon profile keeps up a loot consumable's buff, used before a room's fight when the server shows it missing (2026-12-07)
 
-## A dungeon profile's challenges (D645)
+## A dungeon profile's challenges (D647)
 
-- [D645](decisions/d645-dungeon-challenges.md#d645-a-dungeon-profile-may-try-the-simple-challenges-the-hunts-easy-ones-left-once-the-characters-life-falls-under-40-) A dungeon profile may try the simple challenges, the hunts' easy ones, left once the character's life falls under 40 % (2026-12-07)
+- [D647](decisions/d647-dungeon-challenges.md#d647-a-dungeon-profile-may-try-the-simple-challenges-the-hunts-easy-ones-left-once-the-characters-life-falls-under-40-) A dungeon profile may try the simple challenges, the hunts' easy ones, left once the character's life falls under 40 % (2026-12-07)
 
-## Main's 1.5.2 merged (D646)
+## Main's 1.5.2 merged (D648)
 
-- [D646](decisions/d646-merge-main-1-5-2.md#d646-mains-152-merged-the-branchs-decisions-after-mains-as-d615-to-d645-mapping-format-34-and-pack-format-18) Main's 1.5.2 merged, the branch's decisions after main's as D615 to D645, mapping format 34 and pack format 18 (2026-12-09)
+- [D648](decisions/d648-merge-main-1-5-2.md#d648-mains-152-merged-the-branchs-decisions-after-mains-as-d617-to-d647-mapping-format-34-and-pack-format-18) Main's 1.5.2 merged, the branch's decisions after main's as D617 to D647, mapping format 34 and pack format 18 (2026-12-09)
 
-## The branch on 3.8.2.5 measured (D647)
+## The branch on 3.8.2.5 measured (D649)
 
-- [D647](decisions/d646-merge-main-1-5-2.md#d647-the-branchs-messages-measured-on-3825-the-prices-answers-item-3-and-type-1-the-purchase-results-offer-1) The branch's messages measured on 3.8.2.5, the prices answer's item 3 and type 1, the purchase result's offer 1 (2026-12-09)
+- [D649](decisions/d648-merge-main-1-5-2.md#d649-the-branchs-messages-measured-on-3825-the-prices-answers-item-3-and-type-1-the-purchase-results-offer-1) The branch's messages measured on 3.8.2.5, the prices answer's item 3 and type 1, the purchase result's offer 1 (2026-12-09)
 
-## Where a dungeon profile leaves (D648)
+## Where a dungeon profile leaves (D650)
 
-- [D648](decisions/d648-dungeon-exit-point.md#d648-a-dungeon-profile-leaves-never-before-the-boss-or-after-room-n-the-room-the-run-won-by-the-games-leave-dungeon-request) A dungeon profile leaves never, before the boss, or after room N, the room the run won, by the game's leave-dungeon request (2026-12-09)
+- [D650](decisions/d650-dungeon-exit-point.md#d650-a-dungeon-profile-leaves-never-before-the-boss-or-after-room-n-the-room-the-run-won-by-the-games-leave-dungeon-request) A dungeon profile leaves never, before the boss, or after room N, the room the run won, by the game's leave-dungeon request (2026-12-09)
 
-## The placement cells on client 3.8.2.5 (D649)
+## The placement cells on client 3.8.2.5 (D651)
 
-- [D649](decisions/d649-placement-cells-3-8.md#d649-client-3825-sends-the-challengers-placement-cells-first-so-the-readable-protocol-swaps-the-two-lists-numbers) Client 3.8.2.5 sends the challengers' placement cells first, so the readable protocol swaps the two lists' numbers (2026-12-09)
+- [D651](decisions/d651-placement-cells-3-8.md#d651-client-3825-sends-the-challengers-placement-cells-first-so-the-readable-protocol-swaps-the-two-lists-numbers) Client 3.8.2.5 sends the challengers' placement cells first, so the readable protocol swaps the two lists' numbers (2026-12-09)
 
-## The kills outright the AI flees (D650)
+## The kills outright the AI flees (D652)
 
-- [D650](decisions/d650-kill-reach.md#d650-a-spell-that-kills-outright-is-deadly-wherever-it-reaches-next-turn-after-a-walk-a-pull-or-a-summon) A spell that kills outright is deadly wherever it reaches next turn, after a walk, a pull or a summon (2026-12-10)
+- [D652](decisions/d652-kill-reach.md#d652-a-spell-that-kills-outright-is-deadly-wherever-it-reaches-next-turn-after-a-walk-a-pull-or-a-summon) A spell that kills outright is deadly wherever it reaches next turn, after a walk, a pull or a summon (2026-12-10)
 
-## The smithmagic overmage (D651)
+## The smithmagic overmage (D653)
 
-- [D651](decisions/d651-smithmagic-overmage.md#d651-a-setups-line-may-aim-past-its-items-maximum-as-far-as-the-games-101-of-weight-allows-and-the-run-then-tries-that-lines-normal-rune-as-an-exo-run-tries-its-own) A setup's line may aim past its item's maximum, as far as the game's 101 of weight allows, and the run then tries that line's normal rune as an exo run tries its own (2026-12-10)
+- [D653](decisions/d653-smithmagic-overmage.md#d653-a-setups-line-may-aim-past-its-items-maximum-as-far-as-the-games-101-of-weight-allows-and-the-run-then-tries-that-lines-normal-rune-as-an-exo-run-tries-its-own) A setup's line may aim past its item's maximum, as far as the game's 101 of weight allows, and the run then tries that line's normal rune as an exo run tries its own (2026-12-10)
 
-## Client 3.8.3.7 (D652, D653)
+## Client 3.8.3.7 (D654, D655)
 
-- [D652](decisions/d652-client-3-8-3-7.md#d652-client-3837-measured-against-3825-and-its-stale-world-graph-given-the-maps-zones-and-doors) Client 3.8.3.7, measured against 3.8.2.5, and its stale world graph given the maps' zones and doors (2026-12-10)
-- [D653](decisions/d652-client-3-8-3-7.md#d653-3837-mapped-from-3825s-pins-without-its-own-captures-and-the-app-targets-it) 3.8.3.7 mapped from 3.8.2.5's pins without its own captures, and the app targets it (2026-12-10)
+- [D654](decisions/d654-client-3-8-3-7.md#d654-client-3837-measured-against-3825-and-its-stale-world-graph-given-the-maps-zones-and-doors) Client 3.8.3.7, measured against 3.8.2.5, and its stale world graph given the maps' zones and doors (2026-12-10)
+- [D655](decisions/d654-client-3-8-3-7.md#d655-3837-mapped-from-3825s-pins-without-its-own-captures-and-the-app-targets-it) 3.8.3.7 mapped from 3.8.2.5's pins without its own captures, and the app targets it (2026-12-10)
+
+## Main's 1.5.3 merged (D656)
+
+- [D656](decisions/d656-merge-main-1-5-3.md#d656-mains-153-merged-the-branchs-decisions-after-mains-as-d617-to-d655-and-the-fork-on-client-3848-with-its-own-pins) Main's 1.5.3 merged, the branch's decisions after main's as D617 to D655, and the fork on client 3.8.4.8 with its own pins (2026-12-11)

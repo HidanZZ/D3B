@@ -159,7 +159,7 @@ public sealed class GameReferencesTests
     [Fact]
     public void TheBoostsOfferedAreTheConsumablesWhoseUseGrantsAnAlteration()
     {
-        // D644: the Nowel gifts grant alteration 423; an idol of category 3 grants one too, and a potion none.
+        // D646: the Nowel gifts grant alteration 423; an idol of category 3 grants one too, and a potion none.
         const int Nowel = 29_469;
         const int Idol = 16_000;
         const int Potion = 548;

@@ -1,6 +1,6 @@
 namespace D3B.App.ViewModels.Crafting;
 
-/// <summary>What the craft page's batch keeps and how it is sorted, as the app remembers it between two starts (D627).</summary>
+/// <summary>What the craft page's batch keeps and how it is sorted, as the app remembers it between two starts (D629).</summary>
 internal sealed record CraftBatchFilter
 {
     /// <summary>Gets the item types kept; none keeps every type.</summary>

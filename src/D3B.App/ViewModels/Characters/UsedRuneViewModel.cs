@@ -2,7 +2,7 @@ using Avalonia.Media;
 
 namespace D3B.App.ViewModels.Characters;
 
-/// <summary>A rune a run used, as its summary lists them: its picture and name, how many and what they cost (D618).</summary>
+/// <summary>A rune a run used, as its summary lists them: its picture and name, how many and what they cost (D620).</summary>
 /// <param name="Icon">The rune's picture, if the pack holds it.</param>
 /// <param name="Name">The rune's name.</param>
 /// <param name="Count">How many, said: « ×12 ».</param>

@@ -5,7 +5,7 @@ using D3B.Data;
 
 namespace D3B.Bot.Market;
 
-/// <summary>Sends a character, its bot idle, to the nearest runes' marketplace to read prices, then back where it started (D620).</summary>
+/// <summary>Sends a character, its bot idle, to the nearest runes' marketplace to read prices, then back where it started (D622).</summary>
 /// <remarks>
 /// The trip is a behavior of the character's bot (<see cref="BotActor.RunAsync{T}"/>), made by <see cref="MarketTrip"/>, which
 /// buys nothing: from a workshop with an item in it, the item comes back in the same workshop. It goes only when the bot

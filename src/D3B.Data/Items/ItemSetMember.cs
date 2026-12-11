@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace D3B.Data.Items;
 
-/// <summary>An item of a set: the item and its set, as the client's item names it in <c>itemSetId</c> (D641).</summary>
+/// <summary>An item of a set: the item and its set, as the client's item names it in <c>itemSetId</c> (D643).</summary>
 /// <remarks>Unmanaged and packed, as <see cref="Item"/>.</remarks>
 [StructLayout(LayoutKind.Sequential, Pack = 1)]
 public readonly struct ItemSetMember

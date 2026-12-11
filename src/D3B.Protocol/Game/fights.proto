@@ -87,7 +87,7 @@ message FightPlacementPossiblePositionsEvent {
   FightTeam team = 2;
 }
 
-// The placement cells of both teams. Measured on client 3.8.2.5 (D649): the attacking character, a challenger, stood on
+// The placement cells of both teams. Measured on client 3.8.2.5 (D651): the attacking character, a challenger, stood on
 // the first list in each of the capture's 5 fights, the two cells the server moved it to among them, and the monsters on
 // the second's. Client 3.7.14.18 sent them the other way, the character's second in each of 3,671 fights.
 message PlacementCells {

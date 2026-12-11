@@ -1,11 +1,11 @@
-# A dungeon left by the game's button (D643)
+# A dungeon left by the game's button (D645)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md).
 
-## D643: A dungeon profile that skips the boss leaves the boss's room by the game's leave-dungeon request, no item carried
+## D645: A dungeon profile that skips the boss leaves the boss's room by the game's leave-dungeon request, no item carried
 
-*2026-12-07, outside the roadmap's steps, asked by the owner, who clicked the button with D3B recording. Supersedes D633's
-leave items; builds on D520, D528 and D633.*
+*2026-12-07, outside the roadmap's steps, asked by the owner, who clicked the button with D3B recording. Supersedes D635's
+leave items; builds on D520, D528 and D635.*
 
 - **Found.** The map's bar of the client shows, in a dungeon, a red leave button (`btn_leaveDungeon` in its code). The
   client's metadata names its request `DungeonExitRequest`, one of the names it keeps beside a nested type.
@@ -16,7 +16,7 @@ leave items; builds on D520, D528 and D633.*
   from room 66846720, map 66192641 after 73 ms, and from the boss's room 66850816, map 66192641 after 74 ms. `kgy` has a bool
   and a nested message of a bool and an optional int32, none of which the client set; no refusal was seen.
 - **Made.** `DungeonExitRequest` in `Game/dungeons.proto`, pinned to `kgy` and `kgy.kgw` for 3.7.14.18: mapping format 33.
-  In the boss's room, told as D633 says, the character sends it and waits for another map, at most the placing delay; the run
+  In the boss's room, told as D635 says, the character sends it and waits for another map, at most the placing delay; the run
   is counted as by the exit, noted « Boss non combattu, sortie par le bouton « Quitter le donjon » », and the next starts at
   the door. Unanswered, it is sent again on the next step; after three, the run fails for the restart (« La demande de quitter
   le donjon n'a pas fait sortir le perso du donjon. »).
@@ -26,6 +26,6 @@ leave items; builds on D520, D528 and D633.*
 - **Followers.** `BotActivity.SkipsDungeonBosses` replaces `DungeonLeaveItems`: its master out of a dungeon its profile
   leaves before the boss, a follower standing in one of its rooms sends the request itself.
 - **Rejected.** Keeping the potion as a fallback: the button's answer came three times out of three within 74 ms, from the
-  boss's room twice, while the potion's use was never measured (D633); a fallback would keep the carried-item gate that stops
+  boss's room twice, while the potion's use was never measured (D635); a fallback would keep the carried-item gate that stops
   a loop with no potion left, for a case not seen. Trying the request then the potion only for dungeon 36: the button is the
   client's for every dungeon, and its request names none.

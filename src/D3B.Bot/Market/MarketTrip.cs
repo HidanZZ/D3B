@@ -6,12 +6,12 @@ using D3B.Engine.World;
 
 namespace D3B.Bot.Market;
 
-/// <summary>A trip to marketplaces and back, within a behavior: the nearest runes' marketplace, purchases if the caller makes any, then the prices read (D619, D620); or the nearest of each kind of marketplace the items need, their prices read (D622, D624).</summary>
+/// <summary>A trip to marketplaces and back, within a behavior: the nearest runes' marketplace, purchases if the caller makes any, then the prices read (D621, D622); or the nearest of each kind of marketplace the items need, their prices read (D624, D626).</summary>
 /// <remarks>
 /// <para>
 /// Where it started is remembered first: the map, and from a workshop with an item in it, the element of the map offering
 /// the skill it opened with and the item. A trip that could not come back, or reach a marketplace, does not leave. Leaving
-/// the workshop gives the item back to the bags (measured on the captures of D615: the exchange's end, then the inventory
+/// the workshop gives the item back to the bags (measured on the captures of D617: the exchange's end, then the inventory
 /// whole); the journey goes as the bank's does, zaaps allowed by the character's rules.
 /// </para>
 /// <para>
@@ -19,13 +19,13 @@ namespace D3B.Bot.Market;
 /// the order of the shortest next step, and visits every kind it can reach once. At each, the caller's purchases come
 /// first, at the first stop only, then each price not listed by them is asked as <see cref="MarketRefresh"/> asks it, one
 /// request at a time with the bot's delays, the items of a type the marketplace did not open with left out; a trip of several
-/// stops waits between its requests at the pace the user chose (<see cref="BotDelays.BetweenMarketRequests"/>, D629), and its
+/// stops waits between its requests at the pace the user chose (<see cref="BotDelays.BetweenMarketRequests"/>, D631), and its
 /// reading can be ended, the trip coming back with what it read. Back on the map it started from, the trip opens the workshop
 /// again and puts the same item in.
 /// </para>
 /// <para>
 /// A hint stands in front of its marketplace, not always on the map that holds it: the marketplace is sought on the hint's
-/// map, then in each inside a door of that map leads into, a journey of its own, each for the bot's answer delay (D624).
+/// map, then in each inside a door of that map leads into, a journey of its own, each for the bot's answer delay (D626).
 /// On a trip of several stops, a marketplace not found, not opening or closing is skipped, saying why (<see cref="Skipped"/>),
 /// and the trip goes on to the next, then back once. On the runes' trip it ends the trip where it stands, as does a journey
 /// or the workshop failing, never a second try.
@@ -53,9 +53,9 @@ internal sealed class MarketTrip
     {
     }
 
-    /// <summary>Initializes a new instance of the <see cref="MarketTrip"/> class, for a trip of several stops that buys nothing (<see cref="RunAsync(IReadOnlyList{MarketStop}, CancellationToken, CancellationToken)"/>), asking at the pace the bots have now (<see cref="BotDelays.BetweenMarketRequests"/>, D629).</summary>
+    /// <summary>Initializes a new instance of the <see cref="MarketTrip"/> class, for a trip of several stops that buys nothing (<see cref="RunAsync(IReadOnlyList{MarketStop}, CancellationToken, CancellationToken)"/>), asking at the pace the bots have now (<see cref="BotDelays.BetweenMarketRequests"/>, D631).</summary>
     /// <param name="context">The behavior's context.</param>
-    /// <param name="history">Tells whether an item's sales history is wanted, asked right after its price (D625), if given.</param>
+    /// <param name="history">Tells whether an item's sales history is wanted, asked right after its price (D627), if given.</param>
     /// <param name="show">Tells where the trip stands, none once over.</param>
     public MarketTrip(BotContext context, Func<int, bool>? history, Action<MarketTripStep?> show)
         : this(context, new HashSet<long>(), false, true, history, show)
@@ -76,7 +76,7 @@ internal sealed class MarketTrip
     /// <summary>Gets the marketplaces a trip of several stops skipped, in the order it came to them.</summary>
     public IReadOnlyList<MarketStopSkip> Skipped => _skipped;
 
-    /// <summary>Gets how many sales histories the marketplaces answered (D625).</summary>
+    /// <summary>Gets how many sales histories the marketplaces answered (D627).</summary>
     public int Histories => _histories.Value;
 
     /// <summary>Makes the trip to the nearest runes' marketplace.</summary>
@@ -93,7 +93,7 @@ internal sealed class MarketTrip
 
     /// <summary>Makes a trip of several stops, reading prices only, skipping a marketplace that fails.</summary>
     /// <param name="stops">The marketplaces to stop at, a kind each, in any order.</param>
-    /// <param name="stop">Ends the reading before the next item: the marketplace open is left, the stops not reached are not, and the trip comes back, what it read kept (D629).</param>
+    /// <param name="stop">Ends the reading before the next item: the marketplace open is left, the stops not reached are not, and the trip comes back, what it read kept (D631).</param>
     /// <param name="cancellationToken">The behavior's token.</param>
     /// <returns>How it ended; the marketplaces skipped on the way are in <see cref="Skipped"/>.</returns>
     public Task<MarketTripResult> RunAsync(IReadOnlyList<MarketStop> stops, CancellationToken stop, CancellationToken cancellationToken)

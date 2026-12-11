@@ -2,7 +2,7 @@ using D3B.Bot.Smithmagic;
 
 namespace D3B.Bot.Characters;
 
-/// <summary>The craft workshop the character is in, the smithmagic one among them, from its opening to the exchange's end (D615).</summary>
+/// <summary>The craft workshop the character is in, the smithmagic one among them, from its opening to the exchange's end (D617).</summary>
 /// <remarks>
 /// Measured on the owner's capture of 2026-11-29, client 3.7.14.18: the server sends the inventory whole as the workshop opens,
 /// then says it opened; it sends the inventory whole again each time the player ticks or unticks the bank's resources, which

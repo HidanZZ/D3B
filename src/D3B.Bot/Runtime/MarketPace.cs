@@ -1,6 +1,6 @@
 namespace D3B.Bot.Runtime;
 
-/// <summary>How fast a price trip asks the marketplaces, one request at a time, a choice of the user's (D629).</summary>
+/// <summary>How fast a price trip asks the marketplaces, one request at a time, a choice of the user's (D631).</summary>
 public enum MarketPace
 {
     /// <summary>The bots' time between two steps, the player's pace measured: the default.</summary>

@@ -14,7 +14,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace D3B.App.ViewModels.Market;
 
-/// <summary>What the craft and farming pages read from the host: the game's tables, the prices and the sales histories, the equipment's listings and exo runs, the trips that fetch them, the characters and their loot (D623, D625, D630).</summary>
+/// <summary>What the craft and farming pages read from the host: the game's tables, the prices and the sales histories, the equipment's listings and exo runs, the trips that fetch them, the characters and their loot (D625, D627, D632).</summary>
 internal sealed record ProfitSources
 {
     /// <summary>Gets the game's tables.</summary>
@@ -23,16 +23,16 @@ internal sealed record ProfitSources
     /// <summary>Gets the marketplace's prices.</summary>
     public required PriceBook Prices { get; init; }
 
-    /// <summary>Gets the items' sales histories on the marketplace, if the host keeps them (D625).</summary>
+    /// <summary>Gets the items' sales histories on the marketplace, if the host keeps them (D627).</summary>
     public IItemHistory? History { get; init; }
 
-    /// <summary>Gets the equipment items' objects the marketplaces listed, if the host keeps them (D630).</summary>
+    /// <summary>Gets the equipment items' objects the marketplaces listed, if the host keeps them (D632).</summary>
     public IItemListings? Listings { get; init; }
 
-    /// <summary>Gets the smithmagic activity's exo runs, if the host keeps them (D630).</summary>
+    /// <summary>Gets the smithmagic activity's exo runs, if the host keeps them (D632).</summary>
     public ExoRuns? ExoRuns { get; init; }
 
-    /// <summary>Gets the items' smithmagic setups, whose exo chance and base roll stand over the page's (D630).</summary>
+    /// <summary>Gets the items' smithmagic setups, whose exo chance and base roll stand over the page's (D632).</summary>
     public SmithmagicSetups? Setups { get; init; }
 
     /// <summary>Gets the recipes, or <see langword="null"/> when the pack holds none: one written before them.</summary>

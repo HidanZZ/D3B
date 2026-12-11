@@ -1,21 +1,21 @@
-# Main's 1.5.2 merged into the smithmagic branch (D646)
+# Main's 1.5.2 merged into the smithmagic branch (D648)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md). Main's migration to
 client 3.8.2.5 is [D606](d606-migration-3-8-data.md) to [D609](d608-migration-3-8-gameplay.md), its mappings of 3.8.2.5
-[D611](d611-harvest-use-end.md) and [D613](d613-fight-guessed-fields.md); the last merge [D634](d634-merge-main-1-4-0.md).
+[D611](d611-harvest-use-end.md) and [D613](d613-fight-guessed-fields.md); the last merge [D636](d636-merge-main-1-4-0.md).
 
-## D646: Main's 1.5.2 merged, the branch's decisions after main's as D615 to D645, mapping format 34 and pack format 18
+## D648: Main's 1.5.2 merged, the branch's decisions after main's as D617 to D647, mapping format 34 and pack format 18
 
 *2026-12-09, outside the roadmap's steps, asked by the owner: `upstream/main` (D603 to D614, the app's 1.5.0 to 1.5.2, client
-3.8.2.5) merged into `feature/smithmagic`, both keeping what they do. Builds on D25, D33, D45, D607 and D634.*
+3.8.2.5) merged into `feature/smithmagic`, both keeping what they do. Builds on D25, D33, D45, D607 and D636.*
 
-- **The numbers.** Main keeps D603 to D614. The branch's own, D603 to D633 as D634 left them, are D615 to D645 in the same
-  order, twelve more, in their files, anchors, the index, the code's comments, the tests and the texts' comments; D634 still
+- **The numbers.** Main keeps D603 to D614. The branch's own, D603 to D633 as D636 left them, are D617 to D647 in the same
+  order, twelve more, in their files, anchors, the index, the code's comments, the tests and the texts' comments; D636 still
   says D590 to D608 for the numbers the branch first wrote; its commits keep the numbers they were written with.
 - **The mapping.** Main published formats 29 to 31 for 3.8.2.5; the branch's 32 and 33 were contracts of 3.7.14.18, never
   published. The merged contract is format 34, `mapping-34.binpb`: main's 31 and the branch's messages and fields.
 - **The pack.** Main published `data-17.pack` with the Relative zones and the breeds' lineages (D606, D608); the branch's 17
-  (D634) added its entries to main's 16. Both 17s are different packs under one name, which D33 forbids: the merged pack is
+  (D636) added its entries to main's 16. Both 17s are different packs under one name, which D33 forbids: the merged pack is
   format 18, main's 17 with the branch's entries (`items/effects`, `items/sets`, `icons/characteristics`, `jobs/forgemagus`,
   `recipes/catalog`, `monsters/drops`, `monsters/subareas`).
 - **The texts.** A dungeon's text keeps the branch's crowded rooms and leave button with main's keeper's stories (D603); the
@@ -57,22 +57,22 @@ client 3.8.2.5 is [D606](d606-migration-3-8-data.md) to [D609](d608-migration-3-
     development machine that wrote them, and one number names one contract.
   - Pack format 17 for the merged pack: main's `data-17.pack` is published.
 
-## D647: The branch's messages measured on 3.8.2.5, the prices answer's item 3 and type 1, the purchase result's offer 1
+## D649: The branch's messages measured on 3.8.2.5, the prices answer's item 3 and type 1, the purchase result's offer 1
 
-*2026-12-09, after D646, asked by the owner, who recorded a capture of 3.8.2.5 while D3B ran ccd0e34d. Refines D646;
-builds on D615, D617, D619, D625, D643.*
+*2026-12-09, after D648, asked by the owner, who recorded a capture of 3.8.2.5 while D3B ran ccd0e34d. Refines D648;
+builds on D617, D619, D621, D627, D645.*
 
 - **Found.** The owner's capture of 2026-12-09, client 3.8.2.5, 3 minutes: a smithmagic workshop opened (skill 168), 10
   runes applied, 11 results, failures and successes, the pool gained, kept and lost, the item taken out; the runes'
   marketplace opened, 43 price requests and 30 answers, three lots bought; the dungeon left once.
-- **Confirmed.** Every number D646 read off the client's code holds on the wire: `WorkshopStartedEvent` 3,
+- **Confirmed.** Every number D648 read off the client's code holds on the wire: `WorkshopStartedEvent` 3,
   `ExchangeObjectUseInWorkshopRequest` 1, 2 and 5, `ExchangeObjectsAddedEvent` 1 and 4, `ExchangeObjectRemovedEvent` 2,
   `SmithmagicResultEvent` 3 and 2, `SmithmagicDetails` 1, 2 and 4, `ObjectItem`'s effects 2, `ObjectEffect` 8 and 2,
   `MarketDescriptor` 3 and 9, `MarketItemPricesRequest` 1 and 2, `MarketOffer` 1 to 5, `MarketBuyRequest` 1 to 3,
   `MarketOfferUpdatedEvent` 1, 3, 4 and 5, `DungeonExitRequest` empty, the map of the door 64 ms later.
 - **Named.** `MarketItemPricesEvent`'s type is field 1, 78 in each of the 30 answers of the runes' marketplace, and its item
   field 3, the item of the request it answers, a stop's answer of no offer too. `MarketBuyResultEvent`'s offer is field 1,
-  the uid each of the three purchases named; field 3 none sets. D3B reads them again as before D646, the answer's item and
+  the uid each of the three purchases named; field 3 none sets. D3B reads them again as before D648, the answer's item and
   type, the result's offer: no more either field. Mapping format 35, the contract changed.
 - **The history.** Measured later in the same capture, the owner opening two runes' sales history: `MarketItemHistoryRequest`
   names the item on field 1, answered 61 and 62 ms later. `MarketItemHistoryEvent`'s days are field 2, 24 and 31 periods

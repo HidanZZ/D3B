@@ -1,6 +1,6 @@
 namespace D3B.Bot.Market;
 
-/// <summary>The items' marketplace prices the bots saw, freshest first, kept across runs (D617).</summary>
+/// <summary>The items' marketplace prices the bots saw, freshest first, kept across runs (D619).</summary>
 public interface IItemPrices
 {
     /// <summary>Gets every price known, by item id.</summary>

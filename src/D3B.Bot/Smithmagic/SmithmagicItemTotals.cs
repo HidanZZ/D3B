@@ -2,17 +2,17 @@ using System.Collections.Immutable;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>One object's place in <see cref="SmithmagicItems"/>: its uid in the bag and the item it is (D639).</summary>
+/// <summary>One object's place in <see cref="SmithmagicItems"/>: its uid in the bag and the item it is (D641).</summary>
 /// <param name="Uid">The object's uid, which the server keeps while it goes from the bag to the workshop and back.</param>
 /// <param name="ItemId">The item, as the client's tables number it, so that a uid seen on another server is never mistaken for it.</param>
 public readonly record struct SmithmagicItemKey(int Uid, int ItemId);
 
-/// <summary>What one rune did to an object over its runs: how many were passed and their kamas (D639).</summary>
+/// <summary>What one rune did to an object over its runs: how many were passed and their kamas (D641).</summary>
 /// <param name="Count">The runes passed.</param>
 /// <param name="Kamas">Their kamas, at the marketplace's prices known as each was passed.</param>
 public readonly record struct SmithmagicRuneTotal(int Count, long Kamas);
 
-/// <summary>Everything the runs of the smithmagic activity did to one object, run after run, until the player sets it back to zero (D639).</summary>
+/// <summary>Everything the runs of the smithmagic activity did to one object, run after run, until the player sets it back to zero (D641).</summary>
 /// <remarks>
 /// A run stopped by an error and started again on the same object goes on with these, rune after rune; another object of the
 /// same item has its own. Its exo figures are those of its exo runs (<see cref="ExoRuns"/>), counted once each.

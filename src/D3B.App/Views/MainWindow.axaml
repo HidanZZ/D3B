@@ -481,7 +481,7 @@
                                     Orientation="Horizontal"
                                     Spacing="2"
                                     VerticalAlignment="Center">
-                                    <!--  The Library's pages that weigh the marketplace's prices (D623).  -->
+                                    <!--  The Library's pages that weigh the marketplace's prices (D625).  -->
                                     <Button
                                         AutomationProperties.Name="{l:Tr CraftTitle}"
                                         Classes="Tool Small"

@@ -1,6 +1,6 @@
 namespace D3B.Storage.Smithmagic;
 
-/// <summary>What the smithmagic runs did to one object, by its uid, as <see cref="D3B.Bot.Smithmagic.SmithmagicItems"/> knows it (D639).</summary>
+/// <summary>What the smithmagic runs did to one object, by its uid, as <see cref="D3B.Bot.Smithmagic.SmithmagicItems"/> knows it (D641).</summary>
 public sealed class KeptSmithmagicItem
 {
     /// <summary>Gets the object's uid.</summary>

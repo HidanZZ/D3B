@@ -1,11 +1,11 @@
-# A dungeon left before its boss (D633)
+# A dungeon left before its boss (D635)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md).
 
-## D633: A dungeon profile may leave each dungeon from its boss's room with a teleport potion, the boss not fought, and count the run
+## D635: A dungeon profile may leave each dungeon from its boss's room with a teleport potion, the boss not fought, and count the run
 
 *2026-12-03, outside the roadmap's steps, asked by the owner for the « dj noel » profile, dungeon 36 (the Sapik's, the
-Christmas dungeon): fight every room but the boss's, leave, and loop. Builds on D520, D524, D525, D526, D528, D529, D631.*
+Christmas dungeon): fight every room but the boss's, leave, and loop. Builds on D520, D524, D525, D526, D528, D529, D633.*
 
 - **Measured** on all of the owner's game captures (client 3.7.14.18) with throwaway tools. The rooms of dungeon 36
   (66585088, 66586112, 66587136, 66588160, 66589184) and of dungeon 37 hold no NPC and no interactive element: the client

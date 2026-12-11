@@ -8,9 +8,9 @@ using Microsoft.Extensions.Logging;
 
 namespace D3B.Storage.Fights;
 
-/// <summary>Keeps every fight's loot the host's characters recorded, so that the next run knows them from its start (D622).</summary>
+/// <summary>Keeps every fight's loot the host's characters recorded, so that the next run knows them from its start (D624).</summary>
 /// <remarks>
-/// As the marketplaces' prices are kept (D617): read back before the host starts, a fight recorded on a relay's read loop
+/// As the marketplaces' prices are kept (D619): read back before the host starts, a fight recorded on a relay's read loop
 /// queued and written by the recorder's own loop. A write that fails is logged, and the history keeps the fight until the
 /// host stops.
 /// </remarks>

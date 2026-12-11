@@ -196,11 +196,11 @@ message ExchangeStartedWithPlayerEvent {
 // Measured on 3.7.14.18 (D442): three moves, two by ExchangeObjectMoveRequest and one by
 // ExchangeTransferFromInventoryRequest, three events to each side; each lists the stacks moved, which no step reads yet.
 // A transfer of many stacks makes one event listing them all, an object and a number each (D482). In the smithmagic
-// workshop, the item the player puts in comes by it, alone, with the magic pool, and so does each rune applied (D615).
+// workshop, the item the player puts in comes by it, alone, with the magic pool, and so does each rune applied (D617).
 message ExchangeObjectsAddedEvent {
   option (d3b.readable.partial) = true;
 
-  // The smithmagic workshop's magic pool, set on every event of its workshop in the capture of 2026-11-29 (D615): the item
+  // The smithmagic workshop's magic pool, set on every event of its workshop in the capture of 2026-11-29 (D617): the item
   // put in, and each rune applied, put in before the result.
   optional float magic_pool = 1;
 
@@ -208,8 +208,8 @@ message ExchangeObjectsAddedEvent {
 }
 
 // An object taken out of the exchange: in the smithmagic workshop, the item the player takes out, and each rune once applied.
-// Measured on the owner's capture of 2026-11-29 (D615): 41 events, 38 naming the rune just applied, 3 the item taken out.
-// Numbered as 3.8.2.5's client reads it (D646).
+// Measured on the owner's capture of 2026-11-29 (D617): 41 events, 38 naming the rune just applied, 3 the item taken out.
+// Numbered as 3.8.2.5's client reads it (D648).
 message ExchangeObjectRemovedEvent {
   option (d3b.readable.partial) = true;
 

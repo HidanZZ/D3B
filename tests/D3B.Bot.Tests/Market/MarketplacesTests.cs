@@ -2,7 +2,7 @@ using D3B.Bot.Market;
 
 namespace D3B.Bot.Tests.Market;
 
-/// <summary>The kind of marketplace an item type goes to: only as a marketplace opened listed it (D622, D624).</summary>
+/// <summary>The kind of marketplace an item type goes to: only as a marketplace opened listed it (D624, D626).</summary>
 public sealed class MarketplacesTests
 {
     [Theory]

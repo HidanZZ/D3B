@@ -1,6 +1,6 @@
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>How far past its natural maximum the game lets a line go, an overmage, as a setup's target may ask (D651).</summary>
+/// <summary>How far past its natural maximum the game lets a line go, an overmage, as a setup's target may ask (D653).</summary>
 /// <remarks>
 /// A line's weight is its value at its normal rune's weight by point. The game lets a rune take a line past its maximum while
 /// the line's whole weight after it, with the part past their maximum of the other lines already past theirs, stays within

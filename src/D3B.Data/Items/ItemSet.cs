@@ -2,7 +2,7 @@ using System.Runtime.InteropServices;
 
 namespace D3B.Data.Items;
 
-/// <summary>A set of items, such as « Panoplie des Sous-bois », from the client's <c>ItemSetsDataRoot</c> (D641).</summary>
+/// <summary>A set of items, such as « Panoplie des Sous-bois », from the client's <c>ItemSetsDataRoot</c> (D643).</summary>
 /// <remarks>Unmanaged and packed, as <see cref="Item"/>.</remarks>
 [StructLayout(LayoutKind.Sequential, Pack = 1)]
 public readonly struct ItemSet

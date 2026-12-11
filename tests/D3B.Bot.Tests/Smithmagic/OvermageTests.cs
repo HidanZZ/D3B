@@ -3,7 +3,7 @@ using static D3B.Bot.Tests.Smithmagic.Samples;
 
 namespace D3B.Bot.Tests.Smithmagic;
 
-/// <summary>A line's target past its natural maximum, an overmage, as far as the game lets it go, and the rune that tries it (D651).</summary>
+/// <summary>A line's target past its natural maximum, an overmage, as far as the game lets it go, and the rune that tries it (D653).</summary>
 public sealed class OvermageTests
 {
     private const int Critical = 18;

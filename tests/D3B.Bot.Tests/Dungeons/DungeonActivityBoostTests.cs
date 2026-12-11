@@ -9,7 +9,7 @@ using D3B.Protocol.Game;
 
 namespace D3B.Bot.Tests.Dungeons;
 
-/// <summary>A dungeon profile's loot consumable, its buff kept up before each room's fight from the server's alterations (D644).</summary>
+/// <summary>A dungeon profile's loot consumable, its buff kept up before each room's fight from the server's alterations (D646).</summary>
 public sealed class DungeonActivityBoostTests : IAsyncDisposable
 {
     private const long GroupId = -3;
@@ -19,7 +19,7 @@ public sealed class DungeonActivityBoostTests : IAsyncDisposable
     // The end of the alteration a use granted on 3 December, in milliseconds since 1970: what is left of it, as the server says.
     private const long BoostEnd = 1_796_309_640_000;
 
-    // Measured (D644): the server ends the alteration with information 1665, naming it.
+    // Measured (D646): the server ends the alteration with information 1665, naming it.
     private const int AlterationEndedTextId = 1_665;
 
     private readonly TestPlay _play = new();
@@ -51,7 +51,7 @@ public sealed class DungeonActivityBoostTests : IAsyncDisposable
         return snapshot;
     }
 
-    // Measured on the owner's captures (D644): the grant, the stack's last gone and the weight, 61 ms after the use.
+    // Measured on the owner's captures (D646): the grant, the stack's last gone and the weight, 61 ms after the use.
     private static void Granted(TestConnection connection)
     {
         connection.Server(new AlterationAddedEvent { Alteration = new RoleplayAlteration { AlterationId = TestPlay.NowelAlteration, Remaining = BoostEnd } });

@@ -1,8 +1,8 @@
-# Smithmagic (D615)
+# Smithmagic (D617)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md).
 
-## D615: Smithmagic forges the item the player put in the workshop, one rune at a time, as the DofusFM strategy of the owner's earlier tool chooses them, fail-closed
+## D617: Smithmagic forges the item the player put in the workshop, one rune at a time, as the DofusFM strategy of the owner's earlier tool chooses them, fail-closed
 
 *2026-11-29, outside the roadmap's steps, the owner's ask to bring his earlier tool's smithmagic into D3B, its strict chooser, its
 experience mode, prices, logs, crafting and the walk to a workshop left for later. Builds D9, D11, D24, D60, D87, D98.*

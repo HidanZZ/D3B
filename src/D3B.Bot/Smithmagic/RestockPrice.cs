@@ -1,6 +1,6 @@
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>How a restock caps the price of one rune (D619).</summary>
+/// <summary>How a restock caps the price of one rune (D621).</summary>
 public enum RestockPrice
 {
     /// <summary>The rune's price known before the trip, plus a margin: a rune of no known price is not bought.</summary>

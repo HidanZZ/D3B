@@ -191,34 +191,35 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [The fight's guessed fields on client 3.8.2.5 (D613)](d613-fight-guessed-fields.md): 1 decision, 4 KB.
 - [The app's 1.5.2 (D614)](d614-release-1-5-2.md): 1 decision, 2 KB.
 - [Client 3.8.4.8 and the app's 1.5.3 (D615, D616)](d615-client-3-8-4-8.md): 2 decisions, 3 KB.
-- [Smithmagic (D615)](d615-smithmagic.md): 1 decision, 5 KB.
-- [Smithmagic's item setups (D616)](d616-smithmagic-item-setups.md): 1 decision, 3 KB.
-- [The marketplaces' prices (D617)](d617-marketplace-prices.md): 1 decision, 4 KB.
-- [Smithmagic's workspace (D618)](d618-smithmagic-workspace.md): 1 decision, 5 KB.
-- [Smithmagic's restock (D619)](d619-smithmagic-restock.md): 1 decision, 6 KB.
-- [Smithmagic's price trips (D620)](d620-smithmagic-price-trips.md): 1 decision, 5 KB.
-- [Smithmagic's restock by lots, and runs started from a saved setup (D621)](d621-smithmagic-restock-lots-and-start.md): 1 decision, 7 KB.
-- [The data and prices of crafting and farming (D622)](d622-craft-and-farming-data.md): 1 decision, 5 KB.
-- [The craft and farming pages (D623)](d623-craft-and-farming-pages.md): 1 decision, 5 KB.
-- [The price trip's stops (D624)](d624-price-trip-stops.md): 1 decision, 4 KB.
-- [The marketplace's sales volume (D625)](d625-market-sales-volume.md): 1 decision, 4 KB.
-- [The price trips' three ways (D626)](d626-price-fetch-modes.md): 1 decision, 3 KB.
-- [The craft page's batch (D627 to D628)](d627-craft-batch.md): 2 decisions, 7 KB.
-- [The price trips' pace (D629)](d629-price-trip-pace.md): 1 decision, 4 KB.
-- [The exo profit (D630)](d630-exo-profit.md): 1 decision, 5 KB.
-- [Crowded dungeon rooms (D631)](d631-crowded-dungeon-rooms.md): 1 decision, 4 KB.
-- [The fight's options in a party (D632)](d632-fight-options-party.md): 1 decision, 4 KB.
-- [A dungeon left before its boss (D633)](d633-dungeon-boss-skip.md): 1 decision, 4 KB.
-- [Main's 1.4.0 merged (D634)](d634-merge-main-1-4-0.md): 1 decision, 5 KB.
-- [Smithmagic's fixes after the owner's runs (D635 to D640)](d635-smithmagic-fixes.md): 6 decisions, 15 KB.
-- [The smithmagic queue (D641)](d641-smithmagic-queue.md): 1 decision, 5 KB.
-- [The smithmagic restock's top-up (D642)](d642-smithmagic-restock-top-up.md): 1 decision, 2 KB.
-- [A dungeon left by the game's button (D643)](d643-dungeon-leave-button.md): 1 decision, 3 KB.
-- [A dungeon's loot consumable (D644)](d644-dungeon-loot-consumable.md): 1 decision, 3 KB.
-- [A dungeon profile's challenges (D645)](d645-dungeon-challenges.md): 1 decision, 5 KB.
-- [Main's 1.5.2 merged and measured (D646, D647)](d646-merge-main-1-5-2.md): 2 decisions, 7 KB.
-- [Where a dungeon profile leaves (D648)](d648-dungeon-exit-point.md): 1 decision, 3 KB.
-- [The placement cells on client 3.8.2.5 (D649)](d649-placement-cells-3-8.md): 1 decision, 3 KB.
-- [The kills outright the AI flees (D650)](d650-kill-reach.md): 1 decision, 5 KB.
-- [The smithmagic overmage (D651)](d651-smithmagic-overmage.md): 1 decision, 5 KB.
-- [Client 3.8.3.7 (D652, D653)](d652-client-3-8-3-7.md): 2 decisions, 5 KB.
+- [Smithmagic (D617)](d617-smithmagic.md): 1 decision, 5 KB.
+- [Smithmagic's item setups (D618)](d618-smithmagic-item-setups.md): 1 decision, 3 KB.
+- [The marketplaces' prices (D619)](d619-marketplace-prices.md): 1 decision, 4 KB.
+- [Smithmagic's workspace (D620)](d620-smithmagic-workspace.md): 1 decision, 5 KB.
+- [Smithmagic's restock (D621)](d621-smithmagic-restock.md): 1 decision, 6 KB.
+- [Smithmagic's price trips (D622)](d622-smithmagic-price-trips.md): 1 decision, 5 KB.
+- [Smithmagic's restock by lots, and runs started from a saved setup (D623)](d623-smithmagic-restock-lots-and-start.md): 1 decision, 7 KB.
+- [The data and prices of crafting and farming (D624)](d624-craft-and-farming-data.md): 1 decision, 5 KB.
+- [The craft and farming pages (D625)](d625-craft-and-farming-pages.md): 1 decision, 5 KB.
+- [The price trip's stops (D626)](d626-price-trip-stops.md): 1 decision, 4 KB.
+- [The marketplace's sales volume (D627)](d627-market-sales-volume.md): 1 decision, 4 KB.
+- [The price trips' three ways (D628)](d628-price-fetch-modes.md): 1 decision, 3 KB.
+- [The craft page's batch (D629 to D630)](d629-craft-batch.md): 2 decisions, 7 KB.
+- [The price trips' pace (D631)](d631-price-trip-pace.md): 1 decision, 4 KB.
+- [The exo profit (D632)](d632-exo-profit.md): 1 decision, 5 KB.
+- [Crowded dungeon rooms (D633)](d633-crowded-dungeon-rooms.md): 1 decision, 4 KB.
+- [The fight's options in a party (D634)](d634-fight-options-party.md): 1 decision, 4 KB.
+- [A dungeon left before its boss (D635)](d635-dungeon-boss-skip.md): 1 decision, 4 KB.
+- [Main's 1.4.0 merged (D636)](d636-merge-main-1-4-0.md): 1 decision, 5 KB.
+- [Smithmagic's fixes after the owner's runs (D637 to D642)](d637-smithmagic-fixes.md): 6 decisions, 15 KB.
+- [The smithmagic queue (D643)](d643-smithmagic-queue.md): 1 decision, 5 KB.
+- [The smithmagic restock's top-up (D644)](d644-smithmagic-restock-top-up.md): 1 decision, 2 KB.
+- [A dungeon left by the game's button (D645)](d645-dungeon-leave-button.md): 1 decision, 3 KB.
+- [A dungeon's loot consumable (D646)](d646-dungeon-loot-consumable.md): 1 decision, 3 KB.
+- [A dungeon profile's challenges (D647)](d647-dungeon-challenges.md): 1 decision, 5 KB.
+- [Main's 1.5.2 merged and measured (D648, D649)](d648-merge-main-1-5-2.md): 2 decisions, 7 KB.
+- [Where a dungeon profile leaves (D650)](d650-dungeon-exit-point.md): 1 decision, 3 KB.
+- [The placement cells on client 3.8.2.5 (D651)](d651-placement-cells-3-8.md): 1 decision, 3 KB.
+- [The kills outright the AI flees (D652)](d652-kill-reach.md): 1 decision, 5 KB.
+- [The smithmagic overmage (D653)](d653-smithmagic-overmage.md): 1 decision, 5 KB.
+- [Client 3.8.3.7 (D654, D655)](d654-client-3-8-3-7.md): 2 decisions, 5 KB.
+- [Main's 1.5.3 merged (D656)](d656-merge-main-1-5-3.md): 1 decision, 4 KB.

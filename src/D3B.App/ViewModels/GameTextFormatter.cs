@@ -125,7 +125,7 @@ internal sealed class GameTextFormatter
 
     /// <summary>Names the set an item belongs to, such as « Panoplie de Padgref ».</summary>
     /// <param name="itemId">The item.</param>
-    /// <returns>Its set's name, or <see langword="null"/> when it is in none, or the pack was written before the sets (D641).</returns>
+    /// <returns>Its set's name, or <see langword="null"/> when it is in none, or the pack was written before the sets (D643).</returns>
     public string? ItemSet(int itemId)
     {
         if (_tables is null)

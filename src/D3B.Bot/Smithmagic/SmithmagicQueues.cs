@@ -6,9 +6,9 @@ using D3B.Bot.Characters;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>The characters' smithmagic queues, a JSON file by character in a folder of the project (D641).</summary>
+/// <summary>The characters' smithmagic queues, a JSON file by character in a folder of the project (D643).</summary>
 /// <remarks>
-/// A queue is the player's own work, as an item's setups are (D615): it sits beside them, under <c>smithmagic/queues</c>, in a
+/// A queue is the player's own work, as an item's setups are (D617): it sits beside them, under <c>smithmagic/queues</c>, in a
 /// file named by the character, <c>12-34.json</c> for account 12 and character 34. A file is read when its queue is first asked
 /// for, then kept in memory; a queue saved is written aside then moved, so that it is never half written. The app changes it
 /// and a run moves its cycle on, from their own threads: each change is made under one lock, on the queue as it is then.

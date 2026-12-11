@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>A character's smithmagic queue: objects of its bags, each with a setup of its item, which a run forges in turn, one attempt each, until each is done (D641).</summary>
+/// <summary>A character's smithmagic queue: objects of its bags, each with a setup of its item, which a run forges in turn, one attempt each, until each is done (D643).</summary>
 /// <remarks>
 /// An attempt is the whole run to the setup's lines for a standard setup, which leaves the object done; for an exo setup, the
 /// lines brought back to their targets then one exo rune, the object done once its exo took, else the cycle goes on to the next.

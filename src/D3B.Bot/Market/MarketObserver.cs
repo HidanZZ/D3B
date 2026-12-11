@@ -6,11 +6,11 @@ using D3B.Protocol.Translation;
 
 namespace D3B.Bot.Market;
 
-/// <summary>Records every item's price a marketplace lists through D3B, every equipment item's objects with their lines, and every sales history it gives, whoever asked it, the player or a bot (D617, D625, D630).</summary>
+/// <summary>Records every item's price a marketplace lists through D3B, every equipment item's objects with their lines, and every sales history it gives, whoever asked it, the player or a bot (D619, D627, D632).</summary>
 /// <remarks>
 /// Each price and history goes to the server the game connection plays on (<see cref="GameAccount.ServerId"/>), 0 when its
 /// selection was not seen, and a character chosen makes its server's prices the ones given. A marketplace's lots are those
-/// it opened with; each size's cheapest price goes with the item's price (D622). A history is of the item last asked on the
+/// it opened with; each size's cheapest price goes with the item's price (D624). A history is of the item last asked on the
 /// connection, the client's request or D3B's: an item never sold has a history of no period, which names no item.
 /// </remarks>
 internal sealed class MarketObserver : IGameObserver
@@ -65,7 +65,7 @@ internal sealed class MarketObserver : IGameObserver
             case MarketItemPricesEvent listed when MarketPrices.Cheapest(listed, _lots.GetValueOrDefault(session) ?? [], _time.GetUtcNow()) is { } price:
                 _prices.Record(serverId, price, MarketPrices.Lots(listed, _lots.GetValueOrDefault(session) ?? []));
 
-                // The same answer lists an equipment item's objects with their lines: no request more (D630).
+                // The same answer lists an equipment item's objects with their lines: no request more (D632).
                 if (Marketplaces.KindOf(listed.ItemType) is MarketplaceKind.Equipment && MarketPrices.Listing(listed, _lots.GetValueOrDefault(session) ?? [], price.SeenAt) is { } listing)
                     _listings.Record(serverId, listing);
 

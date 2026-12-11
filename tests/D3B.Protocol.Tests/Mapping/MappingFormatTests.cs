@@ -50,14 +50,14 @@ public sealed class MappingFormatTests
         (31, "da1dc7e328ced3caa13bb7a9c8826c28b3bf796597841bac6ebb77811a0ba177"),
 
         // 32 and 33: the smithmagic branch's own contracts for client 3.7.14.18, never published: 32 folded its formats 28 to 30
-        // (D615, D617, D619), its equipment listings (D630) and main's 28 (D594, D634); 33 added the dungeon's leave request (D643).
+        // (D617, D619, D621), its equipment listings (D632) and main's 28 (D594, D636); 33 added the dungeon's leave request (D645).
         (32, "04dca90321216a56787d75b50b93d7c4965fe69a23c75f198e1150a1d95e3af2"),
         (33, "520defb45a6de3b8d8bec3ff7c4614bb1485e6f134580cb15e32bb0523b78f58"),
 
-        // Main's 31, client 3.8.2.5's numbers (D607, D613), with the smithmagic branch's messages pinned for 3.8.2.5 (D646).
+        // Main's 31, client 3.8.2.5's numbers (D607, D613), with the smithmagic branch's messages pinned for 3.8.2.5 (D648).
         (34, "96c7d6b4860c8e131e8532e7bb19e105b3611d6635e83b693ce1de288209c9c5"),
 
-        // 35: the branch's fields measured on 3.8.2.5, the prices answer's item and type and the purchase's offer named (D647).
+        // 35: the branch's fields measured on 3.8.2.5, the prices answer's item and type and the purchase's offer named (D649).
         (35, "f925317258711753eeba56e5c965d129a42c1cb7bfdaeeed7a7ddd372c50b041"),
     ];
 

@@ -4,7 +4,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace D3B.App.ViewModels.Farming;
 
-/// <summary>A monster in the farming page's ranking: what its drops are worth over the fights, and each drop when unfolded (D623).</summary>
+/// <summary>A monster in the farming page's ranking: what its drops are worth over the fights, and each drop when unfolded (D625).</summary>
 internal sealed partial class FarmingMonsterViewModel : ObservableObject
 {
     /// <summary>Gets the monster.</summary>

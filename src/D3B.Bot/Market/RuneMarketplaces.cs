@@ -2,7 +2,7 @@ using D3B.Data;
 
 namespace D3B.Bot.Market;
 
-/// <summary>The runes' marketplaces: where the pack places them, and the element that opens one to buy from (D619).</summary>
+/// <summary>The runes' marketplaces: where the pack places them, and the element that opens one to buy from (D621).</summary>
 /// <remarks>
 /// <para>
 /// Measured on client 3.7.14.18: the client's hints draw each marketplace on the map that holds it, in their category 2
@@ -12,7 +12,7 @@ namespace D3B.Bot.Market;
 /// </para>
 /// <para>
 /// The client's maps do not say which element is which: the map's information does, once the character stands there.
-/// <see cref="Marketplaces"/> holds every kind of marketplace, the runes' among them (D622).
+/// <see cref="Marketplaces"/> holds every kind of marketplace, the runes' among them (D624).
 /// </para>
 /// </remarks>
 public static class RuneMarketplaces

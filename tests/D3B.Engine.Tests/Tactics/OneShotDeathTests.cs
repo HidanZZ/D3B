@@ -7,7 +7,7 @@ using static D3B.Engine.Tests.Tactics.KillReachFights;
 namespace D3B.Engine.Tests.Tactics;
 
 /// <summary>
-/// The four deaths at full life of the owner's captures (D650), each replayed at the plan that ended the Forgelance's turn
+/// The four deaths at full life of the owner's captures (D652), each replayed at the plan that ended the Forgelance's turn
 /// where an enemy killed it outright: the fighters on the cells the server gave, their spells as the pack gives them, on an
 /// open map, the client's maps not being the repository's to keep.
 /// </summary>

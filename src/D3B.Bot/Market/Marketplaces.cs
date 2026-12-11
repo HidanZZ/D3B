@@ -5,7 +5,7 @@ using D3B.Data.Packs;
 
 namespace D3B.Bot.Market;
 
-/// <summary>Every kind of marketplace: where the pack's hints place each, the element the server names it by, and the item types it sells (D622, D624).</summary>
+/// <summary>Every kind of marketplace: where the pack's hints place each, the element the server names it by, and the item types it sells (D624, D626).</summary>
 /// <remarks>
 /// <para>
 /// Measured on client 3.7.14.18: the hints of category 2 (« Hôtels de vente ») draw seven kinds, each its own picture, and
@@ -16,12 +16,12 @@ namespace D3B.Bot.Market;
 /// The client holds no table of the types each sells: the server names them as the marketplace opens. The owner's captures of
 /// 2026-11-29 and 2026-11-30 opened four kinds, whose lists are kept here as they came: the runes' 8 types, the resources' 68,
 /// the equipment's 31 and the consumables' 38. An item of a type none of them lists is sold by no marketplace D3B knows of:
-/// the three kinds never opened are not guessed, since a guess sent a trip to a marketplace that sells nothing it asked (D624).
+/// the three kinds never opened are not guessed, since a guess sent a trip to a marketplace that sells nothing it asked (D626).
 /// </para>
 /// <para>
 /// A hint stands on the map in front of its marketplace, not always on the map that holds it: in Astrub the cosmetics' hint
 /// stands on map 191105028, whose information names no marketplace, and doors lead from it into two insides. The trip looks
-/// on the hint's map, then one door away (D624).
+/// on the hint's map, then one door away (D626).
 /// </para>
 /// </remarks>
 public static class Marketplaces

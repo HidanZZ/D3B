@@ -374,44 +374,44 @@ follower) on the same map, the capture of every connection on; a capture's conte
 
 ## Outside the steps
 
-- **Smithmagic** (D615), the owner's ask of 2026-11-29: the DofusFM strategy of his earlier tool, its runs standard and exo, in the
+- **Smithmagic** (D617), the owner's ask of 2026-11-29: the DofusFM strategy of his earlier tool, its runs standard and exo, in the
   workshop the player opened; made in code and tests on the fake game. Left for later: the strict chooser, experience, prices, logs,
   crafting and the walk to a workshop.
-- **The marketplaces' prices** (D617), with smithmagic's workspace: every price a marketplace lists through D3B kept by server and
+- **The marketplaces' prices** (D619), with smithmagic's workspace: every price a marketplace lists through D3B kept by server and
   item, and the refresh of a list of items in a character's open marketplace; made in code and tests on the fake game, its
   messages measured on a capture. Left for later: the history kept, the sellers' side, prices of equipment by their effects.
-- **Smithmagic's restock** (D619): a run lacking a rune buys it and its other runes running low on the nearest runes'
+- **Smithmagic's restock** (D621): a run lacking a rune buys it and its other runes running low on the nearest runes'
   marketplace, off by default, at the price listed just before, within caps and a spending limit, then comes back to the same
   workshop; made in code and tests on the fake game, the purchase measured on a capture. Left for later: a run of it in game.
-- **Smithmagic's price trips** (D620): the runes' prices refreshed by a trip to the nearest runes' marketplace and back, from the
+- **Smithmagic's price trips** (D622): the runes' prices refreshed by a trip to the nearest runes' marketplace and back, from the
   button anywhere, before a run whose prices are too old, between two runes when asked, and at every restock; made in code and
   tests on the fake game. Left for later: a run of it in game.
-- **Smithmagic's restock by lots, and start from a saved setup** (D621): a restock only once a rune is out, one lot of its own
+- **Smithmagic's restock by lots, and start from a saved setup** (D623): a restock only once a rune is out, one lot of its own
   size (1, 10 or 100) of each rune of the setup that is out, bought in one trip with the prices; a saved setup started anywhere,
   the item taken to the nearest workshop for it; made in code and tests on the fake game, the forgemagus skills and workshops
   measured on the client and the captures. Left for later: a run of it in game.
-- **The craft and farming pages** (D623): a recipe's cost in exact lots, buy or craft down the tree, profit and the shopping
+- **The craft and farming pages** (D625): a recipe's cost in exact lots, buy or craft down the tree, profit and the shopping
   list; the monsters ranked by their drops' worth over N fights of one of them, the resources and the fights against the
   forecast; made in code and headless drawings. Left for later: the pages run on the client's data and in the running app.
-- **The marketplace's sales volume** (D625): every item's sales history kept by server, asked on price trips, and the farming
+- **The marketplace's sales volume** (D627): every item's sales history kept by server, asked on price trips, and the farming
   page's sales a day and days to sell, flagged past a week; made in code, tests on the fake game and headless drawings. Left
   for later: a trip asking histories in game.
-- **The price trips' three ways** (D626): « Fetch prices », « Fetch all (ignore the cache) » and « Fetch sales histories » on the
-  craft and farming pages, the most valuable first, every item on one trip since D629; made in code, tests on the fake game and headless
+- **The price trips' three ways** (D628): « Fetch prices », « Fetch all (ignore the cache) » and « Fetch sales histories » on the
+  craft and farming pages, the most valuable first, every item on one trip since D631; made in code, tests on the fake game and headless
   drawings. Left for later: a forced and a history-only trip in game.
-- **The craft page's batch** (D627): every craft the filters keep, its cost, sale price, profit, margin and sales,
+- **The craft page's batch** (D629): every craft the filters keep, its cost, sale price, profit, margin and sales,
   sortable by any column; made in code, tests on the test's fixture and headless drawings, timed on the client's catalog. Left
   for later: the tab in the running app on real prices and histories.
-- **The price trips' pace** (D629): no cap a press, a pace chosen in the settings (normal, fast, very fast, 120 ms the least)
+- **The price trips' pace** (D631): no cap a press, a pace chosen in the settings (normal, fast, very fast, 120 ms the least)
   and a stop that brings the character back; made in code, tests on the fake game and headless. Left for later: the faster
   paces in game.
-- **The exo profit** (D630): the equipment's listings read and kept, the « Exos » tab of the craft page and the workspace's
+- **The exo profit** (D632): the equipment's listings read and kept, the « Exos » tab of the craft page and the workspace's
   margin of an exo setup, the chance measured by the player's runs; made in code, tests on the fake game and headless drawings.
   Left for later: the tab in the running app on real listings, the exo chance and the tax measured.
-- **The fight's options in a party** (D632): a bot's fight locked to its in-game party rather than closed, and three settings
+- **The fight's options in a party** (D634): a bot's fight locked to its in-game party rather than closed, and three settings
   for every bot (close, spectators, the party); made in code, tests on the fake game and headless. Left for later: the friend
   joining in game.
-- **Main's 1.4.0 merged** (D634): main's D590 to D602 kept, the branch's decisions renumbered D615 to D633; one « Combats »
+- **Main's 1.4.0 merged** (D636): main's D590 to D602 kept, the branch's decisions renumbered D617 to D635; one « Combats »
   group of four settings (close, spectators, the party, the readiness); main's rooms attacked again given way to the crowded
   rooms' tries; mapping format 32 and pack format 17. Left for later: both published on `client-3.7.14.18`.
 - The project's Claude Code setup: `.claude/`, its hooks tested in `tests/D3B.Hooks.Tests`, and `CLAUDE.md`'s rewrite, done on

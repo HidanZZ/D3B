@@ -114,7 +114,7 @@ internal static class WorldExtractor
         }
     }
 
-    /// <summary>Gets the monsters of each sub-area from the atlas, by sub-area and by monster, for the pages that ask where a monster lives (D622).</summary>
+    /// <summary>Gets the monsters of each sub-area from the atlas, by sub-area and by monster, for the pages that ask where a monster lives (D624).</summary>
     /// <remarks>The sub-areas' own lists, as a hunt reads them: the monsters of events and quests only their own <c>subareas</c> name stay out.</remarks>
     public static SubAreaMonsters ReadSubAreaMonsters(WorldAtlas atlas, IReadOnlySet<(int SubAreaId, int MonsterId)> monsterSubAreas)
     {
@@ -227,7 +227,8 @@ internal static class WorldExtractor
     /// cells no path reaches made unwalkable, the zone left numbered 1, and doors given new ids. A vertex whose zone no
     /// walkable cell holds any more takes the map's one zone left when it was the map's only vertex, else is dropped with
     /// its edges; an interactive transition whose element the map no longer holds is dropped, since no bot can use it.
-    /// A map the maps lack is left to <see cref="Check"/>, which fails on it.
+    /// A map the maps lack is left to <see cref="Check"/>, which fails on it. Client 3.8.4.8 remade its graph: nothing is
+    /// reconciled there, and the client's graph is kept as it is (D656).
     /// </remarks>
     public static WorldGraph Reconcile(WorldGraph graph, IReadOnlyList<MapData> maps)
     {

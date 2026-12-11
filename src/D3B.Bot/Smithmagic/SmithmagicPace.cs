@@ -1,6 +1,6 @@
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>How fast a run passes its runes, as the owner's earlier tool offered it: x1, x2 or x3, or a pause of the player's own (D618, D635, D636).</summary>
+/// <summary>How fast a run passes its runes, as the owner's earlier tool offered it: x1, x2 or x3, or a pause of the player's own (D620, D637, D638).</summary>
 /// <remarks>
 /// A preset follows D3B's own pause between two steps (<see cref="Runtime.BotDelays.BetweenSteps"/>), the player's to raise in
 /// the settings; no pace ever waits under <see cref="SmithmagicActivity.LeastAfterRune"/> after a rune.

@@ -1,6 +1,6 @@
 namespace D3B.Storage.Fights;
 
-/// <summary>A character's fight and what it brought, as its bot recorded it at the fight's end (D622).</summary>
+/// <summary>A character's fight and what it brought, as its bot recorded it at the fight's end (D624).</summary>
 public sealed class KeptLoot
 {
     /// <summary>Gets the row's own key.</summary>

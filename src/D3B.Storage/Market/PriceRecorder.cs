@@ -7,7 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace D3B.Storage.Market;
 
-/// <summary>Keeps the marketplaces' prices the host's bots saw, by server and item, so that the next run knows them from its start (D617).</summary>
+/// <summary>Keeps the marketplaces' prices the host's bots saw, by server and item, so that the next run knows them from its start (D619).</summary>
 /// <remarks>
 /// As the resources' growing back is kept (D145): read back before the host starts, a price recorded on a relay's read loop
 /// queued and written by the recorder's own loop with what the host knows of it then. A write that fails is logged, and the

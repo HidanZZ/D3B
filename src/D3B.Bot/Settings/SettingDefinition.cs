@@ -92,7 +92,7 @@ public sealed class SettingDefinition
     /// <summary>Gets the item types an item setting offers alone, such as food's (D148); every item when none.</summary>
     public IReadOnlySet<int>? ItemTypes { get; private set; }
 
-    /// <summary>Gets whether an item setting offers alone the consumables whose use grants an alteration, as a dungeon's boosts (D644).</summary>
+    /// <summary>Gets whether an item setting offers alone the consumables whose use grants an alteration, as a dungeon's boosts (D646).</summary>
     public bool IsBoosts { get; private set; }
 
     private Type ElementType => Kind switch
@@ -341,7 +341,7 @@ public sealed class SettingDefinition
         return by.Kind is SettingKind.Monster ? [] : [.. game.Options(SettingKind.Resource).Select(resource => resource.Id)];
     }
 
-    /// <summary>Says what the activity reckons of the setting from the settings and the game's values, such as a dungeon's rooms (D648).</summary>
+    /// <summary>Says what the activity reckons of the setting from the settings and the game's values, such as a dungeon's rooms (D650).</summary>
     /// <param name="settings">The activity's settings.</param>
     /// <param name="game">The game's values.</param>
     /// <returns>What it says; nothing when it says nothing of the settings, or the reckoning throws.</returns>

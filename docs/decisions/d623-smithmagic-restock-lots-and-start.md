@@ -1,11 +1,11 @@
-# Smithmagic's restock by lots, and runs started from a saved setup (D621)
+# Smithmagic's restock by lots, and runs started from a saved setup (D623)
 
 A part of [the decisions](README.md); each decision has one line in [the index](../decisions-index.md).
 
-## D621: A restock goes once a rune is out, buys one lot of its own size of each rune of the setup that is out in one trip with the prices, and a saved setup starts a run anywhere, the item taken to the nearest workshop for it
+## D623: A restock goes once a rune is out, buys one lot of its own size of each rune of the setup that is out in one trip with the prices, and a saved setup starts a run anywhere, the item taken to the nearest workshop for it
 
-*2026-11-30, outside the roadmap's steps, the owner's asks after his game test of D619 and D620. Supersedes D619's quantity,
-reorder point and lot choice, and D620's price trip before a run when a restock is due; builds D615, D618, D619, D620; leans on
+*2026-11-30, outside the roadmap's steps, the owner's asks after his game test of D621 and D622. Supersedes D621's quantity,
+reorder point and lot choice, and D622's price trip before a run when a restock is due; builds D617, D620, D621, D622; leans on
 D29, D79, D83.*
 
 - **What the game test showed.** On the bot's capture of 2026-11-30 (`20261130-092257`, client 3.7.14.18), a restock meant to
@@ -18,20 +18,20 @@ D29, D79, D83.*
   size: a lot of 100 is one request for 100 runes at the hundred's price (98,781 on the bot's capture, the offer then listing
   1,977, 10,868, 98,781 and 980,000).
 - **A restock only at 0.** The run restocks only when DofusFM chose a rune no stack holds (`StrategyPause.MissingRune`); a rune
-  with one left is passed. D619's reorder point (a fifth of the quantity) is gone with the quantity.
+  with one left is passed. D621's reorder point (a fifth of the quantity) is gone with the quantity.
 - **One lot of its own size, every rune out, one trip.** A setup's restock names a lot by rune (`RestockSetup.Lots`), 1, 10 or
   100, 10 when it names none (`LotOf`). When a restock is due, the runes it buys are settled before it leaves: the rune lacking,
   then each rune of the setup (`SmithmagicSetup.RunesOf`, the exo's included) none of which is left (`RestockTrip.Out`). At the
   marketplace each is bought once, one lot of its own size, never split into smaller lots nor bought twice
   (`MarketBuying.BuyAsync`, listed again just before); then the setup's other prices are read, and the trip comes back once.
-  Caps, the spending limit and the kamas budget are D619's.
+  Caps, the spending limit and the kamas budget are D621's.
 - **The automatic cap.** It reads the price known before the trip plus the margin. A rune of no price ever known is listed
   first at the marketplace, and capped by the price of its lot just listed plus the margin: the purchase then goes through
   unless the price rose by more than the margin between the listing and the purchase. A fixed cap applies as it is; a rune
   lacking with no fixed cap is not worth the trip (`RestockEnd.NoPrice`, nothing sent).
 - **No price trip before a restock.** On the first step of a run on an item, when a restock is due then, the restock's trip
-  reads the setup's prices and the price trip of D620 is not made: one trip, not two.
-- **Migration.** A setup saved with D619's `Quantity` reads with its other fields as they were and every rune by the default lot:
+  reads the setup's prices and the price trip of D622 is not made: one trip, not two.
+- **Migration.** A setup saved with D621's `Quantity` reads with its other fields as they were and every rune by the default lot:
   System.Text.Json leaves the unknown property out. The studio saves a lot only when it is not the default.
 - **The forgemagus skills, measured.** In 3.7.14.18's `SkillsDataRoot`, six skills have `isForgemagus` set, each on the item
   types of its `modifiableItemTypeIds`: 113 (weapons: types 5, 6, 7, 8, 19, 22, 271), 118 (bows, wands, staffs: 2, 3, 4), 164

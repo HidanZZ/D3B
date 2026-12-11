@@ -8,7 +8,7 @@ using D3B.Protocol.Game;
 
 namespace D3B.Bot.Tests.Market;
 
-/// <summary>The marketplaces' prices recorded as the player browses one, and asked by the bot of the one a character has open (D617).</summary>
+/// <summary>The marketplaces' prices recorded as the player browses one, and asked by the bot of the one a character has open (D619).</summary>
 public sealed class MarketRefreshTests
 {
     private static readonly GameAccount _account = TestPlay.Account with { ServerId = 401 };
@@ -108,7 +108,7 @@ public sealed class MarketRefreshTests
         var changes = 0;
 
         refresh.CanRefreshChanged += (_, _) => Interlocked.Increment(ref changes);
-        // The price trips' fastest pace is not the refresh's: it waits the time between two steps (D629).
+        // The price trips' fastest pace is not the refresh's: it waits the time between two steps (D631).
         play.Bots.Delays = BotDelays.Measured with { BetweenSteps = _between, MarketPace = MarketPace.Fastest };
 
         var (connection, bot) = await play.EnterAsync(300, TestPlay.MapId, _account);

@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>The ordinary runes the strategy chooses among, each family its normal, Pa and Ra runes (D615).</summary>
+/// <summary>The ordinary runes the strategy chooses among, each family its normal, Pa and Ra runes (D617).</summary>
 /// <remarks>Ported from the owner's earlier tool, <c>build_ordinary_rune_catalog</c> and its checks, so that the same runes give the same choices.</remarks>
 public static class RuneCatalog
 {

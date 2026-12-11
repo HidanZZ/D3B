@@ -3,7 +3,7 @@ using MemoryPack;
 
 namespace D3B.Data.Monsters;
 
-/// <summary>Which monsters live in each sub-area, and where each monster lives (D622).</summary>
+/// <summary>Which monsters live in each sub-area, and where each monster lives (D624).</summary>
 /// <remarks>
 /// The sub-areas' own lists, those <see cref="World.WorldAtlas.Monsters"/> keeps and a hunt reads, found both ways: the monsters
 /// of events and quests that only their own <c>subareas</c> name stay out. An entry of its own, so that a pack written before

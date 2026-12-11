@@ -5,7 +5,7 @@ using D3B.Bot.Tests.Runtime;
 
 namespace D3B.Bot.Tests.Smithmagic;
 
-/// <summary>What a restock's trip buys besides the rune the run lacks: each usable rune under its restock's share of its lot, the queue's other objects' too (D642).</summary>
+/// <summary>What a restock's trip buys besides the rune the run lacks: each usable rune under its restock's share of its lot, the queue's other objects' too (D644).</summary>
 public sealed class RestockTopUpTests
 {
     private static CharacterState Holding(params (int Rune, int Quantity)[] runes)

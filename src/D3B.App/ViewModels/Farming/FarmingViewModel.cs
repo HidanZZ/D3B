@@ -10,7 +10,7 @@ using D3B.Data.Monsters;
 
 namespace D3B.App.ViewModels.Farming;
 
-/// <summary>The farming page, a tab of the editor: the monsters ranked by what their drops are worth over a number of fights, the resources, and the character's fights against the forecast (D623).</summary>
+/// <summary>The farming page, a tab of the editor: the monsters ranked by what their drops are worth over a number of fights, the resources, and the character's fights against the forecast (D625).</summary>
 /// <remarks>
 /// <para>
 /// The player's model: every fight is against a group holding exactly one of the monster, so that a drop of chance p comes
@@ -19,7 +19,7 @@ namespace D3B.App.ViewModels.Farming;
 /// times the marketplace's price of one; an hour's, once the character's fights tell how long one lasts.
 /// </para>
 /// <para>
-/// Each drop and resource also says how much of it the marketplace sells, from its sales history (D625): a day over the
+/// Each drop and resource also says how much of it the marketplace sells, from its sales history (D627): a day over the
 /// month, the last 24 hours and the week in its tooltip, and the days selling what the fights bring takes at the month's
 /// rate, flagged past <see cref="OversuppliedAfterDays"/>. The ranking stays by worth; the resources may be sorted by both.
 /// </para>
@@ -33,7 +33,7 @@ internal sealed partial class FarmingViewModel : ObservableObject
     private const int RowsShown = 150;
     private const int LevelCap = 200;
 
-    /// <summary>How many days selling what the fights bring may take before the page flags the item as more than the marketplace takes (D625).</summary>
+    /// <summary>How many days selling what the fights bring may take before the page flags the item as more than the marketplace takes (D627).</summary>
     public const double OversuppliedAfterDays = 7;
 
     private readonly Localizer _localizer;
@@ -192,7 +192,7 @@ internal sealed partial class FarmingViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasIssues))]
     public partial string Issues { get; private set; } = "";
 
-    /// <summary>Gets the price trips the page offers: what is missing or old, every drop shown again, every drop's sales history (D626).</summary>
+    /// <summary>Gets the price trips the page offers: what is missing or old, every drop shown again, every drop's sales history (D628).</summary>
     public PriceFetchesViewModel Fetches { get; }
 
     /// <summary>Gets whether the pack holds the drops.</summary>
@@ -293,7 +293,7 @@ internal sealed partial class FarmingViewModel : ObservableObject
         _icons = GameIcons.Of(sources.Tables);
         KamasGlyph = _icons?.Glyph(D3B.Data.Icons.GameGlyph.Kamas);
 
-        // Recorded on a relay's thread: the page reads the version on its own. The prices and histories move the book's (D628).
+        // Recorded on a relay's thread: the page reads the version on its own. The prices and histories move the book's (D630).
         if (sources.Loot is { } loot)
             loot.Recorded += (_, _) => Interlocked.Increment(ref _lootVersion);
 
@@ -818,7 +818,7 @@ internal sealed partial class FarmingViewModel : ObservableObject
         // An item's value is what the fights' drops of it are worth for the monster it is worth most to, none without a price.
         var values = drops.GroupBy(drop => drop.ItemId).ToDictionary(group => group.Key, group => group.Max(drop => drop.Value));
 
-        // A trip reads each item's history right after its price (D625): an item lacking only its history is fetched too.
+        // A trip reads each item's history right after its price (D627): an item lacking only its history is fetched too.
         _needed = PriceFetchesViewModel.Ranked(missing.Concat(stale).Concat(unknownSales).Distinct().Select(item => (item, values[item])));
         _shownItems = PriceFetchesViewModel.Ranked(items.Select(item => (item, values[item])));
         Issues = PriceIssues.Say(_localizer, missing.Count, stale.Count, unknownSales.Count);

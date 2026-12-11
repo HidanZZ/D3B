@@ -5,7 +5,7 @@ using D3B.Engine.World;
 
 namespace D3B.Bot.Smithmagic;
 
-/// <summary>Where the smithmagic workshops are, and which skill an item is forged with (D621).</summary>
+/// <summary>Where the smithmagic workshops are, and which skill an item is forged with (D623).</summary>
 /// <remarks>
 /// <para>
 /// Measured on client 3.7.14.18: six skills of <c>SkillsDataRoot</c> have <c>isForgemagus</c> set, each on the item types of
