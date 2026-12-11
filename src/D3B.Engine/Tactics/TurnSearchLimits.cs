@@ -7,6 +7,9 @@ public sealed record TurnSearchLimits
     /// <summary>Gets the limits the bot searches with.</summary>
     public static TurnSearchLimits Default { get; } = new();
 
+    /// <summary>Gets the limits each cell's first turn is searched with at the placement (D657), shorter than a turn's, many cells searched at once.</summary>
+    public static TurnSearchLimits Placement { get; } = new() { Budget = TimeSpan.FromMilliseconds(300) };
+
     /// <summary>Gets how many sequences each step keeps, the best ones.</summary>
     public int Width { get; init; } = 8;
 

@@ -11,4 +11,8 @@ public sealed record CharacterParty(int Id, long LeaderId, ImmutableArray<long> 
     /// <summary>Gets whether the character follows the party's leader, as the game's own option does (D476): from the server's answer to a request to follow, the client's or D3B's, to its answer to a request to stop or its word that the character stopped.</summary>
     /// <remarks>Not known of a party the server gives a client connecting while in it (D455): it counts as not followed.</remarks>
     public bool FollowsLeader { get; init; }
+
+    /// <summary>Gets the members' names, by character id, as the server gave them with the party and each member that joined it.</summary>
+    /// <remarks>Empty of a member it gave no name with, as a test may. A follower names its leader on another PC by its name (D665).</remarks>
+    public ImmutableSortedDictionary<long, string> Names { get; init; } = ImmutableSortedDictionary<long, string>.Empty;
 }

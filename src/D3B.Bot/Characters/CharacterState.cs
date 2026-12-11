@@ -76,6 +76,13 @@ public sealed record CharacterState
     /// <remarks>The server shows a group coming onto the map, moves it, and removes it once attacked, by the character or another player.</remarks>
     public ImmutableSortedDictionary<long, MapMonsterGroup> MonsterGroups { get; init; } = ImmutableSortedDictionary<long, MapMonsterGroup>.Empty;
 
+    /// <summary>Gets the other players' characters on the map, by character id, with their names when the server gives them; empty until the map's information is sent.</summary>
+    /// <remarks>
+    /// The server shows a character coming onto the map and removes it as it leaves it or starts a fight. A party's leader on
+    /// another PC, which no D3B of this host plays, is known with the character this way only (D665).
+    /// </remarks>
+    public ImmutableSortedDictionary<long, string> Players { get; init; } = ImmutableSortedDictionary<long, string>.Empty;
+
     /// <summary>Gets the dialog with an NPC the character is in, such as a banker's, from the server's opening it to its end.</summary>
     public NpcDialog? Dialog { get; init; }
 

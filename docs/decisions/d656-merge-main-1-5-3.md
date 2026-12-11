@@ -38,3 +38,41 @@ fork's 3.8.3.7 [D654 and D655](d654-client-3-8-3-7.md).
   - Main's pins for 3.8.4.8: without the branch's, its marketplace, smithmagic and dungeon exit messages pair by structure
     alone, a pairing no capture or code reading measured.
   - A mapping format change: the readable protocol and the schema are unchanged.
+
+## D657: The fight's searches run inside its pace, a placement on its cell paced once, and the first turn's placement switchable
+
+*2026-12-11, outside the roadmap's steps, asked by the owner: dungeon fights as fast as a player, no faster, at no added
+risk. Builds on D202, D478, D479, D508, D590 and D652.*
+
+- **Measured.** On the owner's capture of 2026-12-11, 13:55–16:41 UTC (368 fights of « dj noel 110 »), the client's last
+  acknowledgement to the AI's next cast took 0.420 s (median 0.419), its next walk 0.365 s: the 0.3 s pace and, before
+  it, the search. Replayed on the same capture in Release, 3,892 searches took 131 ms on average (median 112, p90 225,
+  102 over 0.3 s), 10.5 a fight. A placement left on the server's cell, 57 % of them, waited two paces before its
+  readiness: one before a move it did not send, one before the readiness.
+- **The pace from the last action.** Each action's pace runs from the moment the AI took up the turn again, the client's
+  acknowledgement of the last, or the turn's start for the first, the search inside it: an action waits the longest of
+  the pace and its search, not their sum. Every request still comes 0.3 s at least after the last action the client
+  showed. Estimated 1.36 s a fight on the replayed search times.
+- **The placement.** Its pace runs from the AI's last request, the search inside it. A character left on its cell sends no
+  move and waits no pace for it: the readiness is its next action, one pace after the last. `Fights:ReadyAtOnce` (D590)
+  leaves the pace out only after a move. 0.3 s in each placement without a move.
+- **The first turn's placement.** `FightTactics.FirstTurnCells` gives, for a character no enemy plays before, its own
+  cell and its free ones where a kill outright stays under a fifth (D652), at most 12; each cell's first turn is
+  searched as a turn is (`TurnSearchLimits.Placement`, 300 ms), on the AI's threads at once, and
+  `FightTactics.ByFirstTurn` moves the character only for a turn worth 1 % more than its own cell's. Replayed on the 368
+  placements: 9.75 cells, 286 ms on six threads (p90 361), the planned first turn's damage 4.5 % higher than from the
+  judge's cell. The fights whose cell it chose took more rounds in three rooms of four (room 1 2.89 against 2.72, room 3
+  3.00 against 2.87, room 4 2.39 against 2.03; room 2 2.10 against 2.38): the search's damage left out the character's
+  characteristics. Replayed again with them counted: 389 ms on six threads (p90 498), a move in 327 placements of 368,
+  and the first turn played out from its cell, searched again after each action, dealt 3,232 and killed 0.32 monsters,
+  against 3,392 and 0.51 from the cell the owner's fights started on: the plan's worth weighs the enemies' reply, not
+  the turn's damage alone. `FightConduct.PlacesByFirstTurn`, no setting, is off; to be turned on only for a bench showing
+  fewer rounds.
+- **Rejected.**
+  - `Fights:ReadyAtOnce` on for the owner: after a move, it sends the readiness 30 to 60 ms after the server's answer,
+    under the 0.3 s between two actions the owner keeps.
+  - A pace under 0.3 s: the owner keeps the player's pace (D479).
+  - A kill order over two turns: on the same capture, the damage the AI's own blows spent past a kill in its first two
+    turns would have ended at most 28 of the 183 fights of three rounds: 0.5 s a fight at best, were every point of it
+    moved to the survivors.
+  - The keeper's replies at once: their 0.5 s is the client's drawing of each question (D77), 1 s a run.

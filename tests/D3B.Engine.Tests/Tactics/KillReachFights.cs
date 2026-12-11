@@ -34,6 +34,21 @@ internal static class KillReachFights
     public const int Cadob = 906;
     public const long Hidanz = 27887468897;
 
+    // Strength, intelligence, chance, agility and power at grade 1, as the 3.8.4.8 pack gives them and the server gives them
+    // in the fight from its start on (D675): the monsters strike with them.
+    private static readonly Dictionary<int, (int Strength, int Intelligence, int Chance, int Agility, int Power)> _grades = new()
+    {
+        [PapaNowel] = (5000, 0, 0, 200, 0),
+        [Cadob] = (534, 534, 534, 534, 15),
+        [839] = (534, 534, 534, 534, 15),
+        [840] = (304, 304, 304, 304, 15),
+        [845] = (304, 304, 304, 304, 15),
+        [869] = (534, 534, 534, 534, 15),
+        [880] = (0, 0, 0, 2000, 0),
+        [2622] = (304, 304, 304, 304, 15),
+        [3109] = (0, 200, 0, 200, 15),
+    };
+
     /// <summary>Gets the spells, each of grade 1, its level's id its spell's ten times and one.</summary>
     public static SpellCatalog Spells { get; } = Catalog();
 
@@ -160,10 +175,20 @@ internal static class KillReachFights
         };
     }
 
-    /// <summary>Gets a monster of team 1, which moves, tackles and may be pushed.</summary>
+    /// <summary>Gets a monster of team 1, which moves, tackles and may be pushed, with its grade's primary characteristics and power.</summary>
     public static Combatant Monster(long id, int monster, int cell, int life, int actionPoints, int movementPoints, long? summoner = null)
     {
-        return Enemy(id, cell) with { MonsterId = monster, MonsterProperties = MonsterProperties.CanPlay | MonsterProperties.CanMove | MonsterProperties.CanTackle, Grade = 1, Life = life, MaxLife = life, ActionPoints = actionPoints, MovementPoints = movementPoints, SummonerId = summoner, Level = 150 };
+        var (strength, intelligence, chance, agility, power) = _grades.GetValueOrDefault(monster);
+        var characteristics = ImmutableSortedDictionary.CreateRange(new Dictionary<int, int>
+        {
+            [FightCharacteristic.Strength] = strength,
+            [FightCharacteristic.Intelligence] = intelligence,
+            [FightCharacteristic.Chance] = chance,
+            [FightCharacteristic.Agility] = agility,
+            [FightCharacteristic.Power] = power,
+        });
+
+        return Enemy(id, cell) with { MonsterId = monster, MonsterProperties = MonsterProperties.CanPlay | MonsterProperties.CanMove | MonsterProperties.CanTackle, Grade = 1, Life = life, MaxLife = life, ActionPoints = actionPoints, MovementPoints = movementPoints, SummonerId = summoner, Level = 150, Characteristics = characteristics };
     }
 
     /// <summary>Gets what the AI knows: the spells each fighter casts, none for those not listed.</summary>

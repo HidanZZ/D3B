@@ -3,6 +3,7 @@ using D3B.Bot.Activities;
 using D3B.Bot.Banks;
 using D3B.Bot.Characters;
 using D3B.Bot.Fights;
+using D3B.Bot.Groups;
 using D3B.Bot.Inventory;
 using D3B.Bot.Localization;
 using D3B.Bot.Movement;
@@ -56,6 +57,8 @@ public sealed class FightActivity : BotActivity
     private readonly Random _random;
     private readonly BankingPreferences _banking;
     private readonly IPlaceZones? _zones;
+    private readonly GroupPlay? _group;
+    private readonly RemoteFollow? _follow;
     private readonly BusyWait _busy = new();
     private readonly RecoveryLadder _bankings = new();
     private readonly HashSet<long> _skipped = [];
@@ -130,6 +133,10 @@ public sealed class FightActivity : BotActivity
     /// <inheritdoc/>
     public override bool FightsAsMule => _settings.Mule;
 
+    /// <inheritdoc/>
+    /// <remarks>The profile's « Mode groupe » (D665).</remarks>
+    public override GroupPlay? GroupPlay => _group;
+
     /// <summary>Initializes a new instance of the <see cref="FightActivity"/> class.</summary>
     /// <param name="settings">Which groups to attack, where, the upkeep and the bank.</param>
     /// <param name="world">The installed build's world: the zone's maps.</param>
@@ -150,6 +157,8 @@ public sealed class FightActivity : BotActivity
         _random = random ?? Random.Shared;
         _banking = banking ?? new BankingPreferences();
         _zones = zones;
+        _group = GroupPlay.Of(settings.Group, settings.Leader, settings.GroupWait);
+        _follow = _group is { Mode: GroupMode.Follower } ? new RemoteFollow(_group, followsByTheGame: true) : null;
         _report = new ActivityReport { Doing = GameText.Of(FightTexts.Text("DoingStart")) };
     }
 
@@ -182,6 +191,10 @@ public sealed class FightActivity : BotActivity
         if (await _busy.WaitAsync(context, Failure, cancellationToken).ConfigureAwait(false) || context.State is not { MapId: { } mapId })
             return true;
 
+        // A follower of a leader on another PC: in its party, its options on, in its fights (D665).
+        if (_follow is { } follower && await follower.KeepUpAsync(context, Publish, cancellationToken).ConfigureAwait(false))
+            return true;
+
         if (_settings.FarmAnomalyFragments && !_waitedForElixir && ElixirActive(context.State) is null)
         {
             _waitedForElixir = true;
@@ -191,6 +204,10 @@ public sealed class FightActivity : BotActivity
         await RenewElixirAsync(context, cancellationToken).ConfigureAwait(false);
 
         if (await HealAsync(context, cancellationToken).ConfigureAwait(false))
+            return true;
+
+        // With its leader, or the game taking it along, it attacks nothing; its leader gone, it hunts its own zone alone (D665).
+        if (_follow is { } following && await following.StayAsync(context, Publish, _settings.UseZaaps, cancellationToken).ConfigureAwait(false))
             return true;
 
         var current = CurrentOf(context);

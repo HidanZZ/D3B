@@ -141,7 +141,7 @@ public static class FightPlay
 
                     // Placed once a fight when its readiness is the game's (D477), as it says nothing the server answers.
                     if (!fight.IsReady && context.Actor.Team?.IsPlaced != true)
-                        await PlaceAsync(context, tactics, searches, tables, map, weights, cancellationToken).ConfigureAwait(false);
+                        await PlaceAsync(context, tactics, searches, tables, map, weights, mule, cancellationToken).ConfigureAwait(false);
 
                     await context.WaitUntilAsync(next => next.Fight is not { Phase: FightPhase.Placement }, _placementWait, cancellationToken).ConfigureAwait(false);
 
@@ -361,17 +361,26 @@ public static class FightPlay
         return context.State.Fight is { Phase: not FightPhase.Ended } fight && Placing(fight);
     }
 
-    private static async Task<bool> PacedAsync(BotContext context, Func<FightState, bool> still, CancellationToken cancellationToken)
+    private static Task<bool> PacedAsync(BotContext context, Func<FightState, bool> still, CancellationToken cancellationToken)
+    {
+        return PacedAsync(context, still, context.Time.GetTimestamp(), cancellationToken);
+    }
+
+    private static async Task<bool> PacedAsync(BotContext context, Func<FightState, bool> still, long since, CancellationToken cancellationToken)
     {
         // The player's pace, so that the player sees each action (D202). Measured live (D203): a fight may end meanwhile, the
         // last enemy killed, and a request sent after its end left the bot waiting there, its player's next walk out of the
         // fight taken for the player's hand: the pace ends with the fight, and what it held is sent only while the fight asks it.
-        await context.WaitUntilAsync(state => state.Fight is not { Phase: not FightPhase.Ended } fight || !still(fight), context.Delays.FightAction, cancellationToken).ConfigureAwait(false);
+        // D657: the pace runs from the last action shown, the search that chooses the next one inside it, not before it.
+        var left = context.Delays.FightAction - context.Time.GetElapsedTime(since);
+
+        if (left > TimeSpan.Zero)
+            await context.WaitUntilAsync(state => state.Fight is not { Phase: not FightPhase.Ended } fight || !still(fight), left, cancellationToken).ConfigureAwait(false);
 
         return context.State.Fight is { Phase: not FightPhase.Ended } fight && still(fight);
     }
 
-    private static async Task PlaceAsync(BotContext context, FightTactics tactics, FightSearches searches, GameTables tables, FightMap map, TacticWeights weights, CancellationToken cancellationToken)
+    private static async Task PlaceAsync(BotContext context, FightTactics tactics, FightSearches searches, GameTables tables, FightMap map, TacticWeights weights, bool mule, CancellationToken cancellationToken)
     {
         var self = context.State.Key.CharacterId;
 
@@ -401,25 +410,24 @@ public static class FightPlay
 
         await ChooseBonusAsync(context, cancellationToken).ConfigureAwait(false);
 
+        // D657: the placement's pace runs while its search does, from the last of the AI's requests.
+        var since = context.Time.GetTimestamp();
         var order = (context.State.Fight ?? fight).TurnOrder;
-        var (cell, killChance) = await searches.RunAsync(
-            () =>
-            {
-                var placed = tactics.Place(imagined.Fight, fight.OwnCells, imagined.Knowledge, weights, order);
-
-                return (placed, tactics.JudgeOf(imagined.Fight, imagined.Knowledge, weights).KillChance(imagined.Fight.With(imagined.Fight.Actor with { Cell = placed })));
-            },
-            cancellationToken).ConfigureAwait(false);
+        var cell = await PlacementOfAsync(tactics, searches, imagined, fight.OwnCells, weights, order, mule || !conduct.PlacesByFirstTurn, cancellationToken).ConfigureAwait(false);
+        var killChance = await searches.RunAsync(() => tactics.JudgeOf(imagined.Fight, imagined.Knowledge, weights).KillChance(imagined.Fight.With(imagined.Fight.Actor with { Cell = cell })), cancellationToken).ConfigureAwait(false);
 
         // No placement cell is out of a kill outright's reach (D652): the placement chose where one is least likely.
         if (killChance >= FightJudge.LethalChance)
             FightLog.DeadlyPlacement(context.Log, self, cell, killChance);
 
-        if (!await PacedAsync(context, Placing, cancellationToken).ConfigureAwait(false))
-            return;
+        var moves = cell != imagined.Fight.Actor.Cell;
 
-        if (cell != imagined.Fight.Actor.Cell)
+        // A character left on its cell does nothing the player would see: no pace before nothing, the readiness its next action.
+        if (moves)
         {
+            if (!await PacedAsync(context, Placing, since, cancellationToken).ConfigureAwait(false))
+                return;
+
             var moved = context.Expect((side, _, state) => side is RelayDirection.FromServer && state.Fight?.Fighters.GetValueOrDefault(self)?.Cell == cell);
 
             await context.SendAsync(new FightPlacementPositionRequest { CellId = cell, FighterId = self }, cancellationToken).ConfigureAwait(false);
@@ -427,6 +435,7 @@ public static class FightPlay
             // a cell an ally chose at the same time it answers by swapping the two, which the state does not read, and
             // waiting its whole answer delay cost each such follower 3 s before it said it was ready.
             await moved.WaitAsync(_placedWait < context.Delays.Answer ? _placedWait : context.Delays.Answer, cancellationToken).ConfigureAwait(false);
+            since = context.Time.GetTimestamp();
         }
 
         FightLog.Placed(context.Log, self, context.State.Fight?.Fighters.GetValueOrDefault(self)?.Cell ?? cell);
@@ -444,14 +453,31 @@ public static class FightPlay
         if (role is FightRole.Leads && context.Actor.Team is { } team)
             await team.PlacedAsync(context, _placementWait, cancellationToken).ConfigureAwait(false);
 
-        // The host may leave the pace out here (D590): the server answered the placement before, and the readiness draws nothing.
-        if (!(conduct.ReadiesAtOnce ? StillPlacing(context) : await PacedAsync(context, Placing, cancellationToken).ConfigureAwait(false)))
+        // The host may leave the pace out after a move (D590): the server answered the placement before, and the readiness draws
+        // nothing. With no move, the readiness keeps its pace from the AI's last request, never sooner than any other action.
+        if (!(conduct.ReadiesAtOnce && moves ? StillPlacing(context) : await PacedAsync(context, Placing, since, cancellationToken).ConfigureAwait(false)))
             return;
 
         var ready = context.Expect((side, _, state) => side is RelayDirection.FromServer && state.Fight is { IsReady: true } or not { Phase: FightPhase.Placement });
 
         await context.SendAsync(new FightReadyRequest { Ready = true }, cancellationToken).ConfigureAwait(false);
         await ready.WaitAsync(context.Delays.Answer, cancellationToken).ConfigureAwait(false);
+    }
+
+    private static async Task<int> PlacementOfAsync(FightTactics tactics, FightSearches searches, (ImaginedFight Fight, FightKnowledge Knowledge) imagined, IReadOnlyList<int> cells, TacticWeights weights, IReadOnlyList<long> order, bool statically, CancellationToken cancellationToken)
+    {
+        var (fight, knowledge) = imagined;
+
+        // A mule weighs no blow of its own (D579): only the threat places it; so does the host's choice, off by default.
+        IReadOnlyList<int> weighed = statically ? [] : await searches.RunAsync(() => tactics.FirstTurnCells(fight, cells, knowledge, weights, order), cancellationToken).ConfigureAwait(false);
+
+        if (weighed.Count is 0)
+            return await searches.RunAsync(() => tactics.Place(fight, cells, knowledge, weights, order), cancellationToken).ConfigureAwait(false);
+
+        // D657: each cell's first turn searched on a thread of its own, as many at once as the searches have threads.
+        var searched = await Task.WhenAll(weighed.Select(cell => searches.RunAsync(() => (cell, tactics.Plan(fight.With(fight.Actor with { Cell = cell }), knowledge, weights, TurnSearchLimits.Placement)), cancellationToken))).ConfigureAwait(false);
+
+        return FightTactics.ByFirstTurn(fight.Actor.Cell, searched);
     }
 
     private static async Task ChooseBonusAsync(BotContext context, CancellationToken cancellationToken)
@@ -507,6 +533,9 @@ public static class FightPlay
 
         for (; acted < MostActionsATurn; acted++)
         {
+            // D657: the pace runs from the last action shown, the turn's start for the first, its search inside it.
+            var since = context.Time.GetTimestamp();
+
             // What the server answered last is whole once its sequences closed.
             await context.WaitUntilAsync(state => state.Fight is not { Sequences.IsEmpty: false }, context.Delays.Answer, cancellationToken).ConfigureAwait(false);
 
@@ -574,7 +603,7 @@ public static class FightPlay
 
             var action = plan.Actions[0];
 
-            if (!await PacedAsync(context, Playing, cancellationToken).ConfigureAwait(false))
+            if (!await PacedAsync(context, Playing, since, cancellationToken).ConfigureAwait(false))
                 return;
 
             if (action.Kind is TacticActionKind.Walk)

@@ -1,6 +1,4 @@
-using System.Collections.Immutable;
 using D3B.Data.Monsters;
-using D3B.Engine.Effects;
 
 namespace D3B.Engine.Fights;
 
@@ -20,15 +18,10 @@ namespace D3B.Engine.Fights;
 /// </remarks>
 public static class Summons
 {
-    private const int BaseLife = 0;
-    private const int Vitality = 11;
-    private const int ApDodge = 27;
-    private const int MpDodge = 28;
     private const int Range = 19;
     private const int MaxSummons = 26;
     private const int Dodge = 78;
     private const int Lock = 79;
-    private const int CriticalDamageReduction = 87;
 
     /// <summary>Gets the fighter a summon brings.</summary>
     /// <param name="summoner">Who summons it.</param>
@@ -42,65 +35,9 @@ public static class Summons
         ArgumentNullException.ThrowIfNull(summoner);
 
         var stats = grade.Characteristics;
-        var bonus = grade.Bonus;
         var level = summoner.IsCharacter ? summoner.Level : 0;
-        var characteristics = ImmutableSortedDictionary.CreateBuilder<int, int>();
-
-        int Scaled(int value)
-        {
-            return value + (value * level / 100);
-        }
-
-        int Shared(int id, int share)
-        {
-            return summoner.Characteristic(id) * share / 100;
-        }
-
-        void Set(int id, int value)
-        {
-            if (value is not 0)
-                characteristics[id] = value;
-        }
-
-        Set(Vitality, stats.Vitality);
-        Set(FightCharacteristic.Strength, Scaled(stats.Strength) + Shared(FightCharacteristic.Strength, bonus.Strength));
-        Set(FightCharacteristic.Intelligence, Scaled(stats.Intelligence) + Shared(FightCharacteristic.Intelligence, bonus.Intelligence));
-        Set(FightCharacteristic.Chance, Scaled(stats.Chance) + Shared(FightCharacteristic.Chance, bonus.Chance));
-        Set(FightCharacteristic.Agility, Scaled(stats.Agility) + Shared(FightCharacteristic.Agility, bonus.Agility));
-        Set(FightCharacteristic.AllDamageBonus, stats.DamageBonus + Shared(FightCharacteristic.AllDamageBonus, bonus.DamageBonus));
-        Set(FightCharacteristic.CriticalHits, stats.CriticalHitBonus + Shared(FightCharacteristic.CriticalHits, bonus.CriticalHitBonus));
-        Set(Range, stats.RangeBonus + Shared(Range, bonus.RangeBonus));
-        Set(FightCharacteristic.Power, stats.PercentDamageBonus + Shared(FightCharacteristic.Power, bonus.PercentDamageBonus));
-        Set(MaxSummons, stats.MaxSummon + Shared(MaxSummons, bonus.MaxSummon));
-        Set(FightCharacteristic.HealBonus, stats.HealBonus + Shared(FightCharacteristic.HealBonus, bonus.HealBonus));
-        Set(FightCharacteristic.PushDamageBonus, stats.PushDamageBonus + Shared(FightCharacteristic.PushDamageBonus, bonus.PushDamageBonus));
-        Set(FightCharacteristic.PushDamageReduction, stats.PushDamageReduction + Shared(FightCharacteristic.PushDamageReduction, bonus.PushDamageReduction));
-        Set(FightCharacteristic.CriticalDamageBonus, stats.CriticalDamageBonus + Shared(FightCharacteristic.CriticalDamageBonus, bonus.CriticalDamageBonus));
-        Set(CriticalDamageReduction, stats.CriticalDamageReduction + Shared(CriticalDamageReduction, bonus.CriticalDamageReduction));
-
-        // Earth, fire, water, air, then neutral, as the ids follow each other from earth's.
-        ReadOnlySpan<(int Grade, int Bonus)> resists = [(stats.ReductionEarth, bonus.ReductionEarth), (stats.ReductionFire, bonus.ReductionFire), (stats.ReductionWater, bonus.ReductionWater), (stats.ReductionAir, bonus.ReductionAir), (stats.ReductionNeutral, bonus.ReductionNeutral)];
-        ReadOnlySpan<(int Grade, int Bonus)> reductions = [(stats.ReductionEarthFlat, bonus.ReductionEarthFlat), (stats.ReductionFireFlat, bonus.ReductionFireFlat), (stats.ReductionWaterFlat, bonus.ReductionWaterFlat), (stats.ReductionAirFlat, bonus.ReductionAirFlat), (stats.ReductionNeutralFlat, bonus.ReductionNeutralFlat)];
-        ReadOnlySpan<(int Grade, int Bonus)> damages = [(stats.EarthDamageBonus, bonus.EarthDamageBonus), (stats.FireDamageBonus, bonus.FireDamageBonus), (stats.WaterDamageBonus, bonus.WaterDamageBonus), (stats.AirDamageBonus, bonus.AirDamageBonus), (stats.NeutralDamageBonus, bonus.NeutralDamageBonus)];
-
-        for (var element = 0; element < 5; element++)
-        {
-            Set(FightCharacteristic.EarthResistPercent + element, resists[element].Grade + Shared(FightCharacteristic.EarthResistPercent + element, resists[element].Bonus));
-            Set(FightCharacteristic.EarthReduction + element, reductions[element].Grade + Shared(FightCharacteristic.EarthReduction + element, reductions[element].Bonus));
-            Set(FightCharacteristic.EarthDamageBonus + element, damages[element].Grade + Shared(FightCharacteristic.EarthDamageBonus + element, damages[element].Bonus));
-        }
-
-        var agility = Scaled(stats.Agility) + Shared(FightCharacteristic.Agility, bonus.Agility);
-        var wisdom = Scaled(stats.Wisdom);
-        var dodge = (agility / 10) + stats.TackleEvade;
-        var tackle = Math.Max(0, (agility / 10) + stats.TackleBonus);
-
-        Set(ApDodge, (wisdom / 10) + stats.ApLostDodge + Shared(ApDodge, bonus.Wisdom));
-        Set(MpDodge, (wisdom / 10) + stats.MpLostDodge + Shared(MpDodge, bonus.Wisdom));
-        Set(Dodge, dodge);
-        Set(Lock, tackle);
-
-        var life = Scaled(stats.LifePoints) + stats.Vitality + Shared(BaseLife, bonus.LifePoints);
+        var characteristics = GradeCharacteristics.Of(grade, summoner, level);
+        var life = stats.LifePoints + (stats.LifePoints * level / 100) + stats.Vitality + (summoner.Characteristic(GradeCharacteristics.BaseLife) * grade.Bonus.LifePoints / 100);
         var movement = Math.Max(0, (int)stats.MovementPoints);
 
         return new Combatant
@@ -113,15 +50,15 @@ public static class Summons
             ActionPoints = stats.ActionPoints,
             MovementPoints = movement,
             RangeBonus = characteristics.GetValueOrDefault(Range),
-            Lock = tackle,
-            Dodge = dodge,
+            Lock = characteristics.GetValueOrDefault(Lock),
+            Dodge = characteristics.GetValueOrDefault(Dodge),
             MaxSummons = characteristics.TryGetValue(MaxSummons, out var most) ? most : null,
             MonsterId = monster.Id,
             Grade = grade.Grade,
             MonsterProperties = monster.Properties,
             SummonerId = summoner.Id,
             Level = summoner.IsCharacter ? summoner.Level : grade.Level,
-            Characteristics = characteristics.ToImmutable(),
+            Characteristics = characteristics,
         };
     }
 }

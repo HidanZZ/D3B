@@ -25,6 +25,12 @@ namespace D3B.Bot.Groups;
 /// In a group the game follows (D476, D477), the server sets each follower ready as its master is, measured on the owner's games of
 /// 2026-11-20: a follower places itself and says nothing more, and its master waits for it placed, not ready.
 /// </para>
+/// <para>
+/// In a party whose members each run their own D3B (D665), a follower in its leader's fight follows it, and leaves its
+/// readiness to the game unless it joined by its own request; a leader with another member in its party leads, and waits,
+/// a short while, for the members it gathered on its map to be in its fight before it says it is ready
+/// (<see cref="RemoteLead.PlacedWait"/>).
+/// </para>
 /// </remarks>
 internal sealed class GroupFight : IFightTeam
 {
@@ -44,6 +50,15 @@ internal sealed class GroupFight : IFightTeam
             if (_groups.MasterOf(_bot.Key) is { } master)
                 return fight?.Fighters.ContainsKey(master.CharacterId) == true ? FightRole.Follows : FightRole.Alone;
 
+            var state = _bot.State;
+            var play = _bot.Activity?.Activity.GroupPlay;
+
+            if (play is { Mode: GroupMode.Follower })
+                return play.LeaderIn(state) is { } leader && fight?.Fighters.ContainsKey(leader) == true ? FightRole.Follows : FightRole.Alone;
+
+            if (play is { Mode: GroupMode.Leader } && state.Party is { Members.Length: > 1 } party && party.LeaderId == state.Key.CharacterId)
+                return FightRole.Leads;
+
             // The owner's report of 2026-11-20 (D471): out of its party for two minutes, the master fought closed, and the server
             // kept its next fight closed, its followers' joins refused. A master its followers are known to closes none.
             return _groups.FollowersOf(_bot.Key).Count > 0 || fight?.Options.GetValueOrDefault(FightOption.PartyOnly) == true ? FightRole.Leads : FightRole.Alone;
@@ -52,8 +67,19 @@ internal sealed class GroupFight : IFightTeam
 
     /// <inheritdoc/>
     public bool LeavesReadyToTheGame
-        => !_joinedByRequest && Role is FightRole.Follows && _groups.MasterOf(_bot.Key) is { } master && _bots.TryGet(master, out var leader)
-            && GameFollowing.Applies(leader.State, [.. _groups.FollowersOf(master).Select(follower => follower.State)], _bot.Time.GetUtcNow());
+    {
+        get
+        {
+            if (_joinedByRequest || Role is not FightRole.Follows)
+                return false;
+
+            if (_groups.MasterOf(_bot.Key) is not { } master)
+                return _bot.Activity?.Activity.GroupPlay is { Mode: GroupMode.Follower };
+
+            return _bots.TryGet(master, out var leader)
+                && GameFollowing.Applies(leader.State, [.. _groups.FollowersOf(master).Select(follower => follower.State)], _bot.Time.GetUtcNow());
+        }
+    }
 
     /// <inheritdoc/>
     public bool IsPlaced => _placed;
@@ -106,6 +132,40 @@ internal sealed class GroupFight : IFightTeam
         ArgumentNullException.ThrowIfNull(context);
 
         var until = _bot.Time.GetUtcNow() + atMost;
+
+        await HostPlacedAsync(until, cancellationToken).ConfigureAwait(false);
+        await RemotePlacedAsync(context, until, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <inheritdoc/>
+    public void Placed(bool placed)
+    {
+        if (_placed == placed)
+            return;
+
+        _placed = placed;
+
+        // No state of the follower's shows it: its master's wait for it would see nothing change.
+        _groups.Touch();
+    }
+
+    /// <inheritdoc/>
+    /// <remarks>The review of D477: the server joins only a follower whose options are on, and sets ready only such a one.</remarks>
+    public void JoinedByRequest()
+    {
+        _joinedByRequest = true;
+    }
+
+    /// <inheritdoc/>
+    public void FightOver()
+    {
+        _joinedByRequest = false;
+        Placed(false);
+    }
+
+    // Until each follower of the host's group that joins the fight is placed and ready, or placed when the game readies it.
+    private async Task HostPlacedAsync(DateTimeOffset until, CancellationToken cancellationToken)
+    {
         var said = false;
 
         while (true)
@@ -149,29 +209,31 @@ internal sealed class GroupFight : IFightTeam
         }
     }
 
-    /// <inheritdoc/>
-    public void Placed(bool placed)
+    // Until the members the leader gathered on its map before its attack are in its fight, a short while at most (D665): the
+    // server joins those whose options are on, and a member's own join comes once its D3B saw the party's word.
+    private async Task RemotePlacedAsync(BotContext context, DateTimeOffset until, CancellationToken cancellationToken)
     {
-        if (_placed == placed)
+        var state = _bot.State;
+
+        if (_bot.Gate is not GroupGate { Remote.Gathered: { Members.IsEmpty: false } gathered }
+            || state is not { Fight: { Phase: FightPhase.Placement } fight } || (fight.FromMapId ?? state.MapId) != gathered.MapId)
+        {
+            return;
+        }
+
+        var now = _bot.Time.GetUtcNow();
+        var left = (until < now + RemoteLead.PlacedWait ? until : now + RemoteLead.PlacedWait) - now;
+
+        if (left <= TimeSpan.Zero || gathered.Members.All(fight.Fighters.ContainsKey))
             return;
 
-        _placed = placed;
+        if (_bot.Log.IsEnabled(LogLevel.Information))
+        {
+            var names = string.Join(", ", gathered.Members);
 
-        // No state of the follower's shows it: its master's wait for it would see nothing change.
-        _groups.Touch();
-    }
+            GroupLog.WaitingPlacement(_bot.Log, _bot.Key.CharacterId, names);
+        }
 
-    /// <inheritdoc/>
-    /// <remarks>The review of D477: the server joins only a follower whose options are on, and sets ready only such a one.</remarks>
-    public void JoinedByRequest()
-    {
-        _joinedByRequest = true;
-    }
-
-    /// <inheritdoc/>
-    public void FightOver()
-    {
-        _joinedByRequest = false;
-        Placed(false);
+        await context.WaitUntilAsync(seen => seen.Fight is not { Phase: FightPhase.Placement } placement || gathered.Members.All(placement.Fighters.ContainsKey), left, cancellationToken).ConfigureAwait(false);
     }
 }

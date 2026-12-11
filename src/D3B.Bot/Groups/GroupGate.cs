@@ -40,6 +40,10 @@ namespace D3B.Bot.Groups;
 /// does not, every 30 s at most: the owner's report, its "follow me" turned off stops its members, turned on again makes them
 /// follow.
 /// </para>
+/// <para>
+/// A leader whose party's members each run their own D3B (<see cref="GroupMode.Leader"/>, D665) waits for them too, on its
+/// map, before an attack and when its activity gathers its group, such as at a dungeon's door: <see cref="Remote"/>.
+/// </para>
 /// </remarks>
 internal sealed class GroupGate : IActionGate
 {
@@ -54,6 +58,7 @@ internal sealed class GroupGate : IActionGate
 
     private readonly BotActor _bot;
     private readonly GroupDirectory _groups;
+    private readonly RemoteLead _remote;
 
     // Only the bot's behaviors, one at a time, read and write them.
     private readonly Dictionary<CharacterKey, Invitation> _invited = [];
@@ -66,7 +71,11 @@ internal sealed class GroupGate : IActionGate
     {
         _bot = bot;
         _groups = groups;
+        _remote = new RemoteLead(bot, groups);
     }
+
+    /// <summary>Gets the part of the gate that waits for the members of a party whose members each run their own D3B (D665).</summary>
+    public RemoteLead Remote => _remote;
 
     /// <summary>Tells whether a request starts an action the master waits for its followers before.</summary>
     /// <param name="request">The request.</param>
@@ -76,7 +85,10 @@ internal sealed class GroupGate : IActionGate
         return request is InteractiveUseRequest or NpcActionRequest or TeleportRequest or HavenBagEnterRequest or AttackMonsterRequest;
     }
 
-    private static PartyInvitationRequest Invite(string name)
+    /// <summary>Gives the invitation into the character's party of a character by its name, as the client sends it (D431).</summary>
+    /// <param name="name">The invited character's name.</param>
+    /// <returns>The request.</returns>
+    internal static PartyInvitationRequest Invite(string name)
     {
         return new PartyInvitationRequest
         {
@@ -94,15 +106,50 @@ internal sealed class GroupGate : IActionGate
     /// <remarks>
     /// A request it does not hold, such as a walk, first has the master invite its followers out of its party, waiting for
     /// nothing: the owner's report from game (D457), the master walked six maps before its first door, where it invited.
+    /// A leader of members each running their own D3B waits for them before an attack only (D665).
     /// </remarks>
-    public Task PassAsync(BotContext context, IMessage request, CancellationToken cancellationToken)
+    public async Task PassAsync(BotContext context, IMessage request, CancellationToken cancellationToken)
     {
-        return Holds(request) ? GatherAsync(context, cancellationToken) : InviteAsync(context, cancellationToken);
+        if (!Holds(request))
+        {
+            await InviteAsync(context, cancellationToken).ConfigureAwait(false);
+            await _remote.KeepPartyAsync(context, cancellationToken).ConfigureAwait(false);
+
+            return;
+        }
+
+        await GatherHostAsync(context, cancellationToken).ConfigureAwait(false);
+        await _remote.KeepPartyAsync(context, cancellationToken).ConfigureAwait(false);
+
+        if (request is AttackMonsterRequest)
+            await _remote.GatherAsync(context, cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc/>
-    /// <remarks>Until every follower is with the master, in its party and its life over the share; at once for a master in a fight or followed by nobody.</remarks>
+    /// <remarks>
+    /// Until every follower is with the master, in its party and its life over the share; at once for a master in a fight or
+    /// followed by nobody. Then, of a leader whose members each run their own D3B, until each is on its map or missing for its
+    /// profile's wait (D665).
+    /// </remarks>
     public async Task GatherAsync(BotContext context, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(context);
+
+        await GatherHostAsync(context, cancellationToken).ConfigureAwait(false);
+        await _remote.KeepPartyAsync(context, cancellationToken).ConfigureAwait(false);
+        await _remote.GatherAsync(context, cancellationToken).ConfigureAwait(false);
+    }
+
+    /// <summary>Tells whether the master went on without a follower, which it waits for again once it is back (D490).</summary>
+    /// <param name="follower">The follower's character.</param>
+    /// <returns>Whether it is left behind.</returns>
+    internal bool IsBehind(CharacterKey follower)
+    {
+        return _behind.ContainsKey(follower);
+    }
+
+    // Until every follower of the host's group is with the master, in its party and its life over the share.
+    private async Task GatherHostAsync(BotContext context, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(context);
 
@@ -169,14 +216,6 @@ internal sealed class GroupGate : IActionGate
         {
             _bot.WaitFor([]);
         }
-    }
-
-    /// <summary>Tells whether the master went on without a follower, which it waits for again once it is back (D490).</summary>
-    /// <param name="follower">The follower's character.</param>
-    /// <returns>Whether it is left behind.</returns>
-    internal bool IsBehind(CharacterKey follower)
-    {
-        return _behind.ContainsKey(follower);
     }
 
     // The followers missing; a follower left behind found with the master, or on another map than the one it was left on, is

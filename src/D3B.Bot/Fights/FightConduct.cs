@@ -51,6 +51,14 @@ public sealed record FightConduct
     /// </remarks>
     public bool ReadiesAtOnce { get; init; }
 
+    /// <summary>Gets a value indicating whether the AI places a character playing first where its first turn, searched from each cell out of a kill's reach, is best, rather than where the judge's reckoned blows are (D657).</summary>
+    /// <remarks>
+    /// No setting, off: measured on the owner's capture of 2026-12-11, the search's damage left out the character's
+    /// characteristics, and the fights whose cell it would have chosen took more rounds in three rooms of four. To be turned on
+    /// here once a bench with the characteristics counted shows fewer rounds.
+    /// </remarks>
+    internal bool PlacesByFirstTurn { get; init; }
+
     /// <summary>Reads the conduct from a configuration, the default for what it does not set.</summary>
     /// <param name="configuration">The configuration.</param>
     /// <returns>The conduct.</returns>

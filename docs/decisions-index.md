@@ -1395,3 +1395,15 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## Main's 1.5.3 merged (D656)
 
 - [D656](decisions/d656-merge-main-1-5-3.md#d656-mains-153-merged-the-branchs-decisions-after-mains-as-d617-to-d655-and-the-fork-on-client-3848-with-its-own-pins) Main's 1.5.3 merged, the branch's decisions after main's as D617 to D655, and the fork on client 3.8.4.8 with its own pins (2026-12-11)
+
+## The fights' speed (D657)
+
+- [D657](decisions/d656-merge-main-1-5-3.md#d657-the-fights-searches-run-inside-its-pace-a-placement-on-its-cell-paced-once-and-the-first-turns-placement-switchable) The fight's searches run inside its pace, a placement on its cell paced once, and the first turn's placement switchable (2026-12-11)
+
+## A group on two PCs (D665)
+
+- [D665](decisions/d665-remote-group.md#d665-a-party-whose-members-each-run-their-own-d3b-on-two-pcs-each-knowing-the-other-from-the-game-alone-a-leader-waits--attente-du-groupe--minutes-a-follower-joins-by-the-game-and-enters-dungeons-with-its-own-key) A party whose members each run their own D3B, on two PCs, each knowing the other from the game alone: a leader waits « Attente du groupe » minutes, a follower joins by the game and enters dungeons with its own key (2026-12-11)
+
+## The fighters' characteristics (D675)
+
+- [D675](decisions/d675-fighter-characteristics.md#d675-the-characters-characteristics-out-of-fights-and-a-monsters-grade-complete-the-fighters-where-the-fight-leaves-them-out) The character's characteristics out of fights and a monster's grade complete the fighters where the fight leaves them out (2026-12-11)

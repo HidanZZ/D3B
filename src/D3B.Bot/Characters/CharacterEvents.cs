@@ -139,6 +139,7 @@ public static class CharacterEvents
                 Use = null,
                 Npcs = ImmutableSortedDictionary<int, MapNpc>.Empty,
                 MonsterGroups = ImmutableSortedDictionary<long, MapMonsterGroup>.Empty,
+                Players = ImmutableSortedDictionary<long, string>.Empty,
                 Dialog = null,
                 Storage = null,
                 ZaapDialog = null,
@@ -170,11 +171,16 @@ public static class CharacterEvents
             {
                 MonsterGroups = state.MonsterGroups.SetItem(walker.ActorId, walker with { Cell = movement.Cells[^1] }),
             },
-            MapActorShownEvent shown when shown.Actors.Any(IsMonsterGroup) => state with
+            MapActorShownEvent shown when shown.Actors.Any(actor => IsMonsterGroup(actor) || IsPlayer(actor, self)) => state with
             {
                 MonsterGroups = state.MonsterGroups.SetItems(shown.Actors.Where(IsMonsterGroup).Select(actor => KeyValuePair.Create(actor.Id, Group(actor)))),
+                Players = state.Players.SetItems(shown.Actors.Where(actor => IsPlayer(actor, self)).Select(actor => KeyValuePair.Create(actor.Id, NameOf(actor)))),
             },
-            MapActorRemovedEvent removed when state.MonsterGroups.ContainsKey(removed.ActorId) => state with { MonsterGroups = state.MonsterGroups.Remove(removed.ActorId) },
+            MapActorRemovedEvent removed when state.MonsterGroups.ContainsKey(removed.ActorId) || state.Players.ContainsKey(removed.ActorId) => state with
+            {
+                MonsterGroups = state.MonsterGroups.Remove(removed.ActorId),
+                Players = state.Players.Remove(removed.ActorId),
+            },
             MapMovementConfirmResponse when state.IsWalking => state with { Cell = state.Path[^1], Path = [] },
             MapMovementConfirmResponse => state with { IsWalkHeld = false },
             // A refusal tells where the server has the character, not that it let the walk go: measured on the owner's runs of
@@ -270,12 +276,15 @@ public static class CharacterEvents
             PartyInvitationEvent invited when invited.ToId == self => state with { Invitation = new PartyInvitation(invited.PartyId, invited.FromId, invited.FromName) },
             PartyJoinEvent joined => state with
             {
-                Party = new CharacterParty(joined.PartyId, joined.LeaderId, [.. joined.Members.Select(member => member.Id)]),
+                Party = new CharacterParty(joined.PartyId, joined.LeaderId, [.. joined.Members.Select(member => member.Id)])
+                {
+                    Names = joined.Members.Aggregate(ImmutableSortedDictionary<long, string>.Empty, Named),
+                },
                 Invitation = state.Invitation?.PartyId == joined.PartyId ? null : state.Invitation,
             },
             PartyNewMemberEvent { Member: { } member } added when state.Party is { } party && party.Id == added.PartyId && !party.Members.Contains(member.Id) => state with
             {
-                Party = party with { Members = party.Members.Add(member.Id) },
+                Party = party with { Members = party.Members.Add(member.Id), Names = Named(party.Names, member) },
             },
             PartyMemberRemoveEvent removed when removed.LeavingId == self && state.Party?.Id == removed.PartyId => Unparty(state),
             PartyMemberRemoveEvent removed when state.Party is { } party && party.Id == removed.PartyId => state with { Party = party with { Members = party.Members.Remove(removed.LeavingId) } },
@@ -337,9 +346,29 @@ public static class CharacterEvents
             ImmutableSortedDictionary<long, MapMonsterGroup>.Empty,
             (groups, actor) => groups.SetItem(actor.Id, Group(actor)));
 
+        var players = information.Actors.Where(actor => IsPlayer(actor, state.Key.CharacterId)).Aggregate(
+            ImmutableSortedDictionary<long, string>.Empty,
+            (players, actor) => players.SetItem(actor.Id, NameOf(actor)));
+
         var owner = information.PlaceCase is MapInformationEvent.PlaceOneofCase.HavenBag ? information.HavenBag.Owner?.Id : null;
 
-        return state with { SubAreaId = information.SubAreaId, Cell = cell, Elements = elements, Npcs = npcs, MonsterGroups = groups, HavenBagOwnerId = owner };
+        return state with { SubAreaId = information.SubAreaId, Cell = cell, Elements = elements, Npcs = npcs, MonsterGroups = groups, Players = players, HavenBagOwnerId = owner };
+    }
+
+    // Another player's character: a positive actor id, as an NPC's and a group's are negative (actors.proto).
+    private static bool IsPlayer(Actor actor, long self)
+    {
+        return actor.Id > 0 && actor.Id != self;
+    }
+
+    private static string NameOf(Actor actor)
+    {
+        return actor.Information?.Roleplay?.Named?.Name ?? string.Empty;
+    }
+
+    private static ImmutableSortedDictionary<long, string> Named(ImmutableSortedDictionary<long, string> names, Character member)
+    {
+        return member.Basics is { Name.Length: > 0 } basics ? names.SetItem(member.Id, basics.Name) : names;
     }
 
     private static bool IsMonsterGroup(Actor actor)

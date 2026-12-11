@@ -4,6 +4,7 @@ using D3B.Bot.Banks;
 using D3B.Bot.Characters;
 using D3B.Bot.Fighting;
 using D3B.Bot.Fights;
+using D3B.Bot.Groups;
 using D3B.Bot.Tests.Activities;
 using D3B.Bot.Tests.Groups;
 using D3B.Bot.Tests.Movement;
@@ -86,6 +87,27 @@ public sealed class FightActivityTests : IAsyncDisposable
 
         Assert.True(Assert.IsType<FightSettings>(settings.Read("""{"FullAt":80}""").Settings).OwnBanking);
         Assert.False(Assert.IsType<FightSettings>(settings.Read("""{"Heal":true}""").Settings).OwnBanking);
+    }
+
+    [Fact]
+    public void AFightProfileChoosesItsPartInAGroupOnTwoPcsOffForAProfileStoredBefore()
+    {
+        // D665: the hunts take the same three settings as the dungeons, in their own section.
+        var services = new ServiceCollection();
+
+        FightingModule.Register(services);
+
+        var settings = Assert.Single(services.Select(descriptor => descriptor.ImplementationInstance).OfType<ActivityDefinition>()).Settings;
+        var mode = Assert.Single(settings.All, setting => setting.Key == nameof(FightSettings.Group));
+        var old = Assert.IsType<FightSettings>(settings.Read("""{"Heal":true}""").Settings);
+        var back = Assert.IsType<FightSettings>(settings.Read(settings.Write(new FightSettings { Group = GroupMode.Follower, Leader = "Chief" })).Settings);
+
+        Assert.Equal("Groupe sur deux PC", mode.Section?.In(System.Globalization.CultureInfo.GetCultureInfo("fr")));
+        Assert.Equal((GroupMode.Off, "", 5), (old.Group, old.Leader, old.GroupWait));
+        Assert.Equal((GroupMode.Follower, "Chief", 5), (back.Group, back.Leader, back.GroupWait));
+        Assert.Null(Activity(old).GroupPlay);
+        Assert.Equal(new GroupPlay(GroupMode.Follower, "Chief", TimeSpan.FromMinutes(5)), Activity(back).GroupPlay);
+        Assert.NotEmpty(settings.Check(new FightSettings { Group = GroupMode.Follower }));
     }
 
     [Fact]

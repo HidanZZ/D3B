@@ -1,6 +1,7 @@
 using System.Globalization;
 using D3B.Bot.Activities;
 using D3B.Bot.Dungeons;
+using D3B.Bot.Groups;
 using D3B.Bot.Settings;
 using D3B.Bot.Tests.Runtime;
 using Microsoft.Extensions.DependencyInjection;
@@ -132,5 +133,38 @@ public sealed class DungeonsModuleTests
         Assert.Equal("Consommable de butin", consumables.Name.In(CultureInfo.GetCultureInfo("fr")));
         Assert.Empty(Assert.IsType<DungeonSettings>(settings.Read("""{ "Dungeons": [36], "LifeShare": 55 }""").Settings).Consumables);
         Assert.Equal([29_469], Assert.IsType<DungeonSettings>(settings.Read("""{ "Dungeons": [36], "Consumables": [29469] }""").Settings).Consumables);
+    }
+
+    [Fact]
+    public void ADungeonsProfileChoosesItsPartInAGroupOnTwoPcsOffForAProfileStoredBefore()
+    {
+        // D665: « Mode groupe » off, chef or suiveur; the leader's name for a follower; the wait for a leader, 5 minutes by default.
+        var settings = Dungeons().Settings;
+        var mode = Assert.Single(settings.All, setting => setting.Key == nameof(DungeonSettings.Group));
+        var leader = Assert.Single(settings.All, setting => setting.Key == nameof(DungeonSettings.Leader));
+        var wait = Assert.Single(settings.All, setting => setting.Key == nameof(DungeonSettings.GroupWait));
+        var french = CultureInfo.GetCultureInfo("fr");
+
+        Assert.Equal(("Mode groupe", SettingKind.Choice), (mode.Name.In(french), mode.Kind));
+        Assert.Equal(["Désactivé", "Chef", "Suiveur"], mode.Options.Select(option => option.Text.In(french)));
+        Assert.Equal(("Chef", SettingKind.Text), (leader.Name.In(french), leader.Kind));
+        Assert.Equal(("Attente du groupe", SettingKind.Number, 0, 60), (wait.Name.In(french), wait.Kind, wait.Minimum, wait.Maximum));
+        Assert.True(settings.IsVisible(leader, new DungeonSettings { Group = GroupMode.Follower }));
+        Assert.False(settings.IsVisible(leader, new DungeonSettings { Group = GroupMode.Leader }));
+        Assert.True(settings.IsVisible(wait, new DungeonSettings { Group = GroupMode.Leader }));
+        Assert.False(settings.IsVisible(wait, new DungeonSettings()));
+        Assert.NotEmpty(settings.Check(new DungeonSettings { Dungeons = [1], Group = GroupMode.Follower, Leader = " " }));
+        Assert.Empty(settings.Check(new DungeonSettings { Dungeons = [1], Group = GroupMode.Follower, Leader = "Chief" }));
+
+        var old = Assert.IsType<DungeonSettings>(settings.Read("""{ "Dungeons": [36], "LifeShare": 55 }""").Settings);
+        var read = Assert.IsType<DungeonSettings>(settings.Read("""{ "Dungeons": [36], "Group": "Follower", "Leader": "Chief", "GroupWait": 0 }""").Settings);
+
+        Assert.Equal((GroupMode.Off, "", 5), (old.Group, old.Leader, old.GroupWait));
+        Assert.Equal((GroupMode.Follower, "Chief", 0), (read.Group, read.Leader, read.GroupWait));
+
+        var written = new DungeonSettings { Dungeons = [36], Group = GroupMode.Leader, GroupWait = 12 };
+        var back = Assert.IsType<DungeonSettings>(settings.Read(settings.Write(written)).Settings);
+
+        Assert.Equal((GroupMode.Leader, 12), (back.Group, back.GroupWait));
     }
 }

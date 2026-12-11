@@ -6,7 +6,6 @@ using D3B.Data.Breeds;
 using D3B.Data.Maps;
 using D3B.Data.Monsters;
 using D3B.Data.Spells;
-using D3B.Engine.Effects;
 using D3B.Engine.Fights;
 using D3B.Engine.Tactics;
 using D3B.Protocol.Game;
@@ -212,27 +211,6 @@ public static class GroupJudge
         var stats = grade.Characteristics;
         var life = stats.LifePoints + stats.Vitality;
 
-        // The characteristics the effects' formulas read, from the grade (D195): elements' damage, bonuses and resistances,
-        // which follow each other from earth's, earth, fire, water, air, then neutral.
-        var characteristics = ImmutableSortedDictionary.CreateRange(new Dictionary<int, int>
-        {
-            [FightCharacteristic.Strength] = stats.Strength,
-            [FightCharacteristic.Intelligence] = stats.Intelligence,
-            [FightCharacteristic.Chance] = stats.Chance,
-            [FightCharacteristic.Agility] = stats.Agility,
-            [FightCharacteristic.AllDamageBonus] = stats.DamageBonus,
-            [FightCharacteristic.EarthResistPercent] = stats.ReductionEarth,
-            [FightCharacteristic.EarthResistPercent + 1] = stats.ReductionFire,
-            [FightCharacteristic.EarthResistPercent + 2] = stats.ReductionWater,
-            [FightCharacteristic.EarthResistPercent + 3] = stats.ReductionAir,
-            [FightCharacteristic.EarthResistPercent + 4] = stats.ReductionNeutral,
-            [FightCharacteristic.EarthReduction] = stats.ReductionEarthFlat,
-            [FightCharacteristic.EarthReduction + 1] = stats.ReductionFireFlat,
-            [FightCharacteristic.EarthReduction + 2] = stats.ReductionWaterFlat,
-            [FightCharacteristic.EarthReduction + 3] = stats.ReductionAirFlat,
-            [FightCharacteristic.EarthReduction + 4] = stats.ReductionNeutralFlat,
-        });
-
         return new Combatant
         {
             Id = id,
@@ -245,7 +223,9 @@ public static class GroupJudge
             MonsterId = monster.Id,
             MonsterProperties = monster.Properties,
             Level = grade.Level,
-            Characteristics = characteristics,
+
+            // Every characteristic the server gives a monster from its grade (D195, D675), power and critical hits among them.
+            Characteristics = GradeCharacteristics.Of(grade),
         };
     }
 

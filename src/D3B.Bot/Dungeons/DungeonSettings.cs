@@ -1,3 +1,5 @@
+using D3B.Bot.Groups;
+
 namespace D3B.Bot.Dungeons;
 
 /// <summary>The dungeon activity's settings: which dungeons, how the character goes there (D520, D524), and where it leaves them (D635, D650).</summary>
@@ -40,6 +42,16 @@ public sealed class DungeonSettings
 
     /// <summary>Gets or sets whether the character fights as a mule: placed, ready, each turn ended at once (D579).</summary>
     public bool Mule { get; set; }
+
+    /// <summary>Gets or sets the character's part in a party whose members each run their own D3B, such as on two PCs (D665).</summary>
+    /// <remarks>Off by default; a profile stored before reads it off.</remarks>
+    public GroupMode Group { get; set; }
+
+    /// <summary>Gets or sets the leader's character name, which a follower's party and fights are of (D665).</summary>
+    public string Leader { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the minutes a leader waits for a member missing from its map before it goes on without it, until the member is back; zero never waits (D665).</summary>
+    public int GroupWait { get; set; } = 5;
 
     /// <summary>Gets or sets whether a failed or stalled run is put in order and restarted (D519).</summary>
     public bool RestartAfterFailure { get; set; } = true;

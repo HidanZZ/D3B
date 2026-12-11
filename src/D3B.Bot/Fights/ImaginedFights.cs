@@ -10,7 +10,8 @@ namespace D3B.Bot.Fights;
 
 /// <summary>The character's fight as the AI imagines it from what the server said: the fighters, and what the AI knows of them (D201).</summary>
 /// <remarks>
-/// The fighters come from the fight's state (<see cref="FightCombatants"/>). The character's spells come from the server's
+/// The fighters come from the fight's state (<see cref="FightCombatants"/>), the character completed by the characteristics the
+/// server gives it out of fights, a monster by its grade's, where the fight's left them out (D675). The character's spells come from the server's
 /// list and its level, its worn sword's blow among them (<see cref="CharacterSpells"/>), a monster's and a summon's from the
 /// pack at its grade, a companion's from the server's list of them (D443); the character's cooldowns from the server (D193).
 /// Every fighter but the one playing holds the AP and MP it starts its next turn with: a monster's grade's, else what the
@@ -44,7 +45,9 @@ public static class ImaginedFights
 
         foreach (var fighter in fight.Fighters.Values)
         {
-            var combatant = FightCombatants.Of(fighter, tables.Monsters);
+            // Before the fight starts, the server shows the character with no primary characteristic, power, or elements'
+            // damage: those it gives out of fights, and keeps giving in one, are the same as the fight's once it starts (D675).
+            var combatant = fighter.Id == self.Id ? FightCombatants.Of(fighter, tables.Monsters, character.Characteristics) : FightCombatants.Of(fighter, tables.Monsters);
 
             if (fighter.Id == self.Id)
             {

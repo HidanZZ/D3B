@@ -164,6 +164,7 @@ public sealed class CharacterEventsTests
               "IsUsing": false,
               "Npcs": {},
               "MonsterGroups": {},
+              "Players": {},
               "Dialog": null,
               "Storage": null,
               "ZaapDialog": null,
@@ -528,8 +529,20 @@ public sealed class CharacterEventsTests
         Assert.Equal([-2L], again.MonsterGroups.Keys);
         Assert.Equal([new MonsterInGroup(489, 3, 26)], again.MonsterGroups[-2].Monsters);
 
-        // Another player, or the character itself, shown on the map.
-        Assert.Same(came, Apply(came, Server(new MapActorShownEvent { Actors = { new Actor { Id = 70_002, Disposition = new ActorDisposition { CellId = 120 } } } })));
+        // The character itself shown on the map changes nothing; another player is known by its name (D665).
+        Assert.Same(came, Apply(came, Server(new MapActorShownEvent { Actors = { new Actor { Id = TestPlay.CharacterId, Disposition = new ActorDisposition { CellId = 120 } } } })));
+
+        var player = new Actor
+        {
+            Id = 70_002,
+            Disposition = new ActorDisposition { CellId = 120 },
+            Information = new ActorInformation { Roleplay = new RoleplayActor { Named = new NamedActor { Name = "Friend" } } },
+        };
+        var shown = Apply(came, Server(new MapActorShownEvent { Actors = { player } }));
+
+        Assert.Equal("Friend", shown.Players[70_002]);
+        Assert.Same(came.MonsterGroups, shown.MonsterGroups);
+        Assert.Empty(Apply(shown, Server(new MapActorRemovedEvent { ActorId = 70_002 })).Players);
     }
 
     [Fact]

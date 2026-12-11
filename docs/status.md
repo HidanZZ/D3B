@@ -44,6 +44,13 @@ As of 2026-12-11, after D656 (main's 1.5.3 merged: main's D615 and D616 keep the
   Before acting the master waits for each follower's life over its profile's share, the follower eating or regenerating (D441).
   A member full takes the group to the bank, each follower gives the master what it carries by an exchange, and the master
   deposits it with its own loot in one opening (D442).
+  A party on two PCs, each member with its own D3B and no link between them (D665): a dungeon or hunt profile says « Mode
+  groupe » (« Chef » or « Suiveur », the leader's name for a follower). The leader waits for each member missing from its
+  map « Attente du groupe » minutes (5 by default, 0 never) before an attack or a door, then goes on alone until it is back,
+  and says ready once the members are in its fight, 10 s at most. The follower knocks and accepts its leader's party, turns
+  the game's options on, joins its leader's fight by request when the server did not within 1 s, hunts nothing while its
+  leader is with it, and in a dungeon leaves by the button behind its leader and enters with its own key. The members' life
+  and place elsewhere are not read: their messages are unmapped.
 - **A versioned Claude Code setup** (D398): `.claude/` holds C# hooks that ask before a push or a `gh` write and refuse
   what the client produces, skills for C#, the studio's UI, tests, Git and the rest, and two agents. The hooks are tested in
   `tests/D3B.Hooks.Tests`; the write guard and the Git guard were seen refusing inside a session, the "ask" answers and the
@@ -149,6 +156,17 @@ As of 2026-12-11, after D656 (main's 1.5.3 merged: main's D615 and D616 keep the
   failure. Ankama remade the world graph: every vertex and door agrees with the maps, so the extractor keeps it as it is.
   `ClientVersion` is 3.8.4.8; the build's `data-18.pack`, `schema-1.binpb` and `mapping-35.binpb` are written on the
   development machine and not published, since main's release `client-3.8.4.8` holds pack 17 and mapping 31.
+- **The fights' speed** (D657): each action's search runs inside its 0.3 s pace, which starts at the client's
+  acknowledgement of the last action, or the turn's start; a placement on its own cell sends no move and keeps one pace
+  before its readiness. Estimated on the 12-11 capture: 1.36 s and 0.17 s a fight, about 1.5 s of 20.6. The placement by
+  the first turn searched from each safe cell is made and tested, and off (`FightConduct.PlacesByFirstTurn`): replayed,
+  its cells' first turns dealt less and killed fewer than the cells the owner's fights started on.
+- **The fighters' characteristics at the placement** (D675): before the fight starts, the server shows each fighter with no
+  primary characteristic, power or elements' damage. The character now takes those it holds out of fights, a monster its
+  grade's (`GradeCharacteristics`, which `Summons` and `GroupJudge` share), the fight's own kept wherever it gave them. On the
+  12-11 captures the placement's error on a cast's damage went from 87 % to 5.9 % for the character and from 77 % to 14 % for
+  the monsters, and the odds judged at the placement no longer find 1,143 fights of 1,145 risky, which had them played with
+  `TacticWeights.Prudent` and no challenge. The turns did not change: the fight's start gives every characteristic.
 - **A dungeon left before its boss** (D635, D645): a dungeon profile's « Don't fight the boss » wins every room but the
   boss's, told by the boss in its group, then leaves by the game's leave-dungeon request, as the map bar's button does, to the
   dungeon's door; the run counted and noted in the journal, the next starting there; each follower sends its own; no item
@@ -226,6 +244,13 @@ As of 2026-12-11, after D656 (main's 1.5.3 merged: main's D615 and D616 keep the
   seen in a frame, the guild chest's move (`kew`), following the leader (`iml`) and a party's kick.
   Clients 3.8.3.7 (D655) and 3.8.4.8 (D656) carry them as they are, never captured. The five doors of La Source the
   extraction of 3.8.3.7 dropped (D654) are not compared with 3.8.4.8's remade graph, which holds 5 transitions more.
+- The fights' speed (D657): tested on the fake game and estimated on replayed search times, not timed in game. To look at
+  in game: the gap from the client's acknowledgement to the next cast near 0.3 s, never under it, and the readiness 0.3 s
+  after the last toggle when the character keeps its cell. The first turn's placement: turn it on only for a bench
+  showing fewer rounds.
+- The fighters' characteristics (D675): replayed on the captures, not seen in game. To look at in game: the log's « prudent
+  False » as a fight starts, and the turns to win near the fight's real length. An allied player's and a companion's stay
+  unknown until the fight starts.
 - The 3.8 gameplay (D608): read in the client's code and data only, client 3.8.2.5 never fought nor captured. To see in game:
   a monster's relative zone (Broyage, Fouettage, Dard d'Ivoire) striking the cells foreseen, cast along an axis, a
   diagonal and off both; a Bellaphone played by the AI, its lineage's spell at the grade the server lists and its Bellaura

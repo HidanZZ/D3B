@@ -101,6 +101,8 @@ public sealed class DungeonActivity : BotActivity
     private readonly GameTexts? _texts;
     private readonly HashSet<int> _unheld = [];
     private readonly Dictionary<int, int> _failedBoosts = [];
+    private readonly GroupPlay? _group;
+    private readonly RemoteFollow? _follow;
     private ActivityReport? _report;
     private GameText? _full;
     private int? _inside;
@@ -166,6 +168,10 @@ public sealed class DungeonActivity : BotActivity
     /// <remarks>The profile's option (D647): the hunts' easy challenges, or none as before.</remarks>
     public override ChallengePlay Challenges => _settings.Challenges ? ChallengePlay.Easy : ChallengePlay.None;
 
+    /// <inheritdoc/>
+    /// <remarks>The profile's « Mode groupe » (D665).</remarks>
+    public override GroupPlay? GroupPlay => _group;
+
     private int? Inside
     {
         get => _inside;
@@ -192,6 +198,10 @@ public sealed class DungeonActivity : BotActivity
         _banking = banking ?? new BankingPreferences();
         _bots = bots;
         _texts = texts;
+        _group = GroupPlay.Of(settings.Group, settings.Leader, settings.GroupWait);
+
+        // A follower goes its own way to the door and through the rooms: the game's following would race its walks (D665).
+        _follow = _group is { Mode: GroupMode.Follower } ? new RemoteFollow(_group, followsByTheGame: false) : null;
         _report = new ActivityReport { Doing = GameText.Of(DungeonTexts.Text("DoingStart")) };
     }
 
@@ -269,6 +279,10 @@ public sealed class DungeonActivity : BotActivity
         if (await _busy.WaitAsync(context, Failure, cancellationToken).ConfigureAwait(false) || context.State is not { MapId: { } mapId } state)
             return true;
 
+        // A follower of a leader on another PC: in its party, its options on, in its fights (D665).
+        if (_follow is { } follower && await follower.KeepUpAsync(context, Publish, cancellationToken).ConfigureAwait(false))
+            return true;
+
         var dungeons = _tables.Dungeons;
 
         foreach (var listed in _settings.Dungeons)
@@ -301,9 +315,16 @@ public sealed class DungeonActivity : BotActivity
 
         if (mapId == dungeon.EntranceMapId)
         {
+            // A follower of a leader on another PC enters behind it, once it left the door (D665).
+            if (_follow is { } follow && !await FollowInAsync(context, follow, mapId, cancellationToken).ConfigureAwait(false))
+                return true;
+
             // A follower lacking a key is given the master's spare one first, so that each enters by itself (D528, D569).
             if (await HandKeysAsync(context, dungeon, cancellationToken).ConfigureAwait(false))
                 return true;
+
+            // A leader of members on other PCs waits for them at the door, its profile's while at most (D665).
+            await context.GatherAsync(cancellationToken).ConfigureAwait(false);
 
             // The next run enters the dungeon after this one in the profile's list (D524).
             if (await EnterAsync(context, dungeon, cancellationToken).ConfigureAwait(false))
@@ -746,6 +767,9 @@ public sealed class DungeonActivity : BotActivity
         if (context.State.MapId != mapId)
             return true;
 
+        if (_follow is { } follower)
+            return await FollowRoomAsync(context, dungeon, mapId, follower, cancellationToken).ConfigureAwait(false);
+
         if (context.State.MonsterGroups.Count > 0)
         {
             // The boss's room, which the room before's win led to, or the room after the profile's last: left before its fight (D635, D650).
@@ -979,11 +1003,69 @@ public sealed class DungeonActivity : BotActivity
         }
     }
 
+    // A follower of a leader on another PC at the door (D665): it enters once its leader left the door within a while, and waits
+    // at it meanwhile, so that each enters with its own key and the leader starts the first room with it. A leader that went in
+    // before the follower came is not followed: the follower waits at the door for its next run.
+    private async Task<bool> FollowInAsync(BotContext context, RemoteFollow follow, long mapId, CancellationToken cancellationToken)
+    {
+        if (!follow.WithLeader(context.State) && follow.LeftLately(mapId, context.Time.GetUtcNow()))
+            return true;
+
+        Publish(GameText.Of(GroupTexts.Text("DoingWaitsAtDoor"), follow.Leader));
+        await follow.WaitAsync(context, cancellationToken).ConfigureAwait(false);
+
+        return false;
+    }
+
+    // A follower of a leader on another PC in a room (D665): with its leader, it regains its life as its profile says and waits for
+    // its leader's fight, which the server joins it to or it joins; at the room's win the server moves both on (measured). Its
+    // leader gone from the room, such as by the game's leave button (D650), it leaves by the same button, and its run is counted.
+    private async Task<bool> FollowRoomAsync(BotContext context, Dungeon dungeon, long mapId, RemoteFollow follow, CancellationToken cancellationToken)
+    {
+        if (!follow.Gone(context.State, context.Time.GetUtcNow()))
+        {
+            if (await RegainAsync(context, cancellationToken).ConfigureAwait(false))
+                return true;
+
+            Publish(GameText.Of(GroupTexts.Text("DoingWithLeader"), follow.Leader));
+            _fightingIn = mapId;
+            await follow.WaitAsync(context, cancellationToken).ConfigureAwait(false);
+
+            return true;
+        }
+
+        _fightingIn = null;
+        Publish(GameText.Of(GroupTexts.Text("DoingLeavesDungeon"), follow.Leader));
+        GroupLog.LeavingBehindLeader(context.Log, context.State.Key.CharacterId, follow.LeaderName);
+
+        if (await DungeonLeave.LeaveAsync(context, cancellationToken).ConfigureAwait(false) is DoorOutcome.Through)
+        {
+            var culture = CultureInfo.CurrentUICulture;
+            var note = string.Format(culture, GroupTexts.Text("DoingLeavesDungeon").In(culture), follow.LeaderName);
+
+            context.Actor.Journal.Add(new NoteEntry(context.Time.GetUtcNow(), context.Actor.Activity?.Activity.Name ?? Name, note));
+
+            return Done(context, dungeon);
+        }
+
+        if (++_unanswered < MostUnanswered)
+            return true;
+
+        _unanswered = 0;
+
+        throw Failure($"The leave request did not take the character out of dungeon {dungeon.Id}.", "FailLeave");
+    }
+
     private void Publish(string doing)
+    {
+        Publish(GameText.Of(DungeonTexts.Text(doing)));
+    }
+
+    private void Publish(GameText doing)
     {
         Volatile.Write(ref _report, new ActivityReport
         {
-            Doing = GameText.Of(DungeonTexts.Text(doing)),
+            Doing = doing,
             Counts =
             [
                 new ActivityCount(GameText.Counted(DungeonTexts.Text("CountRunOne"), DungeonTexts.Text("CountRunMany"), _runs)),

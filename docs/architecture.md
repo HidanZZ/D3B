@@ -112,7 +112,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   character, its name and level, the level again at each fight's end (D593), map, sub-area, cell and the path it walks, the map's own interactive elements and the
   use the character is in (D75), the map's NPCs, the dialog with one and the exchange with the storage (D80), the zaaps
   it knows, a zaap's dialog with its costs and the haven bag it is in (D83), the map's monster groups, each its cell and
-  its monsters at their grades and levels (`MonsterGroups`, `MapMonsterGroup`, D239), whether it fights (D88), whether the server
+  its monsters at their grades and levels (`MonsterGroups`, `MapMonsterGroup`, D239), the other players on it by name (`Players`, D665), whether it fights (D88), whether the server
   may still hold a walk the client did not follow (D89), inventory, kamas, weight, how full it is, and professions, and
   when its account's subscription ends, which the connection phase's identification said (D72), its fight (D179), and
   its party, an invitation it has not answered and the last fight a member of its party is in (D435), and what is left of
@@ -379,7 +379,9 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   its buffs (`FightBuff`), from which its states and spells' modifiers come, each ending as the turn the server named
   begins or as the server ends it (`FightBuffEndEvent`, D225), a removal of a spell's buffs taking that spell's alone and
   a dispel taking none itself, the server ending each buff it takes and keeping those not dispellable (D486), its cooldowns, each spell as the server last named it (D480), the casts it chose (`CastHistory`), and who carries it; the state holds the sequences open
-  (`FightSequence`), and moves a fighter on a slide, a carry and a throw. `FightCombatants` gives the engine the fighters.
+  (`FightSequence`), and moves a fighter on a slide, a carry and a throw. `FightCombatants` gives the engine the fighters,
+  each characteristic the fight's own where the fight gave it, a monster's others its grade's (`GradeCharacteristics`), and
+  `ImaginedFights` the character's others those it holds out of fights, which the placement lacks (D675).
   Since 9e (D199, D203), the character's state holds its spells as the server listed them and its transformed form's, the
   fight's state the spells the server's context lists for the fight, the character's own and not a summon's it controls
   (D279), and the team's options; a turn puts the fight in its fighting phase, as a client that rejoins a fight gets no
@@ -413,7 +415,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   activity's profile asks once the server answered the client's own (`BotActivity.ChallengeReward`, D438; a follower its master's,
   D446), places the character
   (`FightTactics.Place`, the threat there only that of the enemies the server's turn order lists before its first turn,
-  D478) and says it is ready, after the fight's pace unless the host's `Fights:ReadyAtOnce` leaves it out (D590); each turn it plans (`FightTactics.Plan`) from the fight as the AI imagines
+  D478; once `FightConduct.PlacesByFirstTurn` is on, the cell whose first turn, searched from each cell out of a kill's reach, is best, D657) and says it is ready, after the fight's pace unless the host's `Fights:ReadyAtOnce` leaves it out after a move (D590), a character left on its cell sending no move and waiting no pace for one (D657); each turn it plans (`FightTactics.Plan`) from the fight as the AI imagines
   it (`ImaginedFights`, `CharacterSpells`, a lineage's spell at the grade the server listed, D608), its sword's blow among its casts (D220), sends the plan's first walk or cast,
   waits for the server's answer and the client's acknowledgement, plans again, the states it began the turn with held by
   every plan of the turn (`FightKnowledge.TurnStates`, D503), and ends its turn as soon as the plan is
@@ -426,7 +428,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   spells its grade's (`FightState.IsOwnTurn`, D271), and so does a companion of the character's, such as the Astrub Knight
   (`Fighter.MasterId`), its spells those the server lists for it (`FightState.ListedSpells`, D443), protecting its master
   as a summon protects its summoner (`Combatant.MasterId`). Every request but the turn's end waits `BotDelays.FightAction` first, the owner's
-  0.3 s (D479), and every wait ends with the fight. A cast the server refuses with an error text is not weighed again that turn
+  0.3 s (D479), counted from the client's acknowledgement of the last action, or the turn's start, the search inside it (D657), and every wait ends with the fight. A cast the server refuses with an error text is not weighed again that turn
   on that cell, and the next turn weighs it anew, since what the server refuses depends on what it sees (D407); one it
   leaves unanswered is not cast again that turn, and not that fight once a second turn left it unanswered (D510). The player's placement, readiness, casts, walks and turn's ends pause the bot
   (`PlayerActions`), not a turn's end the client marks as its own (D252): in its inactive state, whose first in a fight
@@ -436,7 +438,7 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   fight" says, a lost fight as "After a lost fight" says, resumed once its whole life is regained, however
   many in a row (D481); the hunt's three in a row end it (D198). The
   character's state keeps every characteristic the server gives out of fights (`CharacterState.Characteristics`,
-  `CharacteristicTotals`, D263). The strategies of 9g, a profile each character played, are gone (D244).
+  `CharacteristicTotals`, D263), which complete its fighter where the fight's own leave some out, as at the placement (D675). The strategies of 9g, a profile each character played, are gone (D244).
 - **Groups** (D430 to D432, D437), in `D3B.Bot.Groups`, registered by `GroupsModule`: `FollowActivity`, the "Follow"
   activity, its one setting the master (`FollowSettings.Master`, `SettingKind.Character`, a character of the accounts page
   by `CharacterKey.ToId`). A follower is in its master's group while its activity runs (`GroupDirectory`, `Bots.Groups`, at
@@ -481,6 +483,13 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   Its client's walks and map changes, out of a fight, are not the player's while it follows (`PlayerActions`, D477), and in
   its master's fight it places itself once and leaves its readiness to the server (`IFightTeam.LeavesReadyToTheGame`,
   `IsPlaced`): the master waits for it placed, its being placed waking that wait (`GroupDirectory.Touch`).
+  A party whose members each run their own D3B, such as on two PCs (D665), is a profile's part (`GroupPlay`, `GroupMode`,
+  `BotActivity.GroupPlay`, given by `DungeonActivity` and `FightActivity`): the leader's gate (`GroupGate.Remote`,
+  `RemoteLead`) keeps its party, answers a knock with its own invitation, and before an attack or a door waits for each
+  member on its map (`CharacterState.Players`, `CharacterParty.Names`) as long as the profile says, then leaves it behind
+  until it is back; its fight's part is a leader's, ready once the gathered members are in the fight. The follower
+  (`RemoteFollow`, called at the start of each step of both activities) keeps the party, turns the game's options on, joins
+  its leader's fight by request, stays with its leader while hunting, and in a dungeon enters and leaves by itself behind it.
   A master whose activity banks unloads through its group's bank (D442, `IGroupBank`, `BotActor.Bank`, `GroupBank`), which
   its run asks before each step: a follower full at the pods the activity watches takes the group to the bank, each
   follower gives the master what it carries by an exchange, its whole stacks in one request and a part of one by a move
@@ -1658,7 +1667,8 @@ Pure logic with no I/O, in `D3B.Engine`, which references `D3B.Data` for the cel
     fighter's damaging spells, the damage of its best turn on every other for every number of AP, which spells land from where
     it walks), the odds are `JudgeOdds`, and the pure turn arithmetic is `JudgeTurns` (D399).
   - `Summons`, in `D3B.Engine.Fights`: the fighter a summon brings, from its monster's grade and its summoner's
-    characteristics, as the server makes it (D269); `MonsterSpells`, the levels a monster casts at a grade. A summon the
+    characteristics, as the server makes it (D269), through `GradeCharacteristics`, which also gives a monster fighting on its
+    own, and `GroupJudge`'s, its grade's characteristics (D675); `MonsterSpells`, the levels a monster casts at a grade. A summon the
     search brings is judged as one of the fighters the judge starts with: its life a tenth of an ally's, its being alive
     its turn's damage, and the blow it strikes next, before the enemies (`FightJudge`, D270); an enemy that would hit it
     hits it half the time. In the reply the character's summons that play strike first, the latest first; of summons drawn

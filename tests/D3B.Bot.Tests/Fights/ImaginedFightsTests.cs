@@ -55,6 +55,11 @@ public sealed class ImaginedFightsTests : IAsyncDisposable
 
     private FightKnowledge Imagined(params IMessage[] messages)
     {
+        return ImaginedFight(messages).Knowledge;
+    }
+
+    private (ImaginedFight Fight, FightKnowledge Knowledge) ImaginedFight(params IMessage[] messages)
+    {
         IMessage[] fight =
         [
             new ContextDestroyEvent(),
@@ -71,7 +76,7 @@ public sealed class ImaginedFightsTests : IAsyncDisposable
 
         Assert.NotNull(imagined);
 
-        return imagined.Value.Knowledge;
+        return imagined.Value;
     }
 
     [Fact]
@@ -98,5 +103,19 @@ public sealed class ImaginedFightsTests : IAsyncDisposable
         var knowledge = Imagined(SummonedLarva(301), Listed(Larva));
 
         Assert.Empty(knowledge.SpellsOf(Larva));
+    }
+
+    [Fact]
+    public void TheCharacterShownBeforeTheFightStartsStrikesWithTheCharacteristicsTheServerGivesItOutOfFights()
+    {
+        // The server shows the character with no primary characteristic, power or elements' damage before the fight starts
+        // (D675): those it gives out of fights are the fight's; the AP, MP and life it shows stay its own.
+        var stats = new CharacterStatsEvent { Stats = new CharacterStats { Characteristics = { Value(0, 1045), Value(1, 12), Value(15, 1082), Value(25, 294), Value(89, 97) } } };
+
+        var self = ImaginedFight(stats).Fight.Find(Self);
+
+        Assert.NotNull(self);
+        Assert.Equal((1082, 294, 97), (self.Characteristic(15), self.Characteristic(25), self.Characteristic(89)));
+        Assert.Equal((6, 3, 90), (self.ActionPoints, self.MovementPoints, self.MaxLife));
     }
 }

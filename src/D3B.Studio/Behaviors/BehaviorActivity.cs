@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using D3B.Bot.Activities;
 using D3B.Bot.Characters;
 using D3B.Bot.Fights;
+using D3B.Bot.Groups;
 using D3B.Bot.Journal;
 using D3B.Bot.Localization;
 using D3B.Bot.Runtime;
@@ -123,6 +124,9 @@ internal sealed class BehaviorActivity : BotActivity, IDisposable, IBehaviorCont
 
     /// <inheritdoc/>
     public override bool BanksTheGroup => _visit?.Current?.BanksTheGroup ?? false;
+
+    /// <inheritdoc/>
+    public override GroupPlay? GroupPlay => _visit?.Current?.GroupPlay;
 
     /// <inheritdoc/>
     /// <remarks>Asked as the run starts, before any step plays an activity: then whether one the behavior plays says so, smithmagic's in a profile (D617).</remarks>

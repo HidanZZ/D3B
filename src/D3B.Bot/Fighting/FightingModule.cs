@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using D3B.Bot.Activities;
+using D3B.Bot.Groups;
 using D3B.Bot.Inventory;
 using D3B.Bot.Runtime;
 using D3B.Bot.Settings;
@@ -103,10 +104,16 @@ public sealed class FightingModule : IModule
             .Advanced();
         settings.Flag(s => s.RestartAfterFailure, FightTexts.Text("RestartAfterFailure")).Help(FightTexts.Text("RestartAfterFailureHelp")).Advanced();
 
+        settings.Section(GroupTexts.Text("SectionGroup"));
+        settings.Choice(s => s.Group, GroupTexts.Text("GroupMode"), mode => GroupTexts.Text($"GroupMode{mode}")).Help(GroupTexts.Text("GroupModeHelp"));
+        settings.Text(s => s.Leader, GroupTexts.Text("Leader")).Help(GroupTexts.Text("LeaderHelp")).VisibleWhen(s => s.Group is GroupMode.Follower);
+        settings.Number(s => s.GroupWait, GroupTexts.Text("GroupWait"), 0, 60).Unit(GroupTexts.Text("GroupWaitUnit")).Help(GroupTexts.Text("GroupWaitHelp")).VisibleWhen(s => s.Group is GroupMode.Leader);
+
         settings.Rule(s => s.Mode is not FightMode.Chosen || ChosenMonsters.Any(s), FightTexts.Text("RuleMonsters"));
         settings.Rule(s => s.Place is not FightPlace.Chosen || s.Area is not null || s.SubAreas.Count > 0, FightTexts.Text("RuleWhere"));
         settings.Rule(s => s.Place is not FightPlace.Zone || s.Zone.Length > 0, FightTexts.Text("RuleZone"));
         settings.Rule(s => s.LeastMonsters <= s.MostMonsters, FightTexts.Text("RuleSize"));
+        settings.Rule(s => s.Group is not GroupMode.Follower || s.Leader.Trim().Length > 0, GroupTexts.Text("RuleLeader"));
         settings.Preview((s, services, players) => services.GetRequiredService<FightPreviews>().Of(s, players));
 
         settings.Preset("auto", FightTexts.Text("PresetAuto"), _ => { });

@@ -158,4 +158,58 @@
   <data name="MuleHelp" xml:space="preserve">
     <value>En los combates que juega la IA, el seguidor se coloca lo más lejos posible de los monstruos, se pone listo y pasa cada uno de sus turnos sin actuar; la IA de su maestro no cuenta con él.</value>
   </data>
+  <data name="SectionGroup" xml:space="preserve">
+    <value>Grupo en dos PC</value>
+  </data>
+  <data name="GroupMode" xml:space="preserve">
+    <value>Modo grupo</value>
+  </data>
+  <data name="GroupModeOff" xml:space="preserve">
+    <value>Desactivado</value>
+  </data>
+  <data name="GroupModeLeader" xml:space="preserve">
+    <value>Líder</value>
+  </data>
+  <data name="GroupModeFollower" xml:space="preserve">
+    <value>Seguidor</value>
+  </data>
+  <data name="GroupModeHelp" xml:space="preserve">
+    <value>Para dos jugadores, cada uno con su D3B, por ejemplo en dos PC. Líder: antes de cada ataque y en la puerta de la mazmorra, el personaje espera a los miembros de su grupo en su mapa. Seguidor: el personaje se une al grupo y a los combates del líder, y entra en sus mazmorras detrás de él con su propia llave. Cada jugador activa las opciones del juego para seguir al líder, unirse a sus combates y estar listo.</value>
+  </data>
+  <data name="Leader" xml:space="preserve">
+    <value>Líder</value>
+  </data>
+  <data name="LeaderHelp" xml:space="preserve">
+    <value>El nombre del personaje del líder, tal como lo muestra el juego. El seguidor le pide una invitación y acepta la suya.</value>
+  </data>
+  <data name="GroupWait" xml:space="preserve">
+    <value>Espera del grupo</value>
+  </data>
+  <data name="GroupWaitUnit" xml:space="preserve">
+    <value>minutos</value>
+  </data>
+  <data name="GroupWaitHelp" xml:space="preserve">
+    <value>Cuánto tiempo espera el líder a un miembro ausente de su mapa antes de seguir solo, hasta que el miembro vuelve. 0: nunca espera.</value>
+  </data>
+  <data name="RuleLeader" xml:space="preserve">
+    <value>Indica el nombre del personaje del líder.</value>
+  </data>
+  <data name="LeftBehindRemote" xml:space="preserve">
+    <value>Sigue sin {0}, ausente desde hace {1} min; lo espera de nuevo a su vuelta</value>
+  </data>
+  <data name="DoingWithLeader" xml:space="preserve">
+    <value>Se queda con {0}</value>
+  </data>
+  <data name="DoingKnocks" xml:space="preserve">
+    <value>Pide una invitación a {0}</value>
+  </data>
+  <data name="DoingToLeader" xml:space="preserve">
+    <value>Va al combate de {0}</value>
+  </data>
+  <data name="DoingWaitsAtDoor" xml:space="preserve">
+    <value>Espera a {0} en la puerta</value>
+  </data>
+  <data name="DoingAlone" xml:space="preserve">
+    <value>Juega solo hasta que vuelva {0}</value>
+  </data>
 </root>

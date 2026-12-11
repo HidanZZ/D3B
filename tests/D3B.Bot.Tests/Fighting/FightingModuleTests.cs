@@ -21,7 +21,7 @@ public sealed class FightingModuleTests
     {
         var sections = Fight().Settings.All.Select(setting => setting.Section?.In(CultureInfo.InvariantCulture)).Distinct().ToList();
 
-        Assert.Equal(["What", "Where", "Bank", "Care and fights"], sections);
+        Assert.Equal(["What", "Where", "Bank", "Care and fights", "Group on two PCs"], sections);
     }
 
     [Fact]
@@ -33,7 +33,7 @@ public sealed class FightingModuleTests
             ["AfterLostFight", "Excluded", "Food", "FullAt", "IsolatedMaps", "LeastMonsters", "MostMonsters", "OwnBanking", "RestartAfterFailure", "Rotation", "UseZaaps", "ZaapSaving"],
             [.. settings.Where(setting => setting.IsAdvanced).Select(setting => setting.Key).Order()]);
         Assert.Equal(
-            ["Area", "CaptureDragodindes", "CaptureMounts", "CaptureMuldos", "CaptureSouls", "CaptureVolkornes", "ChallengeReward", "Challenges", "Deposit", "Families", "FarmAnomalyFragments", "GoOnFull", "Heal", "HealBelow", "KeepEquipment", "Mode", "Monsters", "Mule", "Place", "SubAreas", "Zone"],
+            ["Area", "CaptureDragodindes", "CaptureMounts", "CaptureMuldos", "CaptureSouls", "CaptureVolkornes", "ChallengeReward", "Challenges", "Deposit", "Families", "FarmAnomalyFragments", "GoOnFull", "Group", "GroupWait", "Heal", "HealBelow", "KeepEquipment", "Leader", "Mode", "Monsters", "Mule", "Place", "SubAreas", "Zone"],
             [.. settings.Where(setting => !setting.IsAdvanced).Select(setting => setting.Key).Order()]);
     }
 

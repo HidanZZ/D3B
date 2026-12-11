@@ -90,6 +90,9 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
         set => _fightsAlone = value;
     }
 
+    /// <summary>Gets the threads the bots' fight searches share, made at first use.</summary>
+    internal FightSearches Searches => _searches.Value;
+
     /// <summary>Raised when a character's first game connection makes its bot, from the relay's read loop: a handler must be quick.</summary>
     public event EventHandler<BotActor>? Added;
 

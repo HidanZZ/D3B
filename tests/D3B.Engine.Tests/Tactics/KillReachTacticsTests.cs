@@ -95,6 +95,27 @@ public sealed class KillReachTacticsTests
     }
 
     [Fact]
+    public void AFirstTurnIsSearchedOnlyFromTheCellsOutOfTheBlast()
+    {
+        // D657 after D652: the character playing first, its own cell and the nearer one in the Cadob'Omb's walk and blast.
+        var fight = Fight(Forgelance(Off(2, 0), 7, 5), Monster(-1, CadobOmb, Middle, 1400, 10, 1));
+        var knowledge = Knowledge(fight, (Hidanz, [FerRouge]), (-1, [CadeauExplosif]));
+
+        Assert.Equal([Off(4, 0)], KillTactics.FirstTurnCells(fight, [Off(3, 0), Off(4, 0)], knowledge, TacticWeights.Default, [Hidanz, -1]));
+    }
+
+    [Fact]
+    public void NoFirstTurnIsSearchedWhenAnEnemyPlaysFirst()
+    {
+        // The enemy moves before the first turn: where the character stands is the threat's to judge (D478).
+        var fight = Fight(Forgelance(Off(6, 0), 7, 5), Monster(-1, CadobOmb, Middle, 1400, 10, 1));
+        var knowledge = Knowledge(fight, (Hidanz, [FerRouge]), (-1, [CadeauExplosif]));
+
+        Assert.Empty(KillTactics.FirstTurnCells(fight, [Off(5, 0), Off(7, 0)], knowledge, TacticWeights.Default, [-1, Hidanz]));
+        Assert.Empty(KillTactics.FirstTurnCells(fight, [Off(5, 0), Off(7, 0)], knowledge, TacticWeights.Default, []));
+    }
+
+    [Fact]
     public void WithNoSafeCellTheTurnEndsWhereAKillIsLeastLikely()
     {
         // Each Cadob' brings a Cadob'Omb a third of the time; between both, a cell either reaches is the likeliest end.
@@ -114,11 +135,12 @@ public sealed class KillReachTacticsTests
     [Fact]
     public void ACadobWhoseSummonsKillIsStruckFirst()
     {
-        // Two monsters that hit alike, one out of Fer Rouge's reach of the other: the one that summons Cadob'Ombs is struck.
+        // Two monsters that hit alike, their grades' characteristics the same (D675), one out of Fer Rouge's reach of the other:
+        // the one that summons Cadob'Ombs is struck.
         var fight = Fight(
             Forgelance(Middle, 3, 0),
             Monster(-1, Cadob, Off(5, 0), 4500, 11, 5),
-            Monster(-2, 2622, Off(-5, 0), 4500, 11, 5));
+            Monster(-2, 839, Off(-5, 0), 4500, 11, 5));
         var knowledge = Knowledge(fight, (Hidanz, [FerRouge]), (-1, [InvocationDeCadob, SurpriseDrainante, SurpriseEmpoisonnante]), (-2, [SurpriseDrainante, SurpriseEmpoisonnante]));
 
         var end = End(fight, KillTactics.Plan(fight, knowledge, TacticWeights.Default, TurnSearchLimits.Default with { Clock = new TickingClock(TimeSpan.Zero) }));

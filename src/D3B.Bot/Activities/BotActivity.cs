@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using D3B.Bot.Characters;
 using D3B.Bot.Fights;
+using D3B.Bot.Groups;
 using D3B.Bot.Localization;
 using D3B.Bot.Runtime;
 using D3B.Engine.World;
@@ -125,6 +126,10 @@ public abstract class BotActivity
     /// <summary>Gets whether a master's group banks together under the activity though it watches no pods, each member full as <see cref="IsFull"/> says of it (D529).</summary>
     /// <remarks>No by default: the group banks at the share of pods the activity watches, if any (D442).</remarks>
     public virtual bool BanksTheGroup => false;
+
+    /// <summary>Gets how the activity plays in a party whose members each run their own D3B, such as on two PCs, as its profile says (D665).</summary>
+    /// <remarks>Read from another thread than the activity's while it runs. None by default: the character plays alone, or in its host's group.</remarks>
+    public virtual GroupPlay? GroupPlay => null;
 
     /// <summary>Gets whether the activity plays in the dialog or exchange the player left open as it starts, such as the smithmagic workshop, which its run then does not leave (D617).</summary>
     /// <remarks>No by default: a run leaves at once what it finds open, no step of its own having opened it (D573).</remarks>

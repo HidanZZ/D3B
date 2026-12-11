@@ -255,6 +255,35 @@ public sealed class FightTacticsTests
     }
 
     [Fact]
+    public void ACharacterPlayingFirstIsPlacedWhereItsFirstTurnStrikes()
+    {
+        // D657: each free cell's first turn searched, the character, which cannot walk, goes where its blows land.
+        var near = Off(-2, 0);
+        var far = Off(-9, 0);
+        var (fight, knowledge) = Fight(Caster(Off(-8, 0)) with { Life = 50, MovementPoints = 0 }, Biter(-1, Off(2, 0), life: 20));
+
+        var cells = _tactics.FirstTurnCells(fight, [far, near], knowledge, TacticWeights.Default, [1, -1]);
+        var searched = cells.Select(cell => (cell, Plan(fight.With(fight.Actor with { Cell = cell }), knowledge))).ToList();
+
+        Assert.Equal(near, FightTactics.ByFirstTurn(fight.Actor.Cell, searched));
+    }
+
+    [Fact]
+    public void AFirstTurnBarelyBetterElsewhereLeavesTheCharacterOnItsCell()
+    {
+        // A move is one more paced action: it is made only for a turn worth more than the margin.
+        TurnPlan Worth(double score)
+        {
+            return new TurnPlan([], score, score, 0, TimeSpan.Zero);
+        }
+
+        Assert.Equal(1, FightTactics.ByFirstTurn(1, [(1, Worth(1000)), (2, Worth(1000 * (1 + FightTactics.FirstTurnMargin)))]));
+        Assert.Equal(2, FightTactics.ByFirstTurn(1, [(1, Worth(1000)), (2, Worth((1000 * (1 + FightTactics.FirstTurnMargin)) + 1))]));
+        Assert.Equal(2, FightTactics.ByFirstTurn(1, [(2, Worth(100)), (3, Worth(90))]));
+        Assert.Equal(1, FightTactics.ByFirstTurn(1, []));
+    }
+
+    [Fact]
     public void OverTheFightEachEnemyStrikesOnlyWhileItLives()
     {
         // Six weak biters: every one striking every turn takes the character's life before it beats them; over the fight,

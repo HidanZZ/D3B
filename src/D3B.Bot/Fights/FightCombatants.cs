@@ -9,7 +9,7 @@ namespace D3B.Bot.Fights;
 /// <summary>The fight's fighters as <c>D3B.Engine</c>'s rules and effects see them, from what the server said of each.</summary>
 /// <remarks>
 /// The bot's fight state feeds the engine (D13, D185): each fighter's cell, team, AP and MP, life, characteristics as the
-/// server gave them, states and spells' modifiers from its buffs and those buffs by the spell that gave each, and for a
+/// server gave them, completed by what else is known of them where it gave none (D675), states and spells' modifiers from its buffs and those buffs by the spell that gave each, and for a
 /// monster its properties from the pack.
 /// </remarks>
 public static class FightCombatants
@@ -33,17 +33,37 @@ public static class FightCombatants
         return [.. fight.Fighters.Values.Select(fighter => Of(fighter, monsters))];
     }
 
-    /// <summary>Gets a fighter as the engine sees it.</summary>
+    /// <summary>Gets a fighter as the engine sees it, a monster with its grade's characteristics where the server gave none.</summary>
     /// <param name="fighter">The fighter, as the fight's state holds it.</param>
-    /// <param name="monsters">The pack's monsters, which say whether a monster moves and tackles.</param>
+    /// <param name="monsters">The pack's monsters, which say whether a monster moves and tackles, and its grade's characteristics.</param>
     /// <returns>The fighter as a combatant.</returns>
+    /// <remarks>
+    /// The server shows a fighter before the fight starts with its AP, MP, life and resistances only; from the fight's start on,
+    /// it gives a monster its grade's characteristics (D675). A summon's come with it as it is summoned (9f2).
+    /// </remarks>
     public static Combatant Of(Fighter fighter, MonsterCatalog monsters)
     {
         ArgumentNullException.ThrowIfNull(fighter);
         ArgumentNullException.ThrowIfNull(monsters);
 
+        var known = fighter is { SummonerId: null, MonsterId: { } id, Grade: { } grade } && monsters.TryGetGrade(id, grade, out var found) ? GradeCharacteristics.Of(found) : ImmutableSortedDictionary<int, int>.Empty;
+
+        return Of(fighter, monsters, known);
+    }
+
+    /// <summary>Gets a fighter as the engine sees it, with what else is known of its characteristics where the server's fight messages left them out.</summary>
+    /// <param name="fighter">The fighter, as the fight's state holds it.</param>
+    /// <param name="monsters">The pack's monsters, which say whether a monster moves and tackles.</param>
+    /// <param name="known">Its characteristics known apart from the fight's, by id, such as those the server gives the character out of fights.</param>
+    /// <returns>The fighter as a combatant; a characteristic the fight gave is the fight's.</returns>
+    public static Combatant Of(Fighter fighter, MonsterCatalog monsters, ImmutableSortedDictionary<int, int> known)
+    {
+        ArgumentNullException.ThrowIfNull(fighter);
+        ArgumentNullException.ThrowIfNull(monsters);
+        ArgumentNullException.ThrowIfNull(known);
+
         var properties = fighter.MonsterId is { } id && monsters.TryGetMonster(id, out var monster) ? monster.Properties : default;
-        var characteristics = fighter.Characteristics;
+        var characteristics = Merged(fighter.Characteristics, known);
 
         return new Combatant
         {
@@ -76,6 +96,22 @@ public static class FightCombatants
             Level = fighter.Level ?? 0,
             Characteristics = characteristics,
         };
+    }
+
+    private static ImmutableSortedDictionary<int, int> Merged(ImmutableSortedDictionary<int, int> shown, ImmutableSortedDictionary<int, int> known)
+    {
+        if (known.IsEmpty)
+            return shown;
+
+        var merged = shown.ToBuilder();
+
+        foreach (var (id, value) in known)
+        {
+            if (!merged.ContainsKey(id))
+                merged[id] = value;
+        }
+
+        return merged.ToImmutable();
     }
 
     private static HeldBuff Held(FightBuff buff)

@@ -132,4 +132,65 @@ public sealed class DungeonViewsTests : IAsyncDisposable
         Assert.Contains("Ce donjon compte 2 salles de combat.", french);
         Assert.Contains("Dernière salle combattue", french);
     }
+
+    [Fact]
+    public async Task TheDungeonProfileShowsItsGroupOnTwoPcsInFrench()
+    {
+        var services = new ServiceCollection();
+
+        DungeonsModule.Register(services);
+
+        var definition = services.Select(descriptor => descriptor.ImplementationInstance).OfType<ActivityDefinition>().Single();
+
+        using var host = await TestHosts.WithStorageAsync(_play, _directory.Combine("d3b.db"), _game, definition);
+
+        // D665: a follower names its leader's character; a leader's wait shows for a leader alone.
+        var library = host.Services.GetRequiredService<AssetLibrary>();
+
+        await library.SaveProfileAsync("dj ami", DungeonsModule.ActivityId, """{ "Dungeons": [1], "Group": "Follower", "Leader": "Hidanz" }""", TestContext.Current.CancellationToken);
+        await library.SaveProfileAsync("dj chef", DungeonsModule.ActivityId, """{ "Dungeons": [1], "Group": "Leader" }""", TestContext.Current.CancellationToken);
+
+        var runner = await TestHosts.RunningAsync(host);
+        var (follower, leader) = await OnTheUIThreadAsync(() =>
+        {
+            Localizer.Instance.Use(Localizer.French);
+
+            var main = new MainViewModel(runner, Localizer.Instance);
+            var window = new MainWindow { DataContext = main, Width = 1568, Height = 846 };
+
+            main.Refresh();
+            window.Show();
+            main.Refresh();
+
+            List<string> Drawn(string profile, string name)
+            {
+                main.OpenProfile(main.Profiles.Items.Single(item => item.Name == profile).Id);
+                Dispatcher.UIThread.RunJobs();
+                ProfileFolds.Open(main);
+
+                var group = window.GetVisualDescendants().OfType<TextBlock>().First(block => block.IsEffectivelyVisible && block.Text == "Groupe sur deux PC");
+
+                group.FindAncestorOfType<ScrollViewer>()?.ScrollToEnd();
+                Dispatcher.UIThread.RunJobs();
+                Drawings.Draw(window, name);
+
+                return Texts(window);
+            }
+
+            var follower = Drawn("dj ami", "dungeon-group-follower-fr");
+            var leader = Drawn("dj chef", "dungeon-group-leader-fr");
+
+            Localizer.Instance.Use(Localizer.English);
+            window.Close();
+
+            return (follower, leader);
+        });
+
+        Assert.Contains("Mode groupe", follower);
+        Assert.Contains("Suiveur", follower);
+        Assert.Contains("Chef", follower);
+        Assert.DoesNotContain("Attente du groupe", follower);
+        Assert.Contains("Attente du groupe", leader);
+        Assert.Contains("minutes", leader);
+    }
 }

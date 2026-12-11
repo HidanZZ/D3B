@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.Json.Nodes;
 using D3B.Bot.Activities;
+using D3B.Bot.Groups;
 using D3B.Bot.Localization;
 using D3B.Bot.Runtime;
 using D3B.Bot.Settings;
@@ -51,7 +52,13 @@ public sealed class DungeonsModule : IModule
         settings.Flag(s => s.UseZaaps, DungeonTexts.Text("UseZaaps")).Help(DungeonTexts.Text("UseZaapsHelp")).Advanced();
         settings.Flag(s => s.RestartAfterFailure, DungeonTexts.Text("RestartAfterFailure")).Help(DungeonTexts.Text("RestartAfterFailureHelp")).Advanced();
 
+        settings.Section(GroupTexts.Text("SectionGroup"));
+        settings.Choice(s => s.Group, GroupTexts.Text("GroupMode"), mode => GroupTexts.Text($"GroupMode{mode}")).Help(GroupTexts.Text("GroupModeHelp"));
+        settings.Text(s => s.Leader, GroupTexts.Text("Leader")).Help(GroupTexts.Text("LeaderHelp")).VisibleWhen(s => s.Group is GroupMode.Follower);
+        settings.Number(s => s.GroupWait, GroupTexts.Text("GroupWait"), 0, 60).Unit(GroupTexts.Text("GroupWaitUnit")).Help(GroupTexts.Text("GroupWaitHelp")).VisibleWhen(s => s.Group is GroupMode.Leader);
+
         settings.Rule(s => s.Dungeons.Count > 0, DungeonTexts.Text("RuleDungeons"));
+        settings.Rule(s => s.Group is not GroupMode.Follower || s.Leader.Trim().Length > 0, GroupTexts.Text("RuleLeader"));
         settings.ReadsEarlier(ReadEarlier);
     }
 

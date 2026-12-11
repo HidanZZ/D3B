@@ -34,6 +34,12 @@ namespace D3B.Engine.Tactics;
 /// </remarks>
 public sealed class FightTactics
 {
+    /// <summary>The most cells whose first turn a placement searches (D657): every placement cell of the dungeons measured, 8 to 11.</summary>
+    public const int MostFirstTurnCells = 12;
+
+    /// <summary>What another cell's first turn must be worth above the fighter's own for the placement to move it (D657), a share of the own's worth.</summary>
+    public const double FirstTurnMargin = 0.01;
+
     private const double Better = 0.01;
 
     // Two plans that leave the same enemies alive and are worth the same within a point of life, such as one blow that kills and
@@ -539,6 +545,76 @@ public sealed class FightTactics
         }
 
         return best;
+    }
+
+    /// <summary>Gets the cells whose first turn a placement searches before it chooses (D657): the fighter's own and its team's free cells, out of a kill outright's reach, the best judged first.</summary>
+    /// <param name="fight">The fight as placed now.</param>
+    /// <param name="cells">The team's placement cells.</param>
+    /// <param name="knowledge">What the AI knows of the fighters.</param>
+    /// <param name="weights">The weights.</param>
+    /// <param name="turnOrder">The fighters' ids in the order they play, as the server lists them; empty when not known.</param>
+    /// <returns>
+    /// The cells, at most <see cref="MostFirstTurnCells"/>; none when an enemy plays before the fighter, or the order does not
+    /// list it, its threat then <see cref="Place"/>'s to weigh, or when every cell is in a kill outright's reach.
+    /// </returns>
+    /// <remarks>
+    /// The fighter playing first strikes from where it stands before any enemy moves, so that its first turn, searched as the
+    /// fight's turns are (<see cref="Plan"/>), tells its cells apart where the judge's reckoned blows do not. D652 comes first: a cell
+    /// a kill outright reaches is never weighed by what it deals.
+    /// </remarks>
+    public IReadOnlyList<int> FirstTurnCells(ImaginedFight fight, IEnumerable<int> cells, FightKnowledge knowledge, TacticWeights weights, IReadOnlyList<long>? turnOrder)
+    {
+        ArgumentNullException.ThrowIfNull(fight);
+        ArgumentNullException.ThrowIfNull(cells);
+
+        if (PlayingBefore(fight, turnOrder ?? []) is not { Count: 0 } threatening)
+            return [];
+
+        var judge = JudgeOf(fight, knowledge, weights);
+        var actor = fight.Actor;
+        var safe = new List<(int Cell, double Score)>();
+
+        foreach (var cell in cells.Prepend(actor.Cell).Distinct())
+        {
+            if (cell != actor.Cell && (!fight.Map.IsWalkable(cell) || fight.On(cell) is not null))
+                continue;
+
+            var there = cell == actor.Cell ? fight : fight.With(actor with { Cell = cell });
+
+            if (judge.KillChance(there) < FightJudge.LethalChance)
+                safe.Add((cell, Judged(judge, there, threatening)));
+        }
+
+        return [.. safe.OrderByDescending(pair => pair.Score).Take(MostFirstTurnCells).Select(pair => pair.Cell)];
+    }
+
+    /// <summary>Chooses where the fighter stands from the first turn searched from each cell (D657).</summary>
+    /// <param name="own">The fighter's cell now.</param>
+    /// <param name="searched">Each cell <see cref="FirstTurnCells"/> gave, with the plan of the first turn from there.</param>
+    /// <returns>The cell whose plan is best once the enemies replied; the fighter's own unless another beats it by <see cref="FirstTurnMargin"/> of its worth; its own when none was searched.</returns>
+    /// <remarks>A move is one more of the AI's actions, paced as the others: it is made only for a turn worth more than a rounding.</remarks>
+    public static int ByFirstTurn(int own, IReadOnlyList<(int Cell, TurnPlan Plan)> searched)
+    {
+        ArgumentNullException.ThrowIfNull(searched);
+
+        if (searched.Count is 0)
+            return own;
+
+        var best = searched[0];
+
+        foreach (var one in searched)
+        {
+            if (one.Plan.Score > best.Plan.Score)
+                best = one;
+        }
+
+        foreach (var one in searched)
+        {
+            if (one.Cell == own && one.Plan.Score >= best.Plan.Score - (Math.Abs(one.Plan.Score) * FirstTurnMargin))
+                return own;
+        }
+
+        return best.Cell;
     }
 
     /// <summary>Searches the best sequence of walks and casts for the rest of the fighter playing's turn.</summary>

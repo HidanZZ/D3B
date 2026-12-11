@@ -1,4 +1,5 @@
 using D3B.Bot.Fights;
+using D3B.Bot.Groups;
 
 namespace D3B.Bot.Fighting;
 
@@ -103,6 +104,16 @@ public sealed class FightSettings
 
     /// <summary>Gets or sets what the activity does once a fight is lost.</summary>
     public FightAfterLoss AfterLostFight { get; set; } = FightAfterLoss.Resume;
+
+    /// <summary>Gets or sets the character's part in a party whose members each run their own D3B, such as on two PCs (D665).</summary>
+    /// <remarks>Off by default; a profile stored before reads it off.</remarks>
+    public GroupMode Group { get; set; }
+
+    /// <summary>Gets or sets the leader's character name, which a follower's party and fights are of (D665).</summary>
+    public string Leader { get; set; } = string.Empty;
+
+    /// <summary>Gets or sets the minutes a leader waits for a member missing from its map before it goes on without it, until the member is back; zero never waits (D665).</summary>
+    public int GroupWait { get; set; } = 5;
 
     /// <summary>Gets or sets whether the run restarts the activity, once the character is put back in order, after a failure that may pass or ten minutes with nothing done; on unless the profile says otherwise (D519).</summary>
     public bool RestartAfterFailure { get; set; } = true;

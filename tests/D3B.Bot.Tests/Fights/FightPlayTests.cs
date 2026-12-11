@@ -18,9 +18,14 @@ public sealed class FightPlayTests : IAsyncDisposable
     private const int Far = 300;
 
     private readonly TestPlay _play = new();
+    private int _held;
+    private volatile bool _released;
 
     public ValueTask DisposeAsync()
     {
+        // Searches a failed test held would keep the host's threads from ending.
+        _released = true;
+
         return _play.DisposeAsync();
     }
 
@@ -67,7 +72,7 @@ public sealed class FightPlayTests : IAsyncDisposable
         };
     }
 
-    private static Actor MonsterActor(int cell, int monsterId = 31)
+    private static Actor MonsterActor(int cell, int monsterId = 31, int life = 50)
     {
         // A monster the pack lacks: the AI knows none of its spells.
         return new Actor
@@ -79,7 +84,7 @@ public sealed class FightPlayTests : IAsyncDisposable
                 Fighter = new FightFighter
                 {
                     Ai = new AiFighter { Monster = new MonsterFighter { MonsterId = monsterId, Grade = 1, Level = 3 } },
-                    Stats = new FightCharacteristics { Characteristics = { Value(1, 2), Value(23, 3), Value(0, 50) } },
+                    Stats = new FightCharacteristics { Characteristics = { Value(1, 2), Value(23, 3), Value(0, life) } },
                     Spawn = new FighterSpawn { Alive = true, Team = FightTeam.Defender },
                 },
             },
@@ -115,7 +120,7 @@ public sealed class FightPlayTests : IAsyncDisposable
         return order;
     }
 
-    private static void Placement(TestConnection connection, int near, int monster, int monsterId = 31, bool net = false, bool soul = false)
+    private static void Placement(TestConnection connection, int near, int monster, int monsterId = 31, bool net = false, bool soul = false, int life = 50)
     {
         var spells = new FightSpellsContextEvent { FighterId = Self, Spells = { new SpellItem { SpellId = TestPlay.BlowSpellId, Grade = 1 } } };
 
@@ -135,7 +140,7 @@ public sealed class FightPlayTests : IAsyncDisposable
             new FightStartingEvent { AttackerId = Self, DefenderId = -20_004, Type = FightType.Monsters },
             new FightJoinEvent { PlacementTime = 440 },
             new FightFighterShowEvent { Fighter = Character(Far) },
-            new FightFighterShowEvent { Fighter = MonsterActor(monster, monsterId) },
+            new FightFighterShowEvent { Fighter = MonsterActor(monster, monsterId, life) },
             new FightPlacementPossiblePositionsEvent { Cells = new PlacementCells { DefenderCells = { monster }, ChallengerCells = { Far, near } } },
             spells,
             Order(),
@@ -329,6 +334,146 @@ public sealed class FightPlayTests : IAsyncDisposable
         connection.Server(new EntitiesDispositionEvent { Dispositions = { new ActorDisposition { EntityId = Self, CellId = near } } });
 
         Assert.True(Assert.IsType<FightReadyRequest>(await SentUnpacedAsync(connection, sent + 4)).Ready);
+    }
+
+    private void HoldSearches()
+    {
+        // Every search thread held, so that the AI's next search waits in the queue while the clock moves.
+        var searches = _play.Bots.Searches;
+
+        for (var index = 0; index < searches.Count; index++)
+        {
+            _ = searches.RunAsync(
+                () =>
+                {
+                    Interlocked.Increment(ref _held);
+
+                    while (!_released)
+                        Thread.Sleep(1);
+
+                    return 0;
+                },
+                CancellationToken.None);
+        }
+
+        var deadline = DateTime.UtcNow + Polling.Deadline;
+
+        while (Volatile.Read(ref _held) < searches.Count)
+        {
+            Assert.True(DateTime.UtcNow < deadline, "The search threads were never all held.");
+            Thread.Sleep(1);
+        }
+    }
+
+    private async Task PacedDuringTheSearchAsync()
+    {
+        // The AI's search queued behind the held ones: a whole pace passes before it runs, then the searches go on.
+        var deadline = DateTime.UtcNow + Polling.Deadline;
+
+        try
+        {
+            while (_play.Bots.Searches.Queued is 0)
+            {
+                Assert.True(DateTime.UtcNow < deadline, "The AI never searched.");
+                await Task.Delay(5, TestContext.Current.CancellationToken);
+            }
+
+            _play.Time.Advance(_play.Bots.Delays.FightAction);
+        }
+        finally
+        {
+            _released = true;
+        }
+    }
+
+    [Fact]
+    public async Task TheTurnsFirstCastWaitsOnlyThePaceFromTheTurnsStartItsSearchInside()
+    {
+        // D657: the pace ran out while the AI searched, and the cast follows the search with the clock standing still.
+        var (connection, bot) = await _play.EnterAsync(Far);
+        var monster = Beside(Far, 8, 0);
+        var near = Beside(monster, -3, 0);
+        var sent = connection.Sent.Count;
+
+        bot.FightsAlone = true;
+        Placement(connection, near, monster);
+        await SentAsync(connection, sent + 1);
+        connection.Server(new FightOptionUpdateEvent { Option = FightOption.Closed, Enabled = true });
+        await SentAsync(connection, sent + 2);
+        connection.Server(new FightOptionUpdateEvent { Option = FightOption.NoSpectators, Enabled = true });
+        await SentAsync(connection, sent + 3);
+        connection.Server(new EntitiesDispositionEvent { Dispositions = { new ActorDisposition { EntityId = Self, CellId = near } } });
+        await SentAsync(connection, sent + 4);
+        HoldSearches();
+        connection.Server(new FightHumanReadyStateEvent { CharacterId = Self, Ready = true });
+        connection.Server(new FightStartEvent());
+        connection.Server(new FightNewRoundEvent { Round = 1 });
+        connection.Server(new FightTurnEvent { FighterId = Self, Duration = 300, Round = 1 });
+        connection.Server(new FightTurnStartPlayingEvent());
+        await PacedDuringTheSearchAsync();
+
+        Assert.IsType<GameActionFightCastRequest>(await SentUnpacedAsync(connection, sent + 5));
+    }
+
+    [Fact]
+    public async Task TheAIPlacesTheCharacterOnceThePaceItsSearchRanInsideIsOver()
+    {
+        var (connection, bot) = await _play.EnterAsync(Far);
+        var monster = Beside(Far, 8, 0);
+        var near = Beside(monster, -3, 0);
+        var sent = connection.Sent.Count;
+
+        bot.FightsAlone = true;
+        Placement(connection, near, monster);
+        await SentAsync(connection, sent + 1);
+        connection.Server(new FightOptionUpdateEvent { Option = FightOption.Closed, Enabled = true });
+        await SentAsync(connection, sent + 2);
+        HoldSearches();
+        connection.Server(new FightOptionUpdateEvent { Option = FightOption.NoSpectators, Enabled = true });
+        await PacedDuringTheSearchAsync();
+
+        Assert.Equal(near, Assert.IsType<FightPlacementPositionRequest>(await SentUnpacedAsync(connection, sent + 3)).CellId);
+    }
+
+    [Fact]
+    public async Task ACharacterLeftOnItsCellSaysItIsReadyOnePaceAfterTheAIsLastRequest()
+    {
+        // No move, no pace before it: the readiness is the AI's next action, one pace after the last toggle.
+        var (connection, bot) = await _play.EnterAsync(Far);
+        var monster = Beside(Far, 8, 0);
+        var sent = connection.Sent.Count;
+
+        bot.FightsAlone = true;
+        Placement(connection, Far, monster);
+        await SentAsync(connection, sent + 1);
+        connection.Server(new FightOptionUpdateEvent { Option = FightOption.Closed, Enabled = true });
+        await SentAsync(connection, sent + 2);
+        HoldSearches();
+        connection.Server(new FightOptionUpdateEvent { Option = FightOption.NoSpectators, Enabled = true });
+        await PacedDuringTheSearchAsync();
+
+        Assert.True(Assert.IsType<FightReadyRequest>(await SentUnpacedAsync(connection, sent + 3)).Ready);
+    }
+
+    [Fact]
+    public async Task OnceSwitchedOnTheAIPlacesTheCharacterWhereItsFirstTurnStrikes()
+    {
+        // D657: the character plays first and cannot walk; from its own cell no blow lands, from the cell near the monster two
+        // kill it.
+        var (connection, bot) = await _play.EnterAsync(Far);
+        var monster = Beside(Far, 8, 0);
+        var near = Beside(monster, -3, 0);
+        var sent = connection.Sent.Count;
+
+        _play.Bots.Conduct = new FightConduct { PlacesByFirstTurn = true };
+        bot.FightsAlone = true;
+        Placement(connection, near, monster, life: 20);
+        await SentAsync(connection, sent + 1);
+        connection.Server(new FightOptionUpdateEvent { Option = FightOption.Closed, Enabled = true });
+        await SentAsync(connection, sent + 2);
+        connection.Server(new FightOptionUpdateEvent { Option = FightOption.NoSpectators, Enabled = true });
+
+        Assert.Equal(near, Assert.IsType<FightPlacementPositionRequest>(await SentAsync(connection, sent + 3)).CellId);
     }
 
     [Fact]

@@ -61,4 +61,19 @@ internal static partial class GroupLog
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: asks its master {Master} for an exchange")]
     public static partial void AskingExchange(ILogger logger, long character, long master);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: answers the invitation of {From} into party {Party} with its own")]
+    public static partial void Knocked(ILogger logger, long character, long from, int party);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Bot {Character}: goes on without its party's member {Member}, missing from its map for {Minutes} minutes")]
+    public static partial void LeftBehindRemote(ILogger logger, long character, long member, int minutes);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: asks its leader {Leader} for an invitation")]
+    public static partial void Knocking(ILogger logger, long character, string leader);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: stops following the leader of party {Party}, gone from its map")]
+    public static partial void StoppingFollowing(ILogger logger, long character, int party);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Bot {Character}: leaves the dungeon by its button, its leader {Leader} gone from the room")]
+    public static partial void LeavingBehindLeader(ILogger logger, long character, string leader);
 }

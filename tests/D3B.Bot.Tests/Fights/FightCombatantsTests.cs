@@ -72,4 +72,28 @@ public sealed class FightCombatantsTests
         Assert.Equal(2, FightCombatants.Of(new Fighter { Id = 1, CarrierId = 2 }, _monsters).CarrierId);
         Assert.Null(FightCombatants.Of(new Fighter { Id = 1, Cell = 300 }, _monsters).CarrierId);
     }
+
+    [Fact]
+    public void AMonsterShownWithoutCharacteristicsTakesItsGradesWhereTheServerGaveNone()
+    {
+        // Before the fight starts, the server shows a monster with its life, AP, MP and resistances only; from its start on, it
+        // gives the grade's, and a lock of a tenth of the agility plus the grade's (D675).
+        var grade = new MonsterGrade { Grade = 2, Level = 50, Characteristics = new MonsterCharacteristics { Strength = 80, Agility = 100, PercentDamageBonus = 20, TackleBonus = 5, ReductionFire = 15 } };
+        var monsters = new MonsterCatalog(
+            new[] { new Monster { Id = 31, GradeCount = 2 } },
+            new[] { default, grade },
+            ReadOnlyMemory<MonsterSpell>.Empty,
+            ReadOnlyMemory<byte>.Empty,
+            ReadOnlyMemory<MonsterRatio>.Empty,
+            ReadOnlyMemory<MonsterRace>.Empty,
+            ReadOnlyMemory<MonsterRace>.Empty);
+        var shown = ImmutableSortedDictionary<int, int>.Empty.Add(34, 30);
+
+        var monster = FightCombatants.Of(new Fighter { Id = -1, MonsterId = 31, Grade = 2, Characteristics = shown }, monsters);
+        var summon = FightCombatants.Of(new Fighter { Id = -2, MonsterId = 31, Grade = 2, SummonerId = 7, Characteristics = shown }, monsters);
+
+        Assert.Equal((80, 100, 20, 30, 15), (monster.Characteristic(10), monster.Characteristic(14), monster.Characteristic(25), monster.Characteristic(34), monster.Lock));
+        // A summon's come with it as it is summoned, raised by its summoner's level and shares: the grade's alone are not its.
+        Assert.Equal((0, 30), (summon.Characteristic(10), summon.Characteristic(34)));
+    }
 }

@@ -25,6 +25,12 @@ public sealed class FightSearches : IDisposable
     /// <remarks>The review's finding: one thread on two cores queued every bot's plan behind the others'.</remarks>
     public static int DefaultCount => Math.Max(2, Environment.ProcessorCount / 2);
 
+    /// <summary>Gets how many threads search.</summary>
+    internal int Count => _threads.Length;
+
+    /// <summary>Gets how many searches wait for a thread.</summary>
+    internal int Queued => _queue.Count;
+
     /// <summary>Initializes a new instance of the <see cref="FightSearches"/> class, its threads started.</summary>
     /// <param name="count">How many searches run at once, each on a thread of its own.</param>
     public FightSearches(int count)
