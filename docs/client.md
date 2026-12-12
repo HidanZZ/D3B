@@ -226,6 +226,13 @@ mixes `&` and `|`; a condition is a code, an operator and a value whose argument
 edge a scroll with an action is left from, its own cell among them on 13 of 23; two lists share an edge 8 times, each
 leading to a map or zone of its own. `PZ` appears 9 times, always `PZ=1`, subscribed, all on doors.
 
+**The server's codes** (3.8.4.8's code, D677). The client's criteria factory switches on the hash of the two-letter code:
+`Sc` is `StaticCriterionCriterion`, which answers met whatever its value, as `BT`'s `AlwaysTrueCriterion` does, the server
+alone deciding; `ST` is `SeasonCriterion`, the current season of `ServerSeasonsDataRoot` (ids 1 to 8, each dated), of the
+expeditions' or the arena's; `SC` is `ServerTypeCriterion`. In 3.8.4.8's graph, `Sc` appears 141 times with 30 ids; the doors
+into Île de Nowel (area 42), Vulkania (50) and four dimensions (53, 54, 59, 96) are the only ways into their areas, and each
+requires one, `Sc=996`, `Sc=979` and `Sc=3511`.
+
 **What the transitions' cells say.** Every scroll's cell lies on the edge of its direction. The client marks 18,746 of
 these cells as leaving in that direction, 1,040 more only along a diagonal next to it, and 719 not at all; the cells of
 the edges carry the marks of the edges they lie on, a corner those of both. By D3B's rule (D73), 74 scrolls are left

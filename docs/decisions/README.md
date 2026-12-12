@@ -225,3 +225,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [Main's 1.5.3 merged (D656)](d656-merge-main-1-5-3.md): 1 decision, 4 KB.
 - [The fighters' characteristics at the placement (D675)](d675-fighter-characteristics.md): 1 decision, 5 KB.
 - [A group on two PCs (D665)](d665-remote-group.md): 1 decision, 7 KB.
+- [A shield's worth (D685)](d685-shield-worth.md): 1 decision, 4 KB.

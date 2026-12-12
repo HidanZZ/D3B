@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace D3B.Engine.Criteria;
 
 /// <summary>A criterion in the client's syntax, such as <c>(Qa=610|Qf=610)</c> or <c>PO&gt;31644,0</c>, parsed once, then answered on what a bot knows.</summary>
@@ -55,6 +57,20 @@ public sealed class Criterion
         return _root?.Evaluate(facts) ?? CriterionAnswer.Unknown;
     }
 
+    /// <summary>Gets the values a condition of a code must equal for the criterion to be met: <c>Sc=996</c> alone, or joined to others by <c>&amp;</c>.</summary>
+    /// <param name="code">The condition's two-letter code.</param>
+    /// <returns>The values, none when no such condition is required, such as one among others joined by <c>|</c>, or a text that cannot be read.</returns>
+    public IReadOnlyList<int> Required(string code)
+    {
+        ArgumentNullException.ThrowIfNull(code);
+
+        var values = new List<int>();
+
+        _root?.Require(code, values);
+
+        return values;
+    }
+
     /// <inheritdoc/>
     public override string ToString()
     {
@@ -64,6 +80,11 @@ public sealed class Criterion
     private abstract class Node
     {
         public abstract CriterionAnswer Evaluate(CriterionFacts facts);
+
+        // One of several a group of | offers is never required: only a condition and a group of & say what is.
+        public virtual void Require(string code, List<int> values)
+        {
+        }
     }
 
     private sealed class All : Node
@@ -92,6 +113,12 @@ public sealed class Criterion
             }
 
             return answer;
+        }
+
+        public override void Require(string code, List<int> values)
+        {
+            foreach (var node in _nodes)
+                node.Require(code, values);
         }
     }
 
@@ -140,6 +167,12 @@ public sealed class Criterion
         public override CriterionAnswer Evaluate(CriterionFacts facts)
         {
             return CriterionCodes.Answer(facts, _code, _comparison, _arguments);
+        }
+
+        public override void Require(string code, List<int> values)
+        {
+            if (_code == code && _comparison is '=' && _arguments.Length is 1 && int.TryParse(_arguments[0], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture, out var value) && !values.Contains(value))
+                values.Add(value);
         }
     }
 

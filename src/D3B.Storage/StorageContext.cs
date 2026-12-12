@@ -3,6 +3,7 @@ using D3B.Storage.Fights;
 using D3B.Storage.Graphics;
 using D3B.Storage.Harvests;
 using D3B.Storage.Market;
+using D3B.Storage.Movement;
 using D3B.Storage.Npcs;
 using D3B.Storage.Runs;
 using D3B.Storage.Smithmagic;
@@ -65,6 +66,9 @@ public sealed class StorageContext : DbContext
 
     /// <summary>Gets every fight's loot the characters recorded (D624).</summary>
     public DbSet<KeptLoot> Loots => Set<KeptLoot>();
+
+    /// <summary>Gets the server's static criteria the characters were seen past, and when last (D677).</summary>
+    public DbSet<LearnedStaticCriterion> StaticCriteria => Set<LearnedStaticCriterion>();
 
     /// <summary>Initializes a new instance of the <see cref="StorageContext"/> class.</summary>
     /// <param name="options">The context's options: SQLite, on the database's file.</param>
@@ -193,6 +197,13 @@ public sealed class StorageContext : DbContext
             loot.ToTable("Loots");
             loot.HasKey(kept => kept.Id);
             loot.HasIndex(kept => new { kept.AccountId, kept.CharacterId });
+        });
+
+        modelBuilder.Entity<LearnedStaticCriterion>(criterion =>
+        {
+            criterion.ToTable("StaticCriteria");
+            criterion.HasKey(learned => learned.Id);
+            criterion.Property(learned => learned.Id).ValueGeneratedNever();
         });
     }
 }

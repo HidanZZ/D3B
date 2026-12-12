@@ -3,6 +3,7 @@ using D3B.Bot.Harvesting;
 using D3B.Bot.Hosting;
 using D3B.Bot.Interactives;
 using D3B.Bot.Market;
+using D3B.Bot.Movement;
 using D3B.Bot.Network;
 using D3B.Bot.Npcs;
 using D3B.Bot.Runtime;
@@ -13,6 +14,7 @@ using D3B.Storage.Fights;
 using D3B.Storage.Graphics;
 using D3B.Storage.Harvests;
 using D3B.Storage.Market;
+using D3B.Storage.Movement;
 using D3B.Storage.Npcs;
 using D3B.Storage.Profiles;
 using D3B.Storage.Runs;
@@ -48,7 +50,8 @@ namespace D3B.Storage;
 /// <see cref="ListingRecorder"/> the equipment items' objects listed, by server and item, as <see cref="ItemListings"/>, the
 /// <see cref="ExoRunRecorder"/> the smithmagic activity's exo runs, as <see cref="ExoRuns"/> (D632), the
 /// <see cref="SmithmagicItemRecorder"/> what its runs did to each object, by its uid, as <see cref="SmithmagicItems"/> (D641), the
-/// <see cref="LootRecorder"/> every fight's loot of the characters, as <see cref="LootHistory"/> (D624), and the
+/// <see cref="LootRecorder"/> every fight's loot of the characters, as <see cref="LootHistory"/> (D624), the
+/// <see cref="StaticCriterionRecorder"/> the server's static criteria the characters were seen past, as <see cref="StaticCriteria"/> (D677), and the
 /// <see cref="RunRecorder"/> each run of the bots' activities, which the <see cref="RunBook"/> gives the statistics (D146).
 /// </para>
 /// </remarks>
@@ -95,6 +98,9 @@ public sealed class StorageModule : IModule
         services.TryAddSingleton<LootHistory>();
         services.AddSingleton<LootRecorder>();
         services.AddHostedService(provider => provider.GetRequiredService<LootRecorder>());
+        services.TryAddSingleton<StaticCriteria>();
+        services.AddSingleton<StaticCriterionRecorder>();
+        services.AddHostedService(provider => provider.GetRequiredService<StaticCriterionRecorder>());
         services.AddSingleton<RunBook>();
         services.AddSingleton(provider => new RunRecorder(provider.GetRequiredService<IDbContextFactory<StorageContext>>(), provider.GetRequiredService<RunBook>(), provider, provider.GetService<TimeProvider>() ?? TimeProvider.System, provider.GetRequiredService<ILogger<RunRecorder>>()));
         services.AddHostedService(provider => provider.GetRequiredService<RunRecorder>());

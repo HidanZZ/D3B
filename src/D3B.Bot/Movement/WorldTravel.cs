@@ -144,7 +144,8 @@ public static class WorldTravel
     /// <summary>Gets what a character may follow through the world, from its state now.</summary>
     /// <param name="context">The behavior's context.</param>
     /// <returns>
-    /// The rules, with what the character's criteria are answered on (<see cref="FactsOf"/>), the zaaps it knows, none when the
+    /// The rules, with what the character's criteria are answered on (<see cref="FactsOf"/>) and the static criteria the host's
+    /// characters were seen past lately (D677), the zaaps it knows, none when the
     /// running activity takes none (D436), the kamas it carries, what a teleport counts as for the running activity (D167),
     /// the teleports and NPCs' ways it was refused (D248, D253), and what the running activity adds, such as the maps it goes
     /// round (D599).
@@ -154,8 +155,10 @@ public static class WorldTravel
         ArgumentNullException.ThrowIfNull(context);
 
         var state = context.State;
+        var now = context.Time.GetUtcNow();
+        var facts = FactsOf(state, now) with { StaticCriteria = context.Actor.StaticCriteria?.MetAt(now) };
 
-        return context.JourneyRules(new WorldPathRules { Facts = FactsOf(state, context.Time.GetUtcNow()), KnownZaaps = context.UsesTeleports ? state.KnownZaaps : FrozenSet<long>.Empty, Kamas = state.Kamas, TeleportChanges = context.TeleportChanges, NoTeleportFrom = context.NoTeleportFrom, NoNpcWays = context.NoNpcWays });
+        return context.JourneyRules(new WorldPathRules { Facts = facts, KnownZaaps = context.UsesTeleports ? state.KnownZaaps : FrozenSet<long>.Empty, Kamas = state.Kamas, TeleportChanges = context.TeleportChanges, NoTeleportFrom = context.NoTeleportFrom, NoNpcWays = context.NoNpcWays });
     }
 
     /// <summary>Gets what a character's criteria are answered on, from its state.</summary>
@@ -274,6 +277,10 @@ public static class WorldTravel
                         // none the next time either.
                         if (step.IsNpcWay && failed is MapChangeOutcome.Refused)
                             context.RefuseNpcWay(step.NpcWay);
+
+                        // A door the server refuses may have closed with its season: what it requires is no longer known met (D677).
+                        if (!step.IsNpcWay && failed is MapChangeOutcome.Refused)
+                            context.Actor.StaticCriteria?.Forget(context.World.StaticCriteriaOf(step.TransitionIndex));
                     }
 
                     // A way whose cells the character cannot walk to sent nothing: left out, it counts no failure. The graph holds one

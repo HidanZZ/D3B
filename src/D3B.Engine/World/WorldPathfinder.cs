@@ -57,6 +57,7 @@ public sealed class WorldPathfinder
     // each zaap: the search crosses the fewest avoided vertices first, then makes the fewest changes (D599).
     private const int AvoidedCost = 100_000;
     private const int NoVertex = -1;
+    private const string StaticCriterionCode = "Sc";
 
     private readonly Criterion?[] _criteria;
     private readonly int[] _subAreas;
@@ -67,6 +68,7 @@ public sealed class WorldPathfinder
     private readonly Dictionary<long, List<int>> _npcWaysFrom;
     private readonly int[] _npcWayTo;
     private readonly FrozenDictionary<long, ImmutableArray<int>> _actionCells;
+    private readonly FrozenDictionary<int, ImmutableArray<int>> _staticCriteriaPast;
 
     /// <summary>Gets the world graph the paths go through.</summary>
     public WorldGraph Graph { get; }
@@ -144,6 +146,7 @@ public sealed class WorldPathfinder
         }
 
         _actionCells = ActionCellsOf(graph);
+        _staticCriteriaPast = StaticCriteriaPastOf(graph);
     }
 
     /// <summary>Gets what teleporting from a map to a zaap's costs, in kamas.</summary>
@@ -187,6 +190,43 @@ public sealed class WorldPathfinder
         }
 
         return cells.ToFrozenDictionary(pair => pair.Key, pair => pair.Value.ToImmutableArray());
+    }
+
+    // An area every way into which, from another, requires a static criterion: the server let in a character seen there, so
+    // the criterion was met when it came (D677). A way that requires none, an NPC's way included, leaves the area out.
+    private FrozenDictionary<int, ImmutableArray<int>> StaticCriteriaPastOf(WorldGraph graph)
+    {
+        var required = new Dictionary<int, List<int>>();
+
+        void Enter(int area, IReadOnlyList<int> asked)
+        {
+            if (required.TryGetValue(area, out var kept))
+                kept.RemoveAll(id => !asked.Contains(id));
+            else
+                required[area] = [.. asked];
+        }
+
+        for (var from = 0; from < _areas.Length; from++)
+        {
+            foreach (var edge in graph.EdgesFrom(from))
+            {
+                var area = _areas[edge.To];
+
+                if (area < 0 || area == _areas[from])
+                    continue;
+
+                foreach (var transition in graph.TransitionsOf(edge))
+                    Enter(area, transition.CriterionId is WorldTransition.None ? [] : _criteria[transition.CriterionId]!.Required(StaticCriterionCode));
+            }
+        }
+
+        for (var i = 0; i < NpcWays.Count; i++)
+        {
+            if (_npcWayTo[i] is not NoVertex && _areas[_npcWayTo[i]] is >= 0 and var area)
+                Enter(area, []);
+        }
+
+        return required.Where(pair => pair.Value.Count > 0).ToFrozenDictionary(pair => pair.Key, pair => pair.Value.ToImmutableArray());
     }
 
     private static bool IsFollowed(WorldTransition transition)
@@ -363,6 +403,30 @@ public sealed class WorldPathfinder
     public ImmutableArray<int> ActionCells(long mapId)
     {
         return _actionCells.TryGetValue(mapId, out var cells) ? cells : [];
+    }
+
+    /// <summary>Gets the server's static criteria (<c>Sc</c>) a character on a map has met: those every way into the map's area from another area requires.</summary>
+    /// <param name="mapId">The map the character is on.</param>
+    /// <returns>The criteria's ids, none for a map of an area some way enters without one, or the atlas does not place.</returns>
+    /// <remarks>
+    /// Île de Nowel, area 42, is entered by one door, from Port de Madrestam, whose criterion is <c>Sc=996</c>: a character on
+    /// the island got past it, so the server let characters through when it came (D677). The graph holds no teleport, so a
+    /// zaap inside such an area is not counted as a way in.
+    /// </remarks>
+    public ImmutableArray<int> StaticCriteriaPast(long mapId)
+    {
+        return Atlas.TryGetPosition(mapId, out var position) && Atlas.TryGetSubArea(position.SubAreaId, out var subArea)
+            && _staticCriteriaPast.TryGetValue(subArea.AreaId, out var met) ? met : [];
+    }
+
+    /// <summary>Gets the server's static criteria (<c>Sc</c>) a transition requires.</summary>
+    /// <param name="transition">The transition, by index in <see cref="WorldGraph.Transitions"/>.</param>
+    /// <returns>The criteria's ids, none when its criterion requires none.</returns>
+    public IReadOnlyList<int> StaticCriteriaOf(int transition)
+    {
+        var criterionId = Graph.Transitions.Span[transition].CriterionId;
+
+        return criterionId is WorldTransition.None ? [] : _criteria[criterionId]!.Required(StaticCriterionCode);
     }
 
     /// <summary>Finds the cells a step's map is left from: where to walk before asking for the next map or using a door, or the cell to step on.</summary>

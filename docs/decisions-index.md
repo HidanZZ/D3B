@@ -1407,3 +1407,15 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The fighters' characteristics (D675)
 
 - [D675](decisions/d675-fighter-characteristics.md#d675-the-characters-characteristics-out-of-fights-and-a-monsters-grade-complete-the-fighters-where-the-fight-leaves-them-out) The character's characteristics out of fights and a monster's grade complete the fighters where the fight leaves them out (2026-12-11)
+
+## The enemies' reach (D676)
+
+- [D676](decisions/d676-enemy-reach.md#d676-an-enemys-threat-counts-its-self-buffs-its-dashes-and-teleports-toward-a-fighter-and-the-mp-it-takes-from-the-fighter-playing) An enemy's threat counts its self-buffs, its dashes and teleports toward a fighter, and the MP it takes from the fighter playing (2026-12-11)
+
+## The server's static criteria on doors (D677)
+
+- [D677](decisions/d677-static-criteria.md#d677-a-door-whose-criterion-is-the-servers-static-criterion-opens-once-a-character-was-seen-in-an-area-only-that-criterion-lets-into-within-a-week) A door whose criterion is the server's static criterion opens once a character was seen in an area only that criterion lets into, within a week (2026-12-11)
+
+## A shield's worth (D685)
+
+- [D685](decisions/d685-shield-worth.md#d685-an-allys-shield-is-worth-the-life-it-keeps-the-enemies-threat-from-taking-never-life-of-itself) An ally's shield is worth the life it keeps the enemies' threat from taking, never life of itself (2026-12-11)

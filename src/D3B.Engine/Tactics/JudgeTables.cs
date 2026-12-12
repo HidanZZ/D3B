@@ -34,11 +34,16 @@ internal sealed class JudgeTables
     private readonly double[][][] _damage;
     private readonly Dictionary<(int One, int Other, ulong Landing), double[]> _landingTurns = [];
     private readonly Dictionary<(long Id, int Cell, int MovementPoints), int[]> _cells = [];
-    private readonly Dictionary<(int One, long Target, int From, int To, int MovementPoints, int Actor), ulong> _landing = [];
+    private readonly Dictionary<(int One, long Target, int From, int To, int MovementPoints, int Actor, int RangeBonus), ulong> _landing = [];
     private readonly int[] _range;
     private readonly bool[] _mobile;
     private readonly double[] _hardest;
     private readonly double _hardestOfAll;
+    private readonly SpellLevel[][] _drainLevels;
+    private readonly double[][][] _drainedAction;
+    private readonly double[][][] _drainedMovement;
+    private readonly Dictionary<(int One, long Target, int From, int To, int MovementPoints, int Actor, int RangeBonus), ulong> _drainLanding = [];
+    private readonly Dictionary<(int One, int Other, ulong Landing), (double[] ActionPoints, double[] MovementPoints)> _drainTurns = [];
 
     /// <summary>Initializes a new instance of the <see cref="JudgeTables"/> class, from the fight as it stands when the search starts.</summary>
     /// <param name="start">The fight.</param>
@@ -68,6 +73,9 @@ internal sealed class JudgeTables
         _range = new int[_fighters.Length];
         _mobile = new bool[_fighters.Length];
         _hardest = new double[_fighters.Length];
+        _drainLevels = new SpellLevel[_fighters.Length][];
+        _drainedAction = new double[_fighters.Length][][];
+        _drainedMovement = new double[_fighters.Length][][];
 
         for (var one = 0; one < _fighters.Length; one++)
         {
@@ -77,6 +85,13 @@ internal sealed class JudgeTables
 
             if (one >= start.Fighters.Length && fighter is { MonsterId: { } monster, Grade: { } grade, SummonerId: { } summoner })
                 _summons.TryAdd((monster, grade, summoner), one);
+
+            // The levels that take AP or MP from an enemy, whatever they deal (D676): those of the enemies freeze the fighter's escape.
+            var drains = known.Where(level => Drains(_spells, actions, level)).Select(level => CastRules.Modified(level, fighter)).Take(Landings).ToArray();
+
+            _drainLevels[one] = drains;
+            _drainedAction[one] = new double[_fighters.Length][];
+            _drainedMovement[one] = new double[_fighters.Length][];
 
             _levels[one] = levels;
             _levelDamage[one] = new double[_fighters.Length][];
@@ -90,11 +105,16 @@ internal sealed class JudgeTables
                 {
                     _levelDamage[one][other] = [];
                     _damage[one][other] = [];
+                    _drainedAction[one][other] = [];
+                    _drainedMovement[one][other] = [];
 
                     continue;
                 }
 
                 Combatant[] pair = [fighter, _fighters[other]];
+
+                _drainedAction[one][other] = [.. drains.Select(level => Drained(level, fighter, _fighters[other], pair, ActionPoints))];
+                _drainedMovement[one][other] = [.. drains.Select(level => Drained(level, fighter, _fighters[other], pair, MovementPoints))];
 
                 _levelDamage[one][other] = [.. levels.Select(level => Damage(level, fighter, _fighters[other], pair))];
                 _damage[one][other] = BestTurns(levels, _levelDamage[one][other], All(levels.Length));
@@ -164,16 +184,47 @@ internal sealed class JudgeTables
     /// <returns>A bit for each spell that lands.</returns>
     public ulong Lands(ImaginedFight fight, Combatant attacker, int one, Combatant target, int movementPoints)
     {
-        // Which of the attacker's damaging spells land on the target from a cell it walks to: within range, and in sight for
-        // a level that tests it. The attacker leaves its cell; the fighter playing's stands where the fight has it.
-        var levels = _levels[one];
+        return Lands(fight, attacker, one, _levels[one], target, movementPoints, _landing);
+    }
+
+    /// <summary>Gets the AP and MP an attacker may take from a target in a turn, from a cell it walks to, with the levels that land there (D676).</summary>
+    /// <param name="fight">The fight.</param>
+    /// <param name="attacker">The attacker, as the search left it.</param>
+    /// <param name="one">The attacker's place in the tables.</param>
+    /// <param name="target">The target.</param>
+    /// <param name="other">The target's place in the tables.</param>
+    /// <param name="movementPoints">The MP the attacker walks with.</param>
+    /// <param name="actionPoints">The AP the attacker casts with.</param>
+    /// <returns>The AP and the MP, each the most its AP afford, at the middle of the rolls.</returns>
+    public (double ActionPoints, double MovementPoints) Drained(ImaginedFight fight, Combatant attacker, int one, Combatant target, int other, int movementPoints, int actionPoints)
+    {
+        if (_drainLevels[one].Length is 0 || _drainedAction[one][other].Length is 0)
+            return (0, 0);
+
+        var landing = Lands(fight, attacker, one, _drainLevels[one], target, movementPoints, _drainLanding);
+
+        if (landing is 0)
+            return (0, 0);
+
+        if (!_drainTurns.TryGetValue((one, other, landing), out var turns))
+            _drainTurns[(one, other, landing)] = turns = (BestTurns(_drainLevels[one], _drainedAction[one][other], landing), BestTurns(_drainLevels[one], _drainedMovement[one][other], landing));
+
+        var points = Math.Clamp(actionPoints, 0, MostPoints);
+
+        return (turns.ActionPoints[points], turns.MovementPoints[points]);
+    }
+
+    private ulong Lands(ImaginedFight fight, Combatant attacker, int one, SpellLevel[] levels, Combatant target, int movementPoints, Dictionary<(int One, long Target, int From, int To, int MovementPoints, int Actor, int RangeBonus), ulong> cache)
+    {
+        // Which of the attacker's levels land on the target from a cell it walks to: within range, and in sight for a level
+        // that tests it. The attacker leaves its cell; the fighter playing's stands where the fight has it.
         var actorCell = fight.Find(_actorId)?.Cell ?? Combatant.NoCell;
-        var key = (one, target.Id, attacker.Cell, target.Cell, movementPoints, actorCell);
+        var key = (one, target.Id, attacker.Cell, target.Cell, movementPoints, actorCell, attacker.RangeBonus);
 
         if (levels.Length is 0 || attacker.Cell is Combatant.NoCell || target.Cell is Combatant.NoCell)
             return 0;
 
-        if (_landing.TryGetValue(key, out var landing))
+        if (cache.TryGetValue(key, out var landing))
             return landing;
 
         var cells = CellsOf(fight, attacker, one, movementPoints);
@@ -200,7 +251,7 @@ internal sealed class JudgeTables
             }
         }
 
-        _landing[key] = landing;
+        cache[key] = landing;
 
         return landing;
     }
@@ -335,6 +386,32 @@ internal sealed class JudgeTables
             _changedTurns[(one, other, attackerSignature, targetSignature, landing)] = turns = BestTurns(_levels[one], damages, landing);
 
         return turns;
+    }
+
+    private double Drained(in SpellLevel level, Combatant caster, Combatant target, Combatant[] pair, int characteristic)
+    {
+        // The AP or MP a cast takes, at the middle of its roll, a dodge left out: the enemies' blows are feared at their worst.
+        var total = 0.0;
+
+        foreach (var effect in _spells.EffectsOf(level))
+        {
+            var action = _actions.Of(effect.EffectId);
+
+            if (action.Kind is not EffectKind.Deboost || action.Characteristic != characteristic || (effect.Properties & SpellEffectProperties.ForClientOnly) is not 0)
+                continue;
+
+            var selected = _rules.MaskOf(effect).Selects(caster, target, pair);
+
+            if (selected is CriterionAnswer.False)
+                continue;
+
+            var roll = EffectFormulas.Roll(effect);
+            var middle = (roll.Min + roll.Max) / 2.0;
+
+            total += selected is CriterionAnswer.True ? middle : middle / 2;
+        }
+
+        return total;
     }
 
     private static double Damage(ReadOnlySpan<SpellEffect> effects, EffectActions actions, CastRules rules, in SpellLevel level, Combatant caster, Combatant target, Combatant[] pair, bool critical, int? weaponBonus)

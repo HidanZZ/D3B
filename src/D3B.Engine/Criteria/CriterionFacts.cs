@@ -35,6 +35,13 @@ public sealed record CriterionFacts
     /// </remarks>
     public int? Cell { get; init; }
 
+    /// <summary>Gets the server's static criteria (<c>Sc</c>) known met, by id: the server alone answers them, so one absent is not known.</summary>
+    /// <remarks>
+    /// The client counts every one as met and leaves the server to refuse (<c>StaticCriterionCriterion</c>, D677): a bot learns
+    /// one met from where its characters were seen, and never one failed.
+    /// </remarks>
+    public IReadOnlySet<int>? StaticCriteria { get; init; }
+
     /// <summary>Gets the states a fighter is in, which a spell level's criterion asks of its caster (<c>HS</c>).</summary>
     public IReadOnlyCollection<int>? States { get; init; }
 }

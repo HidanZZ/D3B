@@ -135,4 +135,30 @@ public sealed class CriterionTests
         Assert.Equal(CriterionAnswer.True, Answer("HS!7", new CriterionFacts { States = [] }));
         Assert.Equal(CriterionAnswer.Unknown, Answer("HS!7", new CriterionFacts()));
     }
+
+    [Fact]
+    public void AStaticCriterionIsMetOnlyWhenKnownMet()
+    {
+        var met = new CriterionFacts { StaticCriteria = new HashSet<int> { 996 } };
+
+        Assert.Equal(CriterionAnswer.True, Answer("Sc=996", met));
+        Assert.Equal(CriterionAnswer.False, Answer("Sc!996", met));
+
+        // The server alone answers one: not known met, it may as well have failed.
+        Assert.Equal(CriterionAnswer.Unknown, Answer("Sc=979", met));
+        Assert.Equal(CriterionAnswer.Unknown, Answer("Sc!979", met));
+        Assert.Equal(CriterionAnswer.Unknown, Answer("Sc=996", new CriterionFacts()));
+    }
+
+    [Theory]
+    [InlineData("Sc=996", "996")]
+    [InlineData("Sc=3511&(HA=793|HA=794)&HA=793", "3511")]
+    [InlineData("(SC!3&Sc=959&Sc!628)&(SC!3&Sc=959&Sc!628)", "959")]
+    [InlineData("(Sc=991|Sc=992)&OA=413", "")]
+    [InlineData("[413]Sc=996", "")]
+    [InlineData("PL>49", "")]
+    public void TheValuesACriterionRequiresAreThoseOfItsConditionsJoinedByAnd(string text, string required)
+    {
+        Assert.Equal(required, string.Join(",", Criterion.Parse(text).Required("Sc")));
+    }
 }

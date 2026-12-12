@@ -62,6 +62,9 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
     /// <summary>Gets every fight's loot of the bots, which each records into as its fight ends, the host's own when it gives one (D624).</summary>
     public LootHistory Loot { get; init; } = new();
 
+    /// <summary>Gets the server's static criteria the bots were seen past, which every map they enter teaches and their journeys answer on, the host's own when it gives one (D677).</summary>
+    public StaticCriteria StaticCriteria { get; init; } = new();
+
     /// <summary>Gets or sets how long every bot's behaviors wait: set, the next wait of each bot reads it, those running included (D151).</summary>
     public BotDelays Delays
     {
@@ -213,6 +216,7 @@ public sealed class Bots : IGameObserver, IAsyncDisposable
                 bot.Gate = gate;
                 bot.Mates = _mates;
                 bot.Loot = Loot;
+                bot.StaticCriteria = StaticCriteria;
                 bot.Team = new GroupFight(bot, Groups, this);
                 bot.Bank = new GroupBank(bot, Groups, gate, _tables);
                 _bots[key] = bot;

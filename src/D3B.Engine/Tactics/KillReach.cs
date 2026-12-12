@@ -5,13 +5,16 @@ using D3B.Engine.Criteria;
 using D3B.Engine.Effects;
 using D3B.Engine.Fights;
 using D3B.Engine.Maps;
+using static D3B.Engine.Tactics.JudgeTurns;
 
 namespace D3B.Engine.Tactics;
 
 /// <summary>
 /// The chance the enemies kill a fighter of the side playing outright before it plays again (D652): with a spell that kills
 /// whatever the life left, cast from a cell they walk to, after a pull that brings the fighter to them, or by a summon they
-/// bring beside it, which plays right after its summoner.
+/// bring beside it, which plays right after its summoner. It also gives where each enemy may stand ready to strike, which the
+/// threat reads too (D676): once it raised its own MP, AP or range, then walked, pulled the fighter, dashed to it or
+/// teleported beside it, with the AP and MP it has left.
 /// </summary>
 /// <remarks>
 /// The four deaths of the owner's captures came at 87 to 96 % of the character's life, where the threat, in life, saw
@@ -30,6 +33,12 @@ internal sealed class KillReach
     // The zones of the pack's kills about a cell reach 2 cells; one wider is searched no further.
     private const int MostZone = 3;
 
+    // The most ways an enemy readies itself before it walks: as it stands, and its self-buffs cast alone or together (D676).
+    private const int MostReadied = 4;
+
+
+    private static readonly (int X, int Y)[] _beside = [(1, 0), (-1, 0), (0, 1), (0, -1)];
+
     private readonly SpellCatalog _spells;
     private readonly EffectActions _actions;
     private readonly CastRules _rules;
@@ -40,7 +49,8 @@ internal sealed class KillReach
     private readonly Dictionary<long, List<Foreseen>> _summons = [];
     private readonly Dictionary<long, double> _menace = [];
     private readonly Dictionary<Key, double> _chances = [];
-    private readonly Dictionary<Key, List<Pulled>> _pulled = [];
+    private readonly Dictionary<Key, List<Moved>> _moved = [];
+    private readonly Dictionary<(long Id, int Cell, int ActionPoints, int MovementPoints, int RangeBonus), List<Combatant>> _boosted = [];
     private readonly Dictionary<Key, List<int>> _placements = [];
     private readonly List<(Combatant Fighter, CriterionAnswer Selected)> _reached = [];
 
@@ -100,7 +110,7 @@ internal sealed class KillReach
         }
     }
 
-    /// <summary>Gets whether no enemy kills outright, pulls or summons one that does.</summary>
+    /// <summary>Gets whether no enemy kills outright, readies itself, moves to a fighter or moves it, or summons one that kills.</summary>
     public bool IsEmpty => _arsenals.Count is 0 && _summons.Count is 0;
 
     /// <summary>Gets how much an enemy menaces the fighter the side playing protects with a kill: 1 for one that casts it, the chance it summons one that does for a summoner.</summary>
@@ -129,7 +139,7 @@ internal sealed class KillReach
                 continue;
 
             if (_arsenals.TryGetValue(enemy.Id, out var arsenal) && arsenal.Kills.Length > 0)
-                spared *= 1 - Cached(fight, enemy, ally, 0, () => Reach(fight, enemy, ally, arsenal, pulls: true));
+                spared *= 1 - Cached(fight, enemy, ally, 0, () => Reach(fight, enemy, ally, arsenal, moves: true));
 
             if (_summons.TryGetValue(enemy.Id, out var foreseen))
                 spared *= 1 - Cached(fight, enemy, ally, 1, () => Summoned(fight, enemy, ally, foreseen));
@@ -141,46 +151,133 @@ internal sealed class KillReach
         return 1 - spared;
     }
 
-    /// <summary>Gets the fights once an enemy pulled a fighter, from each cell it walks to: where both stand then, and what the enemy has left to strike with.</summary>
+    /// <summary>
+    /// Gets the fights once an enemy readied itself to strike a fighter (D676): its self-buffs that raise its AP, MP or range
+    /// cast, alone or together; then, from each cell it walks to, the fighter pulled, or the enemy dashed to it or teleported
+    /// beside it. Each holds where both stand then and what the enemy has left to strike with, its AP spent on the casts.
+    /// </summary>
     /// <param name="fight">The fight as the fighter playing's turn ends.</param>
     /// <param name="enemy">The enemy.</param>
-    /// <param name="ally">The fighter it pulls.</param>
-    /// <returns>The fights, none for an enemy that pulls nobody.</returns>
-    public IReadOnlyList<Pulled> Pulls(ImaginedFight fight, Combatant enemy, Combatant ally)
+    /// <param name="ally">The fighter it strikes.</param>
+    /// <returns>The fights, none for an enemy that neither readies itself nor moves anyone.</returns>
+    public IReadOnlyList<Moved> Moves(ImaginedFight fight, Combatant enemy, Combatant ally)
     {
-        if (_imagination is null || !_arsenals.TryGetValue(enemy.Id, out var arsenal) || arsenal.Pulls.Length is 0 || ally.Cell is Combatant.NoCell)
+        return _arsenals.TryGetValue(enemy.Id, out var arsenal) ? Moves(fight, enemy, ally, arsenal) : [];
+    }
+
+    private List<Moved> Moves(ImaginedFight fight, Combatant enemy, Combatant ally, Arsenal arsenal)
+    {
+        if (_imagination is null || !arsenal.Readies || ally.Cell is Combatant.NoCell || enemy.Cell is Combatant.NoCell)
             return [];
 
         var key = KeyOf(fight, enemy, ally, 2);
 
-        if (_pulled.TryGetValue(key, out var pulled))
-            return pulled;
+        if (_moved.TryGetValue(key, out var moved))
+            return moved;
 
-        _pulled[key] = pulled = [];
+        _moved[key] = moved = [];
 
-        foreach (var (cell, left) in Cells(fight, enemy))
+        var start = fight with { ActorId = enemy.Id, History = CastHistory.Empty };
+
+        foreach (var ready in Boosted(start, enemy, arsenal).Prepend(enemy))
         {
-            var moved = enemy with { Cell = cell, MovementPoints = left.MovementPoints, ActionPoints = left.ActionPoints };
-            var there = fight.With(moved) with { ActorId = enemy.Id, History = CastHistory.Empty };
+            var there = ReferenceEquals(ready, enemy) ? start : start.With(ready);
 
-            foreach (var level in arsenal.Pulls)
+            if (!ReferenceEquals(ready, enemy))
+                moved.Add(new Moved(there, ready, ally));
+
+            // A move reaches the fighter only from a cell within its range: from farther, none is tried.
+            if (arsenal.MoveRange < 0 || MapGeometry.Distance(ready.Cell, ally.Cell) > (Mobile(ready) ? Math.Max(0, ready.MovementPoints) : 0) + arsenal.MoveRange + Math.Max(0, ready.RangeBonus) + 1)
+                continue;
+
+            foreach (var (cell, left) in Cells(there, ready))
             {
-                var cast = _rules.Cast(level, there.Fighters, moved);
+                var stepped = ready with { Cell = cell, MovementPoints = left.MovementPoints, ActionPoints = left.ActionPoints };
+                var at = there.With(stepped);
 
-                if (moved.ActionPoints < cast.ApCost || !SpellRange.Reaches(cast, moved.RangeBonus, cell, ally.Cell)
-                    || _rules.Check(there.Map, there.Fighters, there.Marks, moved, level, ally.Cell, CastHistory.Empty, fight.Round + 1) is not CastRefusal.None)
+                foreach (var level in arsenal.Pulls)
+                    Displace(at, stepped, level, ally.Cell, ally, moved);
+
+                foreach (var level in arsenal.Dashes)
+                    Displace(at, stepped, level, ally.Cell, ally, moved);
+
+                if (arsenal.Teleports.Length is 0)
+                    continue;
+
+                // A teleport lands the enemy beside the fighter, on a free cell about it.
+                var point = MapGeometry.PointOf(ally.Cell);
+
+                foreach (var (dx, dy) in _beside)
+                {
+                    if (!MapGeometry.TryGetCell(new MapPoint(point.X + dx, point.Y + dy), out var beside) || !at.Map.IsWalkable(beside) || at.On(beside) is not null)
+                        continue;
+
+                    foreach (var level in arsenal.Teleports)
+                        Displace(at, stepped, level, beside, ally, moved);
+                }
+            }
+        }
+
+        return moved;
+    }
+
+    private void Displace(ImaginedFight there, Combatant caster, SpellLevel level, int cell, Combatant ally, List<Moved> moved)
+    {
+        var cast = _rules.Cast(level, there.Fighters, caster);
+
+        if (caster.ActionPoints < cast.ApCost || !SpellRange.Reaches(cast, caster.RangeBonus, caster.Cell, cell)
+            || _rules.Check(there.Map, there.Fighters, there.Marks, caster, level, cell, CastHistory.Empty, there.Round + 1) is not CastRefusal.None)
+        {
+            return;
+        }
+
+        var after = _imagination!.Cast(there, level, cell);
+
+        // The fighter may die of the cast that moves it: the threat then takes its whole life, a kill outright nothing more.
+        if (after.Find(ally.Id) is { } target && after.Find(caster.Id) is { IsAlive: true } mover && (target.Cell != ally.Cell || mover.Cell != caster.Cell))
+            moved.Add(new Moved(after, mover, target));
+    }
+
+    private List<Combatant> Boosted(ImaginedFight start, Combatant enemy, Arsenal arsenal)
+    {
+        // A self-buff lands on its caster alone, the same wherever the others stand: reckoned once for where the enemy stands
+        // with its points, the combinations it affords in a turn kept while each raises its MP, AP or range.
+        if (arsenal.Boosts.Length is 0)
+            return [];
+
+        var key = (enemy.Id, enemy.Cell, enemy.ActionPoints, enemy.MovementPoints, enemy.RangeBonus);
+
+        if (_boosted.TryGetValue(key, out var boosted))
+            return boosted;
+
+        _boosted[key] = boosted = [];
+
+        List<Combatant> readied = [enemy];
+
+        foreach (var level in arsenal.Boosts)
+        {
+            var count = readied.Count;
+
+            for (var index = 0; index < count && readied.Count < MostReadied; index++)
+            {
+                var from = readied[index];
+                var there = ReferenceEquals(from, enemy) ? start : start.With(from);
+
+                if (from.ActionPoints < _rules.Cast(level, there.Fighters, from).ApCost
+                    || _rules.Check(there.Map, there.Fighters, there.Marks, from, level, from.Cell, CastHistory.Empty, there.Round + 1) is not CastRefusal.None
+                    || _imagination!.Cast(there, level, from.Cell).Find(enemy.Id) is not { IsAlive: true } after)
                 {
                     continue;
                 }
 
-                var after = _imagination.Cast(there, level, ally.Cell);
-
-                if (after.Find(ally.Id) is { IsAlive: true } target && target.Cell != ally.Cell && after.Find(enemy.Id) is { IsAlive: true } caster)
-                    pulled.Add(new Pulled(after, caster, target));
+                if (after.MovementPoints > from.MovementPoints || after.ActionPoints > from.ActionPoints || after.RangeBonus > from.RangeBonus)
+                    readied.Add(after);
             }
         }
 
-        return pulled;
+        boosted.AddRange(readied.Skip(1));
+
+        return boosted;
     }
 
     /// <summary>Gets the summons an enemy may bring next turn, each with the chance it comes.</summary>
@@ -249,23 +346,42 @@ internal sealed class KillReach
         var kills = new List<SpellLevel>();
         var zones = new List<int>();
         var pulls = new List<SpellLevel>();
+        var dashes = new List<SpellLevel>();
+        var teleports = new List<SpellLevel>();
+        var boosts = new List<SpellLevel>();
 
         foreach (var level in levels)
         {
             var zone = -1;
-            var pulling = false;
+            bool pulling = false, dashing = false, teleporting = false, boosting = false;
 
             foreach (var effect in _spells.EffectsOf(level))
             {
                 if (effect.Delay is not 0 || (effect.Properties & SpellEffectProperties.ForClientOnly) is not 0 || _spells.TriggersOf(effect) != AtOnce)
                     continue;
 
-                var kind = _actions.Of(effect.EffectId).Kind;
+                var action = _actions.Of(effect.EffectId);
 
-                if (kind is EffectKind.Kill)
-                    zone = Math.Max(zone, Math.Min(MostZone, (int)effect.Zone.Size));
-                else if (kind is EffectKind.Pull)
-                    pulling = true;
+                switch (action.Kind)
+                {
+                    case EffectKind.Kill:
+                        zone = Math.Max(zone, Math.Min(MostZone, (int)effect.Zone.Size));
+                        break;
+                    case EffectKind.Pull:
+                        pulling = true;
+                        break;
+                    case EffectKind.CasterPulled:
+                        dashing = true;
+                        break;
+                    case EffectKind.Teleport:
+                        teleporting = true;
+                        break;
+
+                    // Whether it lands on its caster the imagined cast tells (Boosted).
+                    case EffectKind.Boost when action.Characteristic is ActionPoints or MovementPoints or RangeBonus:
+                        boosting = true;
+                        break;
+                }
             }
 
             if (zone >= 0)
@@ -276,9 +392,18 @@ internal sealed class KillReach
 
             if (pulling)
                 pulls.Add(level);
+
+            if (dashing)
+                dashes.Add(level);
+
+            if (teleporting)
+                teleports.Add(level);
+
+            if (boosting)
+                boosts.Add(level);
         }
 
-        if (kills.Count is 0 && pulls.Count is 0)
+        if (kills.Count is 0 && pulls.Count is 0 && dashes.Count is 0 && teleports.Count is 0 && boosts.Count is 0)
             return null;
 
         var reach = 0;
@@ -286,7 +411,9 @@ internal sealed class KillReach
         for (var index = 0; index < kills.Count; index++)
             reach = Math.Max(reach, kills[index].Range + zones[index]);
 
-        return new Arsenal([.. kills], [.. zones], [.. pulls], reach);
+        var moveRange = pulls.Concat(dashes).Concat(teleports).Select(level => (int)level.Range).DefaultIfEmpty(-1).Max();
+
+        return new Arsenal([.. kills], [.. zones], [.. pulls], reach) { Dashes = [.. dashes], Teleports = [.. teleports], Boosts = [.. boosts], MoveRange = moveRange };
     }
 
     private bool Selects(Arsenal arsenal, Combatant caster, Combatant target, IReadOnlyCollection<Combatant> fighters)
@@ -321,7 +448,7 @@ internal sealed class KillReach
         return _moves.Reachable(fight.Map, fight.Fighters, enemy);
     }
 
-    private double Reach(ImaginedFight fight, Combatant enemy, Combatant ally, Arsenal arsenal, bool pulls)
+    private double Reach(ImaginedFight fight, Combatant enemy, Combatant ally, Arsenal arsenal, bool moves)
     {
         var walk = Mobile(enemy) ? Math.Max(0, enemy.MovementPoints) : 0;
         var reach = arsenal.Reach + Math.Max(0, enemy.RangeBonus);
@@ -347,13 +474,16 @@ internal sealed class KillReach
             }
         }
 
-        if (!pulls || arsenal.Kills.Length is 0)
+        if (!moves || arsenal.Kills.Length is 0)
             return best;
 
-        // Pulled, the fighter is struck from where the enemy stands, with what it has left (D652).
-        foreach (var pulled in Pulls(fight, enemy, ally))
+        // Readied, pulled or moved to, the fighter is struck from where the enemy stands, with what it has left (D652, D676).
+        foreach (var moved in Moves(fight, enemy, ally, arsenal))
         {
-            best = Math.Max(best, Reach(pulled.Fight, pulled.Caster, pulled.Target, arsenal, pulls: false));
+            if (!moved.Target.IsAlive)
+                continue;
+
+            best = Math.Max(best, Reach(moved.Fight, moved.Caster, moved.Target, arsenal, moves: false));
 
             if (best >= 1)
                 return 1;
@@ -443,7 +573,7 @@ internal sealed class KillReach
                     var placed = one.Summon with { Cell = cell };
                     var with = fight with { Fighters = fight.Fighters.Add(placed) };
 
-                    worst = Math.Max(worst, Reach(with, placed, ally, one.Arsenal, pulls: one.Arsenal.Pulls.Length > 0));
+                    worst = Math.Max(worst, Reach(with, placed, ally, one.Arsenal, moves: one.Arsenal.Readies));
 
                     if (worst >= 1)
                         break;
@@ -458,25 +588,41 @@ internal sealed class KillReach
         return best;
     }
 
-    /// <summary>A fight once an enemy pulled a fighter.</summary>
+    /// <summary>A fight once an enemy readied itself to strike a fighter: buffed itself, pulled the fighter, dashed to it or teleported beside it (D676).</summary>
     /// <param name="Fight">The fight.</param>
     /// <param name="Caster">The enemy, where it stands with what it has left.</param>
-    /// <param name="Target">The fighter, where it was pulled.</param>
-    internal readonly record struct Pulled(ImaginedFight Fight, Combatant Caster, Combatant Target);
+    /// <param name="Target">The fighter, where it stands then, with what the casts took from it.</param>
+    internal readonly record struct Moved(ImaginedFight Fight, Combatant Caster, Combatant Target);
 
     /// <summary>A summon an enemy may bring next turn.</summary>
     /// <param name="Spell">The level that brings it.</param>
     /// <param name="Summon">The summon, on no cell.</param>
-    /// <param name="Arsenal">What it kills and pulls with.</param>
+    /// <param name="Arsenal">What it kills, readies itself and moves with.</param>
     /// <param name="Chance">The chance the level brings it.</param>
     internal sealed record Foreseen(SpellLevel Spell, Combatant Summon, Arsenal Arsenal, double Chance);
 
-    /// <summary>The levels of a fighter that kill outright, with their zones' sizes, and those that pull.</summary>
+    /// <summary>The levels of a fighter that kill outright, with their zones' sizes, and those that ready it to strike: pulls, dashes, teleports and self-buffs.</summary>
     /// <param name="Kills">The levels that kill.</param>
     /// <param name="Zones">Each kill's zone size about its cell.</param>
     /// <param name="Pulls">The levels that pull.</param>
     /// <param name="Reach">The farthest a kill reaches from its caster's cell: its range and its zone.</param>
-    internal sealed record Arsenal(ImmutableArray<SpellLevel> Kills, ImmutableArray<int> Zones, ImmutableArray<SpellLevel> Pulls, int Reach);
+    internal sealed record Arsenal(ImmutableArray<SpellLevel> Kills, ImmutableArray<int> Zones, ImmutableArray<SpellLevel> Pulls, int Reach)
+    {
+        /// <summary>Gets the levels that move their caster towards the fighter reached, stopping beside it (1042).</summary>
+        public ImmutableArray<SpellLevel> Dashes { get; init; } = [];
+
+        /// <summary>Gets the levels that teleport their caster onto the cell cast on (4).</summary>
+        public ImmutableArray<SpellLevel> Teleports { get; init; } = [];
+
+        /// <summary>Gets the levels that may raise their caster's AP, MP or range at once (111, 128, 136 and the like).</summary>
+        public ImmutableArray<SpellLevel> Boosts { get; init; } = [];
+
+        /// <summary>Gets the farthest a pull, a dash or a teleport is cast, -1 for none.</summary>
+        public int MoveRange { get; init; } = -1;
+
+        /// <summary>Gets whether the fighter readies itself or moves anyone before it strikes.</summary>
+        public bool Readies => MoveRange >= 0 || Boosts.Length > 0;
+    }
 
     private readonly record struct Key(long EnemyId, int EnemyCell, int ActionPoints, int MovementPoints, long AllyId, int AllyCell, int Layout, int Kind);
 }

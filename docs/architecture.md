@@ -175,7 +175,10 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   through an NPC's dialog measured in game (`NpcWays.Measured`), Incarnam's portal and the boat to Sarakech (D266), which
   `Bots` gives it. A journey from the
   character's haven bag leaves it first. An activity may end a journey on a map it reaches where it has work, its
-  information received (D259). The criteria are answered on the state (`WorldTravel.FactsOf`), and teleports
+  information received (D259). The criteria are answered on the state (`WorldTravel.FactsOf`), and the server's static
+  criteria (`Sc`) on those the host's characters were seen past within a week (`StaticCriteria`, kept in the database, D677):
+  each bot teaches it as it enters a map of an area every way into which requires one, once a journey built the world's
+  paths, and a door the server refuses forgets what it requires. Teleports
   on the zaaps it knows and the kamas it carries (`WorldTravel.RulesOf`, D83), none when the running activity takes no zaap
   (`BotActivity.UsesTeleports`, the profile's `UseZaaps`, D436). A teleport counts as as many map changes as
   the running activity says (`BotActivity.TeleportChanges`, `WorldPathRules.TeleportChanges`), so that a zaap is taken only
@@ -1418,6 +1421,9 @@ cells in session 9f3 (D275); the NPCs and their dialogs in session 7d3b (D383).
 - **The fights' loot** (`LootRecorder`, D624): `Loots`, one row a fight of a character, its end, map, monsters, items,
   duration and prospecting, read back into `LootHistory` before the host starts and written as the bots record them.
   Migration `CraftAndFarming`.
+- **The server's static criteria met** (`StaticCriterionRecorder`, D677): `StaticCriteria`, one row a criterion, when a
+  character was last seen past it, read back into `StaticCriteria` before the host starts, written as the bots see it and
+  deleted when a door that requires it is refused. Migration `StaticCriteria`.
 - **Runs** (`RunRecorder`, `RunBook`, D146): each activity's run, its character, profile, times and outcome, the items it
   brought, the experience its character gained in its professions, its banks and the fights that cut it, and the fights its
   character won and lost, its deaths and the experience and kamas they gave (D505, migration `FightFigures`); the recorder looks at the bots every 5 s and
@@ -1587,7 +1593,8 @@ Pure logic with no I/O, in `D3B.Engine`, which references `D3B.Data` for the cel
   moveZone 1, a step changes floor by 10 at most but along a stair (D86). `CellPath` gives the turning points a request
   names. Nothing is kept between calls.
 - `Criterion`, in `D3B.Engine.Criteria`: a criterion of the client's, read once into a tree and answered on three values
-  from `CriterionFacts`, what the bot knows; a code it does not know is unknown.
+  from `CriterionFacts`, what the bot knows; a code it does not know is unknown. `Required` gives the values a code's
+  conditions must have for it to be met, such as a door's `Sc=996` (D677).
 - `WorldInsides`, in `D3B.Engine.World`: the maps a map's doors lead into at its coordinates on no world map, such as a
   bank's insides (D79).
 - `WorldPathfinder`, in `D3B.Engine.World`: Dijkstra's over the world graph's vertices, a zone of a map each, through
@@ -1600,7 +1607,8 @@ Pure logic with no I/O, in `D3B.Engine`, which references `D3B.Data` for the cel
   index (`WorldStep.IsNpcWay`), a way refused left out (`WorldPathRules.NoNpcWays`, D253). A subscribed character
   also teleports, from every map the server lets it teleport from and has not refused a teleport from, to the
   zaap of every map it knows one on whose cost it carries (`TeleportCost`), one change like the others (D83). It gives
-  the cells each map is left from (`ExitCells`), a door's around its element. Built once per pack and shared; a search
+  the cells each map is left from (`ExitCells`), a door's around its element, and the server's static criteria a character
+  on a map got past, those every way into its area requires (`StaticCriteriaPast`, D677). Built once per pack and shared; a search
   keeps its state in its own arrays, and takes under 0.7 ms (measured with BenchmarkDotNet, dropped in D400). A vertex of a
   sub-area or a map the rules avoid (`WorldPathRules.AvoidedSubAreas`, `AvoidedMaps`) costs 100,000 more to enter, over any path
   entering none: the search crosses the fewest of them first, then makes the fewest changes, and none becomes unreachable (D599).
@@ -1655,7 +1663,7 @@ Pure logic with no I/O, in `D3B.Engine`, which references `D3B.Data` for the cel
     every blow after it, held by its spell so that a dispel takes it back (D496), a share with no rounds of its own as Saoul's too (D503), and one moving its caster towards or away from the fighter it reaches (1042, 1041) slides the
     caster as that fighter would pull or push it, a caster stopped short taking the push damage of its own level (D491).
   - `FightJudge`: an imagined fight's worth for the side playing, in life: allies' life concave and a quarter as steep above
-    60% of its most (`TacticWeights.Comfort`, D407), and what the side's own casts took from its other fighters again
+    60% of its most (`TacticWeights.Comfort`, D407), an ally's shield worth only the life it keeps the threat from taking, never life of itself (D685), and what the side's own casts took from its other fighters again
     (`ImaginedFight.StruckBySide`, `TacticWeights.AlliesStruck`, D485), enemies' weighed by how hard they hit; the enemies' threat and the next turn's approach with the spells that land, from a cell walked to, in
     range and in sight (D208), bounded by a kill, each cell nearer an enemy no spell reaches yet counting a little, within
     the spells' range and MP too (D472); the fighters read as the search left them, states that prevent casting
@@ -1676,7 +1684,9 @@ Pure logic with no I/O, in `D3B.Engine`, which references `D3B.Data` for the cel
   - `KillReach` (D652), owned by `FightJudge`: the chance the enemies kill a fighter of the side playing outright before
     it plays again, from the pack's immediate effects of kind `Kill` cast from every cell an enemy walks to, after a pull
     `Imagination` plays from there, or by a summon an enemy's level may bring on a free cell in its range, weighed by its
-    chance; a pull extends the damage threat too, and a foreseen summon's blows count at once (`FightJudge`). At
+    chance; a pull extends the damage threat too, and a foreseen summon's blows count at once (`FightJudge`). An enemy may
+    first raise its own MP, AP or range, then dash to the fighter or teleport beside it (`KillReach.Moves`, D676); the AP
+    and MP it takes from the fighter playing shorten its next turn and raise the threat on it (`FightJudge.Freeze`). At
     `FightJudge.LethalChance` or more on the protected fighter, an end costs more than any fight is worth, in the search,
     after the reply and in the placement; `TurnPlan.KillChance` gives the chance where the plan ends.
   - `ForgelanceLance`: a rule the pack does not hold, measured on the captures, and the AI's only one naming a breed's

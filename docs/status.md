@@ -167,6 +167,19 @@ As of 2026-12-11, after D656 (main's 1.5.3 merged: main's D615 and D616 keep the
   12-11 captures the placement's error on a cast's damage went from 87 % to 5.9 % for the character and from 77 % to 14 % for
   the monsters, and the odds judged at the placement no longer find 1,143 fights of 1,145 risky, which had them played with
   `TacticWeights.Prudent` and no challenge. The turns did not change: the fight's start gives every characteristic.
+- **The enemies' reach** (D676): the threat and the kill chance count an enemy's self-buffs of MP, AP or range, its dashes
+  (1042) and teleports (4) toward a fighter, and the AP and MP it takes from the fighter playing. In the 12-11 loss, the turn
+  now ends out of the Glutin malfaisant's reach. On the noel 110 capture the threat foreseen went from 21 % short to 8 % over
+  the life lost, and the plans deal 7 % less damage.
+- **The server's static criteria on doors** (D677): `Sc` is the client's `StaticCriterionCriterion`, which it counts as met,
+  the server alone answering it; no message lists them. A door that requires one opens for a week once a character of the
+  host was seen in an area every way into which requires it, such as Île de Nowel's `Sc=996` or Vulkania's `Sc=979`, and
+  closes as soon as the server refuses it. Kept in the database (`StaticCriteria`). From Bonta's zaap, the way to the
+  island now crosses Port de Madrestam's door, so the zone fight goes back after a loss.
+- **A shield's worth** (D685): the judge counted an ally's shield as life, so that at full life the AI shielded itself
+  instead of finishing the fight. A shield is now worth only the life it keeps the enemies' threat from taking, and nothing
+  once they replied. Replayed on the Forgelance's 12-11 captures: noel 110, 163 turns with a shield or heal to 11, 22
+  rounds lost to 3, the turns that end the fight 328 to 365 of 370; the zone, 17 turns to 2, 6 rounds lost to 0.
 - **A dungeon left before its boss** (D635, D645): a dungeon profile's « Don't fight the boss » wins every room but the
   boss's, told by the boss in its group, then leaves by the game's leave-dungeon request, as the map bar's button does, to the
   dungeon's door; the run counted and noted in the journal, the next starting there; each follower sends its own; no item
@@ -248,9 +261,16 @@ As of 2026-12-11, after D656 (main's 1.5.3 merged: main's D615 and D616 keep the
   in game: the gap from the client's acknowledgement to the next cast near 0.3 s, never under it, and the readiness 0.3 s
   after the last toggle when the character keeps its cell. The first turn's placement: turn it on only for a bench
   showing fewer rounds.
+- The enemies' reach (D676): replayed on the captures, not seen in game. The weight of a fighter frozen by MP taken (0.5)
+  is not fitted.
+- The server's static criteria (D677): read in the client and tested on the graph, not seen in game. To look at in game:
+  the zone fight on Île de Nowel going back by Port de Madrestam's door after a loss; what the server answers at the door
+  once the season ends.
 - The fighters' characteristics (D675): replayed on the captures, not seen in game. To look at in game: the log's « prudent
   False » as a fight starts, and the turns to win near the fight's real length. An allied player's and a companion's stay
   unknown until the fight starts.
+- A shield's worth (D685): replayed on the captures, not seen in game. To look at in game: no Phalange at full life, the
+  fights of noel 110 near 2 rounds, and the shields still cast when the character's life is low.
 - The 3.8 gameplay (D608): read in the client's code and data only, client 3.8.2.5 never fought nor captured. To see in game:
   a monster's relative zone (Broyage, Fouettage, Dard d'Ivoire) striking the cells foreseen, cast along an axis, a
   diagonal and off both; a Bellaphone played by the AI, its lineage's spell at the grade the server lists and its Bellaura
@@ -755,7 +775,7 @@ The measure in game is worth a session of its own before 7e grows the code furth
 
 ## Open questions
 
-Q5 (the fight formulas left: shields, AP and MP removed, erosion), Q12 (what quests, breed and the server's codes gate),
+Q5 (the fight formulas left: shields, AP and MP removed, erosion), Q12 (what quests, breed and the server's codes gate; `Sc` learned from where the characters are seen, D677),
 Q16 (casts and walks the server refuses that the rules allow), Q17 (numbers rewritten on the wire per build, D607), Q18 (the guild chest's tabs and its refusals). The table is at the end of
 [the open questions](decisions/open-questions.md#open-questions).
 

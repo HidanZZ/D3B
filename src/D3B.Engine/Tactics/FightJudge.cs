@@ -14,7 +14,7 @@ namespace D3B.Engine.Tactics;
 /// Every term is in life, through the effects and never per class (D192, D201):
 /// </para>
 /// <list type="bullet">
-/// <item><description>An ally's life, shields counted, worth less as it grows: a point healed on a fighter at a quarter of its
+/// <item><description>An ally's life, worth less as it grows: a point healed on a fighter at a quarter of its
 /// life is worth twice one at its most, so that the AI heals who needs it, and above <see cref="TacticWeights.Comfort"/> of
 /// its most life a quarter of that, so that it never trades damage for a heal it hardly needs (D407); its being alive, half its
 /// most life; the fighter playing's counted <see cref="TacticWeights.Survival"/> times; and what the side's own casts took
@@ -22,7 +22,8 @@ namespace D3B.Engine.Tactics;
 /// <item><description>An enemy's life, each point weighed by how hard it hits, so that the AI turns on the dangerous ones; its
 /// being alive, one and a half of its best turn's damage, so that the AI finishes a fighter off.</description></item>
 /// <item><description>The threat: what each living enemy may take next from the ally it hits hardest, with the spells that
-/// land on it, lowering that ally's worth; a blow that would kill counts its death too.</description></item>
+/// land on it, lowering that ally's worth; a blow that would kill counts its death too. An ally's shield takes the blows
+/// first: it is worth the life it keeps them from taking, and nothing of itself, nor once they replied (D685).</description></item>
 /// <item><description>The approach: what the fighter playing may take off an enemy next turn from where it stands, with the
 /// spells that land on it, its life and, were it killed, its being alive, never more than killing it now would; and a
 /// little of it for each cell it comes nearer an enemy none lands on yet.</description></item>
@@ -87,6 +88,10 @@ public sealed class FightJudge
     // of the 989 others; a mark keeps striking the enemy only as long as it stays.
     private const double StaysBeside = 82.0 / 122;
     private const double StaysAway = 21.0 / 989;
+
+    // A fighter whose MP the enemies take stays where they strike it: the round after, they strike it again as much, unless its
+    // next turn kills them or carries it off without MP, which a turn of its own does about half the time (D676).
+    private const double FrozenStrikesAgain = 0.5;
 
     private readonly JudgeTables _tables;
     private readonly JudgeOdds _odds;
@@ -272,7 +277,7 @@ public sealed class FightJudge
                 continue;
 
             worth += fighter.Team == _team
-                ? AllyWorth(fighter, Effective(fighter), Weight(fighter))
+                ? AllyWorth(fighter, fighter.Life, Weight(fighter))
                 : -Cost(fighter, _tables.IndexOf(fighter), Effective(fighter));
         }
 
@@ -287,7 +292,7 @@ public sealed class FightJudge
         ArgumentNullException.ThrowIfNull(fight);
 
         var next = NextTurnOf(fight);
-        var (points, movement) = NextTurnPoints(fight);
+        var (points, movement) = NextTurnPoints(fight, default);
 
         if (next.Find(_actorId) is not { IsAlive: true } actor)
             return next;
@@ -316,11 +321,12 @@ public sealed class FightJudge
         ArgumentNullException.ThrowIfNull(fight);
 
         Span<double> feared = stackalloc double[fight.Fighters.Length];
+        var drained = default((double ActionPoints, double MovementPoints));
 
         foreach (var fighter in fight.Fighters)
         {
             if (fighter.IsAlive && fighter.Team != _team && threatening?.Contains(fighter.Id) != false)
-                Threaten(fight, fighter, _tables.IndexOf(fighter), feared);
+                Threaten(fight, fighter, _tables.IndexOf(fighter), feared, ref drained);
         }
 
         for (var index = 0; index < fight.Fighters.Length; index++)
@@ -355,7 +361,7 @@ public sealed class FightJudge
             if (!enemy.IsAlive || enemy.Team == _team || enemy.Cell is Combatant.NoCell || target < 0 || _tables.DamageTable[known][target].Length is 0)
                 continue;
 
-            var (damage, share) = NextTurn(fight, actor, known, enemy, target);
+            var (damage, share) = NextTurn(fight, actor, known, enemy, target, default);
 
             best = Math.Max(best, Math.Min(damage, Effective(enemy)) * share);
         }
@@ -363,7 +369,7 @@ public sealed class FightJudge
         return best;
     }
 
-    /// <summary>Gets what the fighter playing's side is worth to an enemy choosing whom it strikes: its fighters' life and their being alive, as <see cref="Judge(ImaginedFight)"/> counts them, every character of the side held as dear as the fighter playing, as monsters hold them (D467: counted twice, the character drew 4.5 times the blows it took); alone, no other character on its side, nothing changes.</summary>
+    /// <summary>Gets what the fighter playing's side is worth to an enemy choosing whom it strikes: its fighters' life, shields counted so that a blow on a shield is still one worth striking (D685), and their being alive, every character of the side held as dear as the fighter playing, as monsters hold them (D467: counted twice, the character drew 4.5 times the blows it took); alone, no other character on its side, nothing changes.</summary>
     /// <param name="fight">The fight.</param>
     /// <returns>The worth, which an enemy's reply lowers as much as it can.</returns>
     public double AlliesWorth(ImaginedFight fight)
@@ -388,6 +394,7 @@ public sealed class FightJudge
         var worth = 0.0;
         Span<double> feared = stackalloc double[fight.Fighters.Length];
         Span<double> blasted = stackalloc double[fight.Fighters.Length];
+        var drained = default((double ActionPoints, double MovementPoints));
 
         for (var index = 0; index < fight.Fighters.Length; index++)
         {
@@ -400,7 +407,7 @@ public sealed class FightJudge
 
             if (fighter.Team == _team)
             {
-                worth += AllyWorth(fighter, Effective(fighter), Weight(fighter));
+                worth += AllyWorth(fighter, fighter.Life, Weight(fighter));
 
                 if (threatened && fighter.Id != _actorId && fighter.IsSummon)
                 {
@@ -415,12 +422,15 @@ public sealed class FightJudge
 
             if (threatened && threatening?.Contains(fighter.Id) != false)
             {
-                Threaten(fight, fighter, known, feared);
+                Threaten(fight, fighter, known, feared, ref drained);
 
                 if (_summonTables is not null && _kills is not null)
                     ThreatenBySummons(fight, fighter, feared);
             }
         }
+
+        if (threatened)
+            Freeze(fight, feared, drained.MovementPoints);
 
         if (threatened && _kills is not null)
             worth -= Killing(fight, threatening, feared);
@@ -439,17 +449,33 @@ public sealed class FightJudge
             if (!ally.IsAlive || ally.Team != _team || feared[index] <= 0)
                 continue;
 
-            var effective = Effective(ally);
-            var lost = Math.Min(feared[index], effective);
-            var loss = Weight(ally) * (LifeWorth(effective, ally.MaxLife) - LifeWorth(effective - lost, ally.MaxLife));
+            // A shield is worth the life it keeps the enemies from taking, never life of itself (D685): counted as life, it
+            // outweighed the blow that killed the last enemy at full life, and its leftover after the reply outlived the fight.
+            var life = (double)ally.Life;
+            var lost = Math.Clamp(feared[index] - Math.Max(0, ally.Characteristic(FightCharacteristic.Shield)), 0, life);
+            var loss = Weight(ally) * (LifeWorth(life, ally.MaxLife) - LifeWorth(life - lost, ally.MaxLife));
 
-            if (feared[index] >= effective)
+            if (feared[index] >= Effective(ally))
                 loss += Alive(ally, _tables.IndexOf(ally), Weight(ally));
 
             worth -= _weights.Threat * loss;
         }
 
-        return worth - StruckBySide(fight) + (_weights.Approach * Approach(fight, blasted, sure)) + (fight.Buffs.IsEmpty ? 0 : Lasting(fight));
+        return worth - StruckBySide(fight) + (_weights.Approach * Approach(fight, blasted, sure, drained)) + (fight.Buffs.IsEmpty ? 0 : Lasting(fight));
+    }
+
+    private void Freeze(ImaginedFight fight, Span<double> feared, double drained)
+    {
+        // The MP the enemies take from the fighter playing hold it where they strike it, its escape lost by their share of its
+        // turn's (D676).
+        if (drained <= 0 || _actorTurnMovement <= 0)
+            return;
+
+        for (var index = 0; index < fight.Fighters.Length; index++)
+        {
+            if (fight.Fighters[index].Id == _actorId)
+                feared[index] += FrozenStrikesAgain * Math.Min(1, drained / _actorTurnMovement) * feared[index];
+        }
     }
 
     private double StruckBySide(ImaginedFight fight)
@@ -504,7 +530,7 @@ public sealed class FightJudge
         return ally.Id == _protectedId ? _weights.Survival : ally.IsSummon ? SummonLife : 1;
     }
 
-    private void Threaten(ImaginedFight fight, Combatant enemy, int known, Span<double> feared)
+    private void Threaten(ImaginedFight fight, Combatant enemy, int known, Span<double> feared, ref (double ActionPoints, double MovementPoints) drained)
     {
         if (known < 0 || enemy.Cell is Combatant.NoCell || _tables.Levels[known].Length is 0)
             return;
@@ -513,6 +539,7 @@ public sealed class FightJudge
         var hit = -1;
         var bestOther = 0.0;
         var other = -1;
+        var actorDrain = default((double ActionPoints, double MovementPoints));
 
         // An enemy hits one fighter: the one it hurts most of those its spells land on from where it walks. Measured (9f2):
         // while a summon of the character's lived, the enemies took 1,627 life from summons and 2,295 from the character, a
@@ -532,18 +559,32 @@ public sealed class FightJudge
 
             var landing = _tables.Lands(fight, enemy, known, ally, Math.Max(0, enemy.MovementPoints));
             var damage = landing is 0 ? 0 : _tables.Turns(known, enemy, target, ally, landing)[Math.Clamp(enemy.ActionPoints, 0, MostPoints)];
+            var drain = ally.Id == _actorId ? _tables.Drained(fight, enemy, known, ally, target, Math.Max(0, enemy.MovementPoints), enemy.ActionPoints) : default;
 
-            // A pull brings the fighter within reach of what the enemy has left to strike with (D652).
+            // Readied with a self-buff, or once it pulled the fighter, dashed to it or teleported beside it, the enemy strikes
+            // with what it has left, on top of what the move took (D652, D676).
             if (_kills is not null)
             {
-                foreach (var pulled in _kills.Pulls(fight, enemy, ally))
+                foreach (var moved in _kills.Moves(fight, enemy, ally))
                 {
-                    var after = _tables.Lands(pulled.Fight, pulled.Caster, known, pulled.Target, Math.Max(0, pulled.Caster.MovementPoints));
+                    var caster = moved.Caster;
+                    var after = moved.Target.IsAlive ? _tables.Lands(moved.Fight, caster, known, moved.Target, Math.Max(0, caster.MovementPoints)) : 0;
+                    var dealt = Math.Max(0, Effective(ally) - Effective(moved.Target));
 
-                    if (after is not 0)
-                        damage = Math.Max(damage, _tables.Turns(known, pulled.Caster, target, pulled.Target, after)[Math.Clamp(pulled.Caster.ActionPoints, 0, MostPoints)]);
+                    damage = Math.Max(damage, dealt + (after is 0 ? 0 : _tables.Turns(known, caster, target, moved.Target, after)[Math.Clamp(caster.ActionPoints, 0, MostPoints)]));
+
+                    if (ally.Id != _actorId || !moved.Target.IsAlive)
+                        continue;
+
+                    var (points, movement) = _tables.Drained(moved.Fight, caster, known, moved.Target, target, Math.Max(0, caster.MovementPoints), caster.ActionPoints);
+
+                    drain = (Math.Max(drain.ActionPoints, points + Math.Max(0, ally.ActionPoints - moved.Target.ActionPoints)),
+                        Math.Max(drain.MovementPoints, movement + Math.Max(0, ally.MovementPoints - moved.Target.MovementPoints)));
                 }
             }
+
+            if (ally.Id == _actorId)
+                actorDrain = drain;
 
             if (damage <= 0)
                 continue;
@@ -565,10 +606,16 @@ public sealed class FightJudge
         {
             feared[hit] += best / 2;
             feared[other] += bestOther / 2;
+
+            if (fight.Fighters[other].Id == _actorId)
+                drained = (drained.ActionPoints + (actorDrain.ActionPoints / 2), drained.MovementPoints + (actorDrain.MovementPoints / 2));
         }
         else if (hit >= 0)
         {
             feared[hit] += best;
+
+            if (fight.Fighters[hit].Id == _actorId)
+                drained = (drained.ActionPoints + actorDrain.ActionPoints, drained.MovementPoints + actorDrain.MovementPoints);
         }
     }
 
@@ -649,10 +696,10 @@ public sealed class FightJudge
 
     private double Approach(ImaginedFight fight)
     {
-        return Approach(fight, [], []);
+        return Approach(fight, [], [], default);
     }
 
-    private double Approach(ImaginedFight fight, ReadOnlySpan<double> blasted, ReadOnlySpan<double> sure)
+    private double Approach(ImaginedFight fight, ReadOnlySpan<double> blasted, ReadOnlySpan<double> sure, (double ActionPoints, double MovementPoints) drained)
     {
         fight = NextTurnOf(fight);
 
@@ -687,7 +734,7 @@ public sealed class FightJudge
 
             // Measured live (D203): next turn's damage unbounded outweighed a kill now, so that the AI spared a fighter at 14
             // life it could kill. It is worth what it would take off the enemy's cost, the kill's included, and never more.
-            var (next, share) = NextTurn(fight, actor!, known, enemy, target);
+            var (next, share) = NextTurn(fight, actor!, known, enemy, target, drained);
             var taken = blast > 0 ? Taken(enemy, target, life, Math.Min((next * share) + blast, life)) - blown : Taken(enemy, target, life, Math.Min(next, life)) * share;
 
             best = Math.Max(best, taken);
@@ -918,11 +965,11 @@ public sealed class FightJudge
         return best;
     }
 
-    private (double Damage, double Share) NextTurn(ImaginedFight fight, Combatant actor, int known, Combatant enemy, int target)
+    private (double Damage, double Share) NextTurn(ImaginedFight fight, Combatant actor, int known, Combatant enemy, int target, (double ActionPoints, double MovementPoints) drained)
     {
         // Next turn the fighter playing walks with its turn's MP and casts with its turn's AP, those its lasting buffs add
-        // among them, the spells that land then.
-        var (points, movement) = NextTurnPoints(fight);
+        // among them and those the enemies' threat takes off, the spells that land then.
+        var (points, movement) = NextTurnPoints(fight, drained);
         var landing = _tables.Lands(fight, actor, known, enemy, _tables.Mobile[known] ? movement : 0);
 
         if (landing is not 0)
@@ -933,14 +980,16 @@ public sealed class FightJudge
         return (_tables.Turns(known, actor, target, enemy, All(_tables.Levels[known].Length))[points], Nearing(MapGeometry.Distance(actor.Cell, enemy.Cell), reach));
     }
 
-    private (int ActionPoints, int MovementPoints) NextTurnPoints(ImaginedFight fight)
+    private (int ActionPoints, int MovementPoints) NextTurnPoints(ImaginedFight fight, (double ActionPoints, double MovementPoints) drained)
     {
-        var points = _actorTurnPoints;
-        var movement = _actorTurnMovement;
+        var points = _actorTurnPoints - (int)Math.Round(drained.ActionPoints);
+        var movement = _actorTurnMovement - (int)Math.Round(drained.MovementPoints);
 
+        // Its own buffs of a round end as its next turn begins; another's, an enemy's AP or MP taken in its reply among them,
+        // last until that one's next turn, past the fighter playing's (D676).
         foreach (var buff in fight.Buffs)
         {
-            if (buff.CasterId != _actorId || buff.FighterId != _actorId || buff.Duration is 1)
+            if (buff.FighterId != _actorId || (buff.CasterId == _actorId && buff.Duration is 1))
                 continue;
 
             if (buff.Characteristic is ActionPoints)

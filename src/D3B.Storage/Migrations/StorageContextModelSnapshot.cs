@@ -280,6 +280,19 @@ namespace D3B.Storage.Migrations
                     b.ToTable("Prices", (string)null);
                 });
 
+            modelBuilder.Entity("D3B.Storage.Movement.LearnedStaticCriterion", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("MetAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("StaticCriteria", (string)null);
+                });
+
             modelBuilder.Entity("D3B.Storage.Npcs.LearnedMapNpc", b =>
                 {
                     b.Property<long>("MapId")

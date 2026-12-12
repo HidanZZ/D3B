@@ -16,6 +16,12 @@ public sealed class WorldPathfinderTests
     private const int North = 6;
     private const int AvoidedSubAreaId = 97;
 
+    // The maps of the way from Bonta's zaap to Île de Nowel in 3.8.4.8's graph, its only door on Port de Madrestam (D677).
+    private const long BontaZaap = 212600323;
+    private const long Madrestam = 68420097;
+    private const long NowelPort = 66062340;
+    private const long NowelMap = 66060548;
+
     private static readonly WorldPathRules _subscribed = new() { Facts = new CriterionFacts { Level = 50, Subscribed = true } };
 
     // Nine maps, 1 to 9, three rows of three, each a scroll from its neighbours.
@@ -33,6 +39,19 @@ public sealed class WorldPathfinderTests
         }
 
         return world;
+    }
+
+    // Bonta's zaap to the port of Madrestam stands for the walk there; the island's door, cell 163, requires Sc=996, and the
+    // way back requires nothing.
+    private static TestWorld Nowel()
+    {
+        return new TestWorld()
+            .Map(NowelPort, TestWorld.IslandSubAreaId)
+            .Map(NowelMap, TestWorld.IslandSubAreaId)
+            .Scroll(BontaZaap, Madrestam, East).Scroll(Madrestam, BontaZaap, West)
+            .Interactive(Madrestam, NowelPort, 163, criterion: "Sc=996")
+            .Interactive(NowelPort, Madrestam, 300)
+            .Scroll(NowelPort, NowelMap, East).Scroll(NowelMap, NowelPort, West);
     }
 
     private static int Vertex(WorldPathfinder pathfinder, long map, int zone = 1)
@@ -718,5 +737,47 @@ public sealed class WorldPathfinderTests
         Assert.Equal(3, walked.Steps.Count);
         Assert.DoesNotContain(walked.Steps, step => step.IsTeleport);
         Assert.DoesNotContain(9L, Maps(pathfinder, walked));
+    }
+
+    [Fact]
+    public void TheDoorToNowelIsFollowedOnlyOnceItsStaticCriterionIsKnownMet()
+    {
+        var pathfinder = Nowel().Pathfinder();
+        var open = _subscribed with { Facts = _subscribed.Facts with { StaticCriteria = new HashSet<int> { 996 } } };
+
+        Assert.True(pathfinder.TryFind(Vertex(pathfinder, BontaZaap), new HashSet<long> { NowelMap }, open, out var path));
+        Assert.Equal(new long[] { BontaZaap, Madrestam, NowelPort, NowelMap }, Maps(pathfinder, path));
+        Assert.Equal((WorldTransitionType.Interactive, (short)163, WorldPathfinder.DoorSkillId), (path.Steps[1].Transition.Type, path.Steps[1].Transition.CellId, path.Steps[1].Transition.SkillId));
+
+        Assert.False(pathfinder.TryFind(Vertex(pathfinder, BontaZaap), new HashSet<long> { NowelMap }, _subscribed, out _));
+    }
+
+    [Fact]
+    public void AnAreaEveryWayIntoWhichRequiresAStaticCriterionSaysItWasMet()
+    {
+        var pathfinder = Nowel().Pathfinder();
+
+        Assert.Equal([996], pathfinder.StaticCriteriaPast(NowelMap));
+        Assert.Equal([996], pathfinder.StaticCriteriaPast(NowelPort));
+        Assert.Empty(pathfinder.StaticCriteriaPast(Madrestam));
+    }
+
+    [Fact]
+    public void AnAreaAWayEntersWithoutAStaticCriterionSaysNone()
+    {
+        var pathfinder = Nowel().Scroll(Madrestam, NowelPort, North).Pathfinder();
+
+        Assert.Empty(pathfinder.StaticCriteriaPast(NowelMap));
+    }
+
+    [Fact]
+    public void ATransitionsStaticCriteriaAreThoseItsCriterionRequires()
+    {
+        var pathfinder = Nowel().Pathfinder();
+        var open = _subscribed with { Facts = _subscribed.Facts with { StaticCriteria = new HashSet<int> { 996 } } };
+
+        Assert.True(pathfinder.TryFind(Vertex(pathfinder, BontaZaap), new HashSet<long> { NowelPort }, open, out var path));
+        Assert.Empty(pathfinder.StaticCriteriaOf(path.Steps[0].TransitionIndex));
+        Assert.Equal([996], pathfinder.StaticCriteriaOf(path.Steps[1].TransitionIndex));
     }
 }

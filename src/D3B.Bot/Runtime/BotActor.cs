@@ -6,6 +6,7 @@ using D3B.Bot.Characters;
 using D3B.Bot.Fights;
 using D3B.Bot.Groups;
 using D3B.Bot.Journal;
+using D3B.Bot.Movement;
 using D3B.Bot.Network;
 using D3B.Data.Maps;
 using D3B.Engine.World;
@@ -152,6 +153,9 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
 
     /// <summary>Gets or sets the host's loot history, which each fight's end is recorded into (D624).</summary>
     internal LootHistory? Loot { get; set; }
+
+    /// <summary>Gets or sets the host's static criteria seen met, which every map the bot enters teaches and its journeys answer on (D677).</summary>
+    internal StaticCriteria? StaticCriteria { get; set; }
 
     /// <summary>Gets or sets the bot's part in its group's fights, which the AI asks during the placement (D431, D434).</summary>
     internal IFightTeam? Team { get; set; }
@@ -594,6 +598,11 @@ public sealed class BotActor : IAsyncDisposable, IRequestWithholder
 
         if (side is RelayDirection.FromServer && message is MapInformationEvent information && information.MapId == state.MapId && state.Cell is not null)
             Volatile.Write(ref _placedAt, Time.GetUtcNow().UtcTicks);
+
+        // A map of an area only a static criterion lets into says the server let the character in: taught once a journey
+        // built the world's paths, which a bot that never travels does not need (D677).
+        if (side is RelayDirection.FromServer && message is MapInformationEvent entered && entered.MapId == state.MapId && _world.IsValueCreated)
+            StaticCriteria?.Pass(World.StaticCriteriaPast(entered.MapId), Time.GetUtcNow());
 
         // A request to leave changes nothing of the state, so this is the dialog the client sent it in.
         if (side is RelayDirection.FromClient && _behavior is { } behavior && PlayerActions.Starts(state, message))

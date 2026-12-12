@@ -7,6 +7,7 @@ using D3B.Bot.Inspection;
 using D3B.Bot.Interactives;
 using D3B.Bot.Journal;
 using D3B.Bot.Localization;
+using D3B.Bot.Movement;
 using D3B.Bot.Network;
 using D3B.Bot.Npcs;
 using D3B.Bot.Pages;
@@ -61,6 +62,7 @@ public sealed class BotsModule : IModule
         {
             Delays = delays,
             Loot = services.GetRequiredService<LootHistory>(),
+            StaticCriteria = services.GetRequiredService<StaticCriteria>(),
 
             // Read as the module is built too: a value that is not true or false stops the host before it starts (D590).
             Conduct = conduct,
@@ -73,6 +75,9 @@ public sealed class BotsModule : IModule
         // Every bot records its fights' loot there; the storage module keeps it, and a test's host without one gets it empty (D624).
         bot.Services.TryAddSingleton<LootHistory>();
         bot.Services.TryAddSingleton<ILootHistory>(services => services.GetRequiredService<LootHistory>());
+
+        // Every bot teaches the static criteria it is seen past there; the storage module keeps them, a test's host gets them empty (D677).
+        bot.Services.TryAddSingleton<StaticCriteria>();
 
         // Whatever the bots do, every map they enter teaches what its elements' graphics offer (D138).
         bot.Services.TryAddSingleton<GraphicSkills>();

@@ -22,6 +22,9 @@ internal static class JudgeTurns
     /// <summary>The characteristic of movement points.</summary>
     public const int MovementPoints = 23;
 
+    /// <summary>The characteristic of the range spells gain.</summary>
+    public const int RangeBonus = 19;
+
     public static double Effective(Combatant fighter)
     {
         return fighter.Life + Math.Max(0, fighter.Characteristic(FightCharacteristic.Shield));
@@ -57,6 +60,17 @@ internal static class JudgeTurns
         foreach (var effect in spells.EffectsOf(level))
         {
             if (actions.Of(effect.EffectId).Kind is EffectKind.Damage or EffectKind.Steal or EffectKind.FixedDamage)
+                return true;
+        }
+
+        return false;
+    }
+
+    public static bool Drains(SpellCatalog spells, EffectActions actions, in SpellLevel level)
+    {
+        foreach (var effect in spells.EffectsOf(level))
+        {
+            if (actions.Of(effect.EffectId) is { Kind: EffectKind.Deboost, Characteristic: ActionPoints or MovementPoints })
                 return true;
         }
 

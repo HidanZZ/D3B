@@ -20,6 +20,8 @@ namespace D3B.Engine.Criteria;
 /// <item><term><c>PC</c></term><description>The cell it acts from (<see cref="CriterionFacts.Cell"/>).</description></item>
 /// <item><term><c>HS</c></term><description>A fighter's state: <c>HS=state</c> in it, <c>HS!state</c> not; the only code of the spell levels'
 /// criteria (client.md).</description></item>
+/// <item><term><c>Sc</c></term><description>A static criterion the server answers: <c>Sc=id</c> met when known met
+/// (<see cref="CriterionFacts.StaticCriteria"/>), <c>Sc!id</c> failed then; unknown otherwise, a bot never knowing one failed (D677).</description></item>
 /// </list>
 /// </remarks>
 internal static class CriterionCodes
@@ -37,6 +39,7 @@ internal static class CriterionCodes
             "Po" => Compare(facts.AreaId, comparison, arguments),
             "PC" => facts.Cell is { } cell ? Compare(cell, comparison, arguments) : AnyCell(comparison, arguments),
             "HS" => InState(facts.States, comparison, arguments),
+            "Sc" => Met(facts.StaticCriteria, comparison, arguments),
             _ => CriterionAnswer.Unknown,
         };
     }
@@ -89,6 +92,19 @@ internal static class CriterionCodes
         {
             '=' => Of(states.Contains((int)state)),
             '!' => Of(!states.Contains((int)state)),
+            _ => CriterionAnswer.Unknown,
+        };
+    }
+
+    private static CriterionAnswer Met(IReadOnlySet<int>? met, char comparison, IReadOnlyList<string> arguments)
+    {
+        if (met is null || arguments.Count is not 1 || !TryParse(arguments[0], out var id) || id is < int.MinValue or > int.MaxValue || !met.Contains((int)id))
+            return CriterionAnswer.Unknown;
+
+        return comparison switch
+        {
+            '=' => CriterionAnswer.True,
+            '!' => CriterionAnswer.False,
             _ => CriterionAnswer.Unknown,
         };
     }

@@ -4,12 +4,14 @@ using D3B.Engine.World;
 namespace D3B.Engine.Tests.World;
 
 /// <summary>A world graph and its atlas as a test draws them: maps, each one zone unless told, and the transitions between them.</summary>
-/// <remarks>Every map lets a character teleport from it unless told otherwise.</remarks>
+/// <remarks>Every map lets a character teleport from it unless told otherwise. The island's sub-area lies in an area of its own.</remarks>
 internal sealed class TestWorld
 {
     public const int SubAreaId = 95;
     public const int ClosedSubAreaId = 96;
     public const int AreaId = 7;
+    public const int IslandSubAreaId = 98;
+    public const int IslandAreaId = 42;
 
     private readonly List<(long Map, int Zone, long ToMap, int ToZone, WorldTransition Transition)> _transitions = [];
     private readonly List<string> _criteria = [];
@@ -85,9 +87,10 @@ internal sealed class TestWorld
         [
             new(SubAreaId, 0, AreaId, 10, SubArea.NoZaap, true, 0, 0, 0, 0),
             new(ClosedSubAreaId, 0, AreaId, 10, SubArea.NoZaap, false, 0, 0, 0, 0),
+            new(IslandSubAreaId, 0, IslandAreaId, 10, SubArea.NoZaap, true, 0, 0, 0, 0),
         ];
 
-        return new WorldAtlas(positions, subAreas, new[] { new Area(AreaId, 0, 0) }, Array.Empty<Waypoint>(), Array.Empty<int>(), Array.Empty<int>());
+        return new WorldAtlas(positions, subAreas, new[] { new Area(AreaId, 0, 0), new Area(IslandAreaId, 0, 0) }, Array.Empty<Waypoint>(), Array.Empty<int>(), Array.Empty<int>());
     }
 
     public WorldPathfinder Pathfinder(params NpcWay[] npcWays)

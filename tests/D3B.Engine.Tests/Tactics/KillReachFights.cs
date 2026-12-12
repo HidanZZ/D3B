@@ -11,14 +11,16 @@ using static D3B.Engine.Tests.Fights.TestFights;
 namespace D3B.Engine.Tests.Tactics;
 
 /// <summary>
-/// The spells and monsters of the four deaths at full life (D652), as the 3.8.2.5 pack gives them at the grades fought, and the
-/// Forgelance that died to them: the spells that kill outright, the pull that brings a target to one, the summon that brings
-/// one, and the Forgelance's Fer Rouge and Vajra, which teleported it there.
+/// The spells and monsters of the four deaths at full life (D652) and of the owner's loss of 2026-12-11 (D676), as the packs give
+/// them at the grades fought, and the Forgelance that died to them: the spells that kill outright, the pull that brings a target
+/// to one, the summon that brings one, the self-buff and the dash that bring a Glutin malfaisant to its blows, and the
+/// Forgelance's Fer Rouge and Vajra, which teleported it there.
 /// </summary>
 internal static class KillReachFights
 {
     public const int FerRouge = 23756;
     public const int Vajra = 23829;
+    public const int Maelstrom = 23747;
     public const int Infantophagie = 2792;
     public const int AspirNenfan = 882;
     public const int Engluement = 287;
@@ -32,6 +34,11 @@ internal static class KillReachFights
     public const int CadobOnux = 887;
     public const int PapaNowel = 872;
     public const int Cadob = 906;
+    public const int Boolkiroul = 851;
+    public const int NamasPamouss = 852;
+    public const int Ebouledeneigement = 836;
+    public const int PicDeGlace = 879;
+    public const int Glutin = 843;
     public const long Hidanz = 27887468897;
 
     // Strength, intelligence, chance, agility and power at grade 1, as the 3.8.4.8 pack gives them and the server gives them
@@ -40,6 +47,7 @@ internal static class KillReachFights
     {
         [PapaNowel] = (5000, 0, 0, 200, 0),
         [Cadob] = (534, 534, 534, 534, 15),
+        [Glutin] = (1550, 0, 1025, 1025, 15),
         [839] = (534, 534, 534, 534, 15),
         [840] = (304, 304, 304, 304, 15),
         [845] = (304, 304, 304, 304, 15),
@@ -64,7 +72,13 @@ internal static class KillReachFights
     /// Cadob': 3 AP, range 1 on a free cell, once a turn, a Cadob'Imbo, a Cadob'Omb or a Cadob'Onux, a third of the time
     /// each. Surprise drainante: 4 AP, range 1, twice a turn, a fire steal of 28 to 32 in a line of 3. Surprise empoisonnante:
     /// 2 AP, range 1 to 6 in sight, water 15 to 18 as its target's turns end. Sacrifice, no spell of the pack's: 1 AP, range 0,
-    /// kills in a circle of 2 about its caster only its caster.
+    /// kills in a circle of 2 about its caster only its caster. The Glutin malfaisant's, at grade 2: Boolkiroul, 3 AP, range 2
+    /// to 5 in line and in sight, every other turn, earth 19 to 23 and 2 AP taken for 2 turns, then its caster dashed 4 cells to
+    /// its target; Namas'Pamouss, 4 AP, range 1, twice a turn, air 31 to 35 in a cross, its target pushed 3 cells and 2 MP taken
+    /// for 2 turns; Ebouledeneigement, 2 AP, range 0, every third turn, 2 MP for its caster's turn. Pic de glace, the
+    /// Craqueleur's: 3 AP, range 1 to 8 in sight, twice a turn, 2 MP taken for a turn and water 22 to 26. Maelstrom, the
+    /// Forgelance's: 4 AP, range 1 to 4 on a fighter, twice a turn, its caster swapped with it, then fire 32 to 36 on the
+    /// enemies in a circle of 2.
     /// </summary>
     private static SpellCatalog Catalog()
     {
@@ -76,9 +90,9 @@ internal static class KillReachFights
             return new SpellLevel { Id = (spell * 10) + 1, SpellId = spell, Grade = 1, ApCost = (short)ap, MinRange = (byte)min, Range = (byte)range, StatesCriterion = SpellLevel.NoCriterion, Properties = properties };
         }
 
-        SpellEffect Effect(int id, int min, int max, int mask, SpellZone zone, int triggers = AtOnce, float random = 0)
+        SpellEffect Effect(int id, int min, int max, int mask, SpellZone zone, int triggers = AtOnce, float random = 0, int duration = 0)
         {
-            return new SpellEffect { EffectId = (ushort)id, DiceNum = min, DiceSide = max, TargetMask = mask, Triggers = triggers, Zone = zone, Random = random };
+            return new SpellEffect { EffectId = (ushort)id, DiceNum = min, DiceSide = max, TargetMask = mask, Triggers = triggers, Zone = zone, Random = random, Duration = (sbyte)duration };
         }
 
         var point = Zone(SpellZoneShape.Point);
@@ -95,6 +109,14 @@ internal static class KillReachFights
             (Level(SurpriseDrainante, 4, 1, 1) with { MaxCastPerTurn = 2 }, [Effect(94, 28, 32, Enemies, Zone(SpellZoneShape.Line, 3))]),
             (Level(Sacrifice, 1, 0, 0), [Effect(141, 0, 0, Itself, Zone(SpellZoneShape.Circle, 2))]),
             (Level(SurpriseEmpoisonnante, 2, 1, 6, SpellLevelProperties.CastTestLos | SpellLevelProperties.RangeCanBeBoosted) with { MaxCastPerTurn = 3 }, [Effect(96, 15, 18, Enemies, point, AtTurnEnds)]),
+            (Level(Maelstrom, 4, 1, 4, SpellLevelProperties.NeedTakenCell) with { MaxCastPerTurn = 2 }, [Effect(8, 0, 0, Allies, point), Effect(99, 32, 36, Enemies, Zone(SpellZoneShape.Circle, 2))]),
+            (Level(Boolkiroul, 3, 2, 5, SpellLevelProperties.CastInLine | SpellLevelProperties.CastTestLos) with { MinCastInterval = 1 },
+                [Effect(97, 19, 23, Enemies, point), Effect(1079, 2, 0, Enemies, point, duration: 2), Effect(1042, 4, 0, Enemies, point)]),
+            (Level(NamasPamouss, 4, 1, 1) with { MaxCastPerTurn = 2 },
+                [Effect(98, 31, 35, Enemies, Zone(SpellZoneShape.Cross)), Effect(5, 3, 0, Enemies, point), Effect(1080, 2, 0, Enemies, point, duration: 2)]),
+            (Level(Ebouledeneigement, 2, 0, 0) with { MinCastInterval = 3 }, [Effect(128, 2, 0, Itself, point, duration: 1)]),
+            (Level(PicDeGlace, 3, 1, 8, SpellLevelProperties.CastTestLos) with { MaxCastPerTurn = 2, MaxCastPerTarget = 1 },
+                [Effect(1080, 2, 0, Allies, point, duration: 1), Effect(96, 22, 26, Allies, point)]),
         ];
         var levels = new List<SpellLevel>();
         var effects = new List<SpellEffect>();
@@ -117,14 +139,22 @@ internal static class KillReachFights
         return new EffectCatalog(new Effect[]
         {
             new(4, 0, 0, '\0', 0, -1, 0, 0, 0, 0, EffectProperties.UseInFight),
+            new(5, 0, 0, '\0', 0, -1, 0, 0, 0, 0, EffectProperties.UseInFight),
             new(6, 0, 0, '\0', 0, -1, 0, 0, 0, 0, EffectProperties.UseInFight),
+            new(8, 0, 0, '\0', 0, -1, 0, 0, 0, 0, EffectProperties.UseInFight),
             new(94, 0, 0, '\0', 2, 2, 0, 0, 0, 0, EffectProperties.UseInFight),
             new(96, 0, 0, '\0', 2, 3, 0, 0, 0, 0, EffectProperties.UseInFight),
+            new(97, 0, 0, '\0', 2, 1, 0, 0, 0, 0, EffectProperties.UseInFight),
+            new(98, 0, 0, '\0', 2, 4, 0, 0, 0, 0, EffectProperties.UseInFight),
             new(99, 0, 0, '\0', 2, 2, 0, 0, 0, 0, EffectProperties.UseInFight),
             new(100, 0, 0, '\0', 2, 0, 0, 0, 0, 0, EffectProperties.UseInFight),
             new(108, 0, 0, '\0', 2, 2, 0, 0, 0, 0, EffectProperties.UseInFight),
+            new(128, 0, JudgeTurns.MovementPoints, '+', 0, -1, 0, 0, 0, 0, EffectProperties.UseInFight),
             new(141, 0, 0, '\0', 0, -1, 0, 0, 0, 0, EffectProperties.UseInFight),
             new(181, 0, 0, '\0', 0, -1, 0, 0, 0, 0, EffectProperties.UseInFight),
+            new(1042, 0, 0, '\0', 0, -1, 0, 0, 0, 0, EffectProperties.UseInFight),
+            new(1079, 0, JudgeTurns.ActionPoints, '-', 0, -1, 0, 0, 0, 0, EffectProperties.UseInFight),
+            new(1080, 0, JudgeTurns.MovementPoints, '-', 0, -1, 0, 0, 0, 0, EffectProperties.UseInFight),
             new(2828, 0, 0, '\0', 2, -1, 0, 0, 0, 0, EffectProperties.UseInFight),
         });
     }
@@ -188,7 +218,7 @@ internal static class KillReachFights
             [FightCharacteristic.Power] = power,
         });
 
-        return Enemy(id, cell) with { MonsterId = monster, MonsterProperties = MonsterProperties.CanPlay | MonsterProperties.CanMove | MonsterProperties.CanTackle, Grade = 1, Life = life, MaxLife = life, ActionPoints = actionPoints, MovementPoints = movementPoints, SummonerId = summoner, Level = 150, Characteristics = characteristics };
+        return Enemy(id, cell) with { MonsterId = monster, MonsterProperties = MonsterProperties.CanPlay | MonsterProperties.CanMove | MonsterProperties.CanTackle | MonsterProperties.CanBePushed, Grade = 1, Life = life, MaxLife = life, ActionPoints = actionPoints, MovementPoints = movementPoints, SummonerId = summoner, Level = 150, Characteristics = characteristics };
     }
 
     /// <summary>Gets what the AI knows: the spells each fighter casts, none for those not listed.</summary>
