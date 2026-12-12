@@ -1,3 +1,4 @@
+using D3B.Bot.Brisage;
 using D3B.Bot.Fights;
 using D3B.Bot.Market;
 using D3B.Bot.Runtime;
@@ -34,6 +35,9 @@ internal sealed record ProfitSources
 
     /// <summary>Gets the items' smithmagic setups, whose exo chance and base roll stand over the page's (D632).</summary>
     public SmithmagicSetups? Setups { get; init; }
+
+    /// <summary>Gets the items' coefficients the player imported or fetched, by server, if the host keeps them (D686).</summary>
+    public Coefficients? Coefficients { get; init; }
 
     /// <summary>Gets the recipes, or <see langword="null"/> when the pack holds none: one written before them.</summary>
     public RecipeCatalog? Recipes { get; init; }
@@ -93,6 +97,7 @@ internal sealed record ProfitSources
             Listings = listings,
             ExoRuns = services.GetService<ExoRuns>(),
             Setups = services.GetService<SmithmagicSetups>(),
+            Coefficients = services.GetService<Coefficients>(),
             Texts = services.GetService<GameTexts>(),
             World = services.GetService<GameWorld>(),
             Trips = services.GetService<IItemPriceTrips>(),

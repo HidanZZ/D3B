@@ -145,9 +145,12 @@ internal sealed partial class CraftViewModel : ObservableObject
     /// <summary>Gets every exo and overmage of the equipment the filters keep, the page's third tab (D632).</summary>
     public ExoRankingViewModel Exos { get; }
 
-    /// <summary>Gets the tab shown: one item's craft, the batch, or the exos.</summary>
+    /// <summary>Gets what breaking each item brings, the page's fourth tab (D686).</summary>
+    public BrisageViewModel Brisage { get; }
+
+    /// <summary>Gets the tab shown: one item's craft, the batch, the exos, or the brisage.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsItem), nameof(ShowsBatch), nameof(ShowsExos))]
+    [NotifyPropertyChangedFor(nameof(ShowsItem), nameof(ShowsBatch), nameof(ShowsExos), nameof(ShowsBrisage))]
     public partial CraftTab Tab { get; private set; }
 
     /// <summary>Gets whether the pack holds the recipes, else why the page shows nothing.</summary>
@@ -172,6 +175,9 @@ internal sealed partial class CraftViewModel : ObservableObject
     /// <summary>Gets whether it shows the exos.</summary>
     public bool ShowsExos => Tab is CraftTab.Exo;
 
+    /// <summary>Gets whether it shows the brisage.</summary>
+    public bool ShowsBrisage => Tab is CraftTab.Brisage;
+
     /// <summary>Gets whether an item is chosen.</summary>
     public bool HasItem => Item is not null;
 
@@ -195,7 +201,8 @@ internal sealed partial class CraftViewModel : ObservableObject
     /// <param name="exoDefaults">The chance and roll an exo's profit is reckoned with, which the smithmagic workspace reads too, or <see langword="null"/> for the page's own.</param>
     /// <param name="exoFilter">The exos' filters and sort remembered, or <see langword="null"/> for the defaults.</param>
     /// <param name="exoFilterChanged">Remembers them each time they change, if the app remembers them.</param>
-    public CraftViewModel(Localizer localizer, Toasts? toasts = null, CraftBatchFilter? batchFilter = null, Action<CraftBatchFilter>? batchFilterChanged = null, ExoDefaults? exoDefaults = null, ExoFilter? exoFilter = null, Action<ExoFilter>? exoFilterChanged = null)
+    /// <param name="brisage">The brisage's filters remembered, how they are remembered, the clipboard and where the DoFocus session is kept, or <see langword="null"/> for none.</param>
+    public CraftViewModel(Localizer localizer, Toasts? toasts = null, CraftBatchFilter? batchFilter = null, Action<CraftBatchFilter>? batchFilterChanged = null, ExoDefaults? exoDefaults = null, ExoFilter? exoFilter = null, Action<ExoFilter>? exoFilterChanged = null, BrisageOptions? brisage = null)
     {
         _localizer = localizer;
         Fetches = new PriceFetchesViewModel(localizer, toasts, () =>
@@ -205,6 +212,7 @@ internal sealed partial class CraftViewModel : ObservableObject
         });
         Batch = new CraftBatchViewModel(localizer, toasts, Open, batchFilter, batchFilterChanged);
         Exos = new ExoRankingViewModel(localizer, toasts, OpenCraft, exoDefaults ?? new ExoDefaults(), exoFilter, exoFilterChanged);
+        Brisage = new BrisageViewModel(localizer, toasts, OpenCraft, brisage?.Filter, brisage?.Changed, brisage?.Copy, brisage?.Tokens, brisage?.Http);
     }
 
     /// <summary>Reads the host again, the first time its sources.</summary>
@@ -231,6 +239,7 @@ internal sealed partial class CraftViewModel : ObservableObject
         _namedCulture = null;
         Batch.Use(sources);
         Exos.Use(sources);
+        Brisage.Use(sources);
         Update();
     }
 
@@ -295,6 +304,8 @@ internal sealed partial class CraftViewModel : ObservableObject
             Batch.Refresh(Character);
         else if (Tab is CraftTab.Exo)
             Exos.Refresh(Character);
+        else if (Tab is CraftTab.Brisage)
+            Brisage.Refresh(Character);
         else
             Plan();
     }

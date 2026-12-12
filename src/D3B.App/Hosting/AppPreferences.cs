@@ -51,6 +51,9 @@ internal sealed class AppPreferences
     /// <summary>Gets the craft page's exos filters, reckoning and sort (D632), or <see langword="null"/> for the defaults.</summary>
     public ExoFilter? ExoRanking { get; private set; }
 
+    /// <summary>Gets the craft page's brisage filters, reckoning, sort and runes' own prices (D686), or <see langword="null"/> for the defaults.</summary>
+    public BrisageFilter? Brisage { get; private set; }
+
     /// <summary>Gets whether the Library shows the project in its folders rather than by kind (D515).</summary>
     public bool LibraryByFolder { get; private set; }
 
@@ -85,7 +88,7 @@ internal sealed class AppPreferences
         {
             var stored = JsonSerializer.Deserialize<Stored>(File.ReadAllText(path));
 
-            return new AppPreferences(path, stored?.Language, stored?.Layout, stored?.Host, stored?.FoldedAssets, stored?.CapturesNoticeSeen is true, stored?.LibraryByFolder is true) { Tabs = stored?.Tabs, CraftBatch = stored?.CraftBatch, ExoRanking = stored?.ExoRanking };
+            return new AppPreferences(path, stored?.Language, stored?.Layout, stored?.Host, stored?.FoldedAssets, stored?.CapturesNoticeSeen is true, stored?.LibraryByFolder is true) { Tabs = stored?.Tabs, CraftBatch = stored?.CraftBatch, ExoRanking = stored?.ExoRanking, Brisage = stored?.Brisage };
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
         {
@@ -168,6 +171,21 @@ internal sealed class AppPreferences
         Save();
     }
 
+    /// <summary>Remembers the craft page's brisage filters, reckoning, sort and runes' own prices (D686).</summary>
+    /// <param name="filter">The filters.</param>
+    public void RememberBrisage(BrisageFilter filter)
+    {
+        ArgumentNullException.ThrowIfNull(filter);
+
+        // A record compares its collections by reference: the types and the prices are compared one by one.
+        if (Brisage is { } kept && kept with { Types = filter.Types, RunePrices = filter.RunePrices } == filter && kept.Types.SequenceEqual(filter.Types)
+            && kept.RunePrices.OrderBy(price => price.Key).SequenceEqual(filter.RunePrices.OrderBy(price => price.Key)))
+            return;
+
+        Brisage = filter;
+        Save();
+    }
+
     /// <summary>Remembers that the player has read the notice of the recorded sessions.</summary>
     public void RememberCapturesNoticeSeen()
     {
@@ -197,7 +215,7 @@ internal sealed class AppPreferences
         try
         {
             Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Path)!);
-            File.WriteAllText(Path, JsonSerializer.Serialize(new Stored(Language, Layout, _host.Count > 0 ? _host : null, FoldedAssets.Count > 0 ? FoldedAssets : null, CapturesNoticeSeen ? true : null, LibraryByFolder ? true : null, Tabs, CraftBatch, ExoRanking), _json));
+            File.WriteAllText(Path, JsonSerializer.Serialize(new Stored(Language, Layout, _host.Count > 0 ? _host : null, FoldedAssets.Count > 0 ? FoldedAssets : null, CapturesNoticeSeen ? true : null, LibraryByFolder ? true : null, Tabs, CraftBatch, ExoRanking, Brisage), _json));
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
@@ -205,5 +223,5 @@ internal sealed class AppPreferences
         }
     }
 
-    private sealed record Stored(string? Language, StudioLayoutState? Layout, IReadOnlyDictionary<string, string>? Host, IReadOnlyList<string>? FoldedAssets = null, bool? CapturesNoticeSeen = null, bool? LibraryByFolder = null, StudioTabsState? Tabs = null, CraftBatchFilter? CraftBatch = null, ExoFilter? ExoRanking = null);
+    private sealed record Stored(string? Language, StudioLayoutState? Layout, IReadOnlyDictionary<string, string>? Host, IReadOnlyList<string>? FoldedAssets = null, bool? CapturesNoticeSeen = null, bool? LibraryByFolder = null, StudioTabsState? Tabs = null, CraftBatchFilter? CraftBatch = null, ExoFilter? ExoRanking = null, BrisageFilter? Brisage = null);
 }

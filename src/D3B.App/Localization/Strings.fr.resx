@@ -5577,4 +5577,373 @@ Historique des ventes lu {5}</value>
   <data name="QueueRemove" xml:space="preserve">
     <value>Retirer</value>
   </data>
+  <data name="CraftTabBrisage" xml:space="preserve">
+    <value>Brisage</value>
+  </data>
+  <data name="BrisageCoefficients" xml:space="preserve">
+    <value>Coefficients</value>
+  </data>
+  <data name="BrisageServer" xml:space="preserve">
+    <value>Serveur</value>
+  </data>
+  <data name="BrisageHarTitle" xml:space="preserve">
+    <value>Importer un export HAR</value>
+  </data>
+  <data name="BrisageImportHar" xml:space="preserve">
+    <value>Choisir un fichier .har…</value>
+  </data>
+  <data name="BrisagePasteHar" xml:space="preserve">
+    <value>Ou collez le HAR ici</value>
+  </data>
+  <data name="BrisageImportPasted" xml:space="preserve">
+    <value>Importer le HAR collé</value>
+  </data>
+  <data name="BrisageHarNotice" xml:space="preserve">
+    <value>Un HAR contient vos cookies DoFocus. D3B ne lit que l'adresse, le statut et la réponse de chaque requête : il ne garde, ne journalise, ne copie ni n'envoie jamais les cookies ou les en-têtes. Le texte collé est effacé une fois importé. Supprimez le fichier après usage.</value>
+  </data>
+  <data name="BrisageTokenTitle" xml:space="preserve">
+    <value>Jeton DoFocus (récupération en direct)</value>
+  </data>
+  <data name="BrisageToken" xml:space="preserve">
+    <value>Collez votre cookie DoFocus</value>
+  </data>
+  <data name="BrisageTokenSave" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="BrisageTokenTest" xml:space="preserve">
+    <value>Tester</value>
+  </data>
+  <data name="BrisageTokenForget" xml:space="preserve">
+    <value>Oublier</value>
+  </data>
+  <data name="BrisageTokenProtected" xml:space="preserve">
+    <value>Gardé chiffré pour votre compte Windows (DPAPI), à part des réglages, et jamais écrit dans les journaux, captures ou rapports. Il ouvre votre compte DoFocus : ne le partagez pas.</value>
+  </data>
+  <data name="BrisageTokenPlain" xml:space="preserve">
+    <value>Gardé dans un fichier en clair lisible par votre seul utilisateur : ce système n'a pas DPAPI. Jamais écrit dans les journaux, captures ou rapports. Il ouvre votre compte DoFocus : ne le partagez pas.</value>
+  </data>
+  <data name="BrisageTokenSaved" xml:space="preserve">
+    <value>Jeton DoFocus enregistré.</value>
+  </data>
+  <data name="BrisageTokenForgotten" xml:space="preserve">
+    <value>Jeton DoFocus oublié.</value>
+  </data>
+  <data name="BrisageTokenNotSaved" xml:space="preserve">
+    <value>Le jeton DoFocus n'a pas pu être enregistré.</value>
+  </data>
+  <data name="BrisageTokenMissing" xml:space="preserve">
+    <value>Collez d'abord votre jeton DoFocus.</value>
+  </data>
+  <data name="BrisageTokenExpired" xml:space="preserve">
+    <value>Jeton DoFocus expiré, collez le nouveau. {0} coefficients gardés avant ; l'import HAR marche toujours.</value>
+  </data>
+  <data name="BrisageFetchSelected" xml:space="preserve">
+    <value>Récupérer l'objet affiché</value>
+  </data>
+  <data name="BrisageFetchFilteredOne" xml:space="preserve">
+    <value>Récupérer {0} objet listé</value>
+  </data>
+  <data name="BrisageFetchFilteredOther" xml:space="preserve">
+    <value>Récupérer les {0} objets listés</value>
+  </data>
+  <data name="BrisageFetchStop" xml:space="preserve">
+    <value>Arrêter</value>
+  </data>
+  <data name="BrisageFetchingOne" xml:space="preserve">
+    <value>Récupération de {0} coefficient sur DoFocus…</value>
+  </data>
+  <data name="BrisageFetchingOther" xml:space="preserve">
+    <value>Récupération de {0} coefficients sur DoFocus, 50 à la fois…</value>
+  </data>
+  <data name="BrisageFetchProgress" xml:space="preserve">
+    <value>{0} nouveaux coefficients, {1} déjà connus…</value>
+  </data>
+  <data name="BrisageFetchStopped" xml:space="preserve">
+    <value>Arrêté. {0} nouveaux coefficients gardés.</value>
+  </data>
+  <data name="BrisageFetchPolicy" xml:space="preserve">
+    <value>DoFocus a refusé la récupération : {0}</value>
+  </data>
+  <data name="BrisageFetchFailed" xml:space="preserve">
+    <value>DoFocus n'a pas répondu (statut {0}) : {1}</value>
+  </data>
+  <data name="BrisageFetchNothing" xml:space="preserve">
+    <value>Aucun objet à récupérer.</value>
+  </data>
+  <data name="BrisageImported" xml:space="preserve">
+    <value>{0} nouveaux coefficients, {1} déjà connus ({2}).</value>
+  </data>
+  <data name="BrisageImportUnreadable" xml:space="preserve">
+    <value>Le fichier n'a pas pu être lu.</value>
+  </data>
+  <data name="BrisageImportNotHar" xml:space="preserve">
+    <value>Ce n'est pas un export HAR.</value>
+  </data>
+  <data name="BrisageImportNoAnswer" xml:space="preserve">
+    <value>Le HAR ne contient aucune réponse de coefficients DoFocus.</value>
+  </data>
+  <data name="BrisageImportEmpty" xml:space="preserve">
+    <value>Collez d'abord un HAR.</value>
+  </data>
+  <data name="BrisageNoBook" xml:space="preserve">
+    <value>Les coefficients ne sont pas encore prêts.</value>
+  </data>
+  <data name="BrisageNoServer" xml:space="preserve">
+    <value>Choisissez un serveur, ou importez ses coefficients.</value>
+  </data>
+  <data name="BrisageNoCoefficients" xml:space="preserve">
+    <value>Aucun coefficient pour {0} : importez un HAR ou récupérez-les.</value>
+  </data>
+  <data name="BrisageNoItems" xml:space="preserve">
+    <value>Aucun objet ne donne de runes : les données du jeu ne sont pas chargées.</value>
+  </data>
+  <data name="BrisageEmpty" xml:space="preserve">
+    <value>Aucun objet ne correspond aux filtres.</value>
+  </data>
+  <data name="BrisageSummaryOne" xml:space="preserve">
+    <value>{0} objet</value>
+  </data>
+  <data name="BrisageSummaryOther" xml:space="preserve">
+    <value>{0} objets</value>
+  </data>
+  <data name="BrisageSummaryMore" xml:space="preserve">
+    <value>{0} premiers des {1} objets</value>
+  </data>
+  <data name="BrisageSummaryMissingOne" xml:space="preserve">
+    <value>{0} incomplet</value>
+  </data>
+  <data name="BrisageSummaryMissingOther" xml:space="preserve">
+    <value>{0} incomplets</value>
+  </data>
+  <data name="BrisageColumnItem" xml:space="preserve">
+    <value>Objet</value>
+  </data>
+  <data name="BrisageColumnLevel" xml:space="preserve">
+    <value>Niv.</value>
+  </data>
+  <data name="BrisageColumnType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="BrisageColumnCoefficient" xml:space="preserve">
+    <value>Coefficient</value>
+  </data>
+  <data name="BrisageColumnRevenue" xml:space="preserve">
+    <value>Runes</value>
+  </data>
+  <data name="BrisageColumnStrategy" xml:space="preserve">
+    <value>Stratégie</value>
+  </data>
+  <data name="BrisageColumnCost" xml:space="preserve">
+    <value>Coût</value>
+  </data>
+  <data name="BrisageColumnProfit" xml:space="preserve">
+    <value>Profit</value>
+  </data>
+  <data name="BrisageColumnRoi" xml:space="preserve">
+    <value>ROI</value>
+  </data>
+  <data name="BrisageColumnBreakEven" xml:space="preserve">
+    <value>Seuil</value>
+  </data>
+  <data name="BrisageBreakEvenTip" xml:space="preserve">
+    <value>Le coefficient à partir duquel briser l'objet rembourse son coût. Au-delà de 4000 %, l'objet ne vaut jamais la peine d'être brisé.</value>
+  </data>
+  <data name="BrisageMinProfit" xml:space="preserve">
+    <value>Profit min.</value>
+  </data>
+  <data name="BrisageMinRoi" xml:space="preserve">
+    <value>ROI min. (%)</value>
+  </data>
+  <data name="BrisageMaxBreakEven" xml:space="preserve">
+    <value>Seuil max. (%)</value>
+  </data>
+  <data name="BrisageOnlyProfitable" xml:space="preserve">
+    <value>Rentables seulement</value>
+  </data>
+  <data name="BrisageJet" xml:space="preserve">
+    <value>Jet</value>
+  </data>
+  <data name="BrisageJetLow" xml:space="preserve">
+    <value>Min</value>
+  </data>
+  <data name="BrisageJetMiddle" xml:space="preserve">
+    <value>Moyen</value>
+  </data>
+  <data name="BrisageJetHigh" xml:space="preserve">
+    <value>Max</value>
+  </data>
+  <data name="BrisageRounding" xml:space="preserve">
+    <value>Arrondi des runes</value>
+  </data>
+  <data name="BrisageRoundingTip" xml:space="preserve">
+    <value>Comment les quantités de runes sont arrondies : comme le jeu en moyenne, toujours vers le bas, ou toujours vers le haut.</value>
+  </data>
+  <data name="BrisageRoundingDefault" xml:space="preserve">
+    <value>Moyen</value>
+  </data>
+  <data name="BrisageRoundingFloor" xml:space="preserve">
+    <value>Bas</value>
+  </data>
+  <data name="BrisageRoundingCeil" xml:space="preserve">
+    <value>Haut</value>
+  </data>
+  <data name="BrisageCopyCsv" xml:space="preserve">
+    <value>Copier en CSV</value>
+  </data>
+  <data name="BrisageExportCsv" xml:space="preserve">
+    <value>Exporter en CSV…</value>
+  </data>
+  <data name="BrisageCsvItemId" xml:space="preserve">
+    <value>Id de l'objet</value>
+  </data>
+  <data name="BrisageCsvCoefficientDate" xml:space="preserve">
+    <value>Date du coefficient</value>
+  </data>
+  <data name="BrisageCsvWithoutFocus" xml:space="preserve">
+    <value>Sans focus</value>
+  </data>
+  <data name="BrisageCsvCraftCost" xml:space="preserve">
+    <value>Coût du craft</value>
+  </data>
+  <data name="BrisageCsvItemPrice" xml:space="preserve">
+    <value>Prix de l'objet</value>
+  </data>
+  <data name="BrisageCsvAcquisition" xml:space="preserve">
+    <value>Acquisition</value>
+  </data>
+  <data name="BrisageCsvStatus" xml:space="preserve">
+    <value>Statut</value>
+  </data>
+  <data name="BrisageCsvExportedOne" xml:space="preserve">
+    <value>{0} objet exporté.</value>
+  </data>
+  <data name="BrisageCsvExportedOther" xml:space="preserve">
+    <value>{0} objets exportés.</value>
+  </data>
+  <data name="BrisageCsvCopiedOne" xml:space="preserve">
+    <value>{0} objet copié.</value>
+  </data>
+  <data name="BrisageCsvCopiedOther" xml:space="preserve">
+    <value>{0} objets copiés.</value>
+  </data>
+  <data name="BrisageCsvFailed" xml:space="preserve">
+    <value>Le fichier n'a pas pu être écrit.</value>
+  </data>
+  <data name="BrisageMissingCoefficient" xml:space="preserve">
+    <value>Coefficient manquant</value>
+  </data>
+  <data name="BrisageCoefficientMissing" xml:space="preserve">
+    <value>Manquant</value>
+  </data>
+  <data name="BrisageMissingRunePrice" xml:space="preserve">
+    <value>Pas de prix pour {0}</value>
+  </data>
+  <data name="BrisageMissingCost" xml:space="preserve">
+    <value>Coût inconnu</value>
+  </data>
+  <data name="BrisageCoefficientAge" xml:space="preserve">
+    <value>{0}, {1}, {2}</value>
+  </data>
+  <data name="BrisageSourceLive" xml:space="preserve">
+    <value>récupéré en direct</value>
+  </data>
+  <data name="BrisageSourceHar" xml:space="preserve">
+    <value>importé d'un HAR</value>
+  </data>
+  <data name="BrisagePercent" xml:space="preserve">
+    <value>{0:0.##} %</value>
+  </data>
+  <data name="BrisageFocusOn" xml:space="preserve">
+    <value>Focus {0}</value>
+  </data>
+  <data name="BrisageNoFocus" xml:space="preserve">
+    <value>Sans focus</value>
+  </data>
+  <data name="BrisageFocused" xml:space="preserve">
+    <value>Focus</value>
+  </data>
+  <data name="BrisageWithoutFocus" xml:space="preserve">
+    <value>Sans focus</value>
+  </data>
+  <data name="BrisageHunting" xml:space="preserve">
+    <value>Arme de chasse</value>
+  </data>
+  <data name="BrisageDirectBuy" xml:space="preserve">
+    <value>acheté</value>
+  </data>
+  <data name="BrisageCraft" xml:space="preserve">
+    <value>crafté</value>
+  </data>
+  <data name="BrisageCostOf" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="BrisageRowTip" xml:space="preserve">
+    <value>Cliquez pour voir ses runes et ses étapes.</value>
+  </data>
+  <data name="BrisageRange" xml:space="preserve">
+    <value>{0} à {1}</value>
+  </data>
+  <data name="BrisageDetailHeader" xml:space="preserve">
+    <value>Niveau {0} · {1}</value>
+  </data>
+  <data name="BrisageOpenCraft" xml:space="preserve">
+    <value>Craft</value>
+  </data>
+  <data name="BrisageJetTyped" xml:space="preserve">
+    <value>Jet de cette ligne</value>
+  </data>
+  <data name="BrisagePriceTyped" xml:space="preserve">
+    <value>Prix perso</value>
+  </data>
+  <data name="BrisagePriceTypedTip" xml:space="preserve">
+    <value>Votre prix pour cette rune, à la place de celui du marché. Videz-le pour reprendre celui du marché.</value>
+  </data>
+  <data name="BrisagePriceOwn" xml:space="preserve">
+    <value>Votre prix</value>
+  </data>
+  <data name="BrisagePriceMarket" xml:space="preserve">
+    <value>{0}, vu {1}</value>
+  </data>
+  <data name="BrisagePriceMissing" xml:space="preserve">
+    <value>Aucun prix vu</value>
+  </data>
+  <data name="BrisageResetJets" xml:space="preserve">
+    <value>Réinitialiser les jets</value>
+  </data>
+  <data name="BrisageBestStrategy" xml:space="preserve">
+    <value>Meilleure stratégie</value>
+  </data>
+  <data name="BrisageSteps" xml:space="preserve">
+    <value>Étapes</value>
+  </data>
+  <data name="BrisageStepCoefficient" xml:space="preserve">
+    <value>Coefficient : {0}</value>
+  </data>
+  <data name="BrisageStepWithout" xml:space="preserve">
+    <value>Runes sans focus : {0}</value>
+  </data>
+  <data name="BrisageStepBest" xml:space="preserve">
+    <value>Meilleur : {0} → {1}</value>
+  </data>
+  <data name="BrisageStepCost" xml:space="preserve">
+    <value>Craft {0}, objet acheté {1} : retenu {2}</value>
+  </data>
+  <data name="BrisageStepProfit" xml:space="preserve">
+    <value>Profit : {0} − {1} = {2}</value>
+  </data>
+  <data name="BrisageStepRoi" xml:space="preserve">
+    <value>ROI : {0} ÷ {1} = {2}</value>
+  </data>
+  <data name="BrisageStepBreakEven" xml:space="preserve">
+    <value>Seuil : {0} × {1} ÷ {2} = {3}</value>
+  </data>
+  <data name="BrisageStepOverLimit" xml:space="preserve">
+    <value>Au-delà de {0} % : jamais rentable à briser.</value>
+  </data>
+  <data name="BrisageTopProfit" xml:space="preserve">
+    <value>Top profit</value>
+  </data>
+  <data name="BrisageTopRoi" xml:space="preserve">
+    <value>Top ROI</value>
+  </data>
 </root>

@@ -5577,4 +5577,373 @@ Sales history read {5}</value>
   <data name="QueueRemove" xml:space="preserve">
     <value>Remove</value>
   </data>
+  <data name="CraftTabBrisage" xml:space="preserve">
+    <value>Brisage</value>
+  </data>
+  <data name="BrisageCoefficients" xml:space="preserve">
+    <value>Coefficients</value>
+  </data>
+  <data name="BrisageServer" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="BrisageHarTitle" xml:space="preserve">
+    <value>Import a HAR export</value>
+  </data>
+  <data name="BrisageImportHar" xml:space="preserve">
+    <value>Choose a .har file…</value>
+  </data>
+  <data name="BrisagePasteHar" xml:space="preserve">
+    <value>Or paste the HAR here</value>
+  </data>
+  <data name="BrisageImportPasted" xml:space="preserve">
+    <value>Import the pasted HAR</value>
+  </data>
+  <data name="BrisageHarNotice" xml:space="preserve">
+    <value>A HAR holds your DoFocus cookies. D3B reads only each request's address, status and answer: it never keeps, logs, copies or sends the cookies or headers. The pasted text is cleared once imported. Delete the file after use.</value>
+  </data>
+  <data name="BrisageTokenTitle" xml:space="preserve">
+    <value>DoFocus token (live fetch)</value>
+  </data>
+  <data name="BrisageToken" xml:space="preserve">
+    <value>Paste your DoFocus cookie</value>
+  </data>
+  <data name="BrisageTokenSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="BrisageTokenTest" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="BrisageTokenForget" xml:space="preserve">
+    <value>Forget</value>
+  </data>
+  <data name="BrisageTokenProtected" xml:space="preserve">
+    <value>Kept encrypted for your Windows account (DPAPI), apart from the settings, and never written to the logs, captures or reports. It opens your DoFocus account: do not share it.</value>
+  </data>
+  <data name="BrisageTokenPlain" xml:space="preserve">
+    <value>Kept in a plain file readable by your user only: this system has no DPAPI. Never written to the logs, captures or reports. It opens your DoFocus account: do not share it.</value>
+  </data>
+  <data name="BrisageTokenSaved" xml:space="preserve">
+    <value>DoFocus token saved.</value>
+  </data>
+  <data name="BrisageTokenForgotten" xml:space="preserve">
+    <value>DoFocus token forgotten.</value>
+  </data>
+  <data name="BrisageTokenNotSaved" xml:space="preserve">
+    <value>The DoFocus token could not be saved.</value>
+  </data>
+  <data name="BrisageTokenMissing" xml:space="preserve">
+    <value>Paste your DoFocus token first.</value>
+  </data>
+  <data name="BrisageTokenExpired" xml:space="preserve">
+    <value>DoFocus token expired, paste the new one. {0} coefficients kept before; the HAR import still works.</value>
+  </data>
+  <data name="BrisageFetchSelected" xml:space="preserve">
+    <value>Fetch the item shown</value>
+  </data>
+  <data name="BrisageFetchFilteredOne" xml:space="preserve">
+    <value>Fetch the {0} item listed</value>
+  </data>
+  <data name="BrisageFetchFilteredOther" xml:space="preserve">
+    <value>Fetch the {0} items listed</value>
+  </data>
+  <data name="BrisageFetchStop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="BrisageFetchingOne" xml:space="preserve">
+    <value>Fetching {0} coefficient from DoFocus…</value>
+  </data>
+  <data name="BrisageFetchingOther" xml:space="preserve">
+    <value>Fetching {0} coefficients from DoFocus, 50 at a time…</value>
+  </data>
+  <data name="BrisageFetchProgress" xml:space="preserve">
+    <value>{0} new coefficients, {1} already known…</value>
+  </data>
+  <data name="BrisageFetchStopped" xml:space="preserve">
+    <value>Stopped. {0} new coefficients kept.</value>
+  </data>
+  <data name="BrisageFetchPolicy" xml:space="preserve">
+    <value>DoFocus refused the fetch: {0}</value>
+  </data>
+  <data name="BrisageFetchFailed" xml:space="preserve">
+    <value>DoFocus did not answer (status {0}): {1}</value>
+  </data>
+  <data name="BrisageFetchNothing" xml:space="preserve">
+    <value>No item to fetch.</value>
+  </data>
+  <data name="BrisageImported" xml:space="preserve">
+    <value>{0} new coefficients, {1} already known ({2}).</value>
+  </data>
+  <data name="BrisageImportUnreadable" xml:space="preserve">
+    <value>The file could not be read.</value>
+  </data>
+  <data name="BrisageImportNotHar" xml:space="preserve">
+    <value>This is not a HAR export.</value>
+  </data>
+  <data name="BrisageImportNoAnswer" xml:space="preserve">
+    <value>The HAR holds no DoFocus coefficients answer.</value>
+  </data>
+  <data name="BrisageImportEmpty" xml:space="preserve">
+    <value>Paste a HAR first.</value>
+  </data>
+  <data name="BrisageNoBook" xml:space="preserve">
+    <value>The coefficients are not ready yet.</value>
+  </data>
+  <data name="BrisageNoServer" xml:space="preserve">
+    <value>Choose a server, or import its coefficients.</value>
+  </data>
+  <data name="BrisageNoCoefficients" xml:space="preserve">
+    <value>No coefficient for {0} yet: import a HAR or fetch them.</value>
+  </data>
+  <data name="BrisageNoItems" xml:space="preserve">
+    <value>No item gives runes: the game data is not loaded.</value>
+  </data>
+  <data name="BrisageEmpty" xml:space="preserve">
+    <value>No item matches the filters.</value>
+  </data>
+  <data name="BrisageSummaryOne" xml:space="preserve">
+    <value>{0} item</value>
+  </data>
+  <data name="BrisageSummaryOther" xml:space="preserve">
+    <value>{0} items</value>
+  </data>
+  <data name="BrisageSummaryMore" xml:space="preserve">
+    <value>First {0} of the {1} items</value>
+  </data>
+  <data name="BrisageSummaryMissingOne" xml:space="preserve">
+    <value>{0} incomplete</value>
+  </data>
+  <data name="BrisageSummaryMissingOther" xml:space="preserve">
+    <value>{0} incomplete</value>
+  </data>
+  <data name="BrisageColumnItem" xml:space="preserve">
+    <value>Item</value>
+  </data>
+  <data name="BrisageColumnLevel" xml:space="preserve">
+    <value>Lvl</value>
+  </data>
+  <data name="BrisageColumnType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="BrisageColumnCoefficient" xml:space="preserve">
+    <value>Coefficient</value>
+  </data>
+  <data name="BrisageColumnRevenue" xml:space="preserve">
+    <value>Runes</value>
+  </data>
+  <data name="BrisageColumnStrategy" xml:space="preserve">
+    <value>Strategy</value>
+  </data>
+  <data name="BrisageColumnCost" xml:space="preserve">
+    <value>Cost</value>
+  </data>
+  <data name="BrisageColumnProfit" xml:space="preserve">
+    <value>Profit</value>
+  </data>
+  <data name="BrisageColumnRoi" xml:space="preserve">
+    <value>ROI</value>
+  </data>
+  <data name="BrisageColumnBreakEven" xml:space="preserve">
+    <value>Break-even</value>
+  </data>
+  <data name="BrisageBreakEvenTip" xml:space="preserve">
+    <value>The coefficient at which breaking the item pays back its cost. Above 4000 %, the item is never worth breaking.</value>
+  </data>
+  <data name="BrisageMinProfit" xml:space="preserve">
+    <value>Min. profit</value>
+  </data>
+  <data name="BrisageMinRoi" xml:space="preserve">
+    <value>Min. ROI (%)</value>
+  </data>
+  <data name="BrisageMaxBreakEven" xml:space="preserve">
+    <value>Max. break-even (%)</value>
+  </data>
+  <data name="BrisageOnlyProfitable" xml:space="preserve">
+    <value>Profitable only</value>
+  </data>
+  <data name="BrisageJet" xml:space="preserve">
+    <value>Roll</value>
+  </data>
+  <data name="BrisageJetLow" xml:space="preserve">
+    <value>Min</value>
+  </data>
+  <data name="BrisageJetMiddle" xml:space="preserve">
+    <value>Middle</value>
+  </data>
+  <data name="BrisageJetHigh" xml:space="preserve">
+    <value>Max</value>
+  </data>
+  <data name="BrisageRounding" xml:space="preserve">
+    <value>Rune rounding</value>
+  </data>
+  <data name="BrisageRoundingTip" xml:space="preserve">
+    <value>How the rune quantities are rounded: as the game does on average, always down, or always up.</value>
+  </data>
+  <data name="BrisageRoundingDefault" xml:space="preserve">
+    <value>Average</value>
+  </data>
+  <data name="BrisageRoundingFloor" xml:space="preserve">
+    <value>Down</value>
+  </data>
+  <data name="BrisageRoundingCeil" xml:space="preserve">
+    <value>Up</value>
+  </data>
+  <data name="BrisageCopyCsv" xml:space="preserve">
+    <value>Copy CSV</value>
+  </data>
+  <data name="BrisageExportCsv" xml:space="preserve">
+    <value>Export CSV…</value>
+  </data>
+  <data name="BrisageCsvItemId" xml:space="preserve">
+    <value>Item id</value>
+  </data>
+  <data name="BrisageCsvCoefficientDate" xml:space="preserve">
+    <value>Coefficient date</value>
+  </data>
+  <data name="BrisageCsvWithoutFocus" xml:space="preserve">
+    <value>Without focus</value>
+  </data>
+  <data name="BrisageCsvCraftCost" xml:space="preserve">
+    <value>Craft cost</value>
+  </data>
+  <data name="BrisageCsvItemPrice" xml:space="preserve">
+    <value>Item price</value>
+  </data>
+  <data name="BrisageCsvAcquisition" xml:space="preserve">
+    <value>Acquisition</value>
+  </data>
+  <data name="BrisageCsvStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="BrisageCsvExportedOne" xml:space="preserve">
+    <value>{0} item exported.</value>
+  </data>
+  <data name="BrisageCsvExportedOther" xml:space="preserve">
+    <value>{0} items exported.</value>
+  </data>
+  <data name="BrisageCsvCopiedOne" xml:space="preserve">
+    <value>{0} item copied.</value>
+  </data>
+  <data name="BrisageCsvCopiedOther" xml:space="preserve">
+    <value>{0} items copied.</value>
+  </data>
+  <data name="BrisageCsvFailed" xml:space="preserve">
+    <value>The file could not be written.</value>
+  </data>
+  <data name="BrisageMissingCoefficient" xml:space="preserve">
+    <value>Missing coefficient</value>
+  </data>
+  <data name="BrisageCoefficientMissing" xml:space="preserve">
+    <value>Missing</value>
+  </data>
+  <data name="BrisageMissingRunePrice" xml:space="preserve">
+    <value>No price for {0}</value>
+  </data>
+  <data name="BrisageMissingCost" xml:space="preserve">
+    <value>Unknown cost</value>
+  </data>
+  <data name="BrisageCoefficientAge" xml:space="preserve">
+    <value>{0}, {1}, {2}</value>
+  </data>
+  <data name="BrisageSourceLive" xml:space="preserve">
+    <value>fetched live</value>
+  </data>
+  <data name="BrisageSourceHar" xml:space="preserve">
+    <value>imported from a HAR</value>
+  </data>
+  <data name="BrisagePercent" xml:space="preserve">
+    <value>{0:0.##} %</value>
+  </data>
+  <data name="BrisageFocusOn" xml:space="preserve">
+    <value>Focus {0}</value>
+  </data>
+  <data name="BrisageNoFocus" xml:space="preserve">
+    <value>No focus</value>
+  </data>
+  <data name="BrisageFocused" xml:space="preserve">
+    <value>Focus</value>
+  </data>
+  <data name="BrisageWithoutFocus" xml:space="preserve">
+    <value>Without focus</value>
+  </data>
+  <data name="BrisageHunting" xml:space="preserve">
+    <value>Hunting weapon</value>
+  </data>
+  <data name="BrisageDirectBuy" xml:space="preserve">
+    <value>bought</value>
+  </data>
+  <data name="BrisageCraft" xml:space="preserve">
+    <value>crafted</value>
+  </data>
+  <data name="BrisageCostOf" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="BrisageRowTip" xml:space="preserve">
+    <value>Click to show its runes and steps.</value>
+  </data>
+  <data name="BrisageRange" xml:space="preserve">
+    <value>{0} to {1}</value>
+  </data>
+  <data name="BrisageDetailHeader" xml:space="preserve">
+    <value>Level {0} · {1}</value>
+  </data>
+  <data name="BrisageOpenCraft" xml:space="preserve">
+    <value>Craft</value>
+  </data>
+  <data name="BrisageJetTyped" xml:space="preserve">
+    <value>Roll of this line</value>
+  </data>
+  <data name="BrisagePriceTyped" xml:space="preserve">
+    <value>Own price</value>
+  </data>
+  <data name="BrisagePriceTypedTip" xml:space="preserve">
+    <value>Your price for this rune, in place of the market's. Empty it to use the market's again.</value>
+  </data>
+  <data name="BrisagePriceOwn" xml:space="preserve">
+    <value>Your own price</value>
+  </data>
+  <data name="BrisagePriceMarket" xml:space="preserve">
+    <value>{0}, seen {1}</value>
+  </data>
+  <data name="BrisagePriceMissing" xml:space="preserve">
+    <value>No price seen</value>
+  </data>
+  <data name="BrisageResetJets" xml:space="preserve">
+    <value>Reset the rolls</value>
+  </data>
+  <data name="BrisageBestStrategy" xml:space="preserve">
+    <value>Best strategy</value>
+  </data>
+  <data name="BrisageSteps" xml:space="preserve">
+    <value>Steps</value>
+  </data>
+  <data name="BrisageStepCoefficient" xml:space="preserve">
+    <value>Coefficient: {0}</value>
+  </data>
+  <data name="BrisageStepWithout" xml:space="preserve">
+    <value>Runes without focus: {0}</value>
+  </data>
+  <data name="BrisageStepBest" xml:space="preserve">
+    <value>Best: {0} → {1}</value>
+  </data>
+  <data name="BrisageStepCost" xml:space="preserve">
+    <value>Craft {0}, item bought {1}: kept {2}</value>
+  </data>
+  <data name="BrisageStepProfit" xml:space="preserve">
+    <value>Profit: {0} − {1} = {2}</value>
+  </data>
+  <data name="BrisageStepRoi" xml:space="preserve">
+    <value>ROI: {0} ÷ {1} = {2}</value>
+  </data>
+  <data name="BrisageStepBreakEven" xml:space="preserve">
+    <value>Break-even: {0} × {1} ÷ {2} = {3}</value>
+  </data>
+  <data name="BrisageStepOverLimit" xml:space="preserve">
+    <value>Above {0} %: never worth breaking.</value>
+  </data>
+  <data name="BrisageTopProfit" xml:space="preserve">
+    <value>Top profit</value>
+  </data>
+  <data name="BrisageTopRoi" xml:space="preserve">
+    <value>Top ROI</value>
+  </data>
 </root>

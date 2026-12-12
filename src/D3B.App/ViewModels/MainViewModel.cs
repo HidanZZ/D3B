@@ -283,7 +283,13 @@ internal sealed partial class MainViewModel : ObservableObject
         };
         Properties.Asset.Rename = Assets.RenameAssetAsync;
         Statistics = new StatisticsViewModel(localizer);
-        Craft = new CraftViewModel(localizer, Toasts, preferences?.CraftBatch, filter => _preferences?.RememberCraftBatch(filter), _exoDefaults, preferences?.ExoRanking, filter => _preferences?.RememberExoRanking(filter));
+        Craft = new CraftViewModel(localizer, Toasts, preferences?.CraftBatch, filter => _preferences?.RememberCraftBatch(filter), _exoDefaults, preferences?.ExoRanking, filter => _preferences?.RememberExoRanking(filter), new BrisageOptions
+        {
+            Filter = preferences?.Brisage,
+            Changed = filter => _preferences?.RememberBrisage(filter),
+            Copy = text => CopyText?.Invoke(text),
+            Tokens = preferences is null ? null : new DofocusTokenStore(Path.Combine(Path.GetDirectoryName(preferences.Path) ?? ".", DofocusTokenStore.FileName)),
+        });
         Farming = new FarmingViewModel(localizer, Toasts);
         Bottom = new BottomPanelViewModel(Layout, () => _host.Services, new LogsViewModel(localizer, choice, Toasts), new InspectorViewModel(localizer, choice), localizer);
         Bottom.HostFailure = () => IsFailed ? HostFailure : null;

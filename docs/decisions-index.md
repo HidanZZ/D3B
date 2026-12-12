@@ -1419,3 +1419,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## A shield's worth (D685)
 
 - [D685](decisions/d685-shield-worth.md#d685-an-allys-shield-is-worth-the-life-it-keeps-the-enemies-threat-from-taking-never-life-of-itself) An ally's shield is worth the life it keeps the enemies' threat from taking, never life of itself (2026-12-11)
+
+## The brisage (D686)
+
+- [D686](decisions/d686-brisage.md#d686-the-craft-pages-brisage-tab-says-for-each-item-what-breaking-it-into-runes-brings-at-its-coefficient-with-and-without-focus-against-what-getting-it-costs-the-coefficients-come-from-a-har-export-of-dofocus-or-with-the-players-own-session-from-dofocus-itself) The craft page's « Brisage » tab says for each item what breaking it into runes brings at its coefficient, with and without focus, against what getting it costs; the coefficients come from a HAR export of DoFocus or, with the player's own session, from DoFocus itself (2026-12-12)

@@ -79,6 +79,43 @@ namespace D3B.Storage.Migrations
                     b.ToTable("Characters", (string)null);
                 });
 
+            modelBuilder.Entity("D3B.Storage.Brisage.ImportedCoefficient", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("ImportedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int?>("Revision")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Server")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("SourceDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<double>("Value")
+                        .HasColumnType("REAL");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Server", "ItemId", "SourceDate")
+                        .IsUnique();
+
+                    b.ToTable("Coefficients", (string)null);
+                });
+
             modelBuilder.Entity("D3B.Storage.Fights.KeptLoot", b =>
                 {
                     b.Property<long>("Id")

@@ -84,6 +84,13 @@
                                 CommandParameter="{x:Static vm:CraftTab.Exo}"
                                 Content="{l:Tr CraftTabExo}"
                                 Name="TabExo" />
+                            <Button
+                                Classes="Seg"
+                                Classes.On="{Binding ShowsBrisage}"
+                                Command="{Binding ShowTabCommand}"
+                                CommandParameter="{x:Static vm:CraftTab.Brisage}"
+                                Content="{l:Tr CraftTabBrisage}"
+                                Name="TabBrisage" />
                         </StackPanel>
                     </Border>
                     <TextBlock
@@ -105,6 +112,7 @@
                     <v:PriceFetchesView DataContext="{Binding Fetches}" IsVisible="{Binding $parent[UserControl].((vm:CraftViewModel)DataContext).ShowsItem}" />
                     <v:PriceFetchesView DataContext="{Binding Batch.Fetches}" IsVisible="{Binding $parent[UserControl].((vm:CraftViewModel)DataContext).ShowsBatch}" />
                     <v:PriceFetchesView DataContext="{Binding Exos.Fetches}" IsVisible="{Binding $parent[UserControl].((vm:CraftViewModel)DataContext).ShowsExos}" />
+                    <v:PriceFetchesView DataContext="{Binding Brisage.Fetches}" IsVisible="{Binding $parent[UserControl].((vm:CraftViewModel)DataContext).ShowsBrisage}" />
                 </Panel>
             </Grid>
         </Border>
@@ -991,6 +999,11 @@
                     IsVisible="{Binding $parent[UserControl].((vm:CraftViewModel)DataContext).ShowsExos}"
                     Margin="12"
                     Name="ExoTab" />
+                <v:BrisageView
+                    DataContext="{Binding Brisage}"
+                    IsVisible="{Binding $parent[UserControl].((vm:CraftViewModel)DataContext).ShowsBrisage}"
+                    Margin="12"
+                    Name="BrisageTab" />
             </Panel>
         </Panel>
     </DockPanel>

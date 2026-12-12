@@ -1,0 +1,839 @@
+<UserControl
+    x:Class="D3B.App.Views.BrisageView"
+    x:ClassModifier="internal"
+    x:DataType="vm:BrisageViewModel"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:c="clr-namespace:D3B.App.Controls"
+    xmlns:e="clr-namespace:D3B.Engine.Brisage;assembly=D3B.Engine"
+    xmlns:l="clr-namespace:D3B.App.Localization"
+    xmlns:vm="clr-namespace:D3B.App.ViewModels.Crafting"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Styles>
+        <StyleInclude Source="avares://D3B.App/Themes/Panels.axaml" />
+    </UserControl.Styles>
+    <!--  What breaking each item brings, a row each, its coefficients' source and filters on the left, its detail on the right (D686).  -->
+    <Grid ColumnDefinitions="220,*,300" ColumnSpacing="12">
+        <ScrollViewer>
+            <StackPanel Spacing="12">
+                <!--  The coefficients: the server, the HAR import, the live fetch with the player's session.  -->
+                <Border Classes="Tile">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="SectionTitle" Text="{l:Tr BrisageCoefficients}" />
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                            <TextBlock
+                                Classes="Caption Muted"
+                                Text="{l:Tr BrisageServer}"
+                                VerticalAlignment="Center" />
+                            <TextBox
+                                AutomationProperties.Name="{l:Tr BrisageServer}"
+                                Classes="Field"
+                                Grid.Column="1"
+                                Name="BrisageServer"
+                                PlaceholderText="{Binding Server}"
+                                Text="{Binding ServerText}" />
+                        </Grid>
+                        <ItemsControl ItemsSource="{Binding Servers}" Name="BrisageServers">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <Button
+                                        Classes="Tool Small"
+                                        Command="{Binding $parent[UserControl].((vm:BrisageViewModel)DataContext).ChooseServerCommand}"
+                                        CommandParameter="{Binding}"
+                                        Content="{Binding}"
+                                        FontSize="11"
+                                        Margin="0,0,2,2"
+                                        Padding="6,0" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Classes="Caption Muted" Text="{l:Tr BrisageHarTitle}" />
+                        <Button
+                            Click="OnImportHarClick"
+                            Content="{l:Tr BrisageImportHar}"
+                            HorizontalAlignment="Stretch"
+                            Name="BrisageImportHar" />
+                        <TextBox
+                            AutomationProperties.Name="{l:Tr BrisagePasteHar}"
+                            Classes="Field"
+                            Name="BrisageHarText"
+                            PasswordChar="•"
+                            PlaceholderText="{l:Tr BrisagePasteHar}"
+                            Text="{Binding HarText}" />
+                        <Button
+                            Command="{Binding ImportHarTextCommand}"
+                            Content="{l:Tr BrisageImportPasted}"
+                            HorizontalAlignment="Stretch"
+                            Name="BrisageImportPasted" />
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <c:Icon
+                                Classes="Small"
+                                Drawing="{StaticResource Status.Warning}"
+                                Tone="Warning"
+                                VerticalAlignment="Top" />
+                            <TextBlock
+                                Classes="Caption Muted"
+                                MaxWidth="158"
+                                Name="BrisageHarNotice"
+                                Text="{l:Tr BrisageHarNotice}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                        <TextBlock
+                            Classes="Caption Muted"
+                            Text="{l:Tr BrisageTokenTitle}"
+                            TextWrapping="Wrap" />
+                        <TextBox
+                            AutomationProperties.Name="{l:Tr BrisageToken}"
+                            Classes="Field"
+                            Name="BrisageToken"
+                            PasswordChar="•"
+                            PlaceholderText="{l:Tr BrisageToken}"
+                            Text="{Binding TokenText}" />
+                        <WrapPanel>
+                            <Button
+                                Classes="Tool Small"
+                                Command="{Binding SaveTokenCommand}"
+                                Content="{l:Tr BrisageTokenSave}"
+                                Margin="0,0,4,4"
+                                Name="BrisageTokenSave"
+                                Padding="8,0" />
+                            <Button
+                                Classes="Tool Small"
+                                Command="{Binding TestTokenCommand}"
+                                Content="{l:Tr BrisageTokenTest}"
+                                IsEnabled="{Binding CanFetch}"
+                                Margin="0,0,4,4"
+                                Name="BrisageTokenTest"
+                                Padding="8,0" />
+                            <Button
+                                Classes="Tool Small"
+                                Command="{Binding ForgetTokenCommand}"
+                                Content="{l:Tr BrisageTokenForget}"
+                                Margin="0,0,4,4"
+                                Name="BrisageTokenForget"
+                                Padding="8,0" />
+                        </WrapPanel>
+                        <TextBlock
+                            Classes="Caption Muted"
+                            Name="BrisageTokenNote"
+                            Text="{Binding TokenNote}"
+                            TextWrapping="Wrap" />
+                        <Button
+                            Command="{Binding FetchSelectedCommand}"
+                            Content="{l:Tr BrisageFetchSelected}"
+                            HorizontalAlignment="Stretch"
+                            IsEnabled="{Binding HasDetail}"
+                            Name="BrisageFetchSelected" />
+                        <Button
+                            Command="{Binding FetchFilteredCommand}"
+                            Content="{Binding FetchFilteredText}"
+                            HorizontalAlignment="Stretch"
+                            IsEnabled="{Binding CanFetch}"
+                            Name="BrisageFetchFiltered" />
+                        <Button
+                            Command="{Binding StopFetchCommand}"
+                            Content="{l:Tr BrisageFetchStop}"
+                            HorizontalAlignment="Stretch"
+                            IsVisible="{Binding IsFetching}"
+                            Name="BrisageFetchStop" />
+                        <TextBlock
+                            Classes="Caption"
+                            Classes.Stale="{Binding IsImportError}"
+                            Name="BrisageImportStatus"
+                            Text="{Binding ImportStatus}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+                <!--  The filters and the reckoning.  -->
+                <Border Classes="Tile">
+                    <StackPanel Spacing="10">
+                        <TextBlock Classes="SectionTitle" Text="{l:Tr CraftBatchFilters}" />
+                        <TextBox
+                            AutomationProperties.Name="{l:Tr CraftBatchSearch}"
+                            Classes="Search"
+                            Name="BrisageSearch"
+                            PlaceholderText="{l:Tr CraftBatchSearch}"
+                            Text="{Binding Search}">
+                            <TextBox.InnerLeftContent>
+                                <c:Icon
+                                    Drawing="{StaticResource General.Search}"
+                                    Height="14"
+                                    Margin="8,0,0,0"
+                                    Width="14" />
+                            </TextBox.InnerLeftContent>
+                        </TextBox>
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="Caption Muted" Text="{l:Tr CraftBatchTypes}" />
+                            <ItemsControl ItemsSource="{Binding Chips}" Name="BrisageTypeChips">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:CraftChoiceViewModel">
+                                        <Button
+                                            Classes="Tool Small"
+                                            Classes.On="{Binding IsSelected}"
+                                            Command="{Binding SelectCommand}"
+                                            Content="{Binding Name}"
+                                            FontSize="11"
+                                            Margin="0,0,2,2"
+                                            Padding="6,0" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                        <Grid
+                            ColumnDefinitions="*,110"
+                            RowDefinitions="Auto,Auto,Auto,Auto"
+                            RowSpacing="8">
+                            <TextBlock
+                                Classes="Caption Muted"
+                                Text="{l:Tr FarmingLevelRange}"
+                                VerticalAlignment="Center" />
+                            <Grid
+                                ColumnDefinitions="*,Auto,*"
+                                ColumnSpacing="4"
+                                Grid.Column="1">
+                                <TextBox
+                                    AutomationProperties.Name="{l:Tr FarmingLevelMin}"
+                                    Classes="Field"
+                                    Name="BrisageMinLevel"
+                                    Text="{Binding MinLevelText}" />
+                                <TextBlock
+                                    Classes="Dim"
+                                    Grid.Column="1"
+                                    Text="–"
+                                    VerticalAlignment="Center" />
+                                <TextBox
+                                    AutomationProperties.Name="{l:Tr FarmingLevelMax}"
+                                    Classes="Field"
+                                    Grid.Column="2"
+                                    Name="BrisageMaxLevel"
+                                    Text="{Binding MaxLevelText}" />
+                            </Grid>
+                            <TextBlock
+                                Classes="Caption Muted"
+                                Grid.Row="1"
+                                Text="{l:Tr BrisageMinProfit}"
+                                VerticalAlignment="Center" />
+                            <TextBox
+                                AutomationProperties.Name="{l:Tr BrisageMinProfit}"
+                                Classes="Field"
+                                Grid.Column="1"
+                                Grid.Row="1"
+                                Name="BrisageMinProfit"
+                                Text="{Binding MinProfitText}" />
+                            <TextBlock
+                                Classes="Caption Muted"
+                                Grid.Row="2"
+                                Text="{l:Tr BrisageMinRoi}"
+                                VerticalAlignment="Center" />
+                            <TextBox
+                                AutomationProperties.Name="{l:Tr BrisageMinRoi}"
+                                Classes="Field"
+                                Grid.Column="1"
+                                Grid.Row="2"
+                                Name="BrisageMinRoi"
+                                Text="{Binding MinRoiText}" />
+                            <TextBlock
+                                Classes="Caption Muted"
+                                Grid.Row="3"
+                                Text="{l:Tr BrisageMaxBreakEven}"
+                                ToolTip.Tip="{l:Tr BrisageBreakEvenTip}"
+                                VerticalAlignment="Center" />
+                            <TextBox
+                                AutomationProperties.Name="{l:Tr BrisageMaxBreakEven}"
+                                Classes="Field"
+                                Grid.Column="1"
+                                Grid.Row="3"
+                                Name="BrisageMaxBreakEven"
+                                Text="{Binding MaxBreakEvenText}" />
+                        </Grid>
+                        <!--  The check box's content measures unbounded: the width left in the filters' column wraps it.  -->
+                        <CheckBox IsChecked="{Binding OnlyProfitable}" Name="BrisageOnlyProfitable">
+                            <TextBlock
+                                FontSize="12"
+                                MaxWidth="150"
+                                Text="{l:Tr BrisageOnlyProfitable}"
+                                TextWrapping="Wrap" />
+                        </CheckBox>
+                        <StackPanel Spacing="4">
+                            <TextBlock Classes="Caption Muted" Text="{l:Tr BrisageJet}" />
+                            <Border Classes="Segs" HorizontalAlignment="Left">
+                                <StackPanel>
+                                    <Button
+                                        Classes="Seg"
+                                        Classes.On="{Binding JetIsLow}"
+                                        Command="{Binding ChooseJetCommand}"
+                                        CommandParameter="{x:Static vm:BrisageJet.Low}"
+                                        Content="{l:Tr BrisageJetLow}"
+                                        Name="BrisageJetLow" />
+                                    <Button
+                                        Classes="Seg"
+                                        Classes.On="{Binding JetIsMiddle}"
+                                        Command="{Binding ChooseJetCommand}"
+                                        CommandParameter="{x:Static vm:BrisageJet.Middle}"
+                                        Content="{l:Tr BrisageJetMiddle}"
+                                        Name="BrisageJetMiddle" />
+                                    <Button
+                                        Classes="Seg"
+                                        Classes.On="{Binding JetIsHigh}"
+                                        Command="{Binding ChooseJetCommand}"
+                                        CommandParameter="{x:Static vm:BrisageJet.High}"
+                                        Content="{l:Tr BrisageJetHigh}"
+                                        Name="BrisageJetHigh" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                        <StackPanel Spacing="4">
+                            <TextBlock
+                                Classes="Caption Muted"
+                                Text="{l:Tr BrisageRounding}"
+                                ToolTip.Tip="{l:Tr BrisageRoundingTip}" />
+                            <Border Classes="Segs" HorizontalAlignment="Left">
+                                <StackPanel>
+                                    <Button
+                                        Classes="Seg"
+                                        Classes.On="{Binding RoundsDefault}"
+                                        Command="{Binding ChooseRoundingCommand}"
+                                        CommandParameter="{x:Static e:RuneRounding.Default}"
+                                        Content="{l:Tr BrisageRoundingDefault}"
+                                        Name="BrisageRoundingDefault" />
+                                    <Button
+                                        Classes="Seg"
+                                        Classes.On="{Binding RoundsFloor}"
+                                        Command="{Binding ChooseRoundingCommand}"
+                                        CommandParameter="{x:Static e:RuneRounding.Floor}"
+                                        Content="{l:Tr BrisageRoundingFloor}"
+                                        Name="BrisageRoundingFloor" />
+                                    <Button
+                                        Classes="Seg"
+                                        Classes.On="{Binding RoundsCeil}"
+                                        Command="{Binding ChooseRoundingCommand}"
+                                        CommandParameter="{x:Static e:RuneRounding.Ceil}"
+                                        Content="{l:Tr BrisageRoundingCeil}"
+                                        Name="BrisageRoundingCeil" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+        <DockPanel Grid.Column="1">
+            <Grid
+                ColumnDefinitions="*,Auto"
+                DockPanel.Dock="Top"
+                Margin="4,0,4,8">
+                <TextBlock
+                    Classes="Muted"
+                    Name="BrisageSummary"
+                    Text="{Binding Summary}"
+                    TextTrimming="CharacterEllipsis"
+                    VerticalAlignment="Center" />
+                <StackPanel
+                    Grid.Column="1"
+                    Orientation="Horizontal"
+                    Spacing="6">
+                    <StackPanel
+                        IsVisible="{Binding HasIssues}"
+                        Orientation="Horizontal"
+                        Spacing="6">
+                        <c:Icon
+                            Classes="Small"
+                            Drawing="{StaticResource Status.Warning}"
+                            Tone="Warning"
+                            VerticalAlignment="Center" />
+                        <TextBlock
+                            Classes="Stale"
+                            FontSize="12"
+                            Name="BrisageIssues"
+                            Text="{Binding Issues}"
+                            VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Button
+                        Classes="Tool Small"
+                        Command="{Binding CopyCsvCommand}"
+                        Content="{l:Tr BrisageCopyCsv}"
+                        Name="BrisageCopyCsv"
+                        Padding="8,0" />
+                    <Button
+                        Classes="Tool Small"
+                        Click="OnExportCsvClick"
+                        Content="{l:Tr BrisageExportCsv}"
+                        Name="BrisageExportCsv"
+                        Padding="8,0" />
+                </StackPanel>
+            </Grid>
+            <Border
+                Classes="Tile"
+                DockPanel.Dock="Top"
+                IsVisible="{Binding HasCoefficientNote}"
+                Margin="0,0,0,8">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <c:Icon
+                        Classes="Small"
+                        Drawing="{StaticResource Status.Warning}"
+                        Tone="Warning"
+                        VerticalAlignment="Center" />
+                    <TextBlock
+                        Name="BrisageCoefficientNote"
+                        Text="{Binding CoefficientNote}"
+                        TextWrapping="Wrap"
+                        VerticalAlignment="Center" />
+                </StackPanel>
+            </Border>
+            <Border Classes="Tile">
+                <DockPanel>
+                    <Grid ColumnDefinitions="*,76,68,68,76,96" DockPanel.Dock="Top">
+                        <StackPanel Orientation="Horizontal">
+                            <Button
+                                Classes="ColumnHead"
+                                Classes.On="{Binding SortsByName}"
+                                Command="{Binding SortByCommand}"
+                                CommandParameter="{x:Static vm:BrisageSort.Name}"
+                                Name="BrisageSortByName">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="{l:Tr BrisageColumnItem}" />
+                                    <TextBlock IsVisible="{Binding SortsByName}" Text="{Binding SortArrow}" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                Classes="ColumnHead"
+                                Classes.On="{Binding SortsByLevel}"
+                                Command="{Binding SortByCommand}"
+                                CommandParameter="{x:Static vm:BrisageSort.Level}"
+                                Name="BrisageSortByLevel">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="{l:Tr BrisageColumnLevel}" />
+                                    <TextBlock IsVisible="{Binding SortsByLevel}" Text="{Binding SortArrow}" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                Classes="ColumnHead"
+                                Classes.On="{Binding SortsByType}"
+                                Command="{Binding SortByCommand}"
+                                CommandParameter="{x:Static vm:BrisageSort.Type}"
+                                Name="BrisageSortByType">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="{l:Tr BrisageColumnType}" />
+                                    <TextBlock IsVisible="{Binding SortsByType}" Text="{Binding SortArrow}" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                        <Button
+                            Classes="ColumnHead Right"
+                            Classes.On="{Binding SortsByCoefficient}"
+                            Command="{Binding SortByCommand}"
+                            CommandParameter="{x:Static vm:BrisageSort.Coefficient}"
+                            Grid.Column="1"
+                            Name="BrisageSortByCoefficient">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock Text="{l:Tr BrisageColumnCoefficient}" />
+                                <TextBlock IsVisible="{Binding SortsByCoefficient}" Text="{Binding SortArrow}" />
+                            </StackPanel>
+                        </Button>
+                        <Button
+                            Classes="ColumnHead Right"
+                            Classes.On="{Binding SortsByRevenue}"
+                            Command="{Binding SortByCommand}"
+                            CommandParameter="{x:Static vm:BrisageSort.Revenue}"
+                            Grid.Column="2"
+                            Name="BrisageSortByRevenue"
+                            ToolTip.Tip="{l:Tr BrisageColumnStrategy}">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock Text="{l:Tr BrisageColumnRevenue}" />
+                                <TextBlock IsVisible="{Binding SortsByRevenue}" Text="{Binding SortArrow}" />
+                            </StackPanel>
+                        </Button>
+                        <Button
+                            Classes="ColumnHead Right"
+                            Classes.On="{Binding SortsByCost}"
+                            Command="{Binding SortByCommand}"
+                            CommandParameter="{x:Static vm:BrisageSort.Cost}"
+                            Grid.Column="3"
+                            Name="BrisageSortByCost">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock Text="{l:Tr BrisageColumnCost}" />
+                                <TextBlock IsVisible="{Binding SortsByCost}" Text="{Binding SortArrow}" />
+                            </StackPanel>
+                        </Button>
+                        <Button
+                            Classes="ColumnHead Right"
+                            Classes.On="{Binding SortsByProfit}"
+                            Command="{Binding SortByCommand}"
+                            CommandParameter="{x:Static vm:BrisageSort.Profit}"
+                            Grid.Column="4"
+                            Name="BrisageSortByProfit">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <TextBlock Text="{l:Tr BrisageColumnProfit}" />
+                                <TextBlock IsVisible="{Binding SortsByProfit}" Text="{Binding SortArrow}" />
+                            </StackPanel>
+                        </Button>
+                        <StackPanel
+                            Grid.Column="5"
+                            HorizontalAlignment="Right"
+                            Orientation="Horizontal">
+                            <Button
+                                Classes="ColumnHead Right"
+                                Classes.On="{Binding SortsByRoi}"
+                                Command="{Binding SortByCommand}"
+                                CommandParameter="{x:Static vm:BrisageSort.Roi}"
+                                Name="BrisageSortByRoi">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="{l:Tr BrisageColumnRoi}" />
+                                    <TextBlock IsVisible="{Binding SortsByRoi}" Text="{Binding SortArrow}" />
+                                </StackPanel>
+                            </Button>
+                            <Button
+                                Classes="ColumnHead Right"
+                                Classes.On="{Binding SortsByBreakEven}"
+                                Command="{Binding SortByCommand}"
+                                CommandParameter="{x:Static vm:BrisageSort.BreakEven}"
+                                Name="BrisageSortByBreakEven"
+                                ToolTip.Tip="{l:Tr BrisageBreakEvenTip}">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <TextBlock Text="{l:Tr BrisageColumnBreakEven}" />
+                                    <TextBlock IsVisible="{Binding SortsByBreakEven}" Text="{Binding SortArrow}" />
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                    <Panel>
+                        <StackPanel Classes="EmptyState" IsVisible="{Binding IsEmpty}">
+                            <TextBlock
+                                MaxWidth="420"
+                                Name="BrisageEmpty"
+                                Text="{Binding EmptyText}"
+                                TextAlignment="Center"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                        <ScrollViewer>
+                            <!--  Only the rows in sight are drawn, as the batch's (D630).  -->
+                            <ItemsControl ItemsSource="{Binding Rows}" Name="BrisageRows">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <VirtualizingStackPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:BrisageRowViewModel">
+                                        <!--  A row shows the item in the detail.  -->
+                                        <Button
+                                            Classes="ColumnHead"
+                                            Classes.On="{Binding IsSelected}"
+                                            Command="{Binding SelectCommand}"
+                                            FontSize="12.5"
+                                            FontWeight="Normal"
+                                            Foreground="{DynamicResource ForegroundColor}"
+                                            Height="40"
+                                            HorizontalContentAlignment="Stretch"
+                                            Padding="0"
+                                            ToolTip.Tip="{Binding Tip}">
+                                            <Grid ColumnDefinitions="*,76,68,68,76,96">
+                                                <DockPanel>
+                                                    <Border Classes="Thumb" Margin="4,0,6,0">
+                                                        <Image
+                                                            Margin="1"
+                                                            RenderOptions.BitmapInterpolationMode="HighQuality"
+                                                            Source="{Binding Icon}" />
+                                                    </Border>
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock
+                                                            FontWeight="SemiBold"
+                                                            Text="{Binding Name}"
+                                                            TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock
+                                                            Classes="Dim"
+                                                            FontSize="10.5"
+                                                            Text="{Binding Kind}"
+                                                            TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                </DockPanel>
+                                                <StackPanel
+                                                    Grid.Column="1"
+                                                    HorizontalAlignment="Right"
+                                                    Margin="4,0,8,0"
+                                                    VerticalAlignment="Center">
+                                                    <TextBlock
+                                                        Classes.Stale="{Binding IsMissingCoefficient}"
+                                                        HorizontalAlignment="Right"
+                                                        Text="{Binding Coefficient}"
+                                                        TextAlignment="Right"
+                                                        TextWrapping="Wrap" />
+                                                    <TextBlock
+                                                        Classes="Dim"
+                                                        Classes.Stale="{Binding IsOldCoefficient}"
+                                                        FontSize="10.5"
+                                                        HorizontalAlignment="Right"
+                                                        Text="{Binding CoefficientAge}" />
+                                                </StackPanel>
+                                                <StackPanel
+                                                    Grid.Column="2"
+                                                    HorizontalAlignment="Right"
+                                                    Margin="0,0,8,0"
+                                                    VerticalAlignment="Center">
+                                                    <TextBlock HorizontalAlignment="Right" Text="{Binding Revenue}" />
+                                                    <TextBlock
+                                                        Classes="Dim"
+                                                        FontSize="10.5"
+                                                        HorizontalAlignment="Right"
+                                                        Text="{Binding Strategy}"
+                                                        TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                                <StackPanel
+                                                    Grid.Column="3"
+                                                    HorizontalAlignment="Right"
+                                                    Margin="0,0,8,0"
+                                                    VerticalAlignment="Center">
+                                                    <TextBlock HorizontalAlignment="Right" Text="{Binding Cost}" />
+                                                    <TextBlock
+                                                        Classes="Dim"
+                                                        FontSize="10.5"
+                                                        HorizontalAlignment="Right"
+                                                        Text="{Binding CostKind}" />
+                                                </StackPanel>
+                                                <TextBlock
+                                                    Classes="Cell Num Strong"
+                                                    Classes.Gain="{Binding IsProfitable}"
+                                                    Classes.Loss="{Binding IsLoss}"
+                                                    Grid.Column="4"
+                                                    Text="{Binding Profit}" />
+                                                <StackPanel
+                                                    Grid.Column="5"
+                                                    HorizontalAlignment="Right"
+                                                    Margin="0,0,8,0"
+                                                    VerticalAlignment="Center">
+                                                    <TextBlock
+                                                        Classes.Gain="{Binding IsProfitable}"
+                                                        Classes.Loss="{Binding IsLoss}"
+                                                        HorizontalAlignment="Right"
+                                                        Text="{Binding Roi}" />
+                                                    <TextBlock
+                                                        Classes="Dim"
+                                                        FontSize="10.5"
+                                                        HorizontalAlignment="Right"
+                                                        Text="{Binding BreakEven}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Panel>
+                </DockPanel>
+            </Border>
+        </DockPanel>
+        <ScrollViewer Grid.Column="2">
+            <StackPanel Spacing="12">
+                <!--  The item shown: its lines, each roll and rune price typed in place, the best strategy and the profit's steps.  -->
+                <Border Classes="Tile" IsVisible="{Binding HasDetail}">
+                    <StackPanel Spacing="8">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel>
+                                <TextBlock
+                                    Classes="SectionTitle"
+                                    Name="BrisageDetailName"
+                                    Text="{Binding DetailName}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock Classes="Caption Muted" Text="{Binding DetailHeader}" />
+                            </StackPanel>
+                            <StackPanel
+                                Grid.Column="1"
+                                Orientation="Horizontal"
+                                Spacing="4"
+                                VerticalAlignment="Top">
+                                <Button
+                                    Classes="Tool Small"
+                                    Command="{Binding OpenCraftCommand}"
+                                    Content="{l:Tr BrisageOpenCraft}"
+                                    Padding="6,0" />
+                                <Button
+                                    Classes="Tool Small"
+                                    Command="{Binding CloseDetailCommand}"
+                                    Content="✕"
+                                    Padding="6,0" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock
+                            Name="BrisageDetailCoefficient"
+                            Text="{Binding DetailCoefficient}"
+                            TextWrapping="Wrap" />
+                        <ItemsControl ItemsSource="{Binding Lines}" Name="BrisageLines">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:BrisageLineViewModel">
+                                    <Border
+                                        BorderBrush="{DynamicResource BorderColor}"
+                                        BorderThickness="0,0,0,1"
+                                        Padding="0,6">
+                                        <StackPanel Spacing="4">
+                                            <Grid ColumnDefinitions="*,Auto,64" ColumnSpacing="6">
+                                                <TextBlock
+                                                    Classes.Gain="{Binding IsBest}"
+                                                    FontWeight="SemiBold"
+                                                    Text="{Binding Characteristic}"
+                                                    VerticalAlignment="Center" />
+                                                <TextBlock
+                                                    Classes="Dim"
+                                                    Grid.Column="1"
+                                                    Text="{Binding Range}"
+                                                    VerticalAlignment="Center" />
+                                                <TextBox
+                                                    AutomationProperties.Name="{l:Tr BrisageJetTyped}"
+                                                    Classes="Field"
+                                                    Grid.Column="2"
+                                                    Text="{Binding JetText}"
+                                                    ToolTip.Tip="{l:Tr BrisageJetTyped}" />
+                                            </Grid>
+                                            <Grid ColumnDefinitions="*,96" ColumnSpacing="6">
+                                                <StackPanel>
+                                                    <TextBlock FontSize="12" Text="{Binding Rune}" />
+                                                    <TextBlock
+                                                        Classes="Dim"
+                                                        Classes.Stale="{Binding IsPriceStale}"
+                                                        FontSize="10.5"
+                                                        Text="{Binding PriceNote}"
+                                                        TextWrapping="Wrap" />
+                                                </StackPanel>
+                                                <TextBox
+                                                    AutomationProperties.Name="{l:Tr BrisagePriceTyped}"
+                                                    Classes="Field"
+                                                    Grid.Column="1"
+                                                    PlaceholderText="{l:Tr BrisagePriceTyped}"
+                                                    Text="{Binding PriceText}"
+                                                    ToolTip.Tip="{l:Tr BrisagePriceTypedTip}"
+                                                    VerticalAlignment="Center" />
+                                            </Grid>
+                                            <Grid
+                                                ColumnDefinitions="Auto,*,Auto"
+                                                ColumnSpacing="8"
+                                                RowDefinitions="Auto,Auto">
+                                                <TextBlock
+                                                    Classes="Dim"
+                                                    FontSize="11"
+                                                    Text="{l:Tr BrisageWithoutFocus}" />
+                                                <TextBlock
+                                                    FontSize="11"
+                                                    Grid.Column="1"
+                                                    Text="{Binding WithoutQuantity}" />
+                                                <TextBlock
+                                                    FontSize="11"
+                                                    FontWeight="SemiBold"
+                                                    Grid.Column="2"
+                                                    Text="{Binding WithoutRevenue}" />
+                                                <TextBlock
+                                                    Classes="Dim"
+                                                    FontSize="11"
+                                                    Grid.Row="1"
+                                                    Text="{l:Tr BrisageFocused}" />
+                                                <TextBlock
+                                                    Classes.Gain="{Binding IsBest}"
+                                                    FontSize="11"
+                                                    Grid.Column="1"
+                                                    Grid.Row="1"
+                                                    Text="{Binding FocusQuantity}" />
+                                                <TextBlock
+                                                    Classes.Gain="{Binding IsBest}"
+                                                    FontSize="11"
+                                                    FontWeight="SemiBold"
+                                                    Grid.Column="2"
+                                                    Grid.Row="1"
+                                                    Text="{Binding FocusRevenue}" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button
+                            Classes="Tool Small"
+                            Command="{Binding ResetJetsCommand}"
+                            Content="{l:Tr BrisageResetJets}"
+                            HorizontalAlignment="Left"
+                            Padding="6,0" />
+                        <TextBlock Classes="Caption Muted" Text="{l:Tr BrisageBestStrategy}" />
+                        <TextBlock
+                            FontWeight="SemiBold"
+                            Name="BrisageStrategy"
+                            Text="{Binding Strategy}"
+                            TextWrapping="Wrap" />
+                        <TextBlock Classes="Caption Muted" Text="{l:Tr BrisageSteps}" />
+                        <ItemsControl ItemsSource="{Binding Steps}" Name="BrisageSteps">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <TextBlock
+                                        FontSize="12"
+                                        Margin="0,1"
+                                        Text="{Binding}"
+                                        TextWrapping="Wrap" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+                <!--  The tops of the items the filters keep.  -->
+                <Border Classes="Tile">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="SectionTitle" Text="{l:Tr BrisageTopProfit}" />
+                        <ItemsControl ItemsSource="{Binding TopProfit}" Name="BrisageTopProfit">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:BrisageRankViewModel">
+                                    <Button
+                                        Classes="ColumnHead"
+                                        Command="{Binding SelectCommand}"
+                                        FontWeight="Normal"
+                                        HorizontalContentAlignment="Stretch"
+                                        Padding="0,2">
+                                        <Grid ColumnDefinitions="24,*,Auto">
+                                            <TextBlock Classes="Dim" Text="{Binding Rank}" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                Text="{Binding Name}"
+                                                TextTrimming="CharacterEllipsis" />
+                                            <TextBlock
+                                                Classes="Gain"
+                                                Grid.Column="2"
+                                                Text="{Binding Value}" />
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Classes="SectionTitle" Text="{l:Tr BrisageTopRoi}" />
+                        <ItemsControl ItemsSource="{Binding TopRoi}" Name="BrisageTopRoi">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:BrisageRankViewModel">
+                                    <Button
+                                        Classes="ColumnHead"
+                                        Command="{Binding SelectCommand}"
+                                        FontWeight="Normal"
+                                        HorizontalContentAlignment="Stretch"
+                                        Padding="0,2">
+                                        <Grid ColumnDefinitions="24,*,Auto">
+                                            <TextBlock Classes="Dim" Text="{Binding Rank}" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                Text="{Binding Name}"
+                                                TextTrimming="CharacterEllipsis" />
+                                            <TextBlock
+                                                Classes="Gain"
+                                                Grid.Column="2"
+                                                Text="{Binding Value}" />
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

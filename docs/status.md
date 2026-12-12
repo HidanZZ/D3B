@@ -180,6 +180,12 @@ As of 2026-12-11, after D656 (main's 1.5.3 merged: main's D615 and D616 keep the
   instead of finishing the fight. A shield is now worth only the life it keeps the enemies' threat from taking, and nothing
   once they replied. Replayed on the Forgelance's 12-11 captures: noel 110, 163 turns with a shield or heal to 11, 22
   rounds lost to 3, the turns that end the fight 328 to 365 of 370; the zone, 17 turns to 2, 6 rounds lost to 0.
+- **The brisage** (D686): the craft page's « Brisage » tab says for each item what breaking it into runes brings at its
+  coefficient, without focus and focused on each line, the best way, what getting it costs (craft or buy, the cheaper), the
+  profit, the ROI and the break-even coefficient, the earlier tool's maths to the digit. The coefficients come from a HAR
+  export of DoFocus, of which only the URLs, statuses and bodies are read, or live from DoFocus with the player's own
+  session (« Jeton DoFocus »), for the item shown or the items listed only, a request of 50 every 1.5 s, stopped on
+  DoFocus's refusal; the session kept encrypted by DPAPI on Windows, in plain elsewhere, never logged.
 - **A dungeon left before its boss** (D635, D645): a dungeon profile's « Don't fight the boss » wins every room but the
   boss's, told by the boss in its group, then leaves by the game's leave-dungeon request, as the map bar's button does, to the
   dungeon's door; the run counted and noted in the journal, the next starting there; each follower sends its own; no item
@@ -271,6 +277,9 @@ As of 2026-12-11, after D656 (main's 1.5.3 merged: main's D615 and D616 keep the
   unknown until the fight starts.
 - A shield's worth (D685): replayed on the captures, not seen in game. To look at in game: no Phalange at full life, the
   fights of noel 110 near 2 rounds, and the shields still cast when the character's life is low.
+- The brisage (D686): the maths pinned on the earlier tool's values, the HAR read from the owner's export of 12 December,
+  the live reading tested on a fake DoFocus only, never sent to dofocus.fr; the page seen in headless drawings only. To see
+  in the running app: the live reading against DoFocus, its expiry message, the token kept by DPAPI.
 - The 3.8 gameplay (D608): read in the client's code and data only, client 3.8.2.5 never fought nor captured. To see in game:
   a monster's relative zone (Broyage, Fouettage, Dard d'Ivoire) striking the cells foreseen, cast along an axis, a
   diagonal and off both; a Bellaphone played by the AI, its lineage's spell at the grade the server lists and its Bellaura

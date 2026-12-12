@@ -731,6 +731,13 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   lines' cheapest price per weight), margin = the cheapest with it less the cost, the marketplace's tax not counted.
   `SmithmagicActivity` records each exo run (`ExoRun`) into `ExoRuns`, whose `ExoRate` stands over the 1 % default, p =
   min(default, 1/(tries + 1)) while none took. A setup may set its own chance and base roll (`ExoChance`, `ExoMinimumRoll`).
+- **The brisage** (D686): `D3B.Engine.Brisage` holds the earlier tool's maths, `Brisage.Revenue` (each line's factor, runes
+  and kamas without focus and focused, the best), `Brisage.Profit` and `BrisageDeal` (craft or buy, the cheaper), the runes'
+  table `BrisageRunes`. `D3B.Bot.Brisage` holds the coefficients: `Coefficients`, by server and item, each date kept, the
+  latest read; an `ICoefficientSource` reads them in parts (`CoefficientReading`): `HarCoefficientSource` from a HAR's URLs,
+  statuses and bodies only, `DofocusCoefficientSource` from DoFocus with the player's session (`DofocusApi`, `DofocusToken`),
+  50 items a request, 1.5 s between two, 429 and 5xx tried 4 times, stopped on a refusal (`DofocusFailure`,
+  `DofocusAccessException`), every message passed through `DofocusToken.Redact`.
 
 ## Network and protocol
 
@@ -1358,6 +1365,11 @@ bottom panel and the Details hidden until needed.
   `Setups`, sorted by any column, the rows lacking a figure last; the items never listed counted and fetched first. Its filters,
   chance and base roll are kept in `app.json` (`AppPreferences.ExoRanking`) and given to every workspace (`ExoDefaults`),
   whose header says the exo setup's margin with the same `ExoProfit`.
+  The craft page's « Brisage » tab (`BrisageViewModel`, D686) prices each item's runes with `Brisage.Revenue` from
+  `ProfitSources.Coefficients` and the runes' prices, its rows (`BrisageRowViewModel`) sorted by any column, the item's lines
+  (`BrisageLineViewModel`) in the detail, the tops (`BrisageRankViewModel`); it imports a HAR, or reads DoFocus live through
+  its own `PriceFetchesViewModel`. Its filters, reckoning and runes' own prices are kept in `app.json`
+  (`AppPreferences.Brisage`); the DoFocus session in `dofocus-token.bin` beside it (`DofocusTokenStore`), DPAPI on Windows.
 
 ## Storage
 
@@ -1424,6 +1436,9 @@ cells in session 9f3 (D275); the NPCs and their dialogs in session 7d3b (D383).
 - **The server's static criteria met** (`StaticCriterionRecorder`, D677): `StaticCriteria`, one row a criterion, when a
   character was last seen past it, read back into `StaticCriteria` before the host starts, written as the bots see it and
   deleted when a door that requires it is refused. Migration `StaticCriteria`.
+- **The coefficients** (`CoefficientRecorder`, D686): `Coefficients`, one row a value, its server, item, value, DoFocus's
+  date and revision, when it was imported and its source (`har`, `live`), read back into `Coefficients` before the host
+  starts and written as they are imported. Migration `Coefficients`.
 - **Runs** (`RunRecorder`, `RunBook`, D146): each activity's run, its character, profile, times and outcome, the items it
   brought, the experience its character gained in its professions, its banks and the fights that cut it, and the fights its
   character won and lost, its deaths and the experience and kamas they gave (D505, migration `FightFigures`); the recorder looks at the bots every 5 s and

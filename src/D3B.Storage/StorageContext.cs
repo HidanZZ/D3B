@@ -1,4 +1,5 @@
 using D3B.Storage.Accounts;
+using D3B.Storage.Brisage;
 using D3B.Storage.Fights;
 using D3B.Storage.Graphics;
 using D3B.Storage.Harvests;
@@ -69,6 +70,9 @@ public sealed class StorageContext : DbContext
 
     /// <summary>Gets the server's static criteria the characters were seen past, and when last (D677).</summary>
     public DbSet<LearnedStaticCriterion> StaticCriteria => Set<LearnedStaticCriterion>();
+
+    /// <summary>Gets the items' coefficients the player imported, every value kept as history (D686).</summary>
+    public DbSet<ImportedCoefficient> Coefficients => Set<ImportedCoefficient>();
 
     /// <summary>Initializes a new instance of the <see cref="StorageContext"/> class.</summary>
     /// <param name="options">The context's options: SQLite, on the database's file.</param>
@@ -204,6 +208,13 @@ public sealed class StorageContext : DbContext
             criterion.ToTable("StaticCriteria");
             criterion.HasKey(learned => learned.Id);
             criterion.Property(learned => learned.Id).ValueGeneratedNever();
+        });
+
+        modelBuilder.Entity<ImportedCoefficient>(coefficient =>
+        {
+            coefficient.ToTable("Coefficients");
+            coefficient.HasKey(imported => imported.Id);
+            coefficient.HasIndex(imported => new { imported.Server, imported.ItemId, imported.SourceDate }).IsUnique();
         });
     }
 }

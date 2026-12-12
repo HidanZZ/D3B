@@ -9,6 +9,7 @@ using D3B.App.ViewModels;
 using D3B.App.ViewModels.Crafting;
 using D3B.App.ViewModels.Farming;
 using D3B.App.Views;
+using D3B.Bot.Brisage;
 using D3B.Bot.Characters;
 using D3B.Bot.Fights;
 using D3B.Bot.Runtime;
@@ -209,6 +210,41 @@ public sealed class CraftFarmViewsTests : IAsyncDisposable
         Assert.Contains("Vendus 30 j", french);
         Assert.DoesNotContain("Amulette du Bouftou", french);
         Assert.DoesNotContain("Ceinture du Bouftou", french);
+    }
+
+    [Fact]
+    public async Task TheCraftPagesBrisageShowsEachItemsRunesAgainstItsCostAndTheItemsWithoutCoefficient()
+    {
+        var (runner, bot) = await ReadyAsync();
+        var now = _play.Time.GetUtcNow();
+        var coefficients = new Coefficients();
+
+        _data.PriceTheRunes(now);
+        _data.PriceTheBatch(now);
+        coefficients.Import(new CoefficientReading([new ObservedCoefficient("Dakal", ProfitTestData.RoyalRing, 100, now.AddDays(-1), 1), new ObservedCoefficient("Dakal", ProfitTestData.GloursRing, 50, now.AddDays(-1), 1)], 1, 0), HarCoefficientSource.SourceName, now);
+
+        List<string> closed = [];
+
+        var french = await DrawAsync(runner, bot, "craft-brisage", main =>
+        {
+            main.ShowCraft();
+            main.Craft.Use(_data.Sources(_play.Time, _play.Bots) with { Coefficients = coefficients });
+            main.Craft.ShowTabCommand.Execute(CraftTab.Brisage);
+            main.Craft.Brisage.Select(ProfitTestData.RoyalRing);
+        }, (main, both) =>
+        {
+            main.Craft.Brisage.CloseDetailCommand.Execute(null);
+            closed = both("craft-brisage-closed");
+        });
+
+        Assert.Contains("Brisage", french);
+        Assert.Contains("Anneau du Bouftou Royal", french);
+        Assert.Contains("Manquant", french);
+        Assert.Contains("Sans focus", french);
+        Assert.Contains("Importer un export HAR", french);
+        Assert.Contains("Jeton DoFocus (récupération en direct)", french);
+        Assert.DoesNotContain("Réinitialiser les jets", closed);
+        Assert.Contains("Amulette du Craqueleur", closed);
     }
 
     [Fact]
