@@ -72,6 +72,7 @@ internal sealed partial class BrisageViewModel : ObservableObject
     private int _detailFor = -1;
     private CancellationTokenSource? _fetch;
     private HttpClient? _client;
+    private DateTimeOffset? _tokenSince;
     private IReadOnlyList<int> _needed = [];
     private IReadOnlyList<int> _all = [];
     private IReadOnlyList<int> _crafted = [];
@@ -196,10 +197,6 @@ internal sealed partial class BrisageViewModel : ObservableObject
     [ObservableProperty]
     public partial IReadOnlyList<string> Steps { get; private set; } = [];
 
-    /// <summary>Gets or sets the HAR pasted, which is forgotten once imported.</summary>
-    [ObservableProperty]
-    public partial string HarText { get; set; } = "";
-
     /// <summary>Gets what the last import or fetch did, said.</summary>
     [ObservableProperty]
     public partial string ImportStatus { get; private set; } = "";
@@ -208,13 +205,15 @@ internal sealed partial class BrisageViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsImportError { get; private set; }
 
-    /// <summary>Gets or sets the DoFocus session pasted, shown masked.</summary>
+    /// <summary>Gets the DoFocus session the last HAR imported held, or the one kept from before; set by the tests directly.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasToken))]
-    public partial string TokenText { get; set; } = "";
+    [NotifyPropertyChangedFor(nameof(TokenStatus))]
+    public partial string TokenText { get; internal set; } = "";
 
     /// <summary>Gets whether DoFocus refused the session as expired.</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TokenStatus))]
     public partial bool IsTokenExpired { get; private set; }
 
     /// <summary>Gets whether a fetch from DoFocus runs.</summary>
@@ -260,8 +259,13 @@ internal sealed partial class BrisageViewModel : ObservableObject
     /// <summary>Gets whether no coefficient is kept for the server.</summary>
     public bool HasCoefficientNote => CoefficientNote.Length > 0;
 
-    /// <summary>Gets whether a session is pasted.</summary>
+    /// <summary>Gets whether a session is kept.</summary>
     public bool HasToken => DofocusToken.CookieOf(TokenText) is not null;
+
+    /// <summary>Gets the session's state, said: none, taken from a HAR on a date, or expired.</summary>
+    public string TokenStatus => IsTokenExpired ? _localizer["BrisageTokenStatusExpired"]
+        : HasToken ? _localizer.Format("BrisageTokenStatusFrom", _tokenSince?.ToLocalTime().ToString("g", _localizer.Culture) ?? "—")
+        : _localizer["BrisageTokenStatusNone"];
 
     /// <summary>Gets whether a fetch may start.</summary>
     public bool CanFetch => !IsFetching;
@@ -355,6 +359,7 @@ internal sealed partial class BrisageViewModel : ObservableObject
         IsAscending = known && filter.Ascending;
         Jet = Enum.IsDefined(filter.Jet) ? filter.Jet : BrisageJet.Middle;
         Rounding = Enum.IsDefined(filter.Rounding) ? filter.Rounding : RuneRounding.Default;
+        _tokenSince = tokens?.SavedAt();
         TokenText = tokens?.Load() ?? "";
         _changed = changed;
         Fetches = new PriceFetchesViewModel(localizer, toasts, () =>
@@ -393,6 +398,7 @@ internal sealed partial class BrisageViewModel : ObservableObject
         {
             NameCandidates();
             OnPropertyChanged(nameof(TokenNote));
+            OnPropertyChanged(nameof(TokenStatus));
         }
 
         var prices = _sources.Prices;
@@ -1039,6 +1045,9 @@ internal sealed partial class BrisageViewModel : ObservableObject
         }
 
         var kept = new CoefficientImport(0, 0, [], 0, 0);
+        var itemIds = new HashSet<int>();
+        string? said = null;
+        var token = "";
 
         try
         {
@@ -1046,16 +1055,18 @@ internal sealed partial class BrisageViewModel : ObservableObject
             await foreach (var reading in source.ReadAsync(cancellationToken))
             {
                 kept = kept.With(coefficients.Import(reading, source.Name, _sources.Time.GetUtcNow()));
+                itemIds.UnionWith(reading.Coefficients.Select(coefficient => coefficient.ItemId));
 
                 if (source is DofocusCoefficientSource)
                     Say(_localizer.Format("BrisageFetchProgress", kept.Added, kept.Known), false);
             }
 
             var done = kept;
+            token = source is HarCoefficientSource har ? TakeToken(har.AccessToken) : "";
 
             if (source is HarCoefficientSource && done.Answers == 0)
             {
-                Say(_localizer["BrisageImportNoAnswer"], true);
+                Say((_localizer["BrisageImportNoAnswer"] + " " + token).Trim(), token.Length == 0);
 
                 return;
             }
@@ -1067,8 +1078,9 @@ internal sealed partial class BrisageViewModel : ObservableObject
             if (done.Servers.Length > 0 && !done.Servers.Contains(ServerText.Trim(), StringComparer.OrdinalIgnoreCase))
                 ServerText = done.Servers[0];
 
-            Say(_localizer.Format("BrisageImported", done.Added, done.Known, _localizer.Summary(done.Servers)), false);
-            _toasts?.Show(new Toast(ImportStatus, Tone.Success));
+            // How many of them the list shows is said once it is ranked again, below: an import of items the filters leave out
+            // changes nothing in sight, and the player is told why.
+            said = _localizer.Format("BrisageImported", done.Added, done.Known, _localizer.Summary(done.Servers));
         }
         catch (FormatException)
         {
@@ -1096,6 +1108,26 @@ internal sealed partial class BrisageViewModel : ObservableObject
             _signature = "";
             Refresh(_character);
         }
+
+        if (said is null)
+            return;
+
+        Say((said + " " + _localizer.Format("BrisageImportedListed", _kept.Count(outcome => itemIds.Contains(outcome.Candidate.ItemId))) + " " + token).Trim(), false);
+        _toasts?.Show(new Toast(ImportStatus, Tone.Success));
+    }
+
+    // The session a HAR's requests to DoFocus sent becomes the page's token, kept as the one typed is; what to say of it.
+    private string TakeToken(string? access)
+    {
+        if (access is null)
+            return "";
+
+        _tokenSince = _sources?.Time.GetUtcNow() ?? DateTimeOffset.UtcNow;
+        TokenText = access;
+        IsTokenExpired = false;
+        OnPropertyChanged(nameof(TokenStatus));
+
+        return _localizer[_tokens is null || _tokens.Save(access) ? "BrisageTokenFromHar" : "BrisageTokenNotSaved"];
     }
 
     private void Say(string text, bool isError)
@@ -1262,24 +1294,6 @@ internal sealed partial class BrisageViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task ImportHarTextAsync()
-    {
-        var content = HarText;
-
-        // The pasted HAR holds the browser's cookie: it leaves the box as soon as it is read.
-        HarText = "";
-
-        if (content.Trim().Length == 0)
-        {
-            Say(_localizer["BrisageImportEmpty"], true);
-
-            return;
-        }
-
-        await ImportHarAsync(content);
-    }
-
-    [RelayCommand]
     private void CopyCsv()
     {
         if (_copy is null)
@@ -1287,18 +1301,6 @@ internal sealed partial class BrisageViewModel : ObservableObject
 
         _copy(Csv());
         _toasts?.Show(new Toast(_localizer.Plural("BrisageCsvCopied", _kept.Count), Tone.Success));
-    }
-
-    [RelayCommand]
-    private void SaveToken()
-    {
-        if (_tokens is null)
-            return;
-
-        var saved = _tokens.Save(TokenText);
-
-        IsTokenExpired = false;
-        Say(_localizer[!saved ? "BrisageTokenNotSaved" : HasToken ? "BrisageTokenSaved" : "BrisageTokenForgotten"], !saved);
     }
 
     [RelayCommand]
@@ -1322,7 +1324,14 @@ internal sealed partial class BrisageViewModel : ObservableObject
     [RelayCommand]
     private async Task FetchSelectedAsync()
     {
-        await FetchAsync(_selected is { } itemId ? [itemId] : []);
+        if (_selected is not { } itemId)
+        {
+            Say(_localizer["BrisageFetchNoSelection"], true);
+
+            return;
+        }
+
+        await FetchAsync([itemId]);
     }
 
     [RelayCommand]

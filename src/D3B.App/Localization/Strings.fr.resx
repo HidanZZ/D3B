@@ -5586,44 +5586,27 @@ Historique des ventes lu {5}</value>
   <data name="BrisageServer" xml:space="preserve">
     <value>Serveur</value>
   </data>
-  <data name="BrisageHarTitle" xml:space="preserve">
-    <value>Importer un export HAR</value>
+  <data name="BrisageHowTo" xml:space="preserve">
+    <value>1. Sur dofocus.fr connecté : F12 › Réseau, rechargez, clic droit › « Tout enregistrer en HAR ».
+2. « Choisir un fichier .har… », puis « Récupérer les N objets listés ».</value>
   </data>
   <data name="BrisageImportHar" xml:space="preserve">
     <value>Choisir un fichier .har…</value>
   </data>
-  <data name="BrisagePasteHar" xml:space="preserve">
-    <value>Ou collez le HAR ici</value>
-  </data>
-  <data name="BrisageImportPasted" xml:space="preserve">
-    <value>Importer le HAR collé</value>
-  </data>
   <data name="BrisageHarNotice" xml:space="preserve">
-    <value>Un HAR contient vos cookies DoFocus. D3B ne lit que l'adresse, le statut et la réponse de chaque requête : il ne garde, ne journalise, ne copie ni n'envoie jamais les cookies ou les en-têtes. Le texte collé est effacé une fois importé. Supprimez le fichier après usage.</value>
-  </data>
-  <data name="BrisageTokenTitle" xml:space="preserve">
-    <value>Jeton DoFocus (récupération en direct)</value>
-  </data>
-  <data name="BrisageToken" xml:space="preserve">
-    <value>Collez votre cookie DoFocus</value>
-  </data>
-  <data name="BrisageTokenSave" xml:space="preserve">
-    <value>Enregistrer</value>
+    <value>Un HAR contient vos cookies DoFocus. D3B n'en garde que votre jeton d'accès (__Host-dofocus-access), pour récupérer les coefficients que vous demandez ; il ne garde, ne journalise ni n'envoie jamais les autres cookies ni les en-têtes. Supprimez le fichier après usage.</value>
   </data>
   <data name="BrisageTokenTest" xml:space="preserve">
     <value>Tester</value>
   </data>
   <data name="BrisageTokenForget" xml:space="preserve">
-    <value>Oublier</value>
+    <value>Oublier le jeton</value>
   </data>
   <data name="BrisageTokenProtected" xml:space="preserve">
     <value>Gardé chiffré pour votre compte Windows (DPAPI), à part des réglages, et jamais écrit dans les journaux, captures ou rapports. Il ouvre votre compte DoFocus : ne le partagez pas.</value>
   </data>
   <data name="BrisageTokenPlain" xml:space="preserve">
     <value>Gardé dans un fichier en clair lisible par votre seul utilisateur : ce système n'a pas DPAPI. Jamais écrit dans les journaux, captures ou rapports. Il ouvre votre compte DoFocus : ne le partagez pas.</value>
-  </data>
-  <data name="BrisageTokenSaved" xml:space="preserve">
-    <value>Jeton DoFocus enregistré.</value>
   </data>
   <data name="BrisageTokenForgotten" xml:space="preserve">
     <value>Jeton DoFocus oublié.</value>
@@ -5632,10 +5615,28 @@ Historique des ventes lu {5}</value>
     <value>Le jeton DoFocus n'a pas pu être enregistré.</value>
   </data>
   <data name="BrisageTokenMissing" xml:space="preserve">
-    <value>Collez d'abord votre jeton DoFocus.</value>
+    <value>Aucun jeton DoFocus : importez un HAR enregistré sur dofocus.fr en étant connecté.</value>
   </data>
   <data name="BrisageTokenExpired" xml:space="preserve">
-    <value>Jeton DoFocus expiré, collez le nouveau. {0} coefficients gardés avant ; l'import HAR marche toujours.</value>
+    <value>Jeton DoFocus expiré : réimportez un HAR. {0} coefficients gardés avant l'arrêt.</value>
+  </data>
+  <data name="BrisageTokenStatusNone" xml:space="preserve">
+    <value>Jeton DoFocus : aucun</value>
+  </data>
+  <data name="BrisageTokenStatusFrom" xml:space="preserve">
+    <value>Jeton DoFocus : repris du HAR le {0}</value>
+  </data>
+  <data name="BrisageTokenStatusExpired" xml:space="preserve">
+    <value>Jeton DoFocus expiré : réimportez un HAR</value>
+  </data>
+  <data name="BrisageTokenFromHar" xml:space="preserve">
+    <value>Jeton DoFocus repris du HAR.</value>
+  </data>
+  <data name="BrisageFetchNoSelection" xml:space="preserve">
+    <value>Choisissez d'abord un objet dans la liste.</value>
+  </data>
+  <data name="BrisageImportedListed" xml:space="preserve">
+    <value>{0} dans la liste actuelle.</value>
   </data>
   <data name="BrisageFetchSelected" xml:space="preserve">
     <value>Récupérer l'objet affiché</value>
@@ -5668,7 +5669,7 @@ Historique des ventes lu {5}</value>
     <value>DoFocus n'a pas répondu (statut {0}) : {1}</value>
   </data>
   <data name="BrisageFetchNothing" xml:space="preserve">
-    <value>Aucun objet à récupérer.</value>
+    <value>La liste ne montre aucun objet à récupérer : élargissez les filtres.</value>
   </data>
   <data name="BrisageImported" xml:space="preserve">
     <value>{0} nouveaux coefficients, {1} déjà connus ({2}).</value>
@@ -5681,9 +5682,6 @@ Historique des ventes lu {5}</value>
   </data>
   <data name="BrisageImportNoAnswer" xml:space="preserve">
     <value>Le HAR ne contient aucune réponse de coefficients DoFocus.</value>
-  </data>
-  <data name="BrisageImportEmpty" xml:space="preserve">
-    <value>Collez d'abord un HAR.</value>
   </data>
   <data name="BrisageNoBook" xml:space="preserve">
     <value>Les coefficients ne sont pas encore prêts.</value>

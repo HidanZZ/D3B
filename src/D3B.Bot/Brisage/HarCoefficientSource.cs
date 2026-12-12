@@ -7,9 +7,10 @@ namespace D3B.Bot.Brisage;
 
 /// <summary>The coefficients of a HAR file the player exported from their browser on DoFocus's pages (D686).</summary>
 /// <remarks>
-/// A HAR holds the browser's session cookie in each request's headers. Only each entry's address and its answer's body are
-/// read: the types below name no other field, so the reader skips the headers, cookies and timings without keeping them.
-/// Nothing of the file is logged, stored or sent; the coefficients alone leave this class.
+/// A HAR holds the browser's cookies and headers in each request. Only each entry's address, its answer's status and body,
+/// and the DoFocus access cookie of a request to DoFocus's API are read: that cookie is the player's own session, which the
+/// live reading sends back, at the player's request, as DoFocus allows him. The other cookies and the headers are passed
+/// over and never kept; nothing of the file is logged, stored or sent; the coefficients and that one value alone leave this class.
 /// </remarks>
 public sealed class HarCoefficientSource : ICoefficientSource
 {
@@ -31,6 +32,9 @@ public sealed class HarCoefficientSource : ICoefficientSource
 
     /// <inheritdoc/>
     public string Name => SourceName;
+
+    /// <summary>Gets the DoFocus access cookie's value the latest request to DoFocus's API sent, once read, or <see langword="null"/>.</summary>
+    public string? AccessToken { get; private set; }
 
     /// <summary>Reads the coefficients of every DoFocus answer the file holds.</summary>
     /// <returns>What was read.</returns>
@@ -58,7 +62,13 @@ public sealed class HarCoefficientSource : ICoefficientSource
 
         foreach (var entry in entries)
         {
-            if (DofocusApi.ServerOf(entry?.Request?.Url) is not { } server)
+            var url = entry?.Request?.Url;
+
+            // The entries are in the order the browser sent them: the latest session is the one kept.
+            if (DofocusApi.IsApi(url) && AccessOf(entry!.Request!) is { } access)
+                AccessToken = access;
+
+            if (DofocusApi.ServerOf(url) is not { } server)
                 continue;
 
             answers++;
@@ -85,6 +95,15 @@ public sealed class HarCoefficientSource : ICoefficientSource
         yield return Read();
     }
 
+    // The browser lists a request's cookies on their own; some exports leave them out and keep the Cookie header alone.
+    private static string? AccessOf(Request request)
+    {
+        if (request.Cookies?.FirstOrDefault(cookie => cookie?.Name == DofocusApi.AccessCookie && cookie.Value is { Length: > 0 }) is { } cookie)
+            return cookie.Value;
+
+        return DofocusApi.AccessOf(request.Headers?.FirstOrDefault(header => string.Equals(header?.Name, "Cookie", StringComparison.OrdinalIgnoreCase))?.Value);
+    }
+
     private static string? BodyOf(string text, string? encoding)
     {
         if (!string.Equals(encoding, "base64", StringComparison.OrdinalIgnoreCase))
@@ -106,7 +125,9 @@ public sealed class HarCoefficientSource : ICoefficientSource
 
     private sealed record Entry(Request? Request, Response? Response);
 
-    private sealed record Request(string? Url);
+    private sealed record Request(string? Url, Pair?[]? Cookies, Pair?[]? Headers);
+
+    private sealed record Pair(string? Name, string? Value);
 
     private sealed record Response(int Status, Content? Content);
 

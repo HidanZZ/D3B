@@ -24,26 +24,32 @@ improve it. DoFocus gave the owner its permission to read the coefficients with 
 - **The coefficients** (`D3B.Bot.Brisage`), one table, `Coefficients` in the database (`CoefficientRecorder`): by server
   and item, the value, DoFocus's date and revision, when it was imported and its source, `har` or `live`. Each new date is
   kept beside the older ones, the latest read; a date already kept is the same value again and is skipped.
-  - **HAR** (`HarCoefficientSource`): a browser's export of DoFocus pasted or picked. Only each entry's URL, status and body
-    are read; the cookies and the headers are never logged, kept, copied nor sent. The pasted text is cleared once
-    imported. The page says so.
-  - **Live** (`DofocusCoefficientSource`), with the session cookie the player pastes as « Jeton DoFocus »:
+  - **HAR** (`HarCoefficientSource`): a browser's export of DoFocus, picked as a file; there is no paste box. Each entry's
+    URL, status and body are read, and of the requests to `https://dofocus.fr/api/` the latest one's
+    `__Host-dofocus-access` cookie, the player's session (`AccessToken`). No other cookie nor header is read, kept,
+    logged, copied or sent. The page says so and asks to delete the file after use.
+  - **Live** (`DofocusCoefficientSource`), with the session the last HAR imported held (« Jeton DoFocus »):
     - `GET https://dofocus.fr/api/coefficients/by-server/<server>?ids=…`, 50 items a request, one at a time, 1.5 s between two;
     - only the item shown or the items the filters list, never all the items unasked; « Stop » ends it;
     - the headers a browser sends from the site: `Accept`, `Origin`, `Referer`, a Firefox `User-Agent` ending in « D3B »,
       and the cookie; no cookie jar, no redirect followed;
     - 429 and 5xx tried again 4 times at most, waiting `Retry-After` or 2 s doubled each time, at most 60 s;
     - a 403 with DoFocus's policy stops at once, its text shown, never retried; a 401, a redirect, `ACCESS_REQUIRED` or
-      a page instead of JSON stops with « Jeton DoFocus expiré, collez le nouveau ».
+      a page instead of JSON stops with « Jeton DoFocus expiré : réimportez un HAR ».
   - **The session** (`DofocusTokenStore`) is kept in `dofocus-token.bin` beside `app.json`, never in it: on Windows
     encrypted by DPAPI for the current user; elsewhere in plain, readable by the user alone, which the page says. It is
-    never written to a journal, a drawing or a report: every message passes `DofocusToken.Redact`, the box masks it.
+    never written to a journal, a drawing or a report: every message passes `DofocusToken.Redact`, and the page never
+    shows it, only « Jeton DoFocus : repris du HAR le <date> », « aucun » or « expiré », with « Tester » and « Oublier le jeton ».
 - **The page** (`BrisageViewModel`, `BrisageView`): the coefficients' source and the filters on the left (server, type,
   level, name, least profit and ROI, highest break-even, profitable only, the roll read and the rounding), a table sorted
   by any column, the item's detail on the right (each line's roll, which the player may type, its rune and price, which
   the player may set, its runes without and with focus, the steps of the reckoning), the best by profit and ROI; copy and
-  export as CSV. An item without a coefficient, a rune's price or a cost is listed last and says what it lacks.
+  export as CSV. An item without a coefficient, a rune's price or a cost is listed last and says what it lacks. Two lines
+  on the page say how to save the HAR on dofocus.fr and what to click next; every button says what it did or why it did
+  nothing in the status line under the import, and an import says how many of its coefficients the current list shows.
 - **Rejected:**
   - Reading every item's coefficient unasked: DoFocus allows its reading at the player's request, not a scan.
   - The session in `app.json`: a bug report carries the preferences' host, a file of its own keeps it apart.
   - The coefficient read in game: not done; `ICoefficientSource` takes such a source later.
+  - The session pasted in a box of its own, and the HAR pasted: the owner could not paste a HAR of several megabytes, and
+    two places for one cookie confused him; the file holds both.

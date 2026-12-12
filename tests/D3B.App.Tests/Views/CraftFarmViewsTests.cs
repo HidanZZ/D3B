@@ -241,8 +241,8 @@ public sealed class CraftFarmViewsTests : IAsyncDisposable
         Assert.Contains("Anneau du Bouftou Royal", french);
         Assert.Contains("Manquant", french);
         Assert.Contains("Sans focus", french);
-        Assert.Contains("Importer un export HAR", french);
-        Assert.Contains("Jeton DoFocus (récupération en direct)", french);
+        Assert.Contains("Choisir un fichier .har…", french);
+        Assert.Contains("Jeton DoFocus : aucun", french);
         Assert.DoesNotContain("Réinitialiser les jets", closed);
         Assert.Contains("Amulette du Craqueleur", closed);
     }

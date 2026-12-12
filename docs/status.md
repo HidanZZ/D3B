@@ -183,9 +183,10 @@ As of 2026-12-11, after D656 (main's 1.5.3 merged: main's D615 and D616 keep the
 - **The brisage** (D686): the craft page's « Brisage » tab says for each item what breaking it into runes brings at its
   coefficient, without focus and focused on each line, the best way, what getting it costs (craft or buy, the cheaper), the
   profit, the ROI and the break-even coefficient, the earlier tool's maths to the digit. The coefficients come from a HAR
-  export of DoFocus, of which only the URLs, statuses and bodies are read, or live from DoFocus with the player's own
-  session (« Jeton DoFocus »), for the item shown or the items listed only, a request of 50 every 1.5 s, stopped on
-  DoFocus's refusal; the session kept encrypted by DPAPI on Windows, in plain elsewhere, never logged.
+  export of DoFocus picked as a file, of which only the URLs, statuses, bodies and the `__Host-dofocus-access` cookie are
+  read, or live from DoFocus with that session (« Jeton DoFocus », taken from the HAR), for the item shown or the items
+  listed only, a request of 50 every 1.5 s, stopped on DoFocus's refusal; the session kept encrypted by DPAPI on Windows,
+  in plain elsewhere, never logged.
 - **A dungeon left before its boss** (D635, D645): a dungeon profile's « Don't fight the boss » wins every room but the
   boss's, told by the boss in its group, then leaves by the game's leave-dungeon request, as the map bar's button does, to the
   dungeon's door; the run counted and noted in the journal, the next starting there; each follower sends its own; no item

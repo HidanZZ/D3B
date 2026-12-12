@@ -5586,44 +5586,27 @@ Sales history read {5}</value>
   <data name="BrisageServer" xml:space="preserve">
     <value>Server</value>
   </data>
-  <data name="BrisageHarTitle" xml:space="preserve">
-    <value>Import a HAR export</value>
+  <data name="BrisageHowTo" xml:space="preserve">
+    <value>1. On dofocus.fr, signed in: F12 › Network, reload, right-click › « Save all as HAR ».
+2. « Choose a .har file… », then « Fetch the N items listed ».</value>
   </data>
   <data name="BrisageImportHar" xml:space="preserve">
     <value>Choose a .har file…</value>
   </data>
-  <data name="BrisagePasteHar" xml:space="preserve">
-    <value>Or paste the HAR here</value>
-  </data>
-  <data name="BrisageImportPasted" xml:space="preserve">
-    <value>Import the pasted HAR</value>
-  </data>
   <data name="BrisageHarNotice" xml:space="preserve">
-    <value>A HAR holds your DoFocus cookies. D3B reads only each request's address, status and answer: it never keeps, logs, copies or sends the cookies or headers. The pasted text is cleared once imported. Delete the file after use.</value>
-  </data>
-  <data name="BrisageTokenTitle" xml:space="preserve">
-    <value>DoFocus token (live fetch)</value>
-  </data>
-  <data name="BrisageToken" xml:space="preserve">
-    <value>Paste your DoFocus cookie</value>
-  </data>
-  <data name="BrisageTokenSave" xml:space="preserve">
-    <value>Save</value>
+    <value>A HAR holds your DoFocus cookies. D3B keeps only your access token (__Host-dofocus-access), to fetch the coefficients you ask for; it never keeps, logs or sends the other cookies or the headers. Delete the file after use.</value>
   </data>
   <data name="BrisageTokenTest" xml:space="preserve">
     <value>Test</value>
   </data>
   <data name="BrisageTokenForget" xml:space="preserve">
-    <value>Forget</value>
+    <value>Forget the token</value>
   </data>
   <data name="BrisageTokenProtected" xml:space="preserve">
     <value>Kept encrypted for your Windows account (DPAPI), apart from the settings, and never written to the logs, captures or reports. It opens your DoFocus account: do not share it.</value>
   </data>
   <data name="BrisageTokenPlain" xml:space="preserve">
     <value>Kept in a plain file readable by your user only: this system has no DPAPI. Never written to the logs, captures or reports. It opens your DoFocus account: do not share it.</value>
-  </data>
-  <data name="BrisageTokenSaved" xml:space="preserve">
-    <value>DoFocus token saved.</value>
   </data>
   <data name="BrisageTokenForgotten" xml:space="preserve">
     <value>DoFocus token forgotten.</value>
@@ -5632,10 +5615,28 @@ Sales history read {5}</value>
     <value>The DoFocus token could not be saved.</value>
   </data>
   <data name="BrisageTokenMissing" xml:space="preserve">
-    <value>Paste your DoFocus token first.</value>
+    <value>No DoFocus token: import a HAR saved on dofocus.fr while signed in.</value>
   </data>
   <data name="BrisageTokenExpired" xml:space="preserve">
-    <value>DoFocus token expired, paste the new one. {0} coefficients kept before; the HAR import still works.</value>
+    <value>DoFocus token expired: import a new HAR. {0} coefficients kept before it stopped.</value>
+  </data>
+  <data name="BrisageTokenStatusNone" xml:space="preserve">
+    <value>DoFocus token: none</value>
+  </data>
+  <data name="BrisageTokenStatusFrom" xml:space="preserve">
+    <value>DoFocus token: taken from the HAR on {0}</value>
+  </data>
+  <data name="BrisageTokenStatusExpired" xml:space="preserve">
+    <value>DoFocus token expired: import a new HAR</value>
+  </data>
+  <data name="BrisageTokenFromHar" xml:space="preserve">
+    <value>DoFocus token taken from the HAR.</value>
+  </data>
+  <data name="BrisageFetchNoSelection" xml:space="preserve">
+    <value>Choose an item in the list first.</value>
+  </data>
+  <data name="BrisageImportedListed" xml:space="preserve">
+    <value>{0} of them in the current list.</value>
   </data>
   <data name="BrisageFetchSelected" xml:space="preserve">
     <value>Fetch the item shown</value>
@@ -5668,7 +5669,7 @@ Sales history read {5}</value>
     <value>DoFocus did not answer (status {0}): {1}</value>
   </data>
   <data name="BrisageFetchNothing" xml:space="preserve">
-    <value>No item to fetch.</value>
+    <value>The list shows no item to fetch: widen the filters.</value>
   </data>
   <data name="BrisageImported" xml:space="preserve">
     <value>{0} new coefficients, {1} already known ({2}).</value>
@@ -5681,9 +5682,6 @@ Sales history read {5}</value>
   </data>
   <data name="BrisageImportNoAnswer" xml:space="preserve">
     <value>The HAR holds no DoFocus coefficients answer.</value>
-  </data>
-  <data name="BrisageImportEmpty" xml:space="preserve">
-    <value>Paste a HAR first.</value>
   </data>
   <data name="BrisageNoBook" xml:space="preserve">
     <value>The coefficients are not ready yet.</value>

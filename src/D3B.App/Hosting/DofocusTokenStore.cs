@@ -3,7 +3,7 @@ using System.Text;
 
 namespace D3B.App.Hosting;
 
-/// <summary>The DoFocus session the player pasted, kept as a secret in a file of its own beside <c>app.json</c> (D686).</summary>
+/// <summary>The DoFocus session the player's HAR held, kept as a secret in a file of its own beside <c>app.json</c> (D686).</summary>
 /// <remarks>
 /// <para>
 /// Windows encrypts it for the player's own account (DPAPI, <c>CryptProtectData</c>), so that another account, or the file
@@ -65,6 +65,13 @@ internal sealed class DofocusTokenStore
         {
             return null;
         }
+    }
+
+    /// <summary>Gets when the session kept was written.</summary>
+    /// <returns>The time, or <see langword="null"/> when none is kept.</returns>
+    public DateTimeOffset? SavedAt()
+    {
+        return File.Exists(Path) ? new DateTimeOffset(File.GetLastWriteTimeUtc(Path), TimeSpan.Zero) : null;
     }
 
     /// <summary>Keeps a session, or forgets it.</summary>

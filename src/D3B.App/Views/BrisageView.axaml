@@ -15,10 +15,27 @@
     <Grid ColumnDefinitions="220,*,300" ColumnSpacing="12">
         <ScrollViewer>
             <StackPanel Spacing="12">
-                <!--  The coefficients: the server, the HAR import, the live fetch with the player's session.  -->
+                <!--  The coefficients: how to get them, the HAR import that brings them and the player's session, the live fetch.  -->
                 <Border Classes="Tile">
                     <StackPanel Spacing="8">
                         <TextBlock Classes="SectionTitle" Text="{l:Tr BrisageCoefficients}" />
+                        <TextBlock
+                            Classes="Caption Muted"
+                            Name="BrisageHowTo"
+                            Text="{l:Tr BrisageHowTo}"
+                            TextWrapping="Wrap" />
+                        <Button
+                            Click="OnImportHarClick"
+                            Content="{l:Tr BrisageImportHar}"
+                            HorizontalAlignment="Stretch"
+                            Name="BrisageImportHar" />
+                        <!--  Every button says what it did or why not here, near the buttons, never below the fold.  -->
+                        <TextBlock
+                            Classes="Caption"
+                            Classes.Stale="{Binding IsImportError}"
+                            Name="BrisageImportStatus"
+                            Text="{Binding ImportStatus}"
+                            TextWrapping="Wrap" />
                         <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
                             <TextBlock
                                 Classes="Caption Muted"
@@ -51,56 +68,14 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <TextBlock Classes="Caption Muted" Text="{l:Tr BrisageHarTitle}" />
-                        <Button
-                            Click="OnImportHarClick"
-                            Content="{l:Tr BrisageImportHar}"
-                            HorizontalAlignment="Stretch"
-                            Name="BrisageImportHar" />
-                        <TextBox
-                            AutomationProperties.Name="{l:Tr BrisagePasteHar}"
-                            Classes="Field"
-                            Name="BrisageHarText"
-                            PasswordChar="•"
-                            PlaceholderText="{l:Tr BrisagePasteHar}"
-                            Text="{Binding HarText}" />
-                        <Button
-                            Command="{Binding ImportHarTextCommand}"
-                            Content="{l:Tr BrisageImportPasted}"
-                            HorizontalAlignment="Stretch"
-                            Name="BrisageImportPasted" />
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <c:Icon
-                                Classes="Small"
-                                Drawing="{StaticResource Status.Warning}"
-                                Tone="Warning"
-                                VerticalAlignment="Top" />
-                            <TextBlock
-                                Classes="Caption Muted"
-                                MaxWidth="158"
-                                Name="BrisageHarNotice"
-                                Text="{l:Tr BrisageHarNotice}"
-                                TextWrapping="Wrap" />
-                        </StackPanel>
                         <TextBlock
-                            Classes="Caption Muted"
-                            Text="{l:Tr BrisageTokenTitle}"
-                            TextWrapping="Wrap" />
-                        <TextBox
-                            AutomationProperties.Name="{l:Tr BrisageToken}"
-                            Classes="Field"
-                            Name="BrisageToken"
-                            PasswordChar="•"
-                            PlaceholderText="{l:Tr BrisageToken}"
-                            Text="{Binding TokenText}" />
+                            Classes="Caption"
+                            Classes.Stale="{Binding IsTokenExpired}"
+                            Name="BrisageTokenStatus"
+                            Text="{Binding TokenStatus}"
+                            TextWrapping="Wrap"
+                            ToolTip.Tip="{Binding TokenNote}" />
                         <WrapPanel>
-                            <Button
-                                Classes="Tool Small"
-                                Command="{Binding SaveTokenCommand}"
-                                Content="{l:Tr BrisageTokenSave}"
-                                Margin="0,0,4,4"
-                                Name="BrisageTokenSave"
-                                Padding="8,0" />
                             <Button
                                 Classes="Tool Small"
                                 Command="{Binding TestTokenCommand}"
@@ -113,20 +88,16 @@
                                 Classes="Tool Small"
                                 Command="{Binding ForgetTokenCommand}"
                                 Content="{l:Tr BrisageTokenForget}"
+                                IsVisible="{Binding HasToken}"
                                 Margin="0,0,4,4"
                                 Name="BrisageTokenForget"
                                 Padding="8,0" />
                         </WrapPanel>
-                        <TextBlock
-                            Classes="Caption Muted"
-                            Name="BrisageTokenNote"
-                            Text="{Binding TokenNote}"
-                            TextWrapping="Wrap" />
                         <Button
                             Command="{Binding FetchSelectedCommand}"
                             Content="{l:Tr BrisageFetchSelected}"
                             HorizontalAlignment="Stretch"
-                            IsEnabled="{Binding HasDetail}"
+                            IsEnabled="{Binding CanFetch}"
                             Name="BrisageFetchSelected" />
                         <Button
                             Command="{Binding FetchFilteredCommand}"
@@ -140,12 +111,19 @@
                             HorizontalAlignment="Stretch"
                             IsVisible="{Binding IsFetching}"
                             Name="BrisageFetchStop" />
-                        <TextBlock
-                            Classes="Caption"
-                            Classes.Stale="{Binding IsImportError}"
-                            Name="BrisageImportStatus"
-                            Text="{Binding ImportStatus}"
-                            TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <c:Icon
+                                Classes="Small"
+                                Drawing="{StaticResource Status.Warning}"
+                                Tone="Warning"
+                                VerticalAlignment="Top" />
+                            <TextBlock
+                                Classes="Caption Muted"
+                                MaxWidth="158"
+                                Name="BrisageHarNotice"
+                                Text="{l:Tr BrisageHarNotice}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
                     </StackPanel>
                 </Border>
                 <!--  The filters and the reckoning.  -->

@@ -735,7 +735,8 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   and kamas without focus and focused, the best), `Brisage.Profit` and `BrisageDeal` (craft or buy, the cheaper), the runes'
   table `BrisageRunes`. `D3B.Bot.Brisage` holds the coefficients: `Coefficients`, by server and item, each date kept, the
   latest read; an `ICoefficientSource` reads them in parts (`CoefficientReading`): `HarCoefficientSource` from a HAR's URLs,
-  statuses and bodies only, `DofocusCoefficientSource` from DoFocus with the player's session (`DofocusApi`, `DofocusToken`),
+  statuses and bodies, and its `__Host-dofocus-access` cookie alone as the session (`AccessToken`),
+  `DofocusCoefficientSource` from DoFocus with that session (`DofocusApi`, `DofocusToken`),
   50 items a request, 1.5 s between two, 429 and 5xx tried 4 times, stopped on a refusal (`DofocusFailure`,
   `DofocusAccessException`), every message passed through `DofocusToken.Redact`.
 
@@ -1367,7 +1368,8 @@ bottom panel and the Details hidden until needed.
   whose header says the exo setup's margin with the same `ExoProfit`.
   The craft page's « Brisage » tab (`BrisageViewModel`, D686) prices each item's runes with `Brisage.Revenue` from
   `ProfitSources.Coefficients` and the runes' prices, its rows (`BrisageRowViewModel`) sorted by any column, the item's lines
-  (`BrisageLineViewModel`) in the detail, the tops (`BrisageRankViewModel`); it imports a HAR, or reads DoFocus live through
+  (`BrisageLineViewModel`) in the detail, the tops (`BrisageRankViewModel`); it imports a HAR file, which also brings the
+  session, or reads DoFocus live through
   its own `PriceFetchesViewModel`. Its filters, reckoning and runes' own prices are kept in `app.json`
   (`AppPreferences.Brisage`); the DoFocus session in `dofocus-token.bin` beside it (`DofocusTokenStore`), DPAPI on Windows.
 

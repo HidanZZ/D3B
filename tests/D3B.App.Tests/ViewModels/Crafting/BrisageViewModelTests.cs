@@ -199,10 +199,11 @@ public sealed class BrisageViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task APastedHarIsImportedAndClearedFromItsBox()
+    public async Task AHarFileBringsItsCoefficientsAndTheAccessCookieAloneAsTheToken()
     {
         PriceTheRunes();
 
+        // The browser's export: the request carries every cookie of the site; only the access cookie is the session.
         var har = JsonSerializer.Serialize(new
         {
             log = new
@@ -211,27 +212,72 @@ public sealed class BrisageViewModelTests : IDisposable
                 {
                     new
                     {
-                        request = new { url = $"https://dofocus.fr/api/coefficients/by-server/Dakal?ids={ProfitTestData.RoyalRing}", headers = new[] { new { name = "Cookie", value = Token } } },
+                        request = new
+                        {
+                            url = $"https://dofocus.fr/api/coefficients/by-server/Dakal?ids={ProfitTestData.RoyalRing}",
+                            headers = new[] { new { name = "Cookie", value = $"g_state=gs-value; i18next=fr; o2s-chl=chl-value; __Host-dofocus-access={Token}" } },
+                            cookies = new[] { new { name = "g_state", value = "gs-value" }, new { name = "o2s-chl", value = "chl-value" }, new { name = "__Host-dofocus-access", value = Token } },
+                        },
                         response = new { status = 200, content = new { text = $$"""[{"itemId":{{ProfitTestData.RoyalRing}},"coefficient":100,"dateUpdated":"2026-12-01T18:00:00Z","revision":1}]""" } },
                     },
                 },
             },
         });
+        var path = _directory.Combine("dofocus.har");
+        var store = new DofocusTokenStore(_directory.Combine(DofocusTokenStore.FileName));
 
-        var (box, status, coefficient) = await OnTheUIThreadAsync(async () =>
+        File.WriteAllText(path, har);
+
+        var (status, token, tokenStatus, coefficient) = await OnTheUIThreadAsync(async () =>
         {
-            var brisage = Brisage(new Localizer(Localizer.English));
+            var brisage = Brisage(new Localizer(Localizer.English), new BrisageOptions { Tokens = store });
 
-            brisage.HarText = har;
-            await brisage.ImportHarTextCommand.ExecuteAsync(null);
+            await brisage.ImportHarFileAsync(path);
 
-            return (brisage.HarText, brisage.ImportStatus, brisage.Rows.Single(row => row.ItemId == ProfitTestData.RoyalRing).Coefficient);
+            return (brisage.ImportStatus, brisage.TokenText, brisage.TokenStatus, brisage.Rows.Single(row => row.ItemId == ProfitTestData.RoyalRing).Coefficient);
         });
 
-        Assert.Equal("", box);
-        Assert.Equal("1 new coefficients, 0 already known (Dakal).", status);
+        Assert.Equal("1 new coefficients, 0 already known (Dakal). 1 of them in the current list. DoFocus token taken from the HAR.", status);
+        Assert.Equal(Token, token);
+        Assert.Equal(Token, store.Load());
+        Assert.StartsWith("DoFocus token: taken from the HAR on ", tokenStatus, StringComparison.Ordinal);
         Assert.Equal("100 %", coefficient);
         Assert.Equal(HarCoefficientSource.SourceName, _coefficients.Find("Dakal", ProfitTestData.RoyalRing)!.Source);
+    }
+
+    [Fact]
+    public async Task EachFetchButtonSaysWhyItDidNothing()
+    {
+        PriceTheRunes();
+        Import((ProfitTestData.RoyalRing, 100));
+
+        var said = await OnTheUIThreadAsync(async () =>
+        {
+            var brisage = Brisage(new Localizer(Localizer.French));
+            var said = new List<string>();
+
+            await brisage.TestTokenCommand.ExecuteAsync(null);
+            said.Add(brisage.ImportStatus);
+            await brisage.FetchSelectedCommand.ExecuteAsync(null);
+            said.Add(brisage.ImportStatus);
+            brisage.TokenText = Token;
+            brisage.Search = "aucun objet de ce nom";
+            await brisage.TestTokenCommand.ExecuteAsync(null);
+            said.Add(brisage.ImportStatus);
+            await brisage.FetchFilteredCommand.ExecuteAsync(null);
+            said.Add(brisage.ImportStatus);
+
+            return said;
+        });
+
+        Assert.Equal(
+            [
+                "Aucun jeton DoFocus : importez un HAR enregistré sur dofocus.fr en étant connecté.",
+                "Choisissez d'abord un objet dans la liste.",
+                "La liste ne montre aucun objet à récupérer : élargissez les filtres.",
+                "La liste ne montre aucun objet à récupérer : élargissez les filtres.",
+            ],
+            said);
     }
 
     [Fact]
@@ -261,7 +307,7 @@ public sealed class BrisageViewModelTests : IDisposable
         });
 
         Assert.Single(asked);
-        Assert.Equal("7 new coefficients, 0 already known (Dakal).", status);
+        Assert.Equal("7 new coefficients, 0 already known (Dakal). 7 of them in the current list.", status);
         Assert.Equal(DofocusCoefficientSource.SourceName, _coefficients.Find("Dakal", ProfitTestData.GloursRing)!.Source);
         Assert.Equal(80, _coefficients.Find("Dakal", ProfitTestData.RoyalRing)!.Value);
     }
@@ -274,18 +320,19 @@ public sealed class BrisageViewModelTests : IDisposable
 
         using var handler = new Answering(_ => (HttpStatusCode.Unauthorized, $$"""{"error":"ACCESS_REQUIRED","token":"{{Token}}"}"""));
 
-        var (expired, status) = await OnTheUIThreadAsync(async () =>
+        var (expired, status, tokenStatus) = await OnTheUIThreadAsync(async () =>
         {
             var brisage = Brisage(new Localizer(Localizer.French), new BrisageOptions { Http = new HttpMessageInvoker(handler) });
 
             brisage.TokenText = Token;
             await brisage.FetchFilteredCommand.ExecuteAsync(null);
 
-            return (brisage.IsTokenExpired, brisage.ImportStatus);
+            return (brisage.IsTokenExpired, brisage.ImportStatus, brisage.TokenStatus);
         });
 
         Assert.True(expired);
-        Assert.StartsWith("Jeton DoFocus expiré, collez le nouveau.", status, StringComparison.Ordinal);
+        Assert.StartsWith("Jeton DoFocus expiré : réimportez un HAR.", status, StringComparison.Ordinal);
+        Assert.Equal("Jeton DoFocus expiré : réimportez un HAR", tokenStatus);
         Assert.DoesNotContain(Token, status, StringComparison.Ordinal);
     }
 

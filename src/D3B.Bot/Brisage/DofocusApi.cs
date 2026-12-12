@@ -36,6 +36,29 @@ public static class DofocusApi
         return server.Length > 0 && !server.Contains('/', StringComparison.Ordinal) ? server : null;
     }
 
+    /// <summary>Tells whether an address is one of DoFocus's API, which the browser sends the access cookie to.</summary>
+    /// <param name="url">The address.</param>
+    /// <returns>Whether it is.</returns>
+    public static bool IsApi(string? url)
+    {
+        return Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps && uri.Host.Equals(Host, StringComparison.OrdinalIgnoreCase)
+            && uri.AbsolutePath.StartsWith("/api/", StringComparison.Ordinal);
+    }
+
+    /// <summary>Gets the access cookie's value out of a <c>Cookie</c> header's value.</summary>
+    /// <param name="header">The header's value.</param>
+    /// <returns>The value, or <see langword="null"/> when the header has none.</returns>
+    public static string? AccessOf(string? header)
+    {
+        foreach (var part in (header ?? "").Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (part.StartsWith(AccessCookie + "=", StringComparison.Ordinal) && part[(AccessCookie.Length + 1)..] is { Length: > 0 } value)
+                return value;
+        }
+
+        return null;
+    }
+
     /// <summary>Gets the address that asks a server's coefficients of some items.</summary>
     /// <param name="server">The server.</param>
     /// <param name="itemIds">The items, at most <see cref="BatchSize"/>.</param>
