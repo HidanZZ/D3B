@@ -224,6 +224,12 @@ internal sealed partial class SettingsEditor : ObservableObject
         Changed();
     }
 
+    // A seller's items are items, each with what it is sold at (D687).
+    private static SettingKind KindOf(SettingDefinition setting)
+    {
+        return setting.Kind is SettingKind.ItemSale ? SettingKind.Item : setting.Kind;
+    }
+
     /// <summary>Checks the settings again, once a field changed.</summary>
     public void Changed()
     {
@@ -388,11 +394,12 @@ internal sealed partial class SettingsEditor : ObservableObject
             return [];
 
         // An item setting may offer some types alone, such as food's (D148), or the consumables granting a buff (D646).
-        var references = setting.Kind is not SettingKind.Item ? Game.Options(setting.Kind, within)
+        var kind = KindOf(setting);
+        var references = kind is not SettingKind.Item ? Game.Options(kind, within)
             : setting.IsBoosts ? Game.Boosts
             : setting.ItemTypes is { } types ? Game.ItemsOf(types)
-            : Game.Options(setting.Kind, within);
-        var options = references.Select(reference => Option(setting.Kind, reference));
+            : Game.Options(kind, within);
+        var options = references.Select(reference => Option(kind, reference));
 
         if (setting.Kind is SettingKind.Resource && within is not null)
             return [.. options];
@@ -408,9 +415,10 @@ internal sealed partial class SettingsEditor : ObservableObject
     /// <returns>It, named.</returns>
     public OptionViewModel OptionOf(SettingDefinition setting, int id)
     {
-        var reference = Game?.Options(setting.Kind).FirstOrDefault(option => option.Id == id) ?? new GameReference(id, 0, null);
+        var kind = KindOf(setting);
+        var reference = Game?.Options(kind).FirstOrDefault(option => option.Id == id) ?? new GameReference(id, 0, null);
 
-        return Option(setting.Kind, reference);
+        return Option(kind, reference);
     }
 
     private OptionViewModel Option(SettingKind kind, GameReference reference)
@@ -542,6 +550,7 @@ internal sealed partial class SettingsEditor : ObservableObject
             (SettingKind.Resource or SettingKind.Monster, true) => new PickedGamesFieldViewModel(setting, this),
             (SettingKind.Job, true) when setting.IsGathering => new GatheringJobsFieldViewModel(setting, this),
             (SettingKind.SubArea, true) when setting.IsSuggested => new SubAreasFieldViewModel(setting, this),
+            (SettingKind.ItemSale, _) => new ItemSalesFieldViewModel(setting, this),
             (_, false) => new GameFieldViewModel(setting, this),
             _ => new GamesFieldViewModel(setting, this),
         };

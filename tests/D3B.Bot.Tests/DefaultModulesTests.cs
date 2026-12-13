@@ -7,6 +7,7 @@ using D3B.Bot.Market;
 using D3B.Bot.Network;
 using D3B.Bot.Protocol;
 using D3B.Bot.Runtime;
+using D3B.Bot.Selling;
 using D3B.Bot.Smithmagic;
 using D3B.Bot.Transfers;
 using D3B.Bot.Zaaps;
@@ -107,10 +108,18 @@ public sealed class DefaultModulesTests
     }
 
     [Fact]
+    public void TheSellerModuleBuildsAfterTheMarketModule()
+    {
+        var bot = new BotBuilder(new HostApplicationBuilderSettings { DisableDefaults = true }).AddModules(new DefaultModules());
+
+        Assert.IsType<SellerModule>(bot.Modules[12]);
+    }
+
+    [Fact]
     public void TheDataModuleCanBeDisabledWithTheModulesRequiringIt()
     {
         var bot = new BotBuilder(new HostApplicationBuilderSettings { DisableDefaults = true })
-            .AddModules(new DefaultModules(), group => group.Disable<MarketModule>().Disable<SmithmagicModule>().Disable<DungeonsModule>().Disable<TransfersModule>().Disable<ZaapsModule>().Disable<GroupsModule>().Disable<FightingModule>().Disable<HarvestingModule>().Disable<BotsModule>().Disable<NetworkModule>().Disable<ProtocolModule>().Disable<DataModule>());
+            .AddModules(new DefaultModules(), group => group.Disable<SellerModule>().Disable<MarketModule>().Disable<SmithmagicModule>().Disable<DungeonsModule>().Disable<TransfersModule>().Disable<ZaapsModule>().Disable<GroupsModule>().Disable<FightingModule>().Disable<HarvestingModule>().Disable<BotsModule>().Disable<NetworkModule>().Disable<ProtocolModule>().Disable<DataModule>());
 
         Assert.False(bot.HasModule<DataModule>());
     }

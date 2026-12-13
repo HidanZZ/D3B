@@ -12,6 +12,7 @@ using D3B.Bot.Activities;
 using D3B.Bot.Characters;
 using D3B.Bot.Journal;
 using D3B.Bot.Runtime;
+using D3B.Bot.Selling;
 using D3B.Bot.Smithmagic;
 using D3B.Data;
 using D3B.Data.Icons;
@@ -49,6 +50,7 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
     private JournalLines? _lines;
     private TimeProvider _time = TimeProvider.System;
     private ActivityRun? _run;
+    private bool _selling;
     private long _journalSeen = -1;
     private CultureInfo? _culture;
 
@@ -136,6 +138,10 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
     /// <summary>Gets what the activity warns of, a line each.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<string> Warnings { get; private set; } = [];
+
+    /// <summary>Gets what a seller counts, a line each: each item's floor and sales, each lot size's lead (D687).</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<ActivityCountViewModel> Counts { get; private set; } = [];
 
     /// <summary>Gets the profile the character plays, or what the app says for none.</summary>
     [ObservableProperty]
@@ -230,14 +236,17 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
     /// <summary>Gets whether the session raised a profession.</summary>
     public bool HasProfession => Profession.Length > 0;
 
-    /// <summary>Gets whether the activity ran, so that the session has something to say.</summary>
-    public bool HasSession => _run is not null;
+    /// <summary>Gets whether the activity ran, so that the session has something to say; a seller's says it in its counts (D687).</summary>
+    public bool HasSession => _run is not null && !_selling;
 
     /// <summary>Gets whether something went wrong.</summary>
     public bool HasProblem => Problem.Length > 0;
 
     /// <summary>Gets whether the activity warns of something.</summary>
     public bool HasWarnings => Warnings.Count > 0;
+
+    /// <summary>Gets whether a seller counts something.</summary>
+    public bool HasCounts => Counts.Count > 0;
 
     /// <summary>Gets whether the thread holds a decision.</summary>
     public bool HasDecisions => Decisions.Count > 0;
@@ -443,6 +452,17 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
         EndEstimate = EndOf(run, report?.Progress);
         Problem = bot.Error ?? bot.ActivityProblem;
         Warnings = bot.Warnings;
+
+        // The seller's live view; the other activities' counts are the session's tiles. Read every 250 ms: a list set
+        // again would draw its rows again each time.
+        var counts = bot.Bot.Activity is { Activity.Playing: SellerActivity } ? bot.Counts : [];
+
+        if (!counts.SequenceEqual(Counts))
+        {
+            Counts = counts;
+            OnPropertyChanged(nameof(HasCounts));
+        }
+
         OnPropertyChanged(nameof(HasProblem));
         OnPropertyChanged(nameof(HasWarnings));
     }
@@ -536,7 +556,16 @@ internal sealed partial class CharacterTabViewModel : ObservableObject
             OnPropertyChanged(nameof(HasSession));
         }
 
-        if (run is null)
+        // A seller neither fights, banks nor gathers: its items, sales and leads are its counts, not the session's tiles.
+        var selling = run?.Activity.Playing is SellerActivity;
+
+        if (selling != _selling)
+        {
+            _selling = selling;
+            OnPropertyChanged(nameof(HasSession));
+        }
+
+        if (run is null || selling)
             return;
 
         var statistics = run.Activity.Statistics;

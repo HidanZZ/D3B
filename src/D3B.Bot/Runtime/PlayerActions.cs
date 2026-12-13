@@ -38,7 +38,8 @@ namespace D3B.Bot.Runtime;
 /// </para>
 /// <para>
 /// In a marketplace, the player's browsing and closing it are not the player's taking the character over (D619): the bot asks
-/// it for prices only while it stays open, and stops as it closes, the bot left free to act again.
+/// it for prices only while it stays open, and stops as it closes, the bot left free to act again. In its sell tab, a lot the
+/// player puts on sale, reprices or withdraws is the player's (D687): the seller pauses, never acting on lots changed under it.
 /// </para>
 /// <para>
 /// A character following its party's leader by the game's option (D476, D477) walks and changes maps by its client: out of a
@@ -65,7 +66,8 @@ public static class PlayerActions
             or NpcDialogReplyRequest or ExchangeTransferFromInventoryRequest or ExchangeKamasRequest or TeleportRequest
             or HavenBagEnterRequest or FightPlacementPositionRequest or FightReadyRequest { Ready: true } or GameActionFightCastRequest
             or FightTurnFinishRequest { Automatic: false }
-            || request is ExchangeObjectUseInWorkshopRequest
+            || request is ExchangeObjectUseInWorkshopRequest or MarketSellRequest or MarketPriceChangeRequest
+            || (request is ExchangeObjectMoveRequest && state.Marketplace is { IsBuying: false })
             || (request is FightReadyRequest { Ready: false } && state.Fight is { IsReady: true })
             || (request is DialogLeaveRequest && state.IsInDialog && state.Marketplace is null && !OffersNoReply(state));
     }

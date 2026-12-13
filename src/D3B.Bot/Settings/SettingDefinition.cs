@@ -98,6 +98,7 @@ public sealed class SettingDefinition
     private Type ElementType => Kind switch
     {
         SettingKind.Choice => _enum!,
+        SettingKind.ItemSale => typeof(ItemSale),
         _ => typeof(int),
     };
 
@@ -141,6 +142,50 @@ public sealed class SettingDefinition
     private static bool HasRepeats(IReadOnlyList<object> values)
     {
         return values.Distinct().Count() != values.Count;
+    }
+
+    private static JsonObject SaleToJson(ItemSale sale)
+    {
+        return new JsonObject
+        {
+            ["item"] = sale.ItemId,
+            ["floor"] = sale.Floor,
+            ["lots"] = new JsonArray([.. sale.Sizes.Select(size => (JsonNode?)JsonValue.Create(size))]),
+            ["listsStock"] = sale.ListsStock,
+            ["mostLots"] = sale.MostLots,
+        };
+    }
+
+    // An item and its floor must read; what a later version added, missing from a profile saved before it, takes its default.
+    private static (ItemSale? Sale, bool Whole) SaleOf(JsonNode? node)
+    {
+        if (node is not JsonObject sale
+            || sale["item"] is not JsonValue item || !item.TryGetValue<int>(out var itemId)
+            || sale["floor"] is not JsonValue floor || !floor.TryGetValue<long>(out var least))
+            return (null, false);
+
+        var whole = true;
+        var lots = ItemSaleLots.None;
+
+        if (sale["lots"] is JsonArray sizes)
+        {
+            foreach (var size in sizes)
+            {
+                var lot = size is JsonValue value && value.TryGetValue<int>(out var number) ? ItemSale.LotOf(number) : ItemSaleLots.None;
+
+                whole &= lot is not ItemSaleLots.None;
+                lots |= lot;
+            }
+        }
+        else
+        {
+            lots = ItemSaleLots.One | ItemSaleLots.Ten | ItemSaleLots.Hundred;
+        }
+
+        var listsStock = sale["listsStock"] is JsonValue lists && lists.TryGetValue<bool>(out var on) && on;
+        var mostLots = sale["mostLots"] is JsonValue most && most.TryGetValue<int>(out var count) ? count : ItemSale.DefaultMostLots;
+
+        return (new ItemSale(itemId, least, lots, listsStock, mostLots), whole);
     }
 
     /// <summary>Gets the setting's value in settings.</summary>
@@ -423,6 +468,7 @@ public sealed class SettingDefinition
             SettingKind.Text or SettingKind.Route or SettingKind.Zone or SettingKind.Sequence or SettingKind.Character => JsonValue.Create((string)value!),
             SettingKind.Choice when IsList => new JsonArray([.. GetValues(settings).Select(item => (JsonNode?)JsonValue.Create(NameOf(item)))]),
             SettingKind.Choice => JsonValue.Create(NameOf(value!)),
+            SettingKind.ItemSale => new JsonArray([.. GetValues(settings).Select(item => (JsonNode?)SaleToJson((ItemSale)item))]),
             _ when IsList => new JsonArray([.. GetValues(settings).Select(item => (JsonNode?)JsonValue.Create((int)item))]),
             _ => value is int id ? JsonValue.Create(id) : null,
         };
@@ -494,6 +540,9 @@ public sealed class SettingDefinition
                     return HasRepeats(choices) ? Problem(SettingProblemKind.Repeated) : null;
                 }
 
+            case SettingKind.ItemSale:
+                return CheckSales(settings, game);
+
             case SettingKind.Npc or SettingKind.NpcReply:
                 {
                     // The pack holds no NPC (D383): what is known of them is the bots' to say, and a setting only checks that it is named.
@@ -531,6 +580,23 @@ public sealed class SettingDefinition
             return Problem(SettingProblemKind.NotWithin);
 
         return null;
+    }
+
+    private SettingProblem? CheckSales(object settings, GameReferences? game)
+    {
+        var sales = GetValues(settings).Cast<ItemSale>().ToList();
+
+        if (IsRequired && sales.Count == 0)
+            return Problem(SettingProblemKind.Required);
+
+        if (sales.DistinctBy(sale => sale.ItemId).Count() != sales.Count)
+            return Problem(SettingProblemKind.Repeated);
+
+        // A floor of nothing would let a lot go for a kama: every item names its own (D687).
+        if (sales.Any(sale => sale.Floor < 1 || sale.Lots is ItemSaleLots.None || sale.MostLots < 1 || sale.MostLots > ItemSale.MostLotsLimit))
+            return Problem(SettingProblemKind.OutOfRange);
+
+        return game is not null && sales.Any(sale => !game.Exists(SettingKind.Item, sale.ItemId)) ? Problem(SettingProblemKind.Unknown) : null;
     }
 
     private SettingProblem Problem(SettingProblemKind kind)
@@ -609,19 +675,32 @@ public sealed class SettingDefinition
             return (null, false);
 
         var values = new List<object>();
+        var whole = true;
 
         foreach (var item in array)
         {
-            object? value = Kind is SettingKind.Choice
-                ? ChoiceOf(item)
-                : item is JsonValue id && id.TryGetValue<int>(out var game) ? game : null;
+            object? value;
+
+            if (Kind is SettingKind.ItemSale)
+            {
+                var (sale, read) = SaleOf(item);
+
+                value = sale;
+                whole &= read;
+            }
+            else
+            {
+                value = Kind is SettingKind.Choice
+                    ? ChoiceOf(item)
+                    : item is JsonValue id && id.TryGetValue<int>(out var game) ? game : null;
+            }
 
             if (value is not null)
                 values.Add(value);
         }
 
         // What still reads is kept: a value dropped is reported, as a whole setting would be.
-        return (new(values), values.Count == array.Count);
+        return (new(values), whole && values.Count == array.Count);
     }
 
     private object? ChoiceOf(JsonNode? node)

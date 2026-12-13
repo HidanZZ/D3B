@@ -686,6 +686,26 @@
       "obfuscated": "kin"
     },
     {
+      "readable": "d3b.game.MarketLotAddedEvent",
+      "obfuscated": "kdz"
+    },
+    {
+      "readable": "d3b.game.MarketLotChanged",
+      "obfuscated": "kfy"
+    },
+    {
+      "readable": "d3b.game.MarketLotObject",
+      "obfuscated": "keg"
+    },
+    {
+      "readable": "d3b.game.MarketLotPrices",
+      "obfuscated": "kic.kia"
+    },
+    {
+      "readable": "d3b.game.MarketLotRemovedEvent",
+      "obfuscated": "keo"
+    },
+    {
       "readable": "d3b.game.MarketOffer",
       "obfuscated": "kjo.kjm"
     },
@@ -694,12 +714,48 @@
       "obfuscated": "kfh"
     },
     {
+      "readable": "d3b.game.MarketOwnLot",
+      "obfuscated": "kgc.kga"
+    },
+    {
+      "readable": "d3b.game.MarketPriceChange",
+      "obfuscated": "khf"
+    },
+    {
+      "readable": "d3b.game.MarketPriceChangeRequest",
+      "obfuscated": "keb"
+    },
+    {
+      "readable": "d3b.game.MarketPricesChangedEvent",
+      "obfuscated": "kfr"
+    },
+    {
       "readable": "d3b.game.MarketSales",
       "obfuscated": "ivo.ivm"
     },
     {
+      "readable": "d3b.game.MarketSellRequest",
+      "obfuscated": "keq"
+    },
+    {
+      "readable": "d3b.game.MarketSellResultEvent",
+      "obfuscated": "kiq"
+    },
+    {
+      "readable": "d3b.game.MarketSellerPricesEvent",
+      "obfuscated": "kic"
+    },
+    {
+      "readable": "d3b.game.MarketSellerPricesRequest",
+      "obfuscated": "kip"
+    },
+    {
       "readable": "d3b.game.MarketSellerStartedEvent",
       "obfuscated": "kgc"
+    },
+    {
+      "readable": "d3b.game.MarketWithdrawResultEvent",
+      "obfuscated": "kfk"
     },
     {
       "readable": "d3b.game.MonsterFighter",

@@ -303,6 +303,15 @@ public sealed class ActivitySettingsBuilder<TSettings>
         return Add(property, SettingKind.Dungeon, true, name);
     }
 
+    /// <summary>Declares the items a seller keeps on sale, each once, with its floor price, its lots and its stock (D687).</summary>
+    /// <param name="property">The property, such as <c>s =&gt; s.Items</c>.</param>
+    /// <param name="name">The setting's name, as the app shows it.</param>
+    /// <returns>The setting's builder.</returns>
+    public SettingBuilder<TSettings> ItemSales(Expression<Func<TSettings, IReadOnlyList<ItemSale>>> property, LocalizedText name)
+    {
+        return Add(property, SettingKind.ItemSale, true, name);
+    }
+
     /// <summary>Declares a rule the settings hold together, such as a minimum below a maximum.</summary>
     /// <param name="holds">Tells whether the settings hold it; it must be quick.</param>
     /// <param name="message">What the app says when they do not.</param>

@@ -1423,3 +1423,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The brisage (D686)
 
 - [D686](decisions/d686-brisage.md#d686-the-craft-pages-brisage-tab-says-for-each-item-what-breaking-it-into-runes-brings-at-its-coefficient-with-and-without-focus-against-what-getting-it-costs-the-coefficients-come-from-a-har-export-of-dofocus-or-with-the-players-own-session-from-dofocus-itself) The craft page's « Brisage » tab says for each item what breaking it into runes brings at its coefficient, with and without focus, against what getting it costs; the coefficients come from a HAR export of DoFocus or, with the player's own session, from DoFocus itself (2026-12-12)
+
+## The seller (D687)
+
+- [D687](decisions/d687-seller.md#d687-the-vendeur-activity-stands-in-a-marketplaces-sell-tab-and-keeps-the-players-own-lots-of-the-profiles-items-1-kama-under-the-cheapest-competitor-never-under-a-floor-per-unit-for-a-tax-it-earns-back-at-most-n-changes-an-hour-it-puts-new-stock-on-sale-records-each-sale-and-stops-an-item-on-any-refusal) The « Vendeur » activity stands in a marketplace's sell tab and keeps the player's own lots of the profile's items 1 kama under the cheapest competitor, never under a floor per unit, for a tax it earns back, at most N changes an hour; it puts new stock on sale, records each sale, and stops an item on any refusal (2026-12-13)

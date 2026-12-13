@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Name" xml:space="preserve">
+    <value>Seller</value>
+  </data>
+  <data name="SectionItems" xml:space="preserve">
+    <value>Items to sell</value>
+  </data>
+  <data name="Items" xml:space="preserve">
+    <value>Items</value>
+  </data>
+  <data name="ItemsHelp" xml:space="preserve">
+    <value>Only these items are touched. The floor is the least one of the item is ever sold at: no lot is put on sale or repriced under its size times the floor.</value>
+  </data>
+  <data name="SectionChecks" xml:space="preserve">
+    <value>Checks</value>
+  </data>
+  <data name="CheckSeconds" xml:space="preserve">
+    <value>Check the prices every</value>
+  </data>
+  <data name="CheckSecondsUnit" xml:space="preserve">
+    <value>seconds</value>
+  </data>
+  <data name="CheckSecondsHelp" xml:space="preserve">
+    <value>A quarter more or less, drawn at random each time. A lot sold is handled at once.</value>
+  </data>
+  <data name="MostChangesPerHour" xml:space="preserve">
+    <value>Most price changes per item</value>
+  </data>
+  <data name="MostChangesPerHourUnit" xml:space="preserve">
+    <value>per hour</value>
+  </data>
+  <data name="MostChangesPerHourHelp" xml:space="preserve">
+    <value>Against an undercut war: past it, the item keeps its price until the hour has passed.</value>
+  </data>
+  <data name="DoingTravelling" xml:space="preserve">
+    <value>Going to the marketplace</value>
+  </data>
+  <data name="DoingOpening" xml:space="preserve">
+    <value>Opening the marketplace's sell tab</value>
+  </data>
+  <data name="DoingChecking" xml:space="preserve">
+    <value>Checking the prices of {0}</value>
+  </data>
+  <data name="DoingWaiting" xml:space="preserve">
+    <value>Next check in {0} s</value>
+  </data>
+  <data name="CountItem" xml:space="preserve">
+    <value>{0}: floor {1} K each · {2}/{3} changes this hour · {4} sold today</value>
+  </data>
+  <data name="CountLeads" xml:space="preserve">
+    <value>Lot of {0}: mine {1} K, the market's cheapest</value>
+  </data>
+  <data name="CountVersus" xml:space="preserve">
+    <value>Lot of {0}: mine {1} K · competitor {2} K</value>
+  </data>
+  <data name="CountNoLot" xml:space="preserve">
+    <value>Lot of {0}: none of mine · competitor {1} K</value>
+  </data>
+  <data name="CountNobody" xml:space="preserve">
+    <value>Lot of {0}: nobody sells it</value>
+  </data>
+  <data name="WarnAtFloor" xml:space="preserve">
+    <value>{0}, lot of {1}: a competitor sells at {2} K, at or under the floor of {3} K: waiting at {4} K</value>
+  </data>
+  <data name="WarnTaxOverGain" xml:space="preserve">
+    <value>{0}, lot of {1}: repricing at {2} K would cost {3} K of tax, more than it brings above the floor: left at {4} K</value>
+  </data>
+  <data name="WarnWarGuard" xml:space="preserve">
+    <value>{0}: {1} price changes this hour, the most: waiting {2} min</value>
+  </data>
+  <data name="WarnNoPrice" xml:space="preserve">
+    <value>{0}, lot of {1}: nothing to price a new lot by, none put on sale</value>
+  </data>
+  <data name="StopSellRefused" xml:space="preserve">
+    <value>{0}: stopped, the server refused a lot put on sale</value>
+  </data>
+  <data name="StopChangeRefused" xml:space="preserve">
+    <value>{0}: stopped, the server did not take a new price</value>
+  </data>
+  <data name="StopNoAnswer" xml:space="preserve">
+    <value>{0}: stopped, the server did not answer</value>
+  </data>
+  <data name="StopNoPrices" xml:space="preserve">
+    <value>{0}: stopped, the marketplace did not give its prices</value>
+  </data>
+  <data name="StopNotSoldHere" xml:space="preserve">
+    <value>{0}: stopped, this marketplace does not sell it</value>
+  </data>
+  <data name="NoteRepriced" xml:space="preserve">
+    <value>{0}, lot of {1}: repriced from {2} K to {3} K, tax {4} K</value>
+  </data>
+  <data name="NoteListed" xml:space="preserve">
+    <value>{0}, lot of {1}: put on sale at {2} K, tax {3} K</value>
+  </data>
+  <data name="NoteSold" xml:space="preserve">
+    <value>{0}, lot of {1}: sold at {2} K</value>
+  </data>
+  <data name="FailNoMarketplace" xml:space="preserve">
+    <value>No marketplace sells the profile's items.</value>
+  </data>
+  <data name="FailNotOpened" xml:space="preserve">
+    <value>The marketplace's sell tab did not open.</value>
+  </data>
+  <data name="FailAllStopped" xml:space="preserve">
+    <value>Every item of the profile stopped: see why in the warnings.</value>
+  </data>
+</root>

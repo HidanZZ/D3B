@@ -1,7 +1,10 @@
 using System.Collections.Frozen;
 using D3B.Bot.Characters;
+using D3B.Bot.Movement;
+using D3B.Bot.Runtime;
 using D3B.Data;
 using D3B.Data.Packs;
+using D3B.Engine.World;
 
 namespace D3B.Bot.Market;
 
@@ -148,5 +151,35 @@ public static class Marketplaces
         elementId = element?.ElementId ?? 0;
 
         return element is not null;
+    }
+
+    /// <summary>Finds a kind of marketplace from its hint, within a behavior: on the map the character stands on first, then on the hint's map and in each inside a door of it leads into, waiting at each for the map's information for the bot's answer delay (D626).</summary>
+    /// <param name="context">The behavior's context.</param>
+    /// <param name="kind">The kind.</param>
+    /// <param name="hint">The map of the hint that places it.</param>
+    /// <param name="travelling">Told before each journey.</param>
+    /// <param name="cancellationToken">The behavior's token.</param>
+    /// <returns>The marketplace's element on the map the character stands on, or <see langword="null"/> when none was found.</returns>
+    internal static async Task<int?> FindAsync(BotContext context, MarketplaceKind kind, long hint, Action travelling, CancellationToken cancellationToken)
+    {
+        var here = context.State.MapId;
+        var places = WorldInsides.Of(context.World.Graph, context.World.Atlas, hint).Prepend(hint).OrderBy(map => map == here ? 0 : 1);
+
+        foreach (var map in places)
+        {
+            if (context.State.MapId != map)
+            {
+                travelling();
+
+                if (await context.TravelAsync(new HashSet<long> { map }, null, false, cancellationToken).ConfigureAwait(false) is not TravelOutcome.Arrived)
+                    continue;
+            }
+
+            if (await context.WaitUntilAsync(state => TryFind(state, kind, out _), context.Delays.Answer, cancellationToken).ConfigureAwait(false)
+                && TryFind(context.State, kind, out var element))
+                return element;
+        }
+
+        return null;
     }
 }

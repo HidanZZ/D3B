@@ -5,6 +5,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:c="clr-namespace:D3B.App.Controls"
     xmlns:ch="clr-namespace:D3B.App.ViewModels.Characters"
+    xmlns:vm="clr-namespace:D3B.App.ViewModels"
     xmlns:v="clr-namespace:D3B.App.Views"
     xmlns:l="clr-namespace:D3B.App.Localization"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -679,6 +680,32 @@
                                     Margin="0,10,0,0"
                                     Text="{Binding Problem}"
                                     TextWrapping="Wrap" />
+                                <ItemsControl
+                                    IsVisible="{Binding HasCounts}"
+                                    ItemsSource="{Binding Counts}"
+                                    Margin="0,8,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:ActivityCountViewModel">
+                                            <Grid ColumnDefinitions="26,*" Margin="0,2">
+                                                <!-- The icon's column is kept for every line: a size's line falls under its item's name. -->
+                                                <Image
+                                                    Height="18"
+                                                    HorizontalAlignment="Left"
+                                                    IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                    RenderOptions.BitmapInterpolationMode="HighQuality"
+                                                    Source="{Binding Icon}"
+                                                    VerticalAlignment="Top"
+                                                    Width="18" />
+                                                <TextBlock
+                                                    Classes.Muted="{Binding !IsItem}"
+                                                    FontSize="12"
+                                                    Grid.Column="1"
+                                                    Text="{Binding Text}"
+                                                    TextWrapping="Wrap" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
                                 <ItemsControl
                                     IsVisible="{Binding HasWarnings}"
                                     ItemsSource="{Binding Warnings}"

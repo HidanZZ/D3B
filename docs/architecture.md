@@ -706,6 +706,16 @@ The bots run in `D3B.Bot`: what each part does today, with the decisions that ma
   The same observer records the objects of an equipment's listing (D632, `MarketPrices.Listing`) into `ItemListings`
   (`IItemListings`), by server and item, the latest replacing the item's: each object's uid, cheapest price of one and its
   effects of a number (`ItemListing`, `ListedObject`, `ListedEffect`), for the equipment's marketplaces only.
+- **The seller** (D687), in `D3B.Bot.Selling`, registered by `SellerModule` (`seller`): `SellerActivity`, which plays in the
+  open marketplace, opens the nearest marketplace of its first item's kind (`Marketplaces.FindAsync`, shared with
+  `MarketTrip`) and its sell tab (`MarketSelling.OpenSellTabAsync`), then each `CheckSeconds` ±25 % follows each item and
+  reads its cheapest lot of each size (`SellerPricesAsync`), the player's own included. `SellerPricing` decides the lead's
+  move (`SellerMove`: leads, reprice, at the floor, tax over the gain) and a new lot's price; `MarketSelling.ChangePriceAsync`
+  and `SellAsync` make them, answered `SellerAnswer`. The sell tab's lots are the character's (`OpenMarketplace.Lots`,
+  `SellerLot`), kept by `CharacterEvents` from the tab's opening, each lot added, repriced or removed. A lot gone is a sale
+  (`SoldLot`) recorded in the host's `SalesBook`, which `D3B.Storage`'s `SaleRecorder` writes to `Sales`. Its settings are
+  `SellerSettings`, whose items are one `SettingKind.ItemSale` (`ItemSale`, `ItemSaleLots`), drawn by the app's
+  `ItemSalesFieldViewModel`; the character tab lists the seller's counts, per item and size.
 - **The fights' loot** (D624), in `D3B.Bot.Fights`: at each fight's end a bot records into the host's `LootHistory`
   (`ILootHistory`, `Bots.Loot`) a `LootRecord`: the map, the enemy team's monsters but their summons, the items won, the
   fight's duration from its start, and the character's own prospecting.

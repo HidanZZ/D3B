@@ -2,7 +2,6 @@ using System.Runtime.CompilerServices;
 using D3B.Bot.Movement;
 using D3B.Bot.Runtime;
 using D3B.Bot.Smithmagic;
-using D3B.Engine.World;
 
 namespace D3B.Bot.Market;
 
@@ -219,7 +218,7 @@ internal sealed class MarketTrip
     {
         var context = _context;
 
-        if (await FindAsync(stop.Kind, hint, cancellationToken).ConfigureAwait(false) is not { } marketplace)
+        if (await Marketplaces.FindAsync(context, stop.Kind, hint, () => Show(MarketTripPhase.Travelling), cancellationToken).ConfigureAwait(false) is not { } marketplace)
             return MarketStopEnd.NotFound;
 
         if (!await context.OpenMarketplaceAsync(marketplace, Marketplaces.SkillId, cancellationToken).ConfigureAwait(false)
@@ -250,32 +249,6 @@ internal sealed class MarketTrip
         }
 
         return await context.LeaveAsync(cancellationToken).ConfigureAwait(false) ? null : MarketStopEnd.Closed;
-    }
-
-    // The marketplace's element: on the map the character stands on first, then on the hint's map and in each inside a door
-    // of it leads into, waiting at each for the map's information for the bot's answer delay.
-    private async Task<int?> FindAsync(MarketplaceKind kind, long hint, CancellationToken cancellationToken)
-    {
-        var context = _context;
-        var here = context.State.MapId;
-        var places = WorldInsides.Of(context.World.Graph, context.World.Atlas, hint).Prepend(hint).OrderBy(map => map == here ? 0 : 1);
-
-        foreach (var map in places)
-        {
-            if (context.State.MapId != map)
-            {
-                Show(MarketTripPhase.Travelling);
-
-                if (await context.TravelAsync(new HashSet<long> { map }, null, false, cancellationToken).ConfigureAwait(false) is not TravelOutcome.Arrived)
-                    continue;
-            }
-
-            if (await context.WaitUntilAsync(state => Marketplaces.TryFind(state, kind, out _), context.Delays.Answer, cancellationToken).ConfigureAwait(false)
-                && Marketplaces.TryFind(context.State, kind, out var element))
-                return element;
-        }
-
-        return null;
     }
 
     private async Task<bool> ComeBackAsync(Origin origin, CancellationToken cancellationToken)

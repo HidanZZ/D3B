@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Name" xml:space="preserve">
+    <value>Vendeur</value>
+  </data>
+  <data name="SectionItems" xml:space="preserve">
+    <value>Objets à vendre</value>
+  </data>
+  <data name="Items" xml:space="preserve">
+    <value>Objets</value>
+  </data>
+  <data name="ItemsHelp" xml:space="preserve">
+    <value>Seuls ces objets sont touchés. Le plancher est le prix minimum d'un objet : aucun lot n'est mis en vente ni modifié sous sa taille fois le plancher.</value>
+  </data>
+  <data name="SectionChecks" xml:space="preserve">
+    <value>Vérifications</value>
+  </data>
+  <data name="CheckSeconds" xml:space="preserve">
+    <value>Vérifier les prix toutes les</value>
+  </data>
+  <data name="CheckSecondsUnit" xml:space="preserve">
+    <value>secondes</value>
+  </data>
+  <data name="CheckSecondsHelp" xml:space="preserve">
+    <value>Un quart de plus ou de moins, tiré au hasard à chaque fois. Un lot vendu est traité aussitôt.</value>
+  </data>
+  <data name="MostChangesPerHour" xml:space="preserve">
+    <value>Changements de prix max par objet</value>
+  </data>
+  <data name="MostChangesPerHourUnit" xml:space="preserve">
+    <value>par heure</value>
+  </data>
+  <data name="MostChangesPerHourHelp" xml:space="preserve">
+    <value>Contre une guerre des prix : au-delà, l'objet garde son prix jusqu'à la fin de l'heure.</value>
+  </data>
+  <data name="DoingTravelling" xml:space="preserve">
+    <value>En route vers l'hôtel de vente</value>
+  </data>
+  <data name="DoingOpening" xml:space="preserve">
+    <value>Ouverture du mode vente de l'hôtel de vente</value>
+  </data>
+  <data name="DoingChecking" xml:space="preserve">
+    <value>Vérification des prix de {0}</value>
+  </data>
+  <data name="DoingWaiting" xml:space="preserve">
+    <value>Prochaine vérification dans {0} s</value>
+  </data>
+  <data name="CountItem" xml:space="preserve">
+    <value>{0} : plancher {1} K l'unité · {2}/{3} changements cette heure · {4} vendus aujourd'hui</value>
+  </data>
+  <data name="CountLeads" xml:space="preserve">
+    <value>Lot de {0} : le mien {1} K, le moins cher du marché</value>
+  </data>
+  <data name="CountVersus" xml:space="preserve">
+    <value>Lot de {0} : le mien {1} K · concurrent {2} K</value>
+  </data>
+  <data name="CountNoLot" xml:space="preserve">
+    <value>Lot de {0} : aucun des miens · concurrent {1} K</value>
+  </data>
+  <data name="CountNobody" xml:space="preserve">
+    <value>Lot de {0} : personne n'en vend</value>
+  </data>
+  <data name="WarnAtFloor" xml:space="preserve">
+    <value>{0}, lot de {1} : un concurrent vend à {2} K, au plancher de {3} K ou en dessous : en attente à {4} K</value>
+  </data>
+  <data name="WarnTaxOverGain" xml:space="preserve">
+    <value>{0}, lot de {1} : passer à {2} K coûterait {3} K de taxe, plus que ce que ça rapporte au-dessus du plancher : laissé à {4} K</value>
+  </data>
+  <data name="WarnWarGuard" xml:space="preserve">
+    <value>{0} : {1} changements de prix cette heure, le maximum : en attente pendant {2} min</value>
+  </data>
+  <data name="WarnNoPrice" xml:space="preserve">
+    <value>{0}, lot de {1} : aucun prix pour fixer un nouveau lot, rien mis en vente</value>
+  </data>
+  <data name="StopSellRefused" xml:space="preserve">
+    <value>{0} : arrêté, le serveur a refusé une mise en vente</value>
+  </data>
+  <data name="StopChangeRefused" xml:space="preserve">
+    <value>{0} : arrêté, le serveur n'a pas pris un nouveau prix</value>
+  </data>
+  <data name="StopNoAnswer" xml:space="preserve">
+    <value>{0} : arrêté, le serveur n'a pas répondu</value>
+  </data>
+  <data name="StopNoPrices" xml:space="preserve">
+    <value>{0} : arrêté, l'hôtel de vente n'a pas donné ses prix</value>
+  </data>
+  <data name="StopNotSoldHere" xml:space="preserve">
+    <value>{0} : arrêté, cet hôtel de vente ne le vend pas</value>
+  </data>
+  <data name="NoteRepriced" xml:space="preserve">
+    <value>{0}, lot de {1} : prix changé de {2} K à {3} K, taxe {4} K</value>
+  </data>
+  <data name="NoteListed" xml:space="preserve">
+    <value>{0}, lot de {1} : mis en vente à {2} K, taxe {3} K</value>
+  </data>
+  <data name="NoteSold" xml:space="preserve">
+    <value>{0}, lot de {1} : vendu à {2} K</value>
+  </data>
+  <data name="FailNoMarketplace" xml:space="preserve">
+    <value>Aucun hôtel de vente ne vend les objets du profil.</value>
+  </data>
+  <data name="FailNotOpened" xml:space="preserve">
+    <value>Le mode vente de l'hôtel de vente ne s'est pas ouvert.</value>
+  </data>
+  <data name="FailAllStopped" xml:space="preserve">
+    <value>Tous les objets du profil sont arrêtés : voir pourquoi dans les avertissements.</value>
+  </data>
+</root>

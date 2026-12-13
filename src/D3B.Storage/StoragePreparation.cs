@@ -8,6 +8,7 @@ using D3B.Storage.Market;
 using D3B.Storage.Movement;
 using D3B.Storage.Npcs;
 using D3B.Storage.Runs;
+using D3B.Storage.Selling;
 using D3B.Storage.Smithmagic;
 using D3B.Storage.Variables;
 using Microsoft.Data.Sqlite;
@@ -45,11 +46,12 @@ internal sealed class StoragePreparation : IHostPreparation
     private readonly LootRecorder _loots;
     private readonly StaticCriterionRecorder _staticCriteria;
     private readonly CoefficientRecorder _coefficients;
+    private readonly SaleRecorder _sales;
     private readonly RunBook _runs;
     private readonly VariableRecorder _variables;
     private readonly ILogger<StoragePreparation> _log;
 
-    public StoragePreparation(StorageSettings settings, IDbContextFactory<StorageContext> contexts, AccountBook accounts, GraphicRecorder graphics, RegrowthRecorder regrowths, SightingRecorder sightings, PlacementRecorder placements, NpcRecorder npcs, PriceRecorder prices, HistoryRecorder histories, ListingRecorder listings, ExoRunRecorder exoRuns, SmithmagicItemRecorder smithmagicItems, LootRecorder loots, StaticCriterionRecorder staticCriteria, CoefficientRecorder coefficients, RunBook runs, VariableRecorder variables, ILogger<StoragePreparation> log)
+    public StoragePreparation(StorageSettings settings, IDbContextFactory<StorageContext> contexts, AccountBook accounts, GraphicRecorder graphics, RegrowthRecorder regrowths, SightingRecorder sightings, PlacementRecorder placements, NpcRecorder npcs, PriceRecorder prices, HistoryRecorder histories, ListingRecorder listings, ExoRunRecorder exoRuns, SmithmagicItemRecorder smithmagicItems, LootRecorder loots, StaticCriterionRecorder staticCriteria, CoefficientRecorder coefficients, SaleRecorder sales, RunBook runs, VariableRecorder variables, ILogger<StoragePreparation> log)
     {
         _settings = settings;
         _contexts = contexts;
@@ -67,6 +69,7 @@ internal sealed class StoragePreparation : IHostPreparation
         _loots = loots;
         _staticCriteria = staticCriteria;
         _coefficients = coefficients;
+        _sales = sales;
         _runs = runs;
         _variables = variables;
         _log = log;
@@ -105,11 +108,12 @@ internal sealed class StoragePreparation : IHostPreparation
             var loots = await _loots.LoadAsync(cancellationToken).ConfigureAwait(false);
             var staticCriteria = await _staticCriteria.LoadAsync(cancellationToken).ConfigureAwait(false);
             var coefficients = await _coefficients.LoadAsync(cancellationToken).ConfigureAwait(false);
+            var sales = await _sales.LoadAsync(cancellationToken).ConfigureAwait(false);
 
             var variables = await _variables.LoadAsync(cancellationToken).ConfigureAwait(false);
 
             await _runs.LoadAsync(cancellationToken).ConfigureAwait(false);
-            StorageLog.Opened(_log, _settings.Path, _accounts.Accounts.Count, _accounts.Characters.Count, graphics, regrowths, sightings, placements, npcs, questions, outcomes, prices, histories, listings, exoRuns, smithmagicItems, loots, staticCriteria, coefficients, _runs.Runs.Count, variables);
+            StorageLog.Opened(_log, _settings.Path, _accounts.Accounts.Count, _accounts.Characters.Count, graphics, regrowths, sightings, placements, npcs, questions, outcomes, prices, histories, listings, exoRuns, smithmagicItems, loots, staticCriteria, coefficients, sales, _runs.Runs.Count, variables);
 
             return null;
         }

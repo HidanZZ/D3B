@@ -218,7 +218,14 @@ public static class CharacterEvents
             StorageKamasUpdateEvent kamas when state.Storage is { } storage => state with { Storage = storage with { Kamas = kamas.Kamas } },
             ExchangeLeaveEvent => state with { Storage = null, Exchange = null, Workshop = null, Marketplace = null },
             MarketBuyerStartedEvent started => state with { Dialog = null, Marketplace = MarketplaceOf(true, started.Marketplace) },
-            MarketSellerStartedEvent started => state with { Dialog = null, Marketplace = MarketplaceOf(false, started.Marketplace) },
+            MarketSellerStartedEvent started => state with
+            {
+                Dialog = null,
+                Marketplace = MarketplaceOf(false, started.Marketplace) with { Lots = [.. started.Lots.Where(lot => lot.Object is not null).Select(lot => LotOf(lot.Object, lot.Price))] },
+            },
+            MarketLotAddedEvent { Object: { } put } added when state.Marketplace is { IsBuying: false } open => state with { Marketplace = open with { Lots = open.Lots.Add(LotOf(put, added.Price)) } },
+            MarketPricesChangedEvent changed when state.Marketplace is { IsBuying: false } open => state with { Marketplace = open with { Lots = Repriced(open.Lots, changed) } },
+            MarketLotRemovedEvent removed when state.Marketplace is { IsBuying: false } open => state with { Marketplace = open with { Lots = open.Lots.RemoveAll(lot => lot.Uid == removed.Uid) } },
             WorkshopStartedEvent started => state with { Workshop = new SmithmagicWorkshop { SkillId = started.SkillId } },
             ExchangeObjectsAddedEvent { HasMagicPool: true, Objects: [{ Item: { } put }] } added when state.Workshop is { } workshop && (workshop.Item is null || workshop.Item.InstanceId == put.Uid) => state with
             {
@@ -323,7 +330,30 @@ public static class CharacterEvents
 
     private static OpenMarketplace MarketplaceOf(bool buying, MarketDescriptor? descriptor)
     {
-        return descriptor is null ? new OpenMarketplace(buying, [], []) : new OpenMarketplace(buying, [.. descriptor.LotSizes], [.. descriptor.ItemTypes]);
+        return descriptor is null
+            ? new OpenMarketplace(buying, [], [])
+            : new OpenMarketplace(buying, [.. descriptor.LotSizes], [.. descriptor.ItemTypes])
+            {
+                TaxPercent = descriptor.TaxPercent,
+                ChangeTaxPercent = descriptor.ChangeTaxPercent,
+                MostLots = descriptor.MostLots,
+            };
+    }
+
+    private static SellerLot LotOf(MarketLotObject lot, long price)
+    {
+        return new SellerLot(lot.Uid, lot.ItemId, lot.Quantity, price);
+    }
+
+    // Measured (D687): the answer lists each lot repriced as it now is, its quantity and uid with its new price.
+    private static ImmutableArray<SellerLot> Repriced(ImmutableArray<SellerLot> lots, MarketPricesChangedEvent changed)
+    {
+        var prices = new Dictionary<int, long>();
+
+        foreach (var lot in changed.Lots)
+            prices[lot.Uid] = lot.Price;
+
+        return [.. lots.Select(lot => prices.TryGetValue(lot.Uid, out var price) ? lot with { Price = price } : lot)];
     }
 
     private static CharacterState Placed(CharacterState state, MapInformationEvent information)

@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" use="required" type="xsd:string" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Name" xml:space="preserve">
+    <value>Vendedor</value>
+  </data>
+  <data name="SectionItems" xml:space="preserve">
+    <value>Objetos a vender</value>
+  </data>
+  <data name="Items" xml:space="preserve">
+    <value>Objetos</value>
+  </data>
+  <data name="ItemsHelp" xml:space="preserve">
+    <value>Solo se tocan estos objetos. El mínimo es el precio más bajo de una unidad: ningún lote se pone a la venta ni se cambia por debajo de su tamaño por el mínimo.</value>
+  </data>
+  <data name="SectionChecks" xml:space="preserve">
+    <value>Comprobaciones</value>
+  </data>
+  <data name="CheckSeconds" xml:space="preserve">
+    <value>Comprobar los precios cada</value>
+  </data>
+  <data name="CheckSecondsUnit" xml:space="preserve">
+    <value>segundos</value>
+  </data>
+  <data name="CheckSecondsHelp" xml:space="preserve">
+    <value>Un cuarto más o menos, al azar cada vez. Un lote vendido se trata enseguida.</value>
+  </data>
+  <data name="MostChangesPerHour" xml:space="preserve">
+    <value>Cambios de precio máx. por objeto</value>
+  </data>
+  <data name="MostChangesPerHourUnit" xml:space="preserve">
+    <value>por hora</value>
+  </data>
+  <data name="MostChangesPerHourHelp" xml:space="preserve">
+    <value>Contra una guerra de precios: pasado el límite, el objeto mantiene su precio hasta que pase la hora.</value>
+  </data>
+  <data name="DoingTravelling" xml:space="preserve">
+    <value>Yendo al mercadillo</value>
+  </data>
+  <data name="DoingOpening" xml:space="preserve">
+    <value>Abriendo el modo venta del mercadillo</value>
+  </data>
+  <data name="DoingChecking" xml:space="preserve">
+    <value>Comprobando los precios de {0}</value>
+  </data>
+  <data name="DoingWaiting" xml:space="preserve">
+    <value>Próxima comprobación en {0} s</value>
+  </data>
+  <data name="CountItem" xml:space="preserve">
+    <value>{0}: mínimo {1} K la unidad · {2}/{3} cambios esta hora · {4} vendidos hoy</value>
+  </data>
+  <data name="CountLeads" xml:space="preserve">
+    <value>Lote de {0}: el mío {1} K, el más barato del mercado</value>
+  </data>
+  <data name="CountVersus" xml:space="preserve">
+    <value>Lote de {0}: el mío {1} K · competidor {2} K</value>
+  </data>
+  <data name="CountNoLot" xml:space="preserve">
+    <value>Lote de {0}: ninguno mío · competidor {1} K</value>
+  </data>
+  <data name="CountNobody" xml:space="preserve">
+    <value>Lote de {0}: nadie lo vende</value>
+  </data>
+  <data name="WarnAtFloor" xml:space="preserve">
+    <value>{0}, lote de {1}: un competidor vende a {2} K, en el mínimo de {3} K o por debajo: esperando a {4} K</value>
+  </data>
+  <data name="WarnTaxOverGain" xml:space="preserve">
+    <value>{0}, lote de {1}: pasar a {2} K costaría {3} K de impuesto, más de lo que aporta por encima del mínimo: se deja a {4} K</value>
+  </data>
+  <data name="WarnWarGuard" xml:space="preserve">
+    <value>{0}: {1} cambios de precio esta hora, el máximo: esperando {2} min</value>
+  </data>
+  <data name="WarnNoPrice" xml:space="preserve">
+    <value>{0}, lote de {1}: nada con qué fijar el precio de un lote nuevo, no se pone ninguno</value>
+  </data>
+  <data name="StopSellRefused" xml:space="preserve">
+    <value>{0}: detenido, el servidor rechazó una puesta a la venta</value>
+  </data>
+  <data name="StopChangeRefused" xml:space="preserve">
+    <value>{0}: detenido, el servidor no aceptó un precio nuevo</value>
+  </data>
+  <data name="StopNoAnswer" xml:space="preserve">
+    <value>{0}: detenido, el servidor no respondió</value>
+  </data>
+  <data name="StopNoPrices" xml:space="preserve">
+    <value>{0}: detenido, el mercadillo no dio sus precios</value>
+  </data>
+  <data name="StopNotSoldHere" xml:space="preserve">
+    <value>{0}: detenido, este mercadillo no lo vende</value>
+  </data>
+  <data name="NoteRepriced" xml:space="preserve">
+    <value>{0}, lote de {1}: precio cambiado de {2} K a {3} K, impuesto {4} K</value>
+  </data>
+  <data name="NoteListed" xml:space="preserve">
+    <value>{0}, lote de {1}: puesto a la venta a {2} K, impuesto {3} K</value>
+  </data>
+  <data name="NoteSold" xml:space="preserve">
+    <value>{0}, lote de {1}: vendido a {2} K</value>
+  </data>
+  <data name="FailNoMarketplace" xml:space="preserve">
+    <value>Ningún mercadillo vende los objetos del perfil.</value>
+  </data>
+  <data name="FailNotOpened" xml:space="preserve">
+    <value>El modo venta del mercadillo no se abrió.</value>
+  </data>
+  <data name="FailAllStopped" xml:space="preserve">
+    <value>Todos los objetos del perfil están detenidos: ver por qué en los avisos.</value>
+  </data>
+</root>

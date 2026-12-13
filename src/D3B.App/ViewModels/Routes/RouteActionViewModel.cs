@@ -191,12 +191,14 @@ internal sealed partial class RouteActionViewModel : ObservableObject
         if (!setting.IsList)
             return setting.GetValue(draft) is int id ? _name(setting.Kind, id) : "…";
 
-        var ids = setting.GetValues(draft).Cast<int>().ToList();
+        // A seller's items name each its item (D687).
+        var kind = setting.Kind is SettingKind.ItemSale ? SettingKind.Item : setting.Kind;
+        var ids = setting.Kind is SettingKind.ItemSale ? setting.GetValues(draft).Cast<ItemSale>().Select(sale => sale.ItemId).ToList() : setting.GetValues(draft).Cast<int>().ToList();
 
         if (ids.Count == 0)
             return setting.Kind is SettingKind.Monster ? _localizer["RouteEveryGroup"] : "…";
 
-        var shown = string.Join(", ", ids.Take(3).Select(item => _name(setting.Kind, item)));
+        var shown = string.Join(", ", ids.Take(3).Select(item => _name(kind, item)));
 
         return ids.Count > 3 ? _localizer.Format("RouteAndMore", shown, ids.Count - 3) : shown;
     }

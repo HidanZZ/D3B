@@ -7,6 +7,7 @@ using D3B.Storage.Market;
 using D3B.Storage.Movement;
 using D3B.Storage.Npcs;
 using D3B.Storage.Runs;
+using D3B.Storage.Selling;
 using D3B.Storage.Smithmagic;
 using D3B.Storage.Variables;
 using Microsoft.EntityFrameworkCore;
@@ -73,6 +74,9 @@ public sealed class StorageContext : DbContext
 
     /// <summary>Gets the items' coefficients the player imported, every value kept as history (D686).</summary>
     public DbSet<ImportedCoefficient> Coefficients => Set<ImportedCoefficient>();
+
+    /// <summary>Gets every lot the sellers saw sold (D687).</summary>
+    public DbSet<KeptSale> Sales => Set<KeptSale>();
 
     /// <summary>Initializes a new instance of the <see cref="StorageContext"/> class.</summary>
     /// <param name="options">The context's options: SQLite, on the database's file.</param>
@@ -208,6 +212,13 @@ public sealed class StorageContext : DbContext
             criterion.ToTable("StaticCriteria");
             criterion.HasKey(learned => learned.Id);
             criterion.Property(learned => learned.Id).ValueGeneratedNever();
+        });
+
+        modelBuilder.Entity<KeptSale>(sale =>
+        {
+            sale.ToTable("Sales");
+            sale.HasKey(kept => kept.Id);
+            sale.HasIndex(kept => new { kept.AccountId, kept.CharacterId, kept.ItemId });
         });
 
         modelBuilder.Entity<ImportedCoefficient>(coefficient =>

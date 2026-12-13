@@ -18,15 +18,18 @@ message MarketBuyerStartedEvent {
   MarketDescriptor marketplace = 1;
 }
 
-// A marketplace opened to sell the character's own: what it sells, and the character's offers, which no step reads. Paired
-// by its structure alone, the one other message holding a marketplace's description; no capture opens one.
+// A marketplace opened to sell the character's own (D687): what it sells, and the character's lots on sale in it, all of
+// them. Measured on the owner's capture of 2026-12-13, client 3.8.4.8: the consumables' marketplace switched to its sell
+// tab, 146 lots listed. Its third and fourth fields, a summary and texts, no step reads.
 message MarketSellerStartedEvent {
   option (d3b.readable.partial) = true;
 
   MarketDescriptor marketplace = 1;
+  repeated MarketOwnLot lots = 2;
 }
 
-// What a marketplace sells, and by which lots. Its taxes, its highest level and the rest are not read.
+// What a marketplace sells, by which lots, and what it taxes (D687). Measured on 3.8.4.8: 2.0 on fields 1 and 6, 200 on 2,
+// 432 on 4, -1 on 5, 672 on 8. Field 7, 1261 to 1264 from one marketplace to the next, and field 10 are not read.
 message MarketDescriptor {
   option (d3b.readable.partial) = true;
 
@@ -36,6 +39,153 @@ message MarketDescriptor {
 
   // The lots it sells by, in the order an item's prices list them: 1, 10, 100 and 1000 in both.
   repeated int32 lot_sizes = 9;
+
+  // The tax on a lot put on sale, in percent of its price: 2.0, as every listing of the capture paid.
+  float tax_percent = 1;
+
+  // The tax on a lot's price changed, in percent of its new price: 2.0, as every change of the capture paid. Which of the
+  // two fields is which is guessed from Dofus 2's order: both are 2.0.
+  float change_tax_percent = 6;
+
+  // The most lots one account may have on sale, as Dofus 2 named its field in that place: 432, guessed.
+  int32 most_lots = 4;
+
+  // How long a lot stays on sale unsold, in hours: 672, 28 days, as each lot's time left starts at 2,419,200 seconds.
+  int32 unsold_hours = 8;
+}
+
+// A lot of the character's on sale: its seconds left, its price and its object.
+message MarketOwnLot {
+  option (d3b.readable.partial) = true;
+
+  // The seconds before it goes back unsold: at most 2,419,200, 28 days.
+  int32 seconds_left = 1;
+
+  // The lot's price, in kamas, the whole lot's.
+  int64 price = 3;
+
+  MarketLotObject object = 4;
+}
+
+// The object of a lot on sale: the item, how many the lot holds, and the lot's own uid, which a price change and a
+// withdrawal name. Its fifth field no capture sets.
+message MarketLotObject {
+  option (d3b.readable.partial) = true;
+
+  repeated ObjectEffect effects = 1;
+  int32 item_id = 2;
+  int32 quantity = 3;
+  int32 uid = 4;
+}
+
+// Puts a lot on sale in the open marketplace, from a stack of the bags or, as the client offers it, of the bank (D687).
+// Measured: 28 listings, 17 of a bank's stack; each answered 58 ms later in one millisecond by the kamas the tax left, the
+// lot (MarketLotAddedEvent), the stack's quantity, then the result (MarketSellResultEvent).
+message MarketSellRequest {
+  // The stack's uid, in the bags or the bank.
+  int32 uid = 1;
+
+  // The lot's size: one of the marketplace's lots.
+  int32 quantity = 2;
+
+  // The lot's price, in kamas, the whole lot's.
+  int64 price = 3;
+}
+
+// A lot of the character's put on sale: its seconds left, 2,419,200 in each of the capture's, its price and its object,
+// whose uid is the lot's new one. Its second and fourth fields none of the capture sets.
+message MarketLotAddedEvent {
+  option (d3b.readable.partial) = true;
+
+  int64 seconds_left = 1;
+  int64 price = 3;
+  MarketLotObject object = 5;
+}
+
+// A listing's result, the last of what answers it: true for each of the capture's 28.
+message MarketSellResultEvent {
+  bool success = 1;
+}
+
+// Changes the price of lots of the character's on sale, several at once as the client's sell tab sends them (D687).
+// Measured: 8 requests of 1 to 8 lots; the server answers each in one millisecond by the kamas the tax left, then the
+// lots as they now are (MarketPricesChangedEvent). No result follows.
+message MarketPriceChangeRequest {
+  repeated MarketPriceChange lots = 1;
+
+  // A text no request of the capture sets.
+  string note = 2;
+}
+
+// A lot's new price.
+message MarketPriceChange {
+  // A text each lot of the capture sent empty.
+  string note = 1;
+
+  int32 uid = 2;
+
+  // The lot's size, as it is on sale.
+  int32 quantity = 3;
+
+  // The lot's new price, in kamas, the whole lot's.
+  int64 price = 4;
+}
+
+// The lots whose price changed, as they now are, their time on sale started again.
+message MarketPricesChangedEvent {
+  repeated MarketLotChanged lots = 1;
+}
+
+// A lot whose price changed. Its first two fields none of the capture sets; its seventh repeats its uid.
+message MarketLotChanged {
+  option (d3b.readable.partial) = true;
+
+  int64 price = 3;
+
+  // The seconds before it goes back unsold: 2,419,200 again after each change.
+  int32 seconds_left = 4;
+
+  int32 quantity = 5;
+  int32 uid = 6;
+}
+
+// A lot of the character's left the marketplace: twice in the capture, as the player withdrew it, before the stack came back
+// and the result (MarketWithdrawResultEvent). Taken for a sale too when the character did not withdraw it. Its first field
+// none sets.
+message MarketLotRemovedEvent {
+  option (d3b.readable.partial) = true;
+
+  int32 uid = 2;
+}
+
+// A withdrawal's result, the last of what answers it: true for the capture's two. A withdrawal is ExchangeObjectMoveRequest,
+// the lot's uid and its quantity, negative.
+message MarketWithdrawResultEvent {
+  bool success = 1;
+}
+
+// Asks the open marketplace, in its sell tab, for an item's prices as the sell tab shows them, as the client asks when the
+// player picks an item to sell, beside its MarketItemPricesRequest (D687).
+message MarketSellerPricesRequest {
+  int32 item_id = 1;
+}
+
+// An item's prices as the sell tab shows them, 60 ms after its request: its average price of one, and the cheapest lot on
+// sale of each of the marketplace's lots, 0 for a lot nobody sells. The character's own lots are among them.
+message MarketSellerPricesEvent {
+  int32 item_id = 1;
+
+  // The average price of one, in kamas.
+  int64 average_price = 2;
+
+  MarketLotPrices lots = 3;
+}
+
+// The cheapest lot on sale of each of the marketplace's lots, in their order. Its flag was true in each of the capture's.
+message MarketLotPrices {
+  option (d3b.readable.partial) = true;
+
+  repeated int64 prices = 2;
 }
 
 // Asks the open marketplace for an item's offers, as the player clicking it in the list does, following it; or stops

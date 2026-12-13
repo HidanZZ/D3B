@@ -154,7 +154,7 @@ As of 2026-12-11, after D656 (main's 1.5.3 merged: main's D615 and D616 keep the
 - **Client 3.8.4.8** (D615, D616, D656), Ankama's build of 2026-12-10, merged with main's 1.5.3: its schema is 3.8.2.5's
   byte for byte; `Pins/3.8.4.8.json` is the fork's 3.8.3.7 pins, its version changed, and mapping format 35 audits with no
   failure. Ankama remade the world graph: every vertex and door agrees with the maps, so the extractor keeps it as it is.
-  `ClientVersion` is 3.8.4.8; the build's `data-18.pack`, `schema-1.binpb` and `mapping-35.binpb` are written on the
+  `ClientVersion` is 3.8.4.8; the build's `data-18.pack`, `schema-1.binpb` and `mapping-36.binpb` (D687) are written on the
   development machine and not published, since main's release `client-3.8.4.8` holds pack 17 and mapping 31.
 - **The fights' speed** (D657): each action's search runs inside its 0.3 s pace, which starts at the client's
   acknowledgement of the last action, or the turn's start; a placement on its own cell sends no move and keeps one pace
@@ -187,6 +187,11 @@ As of 2026-12-11, after D656 (main's 1.5.3 merged: main's D615 and D616 keep the
   read, or live from DoFocus with that session (« Jeton DoFocus », taken from the HAR), for the item shown or the items
   listed only, a request of 50 every 1.5 s, stopped on DoFocus's refusal; the session kept encrypted by DPAPI on Windows,
   in plain elsewhere, never logged.
+- **The seller** (D687): the « Vendeur » activity stands in a marketplace's sell tab and keeps the player's cheapest lot of
+  each profile item and lot size 1 kama under the cheapest competitor, never under the item's floor per unit, never for a
+  2 % tax over what it keeps above the floor, at most 6 changes an item an hour; a sale makes the next lot lead at once;
+  new stock put on sale up to a number of lots; each sale recorded in the database (`Sales`); an item stopped on any
+  refusal. The sell messages measured on the owner's capture of 13 December; mapping format 36 (`mapping-36.binpb`).
 - **A dungeon left before its boss** (D635, D645): a dungeon profile's « Don't fight the boss » wins every room but the
   boss's, told by the boss in its group, then leaves by the game's leave-dungeon request, as the map bar's button does, to the
   dungeon's door; the run counted and noted in the journal, the next starting there; each follower sends its own; no item
@@ -281,6 +286,10 @@ As of 2026-12-11, after D656 (main's 1.5.3 merged: main's D615 and D616 keep the
 - The brisage (D686): the maths pinned on the earlier tool's values, the HAR read from the owner's export of 12 December,
   the live reading tested on a fake DoFocus only, never sent to dofocus.fr; the page seen in headless drawings only. To see
   in the running app: the live reading against DoFocus, its expiry message, the token kept by DPAPI.
+- The seller (D687): the sell tab, a listing and price changes measured on the owner's capture, tested on the fake game;
+  never run in game. Unseen: the sale's notice (a sale is taken from the lot gone from the tab), a refusal, an expired lot
+  (which would be counted as sold), the bank's stacks put on sale from the sell tab. To see in game: one item, a small lot
+  and a high floor first, new stock off, then a listing.
 - The 3.8 gameplay (D608): read in the client's code and data only, client 3.8.2.5 never fought nor captured. To see in game:
   a monster's relative zone (Broyage, Fouettage, Dard d'Ivoire) striking the cells foreseen, cast along an axis, a
   diagonal and off both; a Bellaphone played by the AI, its lineage's spell at the grade the server lists and its Bellaura

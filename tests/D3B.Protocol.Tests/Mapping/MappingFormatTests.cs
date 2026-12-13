@@ -59,6 +59,9 @@ public sealed class MappingFormatTests
 
         // 35: the branch's fields measured on 3.8.2.5, the prices answer's item and type and the purchase's offer named (D649).
         (35, "f925317258711753eeba56e5c965d129a42c1cb7bfdaeeed7a7ddd372c50b041"),
+
+        // 36: the marketplace's sell tab measured on 3.8.4.8: the player's lots, listing, price changes, the withdraw's answers and the taxes (D687).
+        (36, "bf840914d763969ebba692e61a33d961f00d989b451eeaa37df834a7642a5d21"),
     ];
 
     private static string Contract()

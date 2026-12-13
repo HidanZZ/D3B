@@ -667,6 +667,126 @@
                     Text="{l:Tr NoGameData}" />
             </StackPanel>
         </DataTemplate>
+        <DataTemplate x:DataType="s:ItemSalesFieldViewModel">
+            <StackPanel Spacing="6">
+                <ItemsControl IsVisible="{Binding !IsEmpty}" ItemsSource="{Binding Rows}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="4" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="s:ItemSaleRowViewModel">
+                            <Border Classes="Item">
+                                <StackPanel Spacing="6">
+                                    <Grid ColumnDefinitions="Auto,*,Auto">
+                                        <Image
+                                            Height="{Binding Option.IconSize}"
+                                            IsVisible="{Binding Option.Icon, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                            Margin="0,0,10,0"
+                                            RenderOptions.BitmapInterpolationMode="HighQuality"
+                                            Source="{Binding Option.Icon}"
+                                            Width="{Binding Option.IconSize}" />
+                                        <TextBlock
+                                            Grid.Column="1"
+                                            Text="{Binding Option.Name}"
+                                            TextTrimming="CharacterEllipsis"
+                                            VerticalAlignment="Center" />
+                                        <Button
+                                            AutomationProperties.Name="{l:Tr Remove}"
+                                            Classes="Tool Small"
+                                            Command="{Binding RemoveCommand}"
+                                            Grid.Column="2"
+                                            ToolTip.Tip="{l:Tr Remove}">
+                                            <c:Icon Drawing="{StaticResource General.Close}" />
+                                        </Button>
+                                    </Grid>
+                                    <WrapPanel ItemSpacing="14" LineSpacing="6">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock
+                                                Classes="Muted"
+                                                Text="{l:Tr ItemSaleFloor}"
+                                                VerticalAlignment="Center" />
+                                            <NumericUpDown
+                                                AutomationProperties.Name="{l:Tr ItemSaleFloor}"
+                                                FormatString="0"
+                                                Increment="1"
+                                                Minimum="0"
+                                                Value="{Binding Floor}"
+                                                Width="170" />
+                                            <TextBlock
+                                                Classes="Muted"
+                                                Text="{l:Tr ItemSaleKamas}"
+                                                VerticalAlignment="Center" />
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <TextBlock
+                                                Classes="Muted"
+                                                Text="{l:Tr ItemSaleLots}"
+                                                VerticalAlignment="Center" />
+                                            <CheckBox Content="1" IsChecked="{Binding One}" />
+                                            <CheckBox Content="10" IsChecked="{Binding Ten}" />
+                                            <CheckBox Content="100" IsChecked="{Binding Hundred}" />
+                                        </StackPanel>
+                                        <CheckBox Content="{l:Tr ItemSaleListsStock}" IsChecked="{Binding ListsStock}" />
+                                        <StackPanel
+                                            IsVisible="{Binding ListsStock}"
+                                            Orientation="Horizontal"
+                                            Spacing="6">
+                                            <TextBlock
+                                                Classes="Muted"
+                                                Text="{l:Tr ItemSaleMostLots}"
+                                                VerticalAlignment="Center" />
+                                            <NumericUpDown
+                                                AutomationProperties.Name="{l:Tr ItemSaleMostLots}"
+                                                FormatString="0"
+                                                Increment="1"
+                                                Maximum="{x:Static s:ItemSaleRowViewModel.MostLotsLimit}"
+                                                Minimum="1"
+                                                Value="{Binding MostLots}"
+                                                Width="130" />
+                                        </StackPanel>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <AutoCompleteBox
+                    FilterMode="Custom"
+                    HorizontalAlignment="Left"
+                    ItemFilter="{x:Static s:OptionViewModel.Filter}"
+                    ItemsSource="{Binding Available}"
+                    MaxDropDownHeight="280"
+                    MinimumPrefixLength="0"
+                    PlaceholderText="{l:Tr ItemSaleAdd}"
+                    SelectedItem="{Binding ToAdd}"
+                    Text="{Binding Search}"
+                    Width="280">
+                    <AutoCompleteBox.ItemTemplate>
+                        <DataTemplate x:DataType="s:OptionViewModel">
+                            <Grid ColumnDefinitions="Auto,*">
+                                <Image
+                                    Height="18"
+                                    IsVisible="{Binding Icon, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                    Margin="0,0,8,0"
+                                    RenderOptions.BitmapInterpolationMode="HighQuality"
+                                    Source="{Binding Icon}"
+                                    Width="18" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Text="{Binding Name}"
+                                    TextTrimming="CharacterEllipsis" />
+                            </Grid>
+                        </DataTemplate>
+                    </AutoCompleteBox.ItemTemplate>
+                </AutoCompleteBox>
+                <TextBlock
+                    Classes="Caption Muted"
+                    IsVisible="{Binding !HasGame}"
+                    Text="{l:Tr NoGameData}" />
+            </StackPanel>
+        </DataTemplate>
         <DataTemplate x:DataType="s:GamesFieldViewModel">
             <StackPanel Spacing="6">
                 <ItemsControl IsVisible="{Binding !IsEmpty}" ItemsSource="{Binding Items}">

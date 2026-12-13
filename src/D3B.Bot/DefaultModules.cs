@@ -7,6 +7,7 @@ using D3B.Bot.Market;
 using D3B.Bot.Network;
 using D3B.Bot.Protocol;
 using D3B.Bot.Runtime;
+using D3B.Bot.Selling;
 using D3B.Bot.Smithmagic;
 using D3B.Bot.Transfers;
 using D3B.Bot.Zaaps;
@@ -38,5 +39,6 @@ public sealed class DefaultModules : IModuleGroup
         group.Add<DungeonsModule>();
         group.Add<SmithmagicModule>();
         group.Add<MarketModule>();
+        group.Add<SellerModule>();
     }
 }

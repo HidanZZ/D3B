@@ -345,6 +345,9 @@ follower) on the same map, the capture of every connection on; a capture's conte
 ## 11. Marketplace and crafting
 
 - Reading prices, selling, collecting sales, crafting with recipe checks.
+- **Selling** (D687): the « Vendeur » activity keeps the player's lots competitive in a marketplace's sell tab, puts new
+  stock on sale and records each sale; made in code, tests on the fake game and headless drawings. Left for later: a run
+  in game, the sale's notice, a refusal and an expired lot measured, and a report of the sales kept.
 
 ## 12. Treasure hunts and dungeons
 

@@ -1084,6 +1084,34 @@ against 23,969. Nothing was captured on this build.
   vertices, 4 edges and 5 transitions more and 1 criterion fewer. Every vertex's zone is a walkable cell's of its map and
   every door's element is on its map: the reconcile gives no vertex a zone, drops none and drops no door. The content
   beyond the counts is not compared.
+- **The marketplace's sell tab** (D687), measured on the owner's capture of 2026-12-13 (2 min: the tab opened, a lot put
+  on sale, prices changed, a lot withdrawn). Settled as D649 did: each obfuscated message named by what the client sent
+  and the server answered in turn, its fields by their values against what the player saw; pinned for 3.8.2.5, 3.8.3.7
+  and 3.8.4.8, whose schemas are one. Mapping format 36: 310 messages, 634 fields, no failure, nothing not understood.
+
+  | Message | Obfuscated | Fields | How sure |
+  | --- | --- | --- | --- |
+  | `NpcActionRequest` to the sell tab | `ipe` | actor −1, map, action 5 (6: back to buying) | measured |
+  | `MarketSellerStartedEvent` | `kgc` | 1 the description, 2 the player's lots | measured; a bool field not read |
+  | `MarketDescriptor`, new fields | | 1 tax 2.0, 6 change tax 2.0, 4 most lots 432, 8 unsold hours 672 | measured values, names guessed |
+  | `MarketOwnLot` | `kgc.kga` | 1 seconds left, 3 price, 4 object | measured |
+  | `MarketLotObject` | `keg` | 1 effects, 2 item, 3 quantity, 4 uid | measured |
+  | `MarketSellerPricesRequest` | `kip` | 1 item | measured |
+  | `MarketSellerPricesEvent` | `kic` | 1 item, 2 average, 3 each size's cheapest (`kic.kia` 2), the player's own lots among them | measured |
+  | `MarketSellRequest` | `keq` | 1 stack uid, 2 quantity, 3 price | measured |
+  | `MarketLotAddedEvent` | `kdz` | 1 seconds left, 3 price, 5 object | measured; 2 and 4 unseen |
+  | `MarketSellResultEvent` | `kiq` | 1 success | measured true; false unseen |
+  | `MarketPriceChangeRequest` | `keb` | 1 lots (`khf`: 1 note, 2 uid, 3 quantity, 4 price), 2 note | measured; the strings not read |
+  | `MarketPricesChangedEvent` | `kfr` | 1 lots (`kfy`: 3 price, 4 seconds left, 5 quantity, 6 uid) | measured; `kfy` 1, 2 and 7 unseen |
+  | Withdraw | `kew` (`ExchangeObjectMoveRequest`) | uid, −quantity | measured |
+  | `MarketLotRemovedEvent` | `keo` | 2 uid | measured; 1 unseen |
+  | `MarketWithdrawResultEvent` | `kfk` | 1 success | measured true; false unseen |
+
+  The order: a listing is the kamas (`iup`), `kdz`, the stack's quantity, the weight and `kiq`, within 58 ms; a price change
+  is the kamas then `kfr`, with no result; a withdraw is `kfh`, `keo`, the weight and `kfk`. Before the tab opens, the
+  client sends `iwm`, unmapped, and the server sends `ExchangeLeave` before `kgc`. The tax: 2 % of the new price on a listing
+  and on a lowered price, measured on 7 listings and changes ([D687](decisions/d687-seller.md)). **Unseen:** the sale's
+  notice (nothing sold), a refusal, a price raised, an expired lot.
 
 ## Connection
 

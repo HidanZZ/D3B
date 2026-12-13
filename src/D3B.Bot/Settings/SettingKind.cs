@@ -65,4 +65,7 @@ public enum SettingKind
 
     /// <summary>A dungeon of the game, by its id in the client's table, its level the least it lets in from (D520).</summary>
     Dungeon,
+
+    /// <summary>Items to keep on sale, each an <see cref="ItemSale"/>: the item, its floor price, its lots, whether new stock is put on sale and how many lots at most (D687); always a list, each item once.</summary>
+    ItemSale,
 }

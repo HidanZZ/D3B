@@ -8,6 +8,7 @@ using D3B.Bot.Movement;
 using D3B.Bot.Network;
 using D3B.Bot.Npcs;
 using D3B.Bot.Runtime;
+using D3B.Bot.Selling;
 using D3B.Bot.Smithmagic;
 using D3B.Core.Modules;
 using D3B.Storage.Accounts;
@@ -20,6 +21,7 @@ using D3B.Storage.Movement;
 using D3B.Storage.Npcs;
 using D3B.Storage.Profiles;
 using D3B.Storage.Runs;
+using D3B.Storage.Selling;
 using D3B.Storage.Smithmagic;
 using D3B.Storage.Variables;
 using D3B.Studio.Behaviors;
@@ -54,7 +56,8 @@ namespace D3B.Storage;
 /// <see cref="SmithmagicItemRecorder"/> what its runs did to each object, by its uid, as <see cref="SmithmagicItems"/> (D641), the
 /// <see cref="LootRecorder"/> every fight's loot of the characters, as <see cref="LootHistory"/> (D624), the
 /// <see cref="StaticCriterionRecorder"/> the server's static criteria the characters were seen past, as <see cref="StaticCriteria"/> (D677), the
-/// <see cref="CoefficientRecorder"/> the items' coefficients the player imported, by server and item with their history, as <see cref="Coefficients"/> (D686), and the
+/// <see cref="CoefficientRecorder"/> the items' coefficients the player imported, by server and item with their history, as <see cref="Coefficients"/> (D686), the
+/// <see cref="SaleRecorder"/> every lot the sellers saw sold, as <see cref="SalesBook"/> (D687), and the
 /// <see cref="RunRecorder"/> each run of the bots' activities, which the <see cref="RunBook"/> gives the statistics (D146).
 /// </para>
 /// </remarks>
@@ -107,6 +110,9 @@ public sealed class StorageModule : IModule
         services.TryAddSingleton<Coefficients>();
         services.AddSingleton<CoefficientRecorder>();
         services.AddHostedService(provider => provider.GetRequiredService<CoefficientRecorder>());
+        services.TryAddSingleton<SalesBook>();
+        services.AddSingleton<SaleRecorder>();
+        services.AddHostedService(provider => provider.GetRequiredService<SaleRecorder>());
         services.AddSingleton<RunBook>();
         services.AddSingleton(provider => new RunRecorder(provider.GetRequiredService<IDbContextFactory<StorageContext>>(), provider.GetRequiredService<RunBook>(), provider, provider.GetService<TimeProvider>() ?? TimeProvider.System, provider.GetRequiredService<ILogger<RunRecorder>>()));
         services.AddHostedService(provider => provider.GetRequiredService<RunRecorder>());

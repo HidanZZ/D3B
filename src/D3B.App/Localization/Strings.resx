@@ -437,6 +437,24 @@
   <data name="AddValue" xml:space="preserve">
     <value>Add</value>
   </data>
+  <data name="ItemSaleAdd" xml:space="preserve">
+    <value>Add an item to sell</value>
+  </data>
+  <data name="ItemSaleFloor" xml:space="preserve">
+    <value>Floor per unit</value>
+  </data>
+  <data name="ItemSaleKamas" xml:space="preserve">
+    <value>K</value>
+  </data>
+  <data name="ItemSaleLots" xml:space="preserve">
+    <value>Lots of</value>
+  </data>
+  <data name="ItemSaleListsStock" xml:space="preserve">
+    <value>Put new stock on sale</value>
+  </data>
+  <data name="ItemSaleMostLots" xml:space="preserve">
+    <value>Most lots</value>
+  </data>
   <data name="Clear" xml:space="preserve">
     <value>Clear</value>
   </data>
