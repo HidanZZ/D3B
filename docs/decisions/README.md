@@ -227,3 +227,4 @@ Each file holds the decisions of one group of [the index](../decisions-index.md)
 - [A group on two PCs (D665)](d665-remote-group.md): 1 decision, 7 KB.
 - [A shield's worth (D685)](d685-shield-worth.md): 1 decision, 4 KB.
 - [The brisage (D686)](d686-brisage.md): 1 decision, 5 KB.
+- [Client 3.8.4.9 (D688)](d688-client-3-8-4-9.md): 1 decision, 4 KB.

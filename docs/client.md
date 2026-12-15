@@ -1113,6 +1113,70 @@ against 23,969. Nothing was captured on this build.
   and on a lowered price, measured on 7 listings and changes ([D687](decisions/d687-seller.md)). **Unseen:** the sale's
   notice (nothing sold), a refusal, a price raised, an expired lot.
 
+## Client 3.8.4.9
+
+Measured on 2026-12-15 (D688), against 3.8.4.8: `schema.cs`, `mapping.cs`, and throwaway comparers never committed (the
+schemas with every type name replaced by its rank; the packs entry by entry and record by record, ids and counts only).
+The final client, built on 2026-12-15 at 07:46 UTC. Nothing was captured on this build.
+
+- **The protocol: a rename only.** The schema is 179,289 bytes against 172,773, SHA-256 `059a4cd7…`. It has the same
+  counts: 37 connection messages (10 nested) and 8 enums; 2,212 game messages (602 nested), 431 enums and 6,384 fields.
+  Every obfuscated type is renamed, the connection phase's too, from three letters to four: `Actor` was `llc` and is
+  `ctth`, `ExchangeObjectMoveRequest` was `kew` and is `csne`. When each type name is replaced by its rank among its
+  siblings, and field and value names are left out, the two schemas print the same 9,749 lines. No field is renumbered
+  and no type, label or oneof changes. No message or enum is added or removed. 0 messages and 0 enums changed shape.
+- **The renaming keeps the order.** The structure alone pairs 2,143 of the 2,882 types (the map entries and
+  `google.protobuf.Any` among them). The other 739 types are twins: 124 groups of identical structure, of 2 to 120
+  types. The largest group is the empty messages. The 1,970 pairs that structure settles, map entries aside, keep their
+  order among their siblings with no exception. Of the 2,687 gaps between consecutive names, 2,603 are equal in both
+  builds. The twins are paired by that order.
+- **Pins and mapping.** `Pins/3.8.4.9.json` holds 3.8.4.8's 268 messages and 2 enums, renamed. 195 are settled by
+  structure and 75 by the order. Without captures, the mapping pairs 310 messages (268 by pin, 13 by field, 29 by
+  score), 634 fields, 33 enums and 198 values, with 0 failures. It is `mapping-36.binpb`, 19,666 bytes, SHA-256
+  `28e0f412…`. Its JSON is the JSON of 3.8.4.8's, renamed, except for the version and the schema's hash. With 3.8.4.8's
+  pins as they are, the tool pairs 103 messages and fails.
+- **The pins a capture confirms**, the 75 twins, by what they serve:
+
+  | Area | Pins resting on the order |
+  | --- | --- |
+  | Envelope, login | `GameRequest`, `GameResponse`, `CharacterListRequest`, `CharacterListEvent`, `CharacterSelectionRequest` |
+  | Maps | `ContextCreationRequest`, `ContextCreationEvent`, `ContextDestroyEvent`, `MapInformationRequest`, `MapCurrentEvent`, `MapChangeRequest`, `MapMovementConfirmRequest`, `MapMovementConfirmResponse`, `MapMovementCancelRequest`, `MapMovementRefusedEvent`, `MapActorRemovedEvent`, `EntitiesDispositionEvent` |
+  | Objects, harvest, dialogs | `KamasUpdateEvent`, `InventoryWeightEvent`, `ObjectObtainedEvent`, `ObjectUseRequest`, `ObjectDeletedEvent`, `ObjectsDeletedEvent`, `InteractiveUseErrorEvent`, `InteractiveUseEndedEvent`, `NpcDialogReplyRequest`, `DialogLeaveRequest`, `LifeRegenStartEvent` |
+  | Exchanges, bank | `ExchangePlayerRequest`, `ExchangeAcceptRequest`, `ExchangeObjectMoveRequest`, `ExchangeObjectRemovedEvent`, `ExchangeTransferToInventoryRequest`, `ExchangeTransferFromInventoryRequest`, `StorageKamasUpdateEvent`, `StorageObjectRemovedEvent`, `StorageObjectsRemovedEvent` |
+  | Market and seller | `MarketBuyRequest`, `MarketBuyResultEvent`, `MarketItemPricesRequest`, `MarketItemHistoryRequest`, `MarketSellerPricesRequest`, `MarketSellRequest`, `MarketSellResultEvent`, `MarketWithdrawResultEvent` |
+  | Fights | `AttackMonsterRequest`, `FightJoinRequest`, `FightStartEvent`, `FightHumanReadyStateEvent`, `FightTurnStartPlayingEvent`, `FightTurnReadyRequest`, `FightTurnFinishRequest`, `FightTurnEndEvent`, `GameActionFightCastRequest`, `GameActionAcknowledgementRequest`, `FightDeath`, `FightCarry`, `FightThrow` |
+  | Challenges, dungeons | `ChallengeAddEvent`, `ChallengeTargetsEvent`, `ChallengeResultEvent`, `ChallengeSelectionRequest`, `DungeonExitRequest` |
+  | Groups | `PartyInvitationAcceptRequest`, `PartyInvitationRefuseRequest`, `PartyLeaveRequest`, `PartyLeaveEvent`, `PartyFollowMeRequest`, `PartyMemberFollowsEvent`, `PartyMemberStopsFollowingEvent`, `PartyStopFollowingResponse`, `PartyAutoOptionOneOnRequest`, `PartyAutoOptionOneOffRequest`, `PartyAutoOptionTwoOnRequest`, `PartyAutoOptionTwoOffRequest` |
+
+  Smithmagic's messages, the seller's tab, its listing, price changes and withdraw (`MarketSellerStartedEvent`,
+  `MarketLotAddedEvent`, `MarketPriceChangeRequest`, `MarketPricesChangedEvent`, `MarketLotRemovedEvent`), the
+  placement's cells, the challenges' proposal and bonus, and the fight's sequences and effects are settled by structure.
+- **The pack**, format 18: 118,477,977 bytes, SHA-256 `437a1451…`, against 118,466,900. The same 17,011 entries. 14 tables
+  and 27 maps differ. `jobs/forgemagus`, recipes, item sets, breeds, spell states, interactives and the other tables are
+  the same bytes.
+
+| Table | 3.8.4.8 | 3.8.4.9 | Changed |
+| --- | ---: | ---: | --- |
+| World graph | 11,496 vertices, 31,292 edges, 31,739 transitions | 11,495, 31,291, 31,738 | zone 2 of map 243007747 gone, with its one transition from 243007746 |
+| Maps | 15,686 | the same | 27 with other content, 18 of them numbered 243… |
+| Items, weapons | 21,877, 782 | 21,881, 782 | 4 items new, 3 changed; 3 weapons (34721, 34724, 34727) with one effect more |
+| Spells | 17,701 | 17,702 | 45 changed, 33645 gone, 34025 and 34026 new |
+| Monsters | 5,205 | the same | the grades of 7 changed (8379 to 8421) |
+| Effects | 898 | 899 | 9 changed, 1 new |
+| Challenges | 864 | 866 | 2155 and 2160 new, 2150 renamed |
+| Dungeons | 207 | the same | rooms, bosses, keys and replies the same; sub-area 210 named by dungeon 53 instead of 4, 1164 by 225 instead of 222 |
+| NPCs | 6,539 | the same | 8 renamed (7334 to 7349); 34 replies and 25 questions new |
+
+- **The target mask `imp`**, new: 100 effects of 18 spells end their mask with it (`A,imp`, `a,A,e5309,imp`...).
+  32 of the effects are in three spells a breed lists: the Iop's Tempête de Puissance (13121), the Ouginak's Panique
+  (13781) and the Cra's Flèche Dévorante (32446); no breed lists the other 15 spells. `TargetMask` reads `imp` as an
+  unknown kind, so these effects answer unknown (D71): their damage counts at half and their kills as possible. Its
+  meaning is not read.
+- **The ids D3B hard-codes**: none is among the changed records above. The effects, spell states, monsters, items, NPCs,
+  maps, dungeons and spells they name are unchanged.
+- **The dungeons' sub-areas.** D525 finds the map that a boss's win leads to by the dungeon's sub-areas. Dungeons 4 and
+  222 now name none, so a final map of theirs off their rooms is no longer seen as inside. 53 and 225 gain one each.
+
 ## Connection
 
 How the client connects, which D34 and then D35 build on. Measured on 2026-10-27 from the installation, the client's

@@ -1427,3 +1427,7 @@ or refines another says so in its own entry. Add a line here with every new deci
 ## The seller (D687)
 
 - [D687](decisions/d687-seller.md#d687-the-vendeur-activity-stands-in-a-marketplaces-sell-tab-and-keeps-the-players-own-lots-of-the-profiles-items-1-kama-under-the-cheapest-competitor-never-under-a-floor-per-unit-for-a-tax-it-earns-back-at-most-n-changes-an-hour-it-puts-new-stock-on-sale-records-each-sale-and-stops-an-item-on-any-refusal) The « Vendeur » activity stands in a marketplace's sell tab and keeps the player's own lots of the profile's items 1 kama under the cheapest competitor, never under a floor per unit, for a tax it earns back, at most N changes an hour; it puts new stock on sale, records each sale, and stops an item on any refusal (2026-12-13)
+
+## Client 3.8.4.9 (D688)
+
+- [D688](decisions/d688-client-3-8-4-9.md#d688-client-3849-renames-every-obfuscated-type-and-keeps-every-number-and-shape-so-its-pins-are-3848s-carried-by-the-renaming-and-the-app-targets-it) Client 3.8.4.9 renames every obfuscated type and keeps every number and shape, so its pins are 3.8.4.8's carried by the renaming, and the app targets it (2026-12-15)
